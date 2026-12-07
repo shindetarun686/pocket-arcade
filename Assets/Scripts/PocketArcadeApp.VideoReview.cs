@@ -87,6 +87,9 @@ namespace PocketArcade
 
         private Button ReviewCircle(Transform parent, string name, string kind, string label, float x, float y, float size, Color fill, Color ink, Action action)
         {
+            // Power buttons (reward fill, white icon) use the primary fill so the icon and caption stay readable.
+            bool power = fill == ReviewGold && ink == Color.white;
+            if (power) fill = Grape.PrimaryMid;
             var button = ReviewButton(parent, name, "", fill, action, x, y, size, size);
             button.image.sprite = Grape.Octagon; button.image.type = Image.Type.Simple;
             string assetName = kind == "undo" ? "Undo" : kind == "bulb" ? "Hint" : kind == "restart" ? "RestartIcon" : null;
@@ -107,7 +110,7 @@ namespace PocketArcade
                 var icon = Glyph(button.transform, kind, ink, size * .22f, size * .22f, size * .56f, size * .56f);
                 icon.Weight = size * .065f;
             }
-            if (fill == ReviewGold && Art.ReferenceIcon("PowerButtonFrame") != null)
+            if (power && Art.ReferenceIcon("PowerButtonFrame") != null)
             {
                 var frame = new GameObject("Reference.PowerButtonFrame", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
                 frame.transform.SetParent(button.transform, false); frame.sprite = Art.ReferenceIcon("PowerButtonFrame"); frame.raycastTarget = false; Stretch(frame.rectTransform);

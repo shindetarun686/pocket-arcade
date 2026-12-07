@@ -15,15 +15,12 @@ namespace PocketArcade
     {
         // APK GameDifficultySlider _colorEasy.._colorUltraHard.
         private static readonly Color[] ReferenceDifficultyColors = {
-            new Color32(49, 183, 67, 255), new Color32(255, 169, 7, 255),
-            new Color32(255, 95, 87, 255), new Color32(84, 93, 188, 255),
-            new Color32(180, 54, 143, 255)
-        };
-        private static readonly Color SetupHelpPurple = new Color32(150, 99, 157, 255);     // #96639D [O]
-        private static readonly Color SetupCardHelpPurple = new Color32(142, 83, 147, 255); // #8E5393 [O]
-        private static readonly Color SetupFriendPurple = new Color32(145, 90, 155, 255);   // #915A9B [O]
-        private static readonly Color SetupVersusCard = new Color32(252, 221, 202, 255);    // #FCDDCA [O]
-        private static readonly Color SetupFriendCaption = new Color32(226, 176, 250, 255); // #E2B0FA [D]
+            Grape.C(0x2E8450), Grape.C(0xA86200), Grape.C(0xC93B68), Grape.C(0x5A5FD0), Grape.C(0x9A2FA0) };
+        private static readonly Color SetupHelpPurple = Grape.C(0x8A4FD6);
+        private static readonly Color SetupCardHelpPurple = Grape.C(0x8A4FD6);
+        private static readonly Color SetupFriendPurple = Grape.C(0x3A74C4);
+        private static Color SetupVersusCard { get { return ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xFFFFFF); } }
+        private static readonly Color SetupFriendCaption = Grape.C(0xE3EEFF);
 
         // Stored selection before the per-game tier limit is applied. Saves for
         // tiers above the limit are never deleted; only the selection is clamped.
@@ -169,7 +166,7 @@ namespace PocketArcade
             // fifth tier) is clamped to the highest stop; its save stays on disk.
             if (RawReferenceDifficulty(id) > tiers - 1) SetReferenceDifficulty(id, tiers - 1);
 
-            var page = ReviewPage(new Color32(254, 242, 225, 255), "Lobby");
+            var page = ReviewPage(ReferenceDarkMode ? Grape.NightPage : Grape.DayPage, "Lobby");
             _back = LeaveSetupToLauncher;
             // f maps recorded y positions to this page height; s scales sizes.
             float h = ReviewHeight, f = h / 1612f, s = Mathf.Clamp(f, .72f, 1.12f), upper = 595 * f;
@@ -187,6 +184,7 @@ namespace PocketArcade
             {
                 var background = new GameObject("Lobby.SceneryFallback", typeof(RectTransform), typeof(CanvasRenderer), typeof(ReferenceSetupScenery)).GetComponent<ReferenceSetupScenery>();
                 background.transform.SetParent(page, false); background.raycastTarget = false;
+                background.color = ReferenceDarkMode ? Grape.NightSurface : Grape.C(0xDDD2F2);
                 Place(background.rectTransform, 0, upper, 720, h - upper);
             }
             var crownSprite = Art.ReferenceIcon("BackgroundCrown");
@@ -196,7 +194,7 @@ namespace PocketArcade
                 {
                     var crown = new GameObject("Original.BackgroundCrown." + i, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
                     crown.transform.SetParent(page, false); crown.sprite = crownSprite; crown.raycastTarget = false;
-                    crown.color = new Color32(250, 212, 184, 255);
+                    crown.sprite = Grape.Octagon; crown.color = ReferenceDarkMode ? Grape.NightSurfaceHi : Grape.C(0xC9B8EC);
                     Place(crown.rectTransform, 52 + i * 94, h - (h - upper) * .078f - 25, 38, 26);
                 }
             }
@@ -288,6 +286,14 @@ namespace PocketArcade
                 ReviewPlate(card, SetupVersusCard, 40 * s); card.GetComponent<Image>().raycastTarget = false;
             }
 
+            else
+            {
+                // Difficulty group card; the face sits on its top edge.
+                var group = Panel(page, SetupVersusCard); group.name = "Lobby.DifficultyCard";
+                Place(group, 30, 668 * f, 660, 437 * f);
+                ReviewPlate(group, SetupVersusCard, 40 * s); group.GetComponent<Image>().raycastTarget = false;
+            }
+
             // Difficulty face: 230 px disc centred at y 658.5 (versus 606.5).
             float faceSize = 230 * s, faceCentre = (versus ? 606.5f : 658.5f) * f;
             var faceHost = new GameObject("Lobby.DifficultyFace", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -324,7 +330,7 @@ namespace PocketArcade
             float labelCentre = viewportHeight / 2 - .06f * labelSize;
             for (int i = 0; i < tiers; i++)
             {
-                difficultyLabels[i] = ReviewText(labelViewport, Loc.T(SortDifficultyNames[i]), 0, 0, 660, labelSize * 1.4f, labelSize, i == 4 ? (Color)new Color32(204, 33, 154, 255) : ReferenceDifficultyColors[i]); // [O] Ultra Hard label text #CC219A
+                difficultyLabels[i] = ReviewText(labelViewport, Loc.T(SortDifficultyNames[i]), 0, 0, 660, labelSize * 1.4f, labelSize, ReferenceDarkMode ? Color.Lerp(ReferenceDifficultyColors[i], Color.white, .35f) : ReferenceDifficultyColors[i]);
                 difficultyLabels[i].name = "Lobby.DifficultyLabel." + i; difficultyLabels[i].alignment = TextAnchor.MiddleCenter;
                 difficultyLabels[i].horizontalOverflow = HorizontalWrapMode.Overflow; difficultyLabels[i].raycastTarget = false;
                 SetupCentre(difficultyLabels[i].rectTransform, 330, labelCentre, 660, labelSize * 1.4f);
@@ -343,8 +349,9 @@ namespace PocketArcade
             Place(sliderRect, 0, sliderCentre - sliderHeight / 2, 720, sliderHeight);
             var slider = sliderRect.gameObject.AddComponent<Slider>();
             slider.minValue = 0; slider.maxValue = tiers - 1; slider.wholeNumbers = false; slider.direction = Slider.Direction.LeftToRight;
-            var rail = Panel(sliderRect, Color.white); rail.name = "Difficulty.WhiteFrame";
-            Place(rail, frameLeft, sliderHeight / 2 - 52 * s, frameWidth, 104 * s); ReviewPlate(rail, Color.white, 52 * s); rail.GetComponent<Image>().raycastTarget = false;
+            var railFill = ReferenceDarkMode ? Color.white : Grape.C(0xE4DBF6);
+            var rail = Panel(sliderRect, railFill); rail.name = "Difficulty.WhiteFrame";
+            Place(rail, frameLeft, sliderHeight / 2 - 52 * s, frameWidth, 104 * s); ReviewPlate(rail, railFill, 52 * s); rail.GetComponent<Image>().raycastTarget = false;
             var track = new GameObject("Difficulty.ColourTrack", typeof(RectTransform), typeof(CanvasRenderer), typeof(ReferenceSetupTrack)).GetComponent<ReferenceSetupTrack>();
             track.transform.SetParent(rail, false); track.Tiers = tiers; track.raycastTarget = false;
             Place(track.rectTransform, 17, 16 * s, frameWidth - 34, 72 * s);
@@ -358,9 +365,9 @@ namespace PocketArcade
             var knob = Panel(holder, Color.white); knob.name = "Difficulty.SelectedHandle";
             knob.anchorMin = knob.anchorMax = new Vector2(.5f, .5f); knob.pivot = new Vector2(.5f, .5f);
             knob.sizeDelta = new Vector2(123 * s, 123 * s); knob.anchoredPosition = Vector2.zero;
-            knob.GetComponent<Image>().sprite = ReviewDisc(); knob.GetComponent<Image>().raycastTarget = false;
+            knob.GetComponent<Image>().sprite = Grape.Octagon; knob.GetComponent<Image>().raycastTarget = false;
             var center = Panel(knob, ReferenceDifficultyColors[selected] * .8f); center.name = "Difficulty.HandleCentre";
-            center.GetComponent<Image>().sprite = ReviewDisc(); center.GetComponent<Image>().raycastTarget = false;
+            center.GetComponent<Image>().sprite = Grape.Octagon; center.GetComponent<Image>().raycastTarget = false;
             Stretch(center); center.offsetMin = new Vector2(28.5f * s, 28.5f * s); center.offsetMax = new Vector2(-28.5f * s, -28.5f * s);
             slider.handleRect = holder; slider.targetGraphic = knob.GetComponent<Image>();
             // Original Slider: m_Transition 0 (none) - the knob never greys on press [D].
@@ -395,12 +402,12 @@ namespace PocketArcade
             }
             else
             {
-                primary = ReviewButton(page, "Lobby.Play", "", ReferenceDifficultyColors[selected], () => OpenGameFromSetup(game), 177, 1247 * f, 368, 136 * s);
+                primary = ReviewButton(page, "Lobby.Play", "", ReferenceDifficultyColors[selected], () => OpenGameFromSetup(game), 140, 1247 * f, 440, 136 * s);
                 ReviewPlate(primary.GetComponent<RectTransform>(), ReferenceDifficultyColors[selected], 22 * s);
-                SetupCapText(primary.transform, Loc.T("PLAY"), 0, (levelLine ? 48.5f : 65.5f) * s, 368, Mathf.RoundToInt(69 * s), Color.white, TextAnchor.MiddleCenter);
+                SetupCapText(primary.transform, Loc.T("PLAY"), 0, (levelLine ? 48.5f : 65.5f) * s, 440, Mathf.RoundToInt(69 * s), Color.white, TextAnchor.MiddleCenter);
                 if (levelLine)
                 {
-                    progress = SetupCapText(primary.transform, "", 0, 105 * s, 368, Mathf.RoundToInt(32 * s), Color.white, TextAnchor.MiddleCenter);
+                    progress = SetupCapText(primary.transform, "", 0, 105 * s, 440, Mathf.RoundToInt(32 * s), Color.white, TextAnchor.MiddleCenter);
                     progress.name = "Lobby.Progress";
                 }
             }

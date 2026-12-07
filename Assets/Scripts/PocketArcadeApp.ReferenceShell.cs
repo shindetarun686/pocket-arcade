@@ -11,11 +11,11 @@ namespace PocketArcade
     // 1612 reference units on a ReviewPage. Icons come from Resources/ReferenceUI.
     public sealed partial class PocketArcadeApp
     {
-        public static readonly Color ShellYellow = new Color32(254, 187, 39, 255);
-        public static readonly Color ShellPink = new Color32(226, 115, 160, 255);
-        public static readonly Color ShellBlue = new Color32(0, 112, 174, 255);
-        public static readonly Color ShellInactive = new Color32(46, 50, 59, 255);
-        public static readonly Color ShellInactiveIcon = new Color32(98, 106, 117, 255);
+        public static readonly Color ShellYellow = Grape.PrimaryMid;
+        public static readonly Color ShellPink = Grape.C(0xB83D74);
+        public static readonly Color ShellBlue = Grape.InfoMid;
+        public static readonly Color ShellInactive = Grape.C(0x4A4260);
+        public static readonly Color ShellInactiveIcon = Grape.C(0x8C83A3);
         public static readonly Color ShellGreen = Grape.PrimaryMid;
         public static readonly Color ShellPurpleButton = Grape.InfoMid;
         public static readonly Color ShellCoral = Grape.DangerMid;
@@ -122,12 +122,12 @@ namespace PocketArcade
         // Header type A: difficulty pill + "Level N" (Stage N, Puzzle N...).
         private Text ShellLevelHeader(RectTransform page, string tier, string level, bool lightPage, Color? pillColor = null)
         {
-            Color pill = pillColor ?? (lightPage ? (Color)new Color32(172, 166, 176, 255) : (Color)new Color32(55, 47, 60, 255));
+            Color pill = pillColor ?? (lightPage ? Grape.C(0x6E5E8A) : Grape.NightSurfaceHi);
             var box = Panel(page, pill); box.name = "Shell.Pill"; Place(box, 270, 119, 179, 27); ReviewPlate(box, pill, 13);
             box.GetComponent<Image>().raycastTarget = false;
             var tierText = ReviewText(box, Loc.T((tier ?? "").ToUpperInvariant()), 0, -2, 179, 31, 17, Color.white); tierText.alignment = TextAnchor.MiddleCenter;
             tierText.resizeTextForBestFit = true; tierText.resizeTextMinSize = 10; tierText.resizeTextMaxSize = 17;
-            var levelText = ReviewText(page, Loc.T(level), 160, 150, 400, 48, 40, lightPage ? (Color)new Color32(150, 97, 122, 255) : Color.white);
+            var levelText = ReviewText(page, Loc.T(level), 160, 150, 400, 48, 40, lightPage ? Grape.DayMuted : Color.white);
             levelText.name = "Shell.Level"; levelText.alignment = TextAnchor.MiddleCenter;
             return levelText;
         }

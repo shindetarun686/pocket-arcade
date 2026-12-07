@@ -15,9 +15,9 @@ namespace PocketArcade
         public float FillEnd;            // 0..1 along the rail (the knob centre)
         public Color SelectedColor = Color.white;
 
-        private static readonly Color Grey = new Color32(106, 106, 106, 255);
-        private static readonly Color Blue = new Color32(84, 93, 187, 255);
-        private static readonly Color Magenta = new Color32(180, 54, 143, 255);
+        private static readonly Color Grey = PocketArcade.Grape.C(0x6E6485);
+        private static readonly Color Blue = PocketArcade.Grape.C(0x5A5FD0);
+        private static readonly Color Magenta = PocketArcade.Grape.C(0x9A2FA0);
 
         private Color Rest(float t)
         {

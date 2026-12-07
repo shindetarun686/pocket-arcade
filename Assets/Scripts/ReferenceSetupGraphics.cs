@@ -353,9 +353,9 @@ namespace PocketArcade
                 float leftHalf = Mathf.Sqrt(Mathf.Max(0, radius * radius - leftDelta * leftDelta));
                 float rightHalf = Mathf.Sqrt(Mathf.Max(0, radius * radius - rightDelta * rightDelta));
                 float mid = (a + b) / 2;
-                Color tint = mid <= selectedEnd ? SelectedColor : mid < .55f ? new Color32(105, 105, 103, 255) :
-                    mid < .8f ? Color.Lerp(new Color32(105, 105, 103, 255), new Color32(84, 92, 190, 255), (mid - .55f) / .25f) :
-                    Color.Lerp(new Color32(84, 92, 190, 255), new Color32(179, 54, 147, 255), (mid - .8f) / .2f);
+                Color tint = mid <= selectedEnd ? SelectedColor : mid < .55f ? Grape.C(0x6E6485) :
+                    mid < .8f ? Color.Lerp(Grape.C(0x6E6485), Grape.C(0x5A5FD0), (mid - .55f) / .25f) :
+                    Color.Lerp(Grape.C(0x5A5FD0), Grape.C(0x9A2FA0), (mid - .8f) / .2f);
                 Quad(P(a, .5f - leftHalf / height), P(a, .5f + leftHalf / height), P(b, .5f + rightHalf / height), P(b, .5f - rightHalf / height), tint);
             }
         }
@@ -385,16 +385,12 @@ namespace PocketArcade
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear(); Mesh = vh;
-            Color hills = new Color32(251, 230, 210, 255), ground = new Color32(250, 212, 184, 255);
-            Disc(.23f, -.01f, .32f, .19f, hills);
-            Disc(.54f, -.08f, .43f, .24f, hills);
-            Disc(1.02f, -.02f, .35f, .21f, hills);
+            Color ground = color, hills = new Color(color.r, color.g, color.b, .55f);
+            // Stepped chamfered tiles along the foot of the screen.
+            Quad(P(.04f, 0), P(.04f, .13f), P(.30f, .13f), P(.30f, 0), hills);
+            Quad(P(.34f, 0), P(.34f, .19f), P(.66f, .19f), P(.66f, 0), hills);
+            Quad(P(.70f, 0), P(.70f, .15f), P(.96f, .15f), P(.96f, 0), hills);
             Quad(P(0, 0), P(0, .078f), P(1, .078f), P(1, 0), ground);
-            // A partially offscreen cloud, as in both supplied setup screens.
-            Disc(-.025f, .355f, .082f, .047f, Color.white);
-            Disc(.044f, .343f, .075f, .05f, Color.white);
-            Disc(.103f, .339f, .061f, .044f, Color.white);
-            Quad(P(0, .302f), P(0, .343f), P(.106f, .343f), P(.106f, .302f), Color.white);
         }
     }
 
