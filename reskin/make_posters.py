@@ -293,7 +293,7 @@ def bolt_add():
     out = poly(octo(2, 54, 62, 20, 6), w) + poly(octo(23, 33, 20, 62, 6), w) + poly(octo(38, 122, 109, 20, 6), w)
     out += poly(octo(78, 100, 28, 30, 7), w)
     for k, a in enumerate((1, .75, .5)):
-        out += poly(ngon(92, 80 - k * 33, 14, 8, math.pi / 8), w, 'fill-opacity="%s"' % a)
+        out += poly(ngon(92, 80 - k * 32, 14, 8, math.pi / 8), w, 'fill-opacity="%s"' % a)
     return out
 
 

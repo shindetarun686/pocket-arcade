@@ -45,3 +45,62 @@ Android emulator. Treat every screen as unchecked.
 6. Play at least five games with Undo/Hint/Restart: button icons, text contrast, clipped corners.
 7. Switch to German, Russian, Japanese, Chinese and Korean: truncation and missing glyphs.
 8. Repeat on a notched phone and a small phone.
+
+---
+
+# Batch two: first 10 games (2026-12-07)
+
+**Still nothing compiled, run or viewed in the app.** Posters and sprites were rendered to PNG and looked at as
+images. Everything below marked "done" means the code and art are changed, not that the screen was checked.
+
+"First 10" is the launcher's default order for a new player (`LauncherOriginalOrder`).
+
+| # | Game | Poster, title colour, setup band | Board, pieces, HUD | Day / night board | Popups | Status |
+|---|---|---|---|---|---|---|
+| 1 | Nuts and Bolts | done | nuts, page, Add icon | deep grape in both, darker at night | shared | partly: bolt metal shading and praise effects unchanged |
+| 2 | Petdoku | done | page, cards, pet colour | both | hint modal | partly: region colours and pet shape unchanged |
+| 3 | Pointers | done | page, paths, hearts, board mat | both | shared | done in code |
+| 4 | Maze Paint | done | page, slab, paints | both | shared | done in code |
+| 5 | Shikaku | done | page, header, hint card | page only; cells stay white | hint card | partly: rectangle fill colours unchanged |
+| 6 | Matching Numbers | done | grid, pills, effects | both | continue dialog, "no more matches" | done in code |
+| 7 | Color Blocks | done | board, 8 block colours, bevel sprite | deep in both, darker at night | shared | partly: combo word colours unchanged |
+| 8 | Escape | done | board, vehicle sprites and tints, crystals | deep in both, darker at night | shared | done in code |
+| 9 | Ball Run | done | all scene materials, amber ball | night scene in both | shared | partly: particle colours unchanged |
+| 10 | Backgammon | done | board, checkers, dice | frame colours same; page darker at night | shared | done in code |
+
+## Layout changes to check
+1. **Setup screen (all games):** single-player games now group the difficulty face, word and slider in a card.
+2. **Setup screen:** PLAY widened from 368 to 440 reference units (x 140-580); the help button is 20 units to its right.
+3. **Setup screen:** difficulty slider rail is lilac by day so it shows on the white card; knob is an octagon.
+4. **Setup screen:** hills and crowns replaced by stepped tiles and small octagons.
+5. **Pointers:** a decorative mat sits behind the board. It takes no input; board cells are unchanged.
+
+No controls, flows or board geometry were changed.
+
+## Shared changes (also affect games outside the 10)
+- Power buttons (Undo, Hint and so on) are now violet with a white icon instead of amber.
+- `ShellYellow`, `ShellPink`, `ShellBlue` and the level header colours changed.
+- Dice kit colours changed (also Ludo and Yatzy). Setup difficulty colours changed for every game.
+
+## Checks
+- `check_assets.py`: 0 errors, 0 warnings.
+- Launcher title colours against each poster background: 4.68:1 to 13.35:1.
+- "Colorblind mode" only affects Water Sort, which is not in these 10, so it was not changed. Piece colours here
+  were kept separated by hue; they have not been tested with a colour-blindness simulator.
+- White-on-light: reward-yellow power buttons fixed; other kit buttons pick their text colour automatically.
+- C# reviewed by reading the diff, checking bracket balance, duplicate `case` labels and static initialisers.
+  One duplicate `case` was found and fixed. Per-game commits before the final one do not compile on their own
+  (that duplicate was in the Nuts and Bolts commit), so build the branch tip only.
+
+## Art licences
+New posters and sprites are drawn by `reskin/make_posters.py` (SVG sources in `reskin/svg`). Number outlines come
+from Bitter (SIL OFL). The other 50 posters are still the old art.
+
+## Test steps for these 10
+1. Build the branch tip and fix any compile error first.
+2. Launcher, light and dark: first ten cards, title readability, NEW/POPULAR badges over the new posters.
+3. For each game open the setup screen (day and night): card, slider drag, PLAY, help, versus buttons (Backgammon).
+4. Play each game in day and night: text readability, selected/hint states, power buttons, win and lose popups.
+5. Specifically: Pointers mat edges, Maze background around the slab, Matching scroll edge at night, Petdoku counter,
+   Escape vehicle tints and exit arrow, Ball Run death blocks against the floor.
+6. Repeat on a small phone and a notched phone.

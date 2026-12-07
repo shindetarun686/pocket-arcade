@@ -14,7 +14,7 @@ namespace PocketArcade
     {
         private static Color ReferenceMazePage { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0xF6F1FF); } }
         private static readonly Color ReferenceMazePill = Grape.C(0x6E5E8A);
-        private static readonly Color ReferenceMazeLevelInk = Grape.C(0x5C4C75);
+        private static Color ReferenceMazeLevelInk { get { return ReferenceDarkMode ? Grape.NightInk : Grape.DayMuted; } }
         private static readonly Color ReferenceMazeChevron = Grape.C(0x6B2FB3);
         private static readonly Color ReferenceMazeHintGold = Grape.C(0x8A4FD6);
         // APK AmazeController.colorSets (light mode) tileFilledColor, in order:

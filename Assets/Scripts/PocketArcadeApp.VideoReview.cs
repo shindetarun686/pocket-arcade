@@ -233,8 +233,7 @@ namespace PocketArcade
                 case "125_AMAZE": t = u = "FFFFFF"; break;
                 case "141_ARROWS": t = u = "FFFFFF"; break;
                 case "154_QUEENS": t = u = "6B2FB3"; break;
-                case "118_RINGSORT": t = u = "FFC23D"; break;
-                case "118_RINGSORT": t = "FD6184"; u = "FD6084"; break;
+                case "118_RINGSORT": t = u = "FFC23D"; break;
                 case "102_CARDPARTY": case "73_2048": t = u = "FFBF2F"; break;
                 case "108_FILL2": case "108_FILL": t = "B8B8BE"; u = "B7B7BF"; break;
                 case "139_TOWER": t = "24416E"; u = "23426E"; break;

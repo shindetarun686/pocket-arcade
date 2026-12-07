@@ -50,3 +50,9 @@ Needs a machine with Unity 6000.3.28f1 and an emulator or device for before/afte
 - C# reviewed by reading the diff only; no compiler available. No build, no ui_check, no screen viewed.
 - The skill's inventory fixes were reported by the coordinator; inventory was not re-run (baseline kept).
 - variants.py reads variant A from style_board.py, which is now Grape, so re-running it would not reproduce A.
+
+## Session 3 (2026-12-07): batch two, first 10 games
+- First 10 taken from LauncherOriginalOrder. Layout changes allowed by the updated skill; kept modest.
+- Posters and 10 sprites drawn by make_posters.py. One commit for shared screens, one per game, one for fixes.
+- Problem found in review: duplicate case label from the title-colour edit script; fixed in the final commit.
+- No compiler, build, emulator or ui_check. Details in REPORT.md.

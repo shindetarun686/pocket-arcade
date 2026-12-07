@@ -216,7 +216,7 @@ namespace PocketArcade
 
             Action updateHud = () =>
             {
-                countText.text = "<color=#14B42D>" + board.CatsPlaced + "/</color><color=#925C5A>" + n + "</color>";
+                countText.text = "<color=#1D8A60>" + board.CatsPlaced + "/</color><color=#4A2E6B>" + n + "</color>";
                 for (int k = 0; k < hearts.Length; k++) hearts[k].color = k < board.Lives ? PetHeart : PetHeartLost;
                 freeCount.text = board.Hints.ToString();
                 freeBadge.gameObject.SetActive(board.Hints > 0);
