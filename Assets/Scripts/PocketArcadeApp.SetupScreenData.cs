@@ -60,7 +60,7 @@ namespace PocketArcade
                     "Swipe to combine tiles containing the same numbers, until you reach the number 2048!", "O");
                 d["99_WATERSORT"] = new SetupScreenInfo(4, false, true, true, true, "#483452",
                     "Pour water between the tubes until each tube contains only one colour!\n\nYou can only pour water of the same color onto water already in a tube.", "O 4 tiers, gear (recorded)");
-                d["118_RINGSORT"] = new SetupScreenInfo(5, false, true, true, true, "#483452",
+                d["118_RINGSORT"] = new SetupScreenInfo(5, false, true, true, true, "#3B2562",
                     "Move nuts between the bolts until all the nuts on each bolt are the same colour!\n\nYou can only move nuts onto other nuts of the same colour.", "O 5 tiers (Ultra Hard recorded), gear");
                 d["57_DOTSBOXES"] = new SetupScreenInfo(3, true, true, true, false, "#935B97",
                     "Take turns tapping horizontal or vertical lines to connect the boxes. The last line that completes a box turns it into the line color. Own the most boxes to win.", "O versus, gear, 3 tiers");

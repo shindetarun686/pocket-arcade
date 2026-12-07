@@ -17,10 +17,7 @@ namespace PocketArcade
         // Level 1 (3 colours) is yellow/red/blue and Level 2 (2) yellow/red.
         // Shades are the recording-tuned values; cyan is the APK value.
         private static readonly Color[] ReferenceNutColors = {
-            new Color32(255, 192, 0, 255), new Color32(232, 28, 64, 255),
-            new Color32(16, 110, 240, 255), new Color32(28, 186, 72, 255),
-            new Color32(255, 124, 20, 255), new Color32(250, 84, 170, 255), new Color32(0, 200, 255, 255)
-        };
+            Grape.C(0xFFC23D), Grape.C(0xF0345C), Grape.C(0x2F7BF0), Grape.C(0x22B866), Grape.C(0xFF7C14), Grape.C(0xF965C2), Grape.C(0x22CCF2) };
         // Yellow sun, red heart, blue drop (recorded); green star, orange triangle, pink diamond, cyan circle.
         private static readonly int[] ReferenceNutSymbols = { NutsSymbols.Sun, NutsSymbols.Heart, NutsSymbols.Drop, NutsSymbols.Leaf, NutsSymbols.Triangle, NutsSymbols.Diamond, NutsSymbols.Circle };
 
@@ -59,7 +56,7 @@ namespace PocketArcade
             var badge = Panel(button, Color.white); badge.name = name;
             badge.GetComponent<Image>().sprite = ReviewDisc(); badge.GetComponent<Image>().raycastTarget = false;
             Place(badge, size * .85f - d / 2, size * .85f - d / 2, d, d);
-            var green = Panel(badge, new Color32(47, 183, 69, 255)); green.GetComponent<Image>().sprite = ReviewDisc();
+            var green = Panel(badge, Grape.C(0x1D8A60)); green.GetComponent<Image>().sprite = ReviewDisc();
             green.GetComponent<Image>().raycastTarget = false; Place(green, d * .08f, d * .08f, d * .84f, d * .84f);
             var clap = Art.ReferenceIcon("WatchAdIcon");
             if (clap != null)
@@ -87,8 +84,8 @@ namespace PocketArcade
             new Color32(60, 220, 120, 255), new Color32(255, 140, 30, 255), new Color32(60, 120, 255, 255)
         };
         private static readonly string[] NutsPraise = { "AWESOME!", "OUTSTANDING!", "GREAT!", "AMAZING!", "FANTASTIC!", "EXCELLENT!" };
-        private static readonly Color NutsPraiseGold = new Color32(255, 200, 46, 255);
-        private static readonly Color NutsDim = new Color32(89, 64, 100, 197); // shared praise cover #5C4064 at .77
+        private static readonly Color NutsPraiseGold = Grape.C(0xFFC23D);
+        private static readonly Color NutsDim = Grape.C(0x2E1B52, 197); // shared praise cover #5C4064 at .77
         // Set by a won level so the next level's first render opens under the
         // praise banner with its nuts dropping in.
         private string _nutsIntroPraise;
@@ -157,10 +154,10 @@ namespace PocketArcade
                 // Recording frame t03.0: page #261541, plum pill #331B3B at
                 // 272-447 x 120-145, "Level N" white at 296-423 x 156-188 (the
                 // same shared header box as Water Sort).
-                var page = ReviewPage(new Color32(38, 21, 65, 255), "Reference.Nuts");
+                var page = ReviewPage((ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0x2E1B52)), "Reference.Nuts");
                 _back = () => BackToLobby("118_RINGSORT");
                 ReviewCircle(page, "nuts-sort-back", "chevron0", null, 19, 111, 97, Color.white, ReviewPink, _back);
-                var pill = Panel(page, new Color32(51, 27, 59, 255)); Place(pill, 271, 119, 178, 27); ReviewPlate(pill, new Color32(51, 27, 59, 255), 13);
+                var pill = Panel(page, Grape.NightSurfaceHi); Place(pill, 271, 119, 178, 27); ReviewPlate(pill, Grape.NightSurfaceHi, 13);
                 pill.GetComponent<Image>().raycastTarget = false;
                 var difficultyText = ReviewText(pill, SortDifficultyNames[difficulty].ToUpperInvariant(), 0, -2, 178, 30, 19, Color.white);
                 difficultyText.alignment = TextAnchor.MiddleCenter;
