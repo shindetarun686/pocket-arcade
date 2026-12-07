@@ -21,24 +21,24 @@ namespace PocketArcade
         private const string MatchingRefKey = "matching.v2";
         private const string MatchingRefBestKey = "matching.best";
         private const float MatchCell = 73, MatchLine = 3, MatchBoardX = 30, MatchBoardTop = 298;
-        private static readonly Color MatchBorder = new Color32(170, 171, 194, 255);
-        private static readonly Color MatchGridLine = new Color32(230, 230, 230, 255);
-        private static readonly Color MatchDigit = new Color32(24, 26, 33, 255);
-        private static readonly Color MatchGhost = new Color32(232, 234, 237, 255);
-        private static readonly Color MatchStageInk = new Color32(171, 172, 195, 255);
-        private static readonly Color MatchPill = new Color32(96, 98, 95, 255);
-        private static readonly Color MatchTeal = new Color32(55, 227, 186, 255);
-        private static readonly Color MatchIcon = new Color32(204, 137, 171, 255);
-        private static readonly Color MatchSelect = new Color32(180, 223, 252, 255);
-        private static readonly Color MatchBlue = new Color32(24, 136, 252, 255);
-        private static readonly Color MatchPlusFill = new Color32(47, 131, 238, 255);
-        private static readonly Color MatchSparkle = new Color32(183, 238, 255, 255);
-        private static readonly Color MatchSparkleDeep = new Color32(64, 170, 255, 255);
-        private static readonly Color MatchHintFill = new Color32(253, 190, 45, 255);
-        private static readonly Color MatchBannerInk = new Color32(0, 71, 253, 255);
-        private static readonly Color MatchBannerEdge = new Color32(238, 238, 238, 255);
-        private static readonly Color MatchBadgeInk = new Color32(72, 75, 84, 255);
-        private static readonly Color MatchVideoGreen = new Color32(43, 178, 76, 255);
+        private static Color MatchBorder { get { return ReferenceDarkMode ? Grape.C(0x6E5E8A) : Grape.C(0xA99CC8); } }
+        private static Color MatchGridLine { get { return ReferenceDarkMode ? Grape.C(0x3D2F5C) : Grape.C(0xE4DFF0); } }
+        private static Color MatchDigit { get { return ReferenceDarkMode ? Grape.C(0xF3EEFC) : Grape.C(0x221535); } }
+        private static Color MatchGhost { get { return ReferenceDarkMode ? Grape.C(0x4A3D66) : Grape.C(0xE6E1F0); } }
+        private static Color MatchStageInk { get { return ReferenceDarkMode ? Grape.C(0xBCAED6) : Grape.C(0x6E5E8A); } }
+        private static readonly Color MatchPill = Grape.C(0x4B3478);
+        private static readonly Color MatchTeal = Grape.C(0x7DF5D4);
+        private static readonly Color MatchIcon = Grape.C(0x6B2FB3);
+        private static Color MatchSelect { get { return ReferenceDarkMode ? Grape.C(0x5A3E96) : Grape.C(0xD6C6F7); } }
+        private static Color MatchBlue { get { return ReferenceDarkMode ? Grape.C(0x8FC4FF) : Grape.C(0x3A74C4); } }
+        private static readonly Color MatchPlusFill = Grape.C(0x3A74C4);
+        private static readonly Color MatchSparkle = Grape.C(0xE3D4FF);
+        private static readonly Color MatchSparkleDeep = Grape.C(0x9A63F0);
+        private static Color MatchHintFill { get { return ReferenceDarkMode ? Grape.C(0x8A5A00) : Grape.C(0xFFD47A); } }
+        private static readonly Color MatchBannerInk = Grape.C(0x4B21A0);
+        private static readonly Color MatchBannerEdge = Grape.C(0xEEEAF8);
+        private static readonly Color MatchBadgeInk = Grape.C(0x3D2F5C);
+        private static readonly Color MatchVideoGreen = Grape.C(0x1D8A60);
 
         // Entry from the lobby: always reloads the save (it is written after
         // every change), so tier switches and old in-memory boards cannot leak.
@@ -77,7 +77,7 @@ namespace PocketArcade
                 RenderReferenceMatching(false);
             };
 
-            var page = ReviewPage(Color.white, "Reference.Matching");
+            var page = ReviewPage((ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0xFFFFFF)), "Reference.Matching");
             _back = () => BackToLobby(id);
 
             // ---- Header (recorded: pink chevron/restart without circles, two grey pills, crown, "Stage N").
@@ -117,7 +117,7 @@ namespace PocketArcade
             float actionsCentre = ReviewHeight - 218;
             float boardBottom = Mathf.Max(MatchBoardTop + MatchCell * 5 + 40, actionsCentre - 104);
             float viewH = boardBottom - MatchBoardTop, boardW = MatchCell * MatchingRefBoard.Columns + MatchLine;
-            var viewport = Panel(page, Color.white); viewport.name = "Matching.Board";
+            var viewport = Panel(page, (ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0xFFFFFF))); viewport.name = "Matching.Board";
             Place(viewport, MatchBoardX, MatchBoardTop, boardW, viewH);
             viewport.gameObject.AddComponent<RectMask2D>();
             var scroll = viewport.gameObject.AddComponent<ScrollRect>();
@@ -140,7 +140,8 @@ namespace PocketArcade
             for (int band = 0; band < 10; band++)
             {
                 float k = band / 9f;
-                var strip = Panel(page, new Color(Mathf.Lerp(232, 238, k) / 255f, Mathf.Lerp(230, 238, k) / 255f, Mathf.Lerp(240, 238, k) / 255f, Mathf.Lerp(.55f, .9f, k)));
+                var edge = (ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xEBE7F5)); edge.a = Mathf.Lerp(.55f, .9f, k);
+                var strip = Panel(page, edge);
                 Place(strip, MatchBoardX + MatchLine, boardBottom - 40 + band * 4, boardW - MatchLine * 2, 4); strip.GetComponent<Image>().raycastTarget = false;
             }
 
@@ -425,14 +426,14 @@ namespace PocketArcade
         // about 0.25 s later; CONTINUE was not taken in the recording.
         private void MatchingContinueDialog(RectTransform page, int session, Action restart)
         {
-            var overlay = Panel(page, new Color(66 / 255f, 53 / 255f, 74 / 255f, .93f)); overlay.name = "Matching.ContinueDialog";
+            var overlay = Panel(page, Grape.C(0x251A3A, 242)); overlay.name = "Matching.ContinueDialog";
             Place(overlay, 0, 0, 720, ReviewHeight);
-            var title = ReviewText(overlay, "Continue your\nprevious game?", 0, 330, 720, 220, 84, new Color32(254, 189, 44, 255));
+            var title = ReviewText(overlay, "Continue your\nprevious game?", 0, 330, 720, 220, 84, Grape.NightReward);
             title.alignment = TextAnchor.MiddleCenter; title.lineSpacing = .9f;
             float y = ReviewHeight * 1066f / 1612f;
             Action close = () => { if (overlay != null) Destroy(overlay.gameObject); };
-            MatchingDialogButton(overlay, "Matching.Restart", "RESTART", 64, y, new Color32(213, 106, 97, 255), new Color32(196, 88, 82, 255), session, () => { close(); restart(); });
-            MatchingDialogButton(overlay, "Matching.Continue", "CONTINUE", 376, y, new Color32(49, 185, 73, 255), new Color32(40, 160, 58, 255), session, close);
+            MatchingDialogButton(overlay, "Matching.Restart", "RESTART", 64, y, Grape.DangerMid, Grape.DangerLip, session, () => { close(); restart(); });
+            MatchingDialogButton(overlay, "Matching.Continue", "CONTINUE", 376, y, Grape.PrimaryMid, Grape.PrimaryLip, session, close);
         }
 
         private void MatchingDialogButton(RectTransform parent, string name, string label, float x, float y, Color face, Color lip, int session, Action action)
@@ -547,8 +548,8 @@ namespace PocketArcade
             prompt.sizeDelta = new Vector2(500, 123); prompt.anchoredPosition = new Vector2(360, -centreY);
             var shadow = Panel(prompt, new Color(0, 0, 0, .22f)); Place(shadow, -5, -5, 510, 133); shadow.GetComponent<Image>().raycastTarget = false;
             var box = Panel(prompt, new Color(1, 1, 1, .96f)); Place(box, 0, 0, 500, 123); box.GetComponent<Image>().raycastTarget = false;
-            var words = Text(box, "No more matches!", 54, FontStyle.Bold, new Color32(0, 70, 255, 255));
-            words.font = _font; words.fontStyle = FontStyle.Bold; words.color = new Color32(0, 70, 255, 255); words.alignment = TextAnchor.MiddleCenter;
+            var words = Text(box, "No more matches!", 54, FontStyle.Bold, MatchBannerInk);
+            words.font = _font; words.fontStyle = FontStyle.Bold; words.color = MatchBannerInk; words.alignment = TextAnchor.MiddleCenter;
             words.horizontalOverflow = HorizontalWrapMode.Overflow; Stretch(words.rectTransform);
             var group = prompt.GetComponent<CanvasGroup>(); group.blocksRaycasts = false;
             Play(Sfx.Bad);

@@ -40,7 +40,7 @@ namespace PocketArcade
                 var d = new Dictionary<string, SetupScreenInfo>();
                 d["111_NUMBERSUMS"] = new SetupScreenInfo(4, false, true, true, true, "#02C1EF",
                     "Mark the numbers so that the sums in each row and column match the numbers on the side of the board. Remove the ones that don't match. Each puzzle has a unique solution.", "O tiers/gear/level");
-                d["152_MATCHINGNUMBERS"] = new SetupScreenInfo(3, false, false, true, false, "#02C1EF",
+                d["152_MATCHINGNUMBERS"] = new SetupScreenInfo(3, false, false, true, false, "#1F4F8C",
                     "Find and match pairs of numbers that are the same or add up to 10. Clear all the possible pairs from the board and try to remove every number.", "O");
                 d["49_MEMORY"] = new SetupScreenInfo(3, true, false, true, false, "#4E343C",
                     "Flip 2 cards and find pairs.", "O versus, 3 tiers");

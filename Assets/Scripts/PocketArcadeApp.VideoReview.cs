@@ -224,6 +224,7 @@ namespace PocketArcade
             string t, u;
             switch (id)
             {
+                case "152_MATCHINGNUMBERS": t = u = "FFFFFF"; break;
                 case "158_SHIKAKU": t = u = "4B3478"; break;
                 case "125_AMAZE": t = u = "FFFFFF"; break;
                 case "141_ARROWS": t = u = "FFFFFF"; break;
