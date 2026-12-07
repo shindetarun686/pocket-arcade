@@ -94,7 +94,7 @@ namespace PocketArcade
                     "Slide the number up, down, left, right, diagonally in one of the eight directions. Find and connect two identical numbers as a start. The next connected number can be the same or multiplied by 2.", "D easy/medium/hard/extraHard settings");
                 d["62_BLOCKPUZZLE"] = new SetupScreenInfo(3, false, false, true, false, "#7D5360",
                     "Place blocks in the 9x9 board and fill rows, columns or squares to clear them from the game.", "D Easy/Medium/Hard elements only");
-                d["116_BLOCKBLAST"] = new SetupScreenInfo(3, false, false, true, false, "#382844",
+                d["116_BLOCKBLAST"] = new SetupScreenInfo(3, false, false, true, false, "#2A1B49",
                     "Place blocks anywhere on the grid. If you fill a line vertically or horizontally, the line is destroyed.", "D/I three group distributions");
                 d["64_TAPMATCH"] = new SetupScreenInfo(3, false, false, false, false, "#EB5E58",
                     "Tap to collect cards. Complete sets of 3 to clear cards. You can hold up to 7 cards in your stack, so collect strategically.", "I tiers (easy/medium/hard intervals)");

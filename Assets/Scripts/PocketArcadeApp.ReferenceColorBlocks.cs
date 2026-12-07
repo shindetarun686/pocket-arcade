@@ -21,18 +21,17 @@ namespace PocketArcade
     public sealed partial class PocketArcadeApp
     {
         private BlockRefBoard _colorBlocksRef;
-        private static readonly Color BlastPage = new Color32(56, 40, 68, 255);      // camera #382844
-        private static readonly Color BlastFrame = new Color32(28, 17, 31, 255);     // GridVisuals/Frame #1C111F
-        private static readonly Color BlastBoard = new Color32(35, 23, 42, 255);     // GridVisuals/Background #23172A
-        private static readonly Color BlastSlot = new Color32(40, 26, 48, 255);      // SquareRow/Square #281A30
-        private static readonly Color BlastPill = new Color32(35, 23, 42, 255);      // header pill (inferred from the board colour)
+        private static Color BlastPage { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0x2E1F52); } }
+        private static readonly Color BlastFrame = Grape.C(0x120A20);
+        private static readonly Color BlastBoard = Grape.C(0x1D1233);
+        private static readonly Color BlastSlot = Grape.C(0x281C44);
+        private static readonly Color BlastPill = Grape.C(0x1D1233);
         private static readonly Color BlastPreviewGlow = new Color32(255, 254, 210, 255); // RowPreview/Glow #FFFED2
         private static readonly Color BlastNoSpace = new Color32(255, 236, 194, 255);    // NoSpaceLeftLabel #FFECC2
-        private static readonly Color BlastOutline = new Color32(34, 20, 44, 255);
+        private static readonly Color BlastOutline = Grape.C(0x1A1030);
         // APK BlocksConfig.blockColorsConfig.
         private static readonly Color[] BlastColors = {
-            new Color32(253, 187, 24, 255), new Color32(251, 113, 13, 255), new Color32(226, 50, 43, 255), new Color32(0, 220, 227, 255),
-            new Color32(38, 87, 164, 255), new Color32(136, 75, 229, 255), new Color32(126, 219, 54, 255), new Color32(235, 69, 245, 255) };
+            Grape.C(0xFFC23D), Grape.C(0xFF8A3D), Grape.C(0xF0436A), Grape.C(0x2FD6E0), Grape.C(0x3F6FD8), Grape.C(0x9A63F0), Grape.C(0x63D68A), Grape.C(0xF265D8) };
         // APK InitialLayoutData.cellColors (intro grid, row order assumed top-down).
         private static readonly int[] BlastIntroColors = {
             1, 6, 6, 0, 0, 2, 2, 2, 1, 6, 0, 5, 5, 0, 4, 2, 1, 1, 0, 5, 5, 0, 4, 2, 6, 6, 3, 3, 0, 0, 4, 4,
