@@ -15,7 +15,7 @@ namespace PocketArcade
             yield return Wait(.32f);
             if (session != _screenSession || page == null) yield break;
 
-            var overlay = Panel(page, new Color(44 / 255f, 20 / 255f, 54 / 255f, .58f));
+            var overlay = Panel(page, Grape.C(0x150E22, 168));
             overlay.name = "Reference.Result";
             Stretch(overlay);
             overlay.GetComponent<Image>().raycastTarget = true;

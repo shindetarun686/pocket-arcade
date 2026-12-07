@@ -122,14 +122,14 @@ namespace PocketArcade
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear(); float height = rectTransform.rect.height;
-            Color cloud = Dark ? new Color32(76, 65, 85, 255) : new Color32(255, 255, 255, 230);
+            Color cloud = Dark ? new Color32(55, 41, 85, 255) : new Color32(255, 255, 255, 230);
             Cloud(mesh, 312, 498 + OffsetY, 1.06f, cloud);
             Cloud(mesh, 366, 1025 + OffsetY, 1.08f, cloud);
-            Color hills = Dark ? new Color32(67, 48, 62, 255) : new Color32(253, 230, 210, 255);
+            Color hills = Dark ? new Color32(37, 26, 58, 255) : new Color32(230, 220, 247, 255);
             Disc(mesh, 173, height - 30, 205, 152, hills);
             Disc(mesh, 414, height - 30, 235, 143, hills);
             Disc(mesh, 718, height - 25, 205, 170, hills);
-            Color ground = Dark ? new Color32(82, 54, 65, 255) : new Color32(252, 213, 185, 255);
+            Color ground = Dark ? new Color32(55, 41, 85, 255) : new Color32(220, 207, 243, 255);
             Quad(mesh, 0, height - 80, 720, 80, ground);
             float[] cities = { 54, 74, 159, 184, 574, 598, 619, 640 };
             for (int i = 0; i < cities.Length; i++) Quad(mesh, cities[i], height - 90 - i % 3 * 4, 7 + i % 2 * 3, 16 + i % 3 * 4, ground);

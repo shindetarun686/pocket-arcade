@@ -15,15 +15,15 @@ namespace PocketArcade
         // Parity pass 2026-11-26 (UIReview/parity-20261126/shared-screens.md):
         // colours are the APK Tutorial popup values (level1 Main/Popups/Tutorial),
         // which match recording 123528 at 16.0 s within compression noise.
-        private static readonly Color HowCream = new Color32(255, 242, 225, 255);   // RoundedBackground #FFF2E1
-        private static readonly Color HowInk = new Color32(66, 73, 82, 255);        // title #424952
-        private static readonly Color HowPurple = new Color32(147, 91, 152, 255);   // button Purple #935B98
-        private static readonly Color HowPurpleLip = new Color32(141, 85, 144, 255); // shadow #8D5590
-        private static readonly Color HowGrey = new Color32(83, 100, 103, 255);     // button Gray #536467
-        private static readonly Color HowGreyLip = new Color32(79, 87, 96, 255);    // shadow #4F5760
-        private static readonly Color HowArrowOff = new Color32(110, 136, 142, 255); // JButton foregroundColorWhenDeactivated #6E888E
-        private static readonly Color HowDotOn = new Color32(255, 155, 93, 255);    // SlideIndicator #FF9B5D
-        private static readonly Color HowDotOff = new Color32(255, 221, 175, 255);  // #FFDDAF
+        private static readonly Color HowCream = Grape.DayPage;   // RoundedBackground #FFF2E1
+        private static readonly Color HowInk = Grape.DayInk;        // title #424952
+        private static readonly Color HowPurple = Grape.PrimaryMid;   // button Purple #935B98
+        private static readonly Color HowPurpleLip = Grape.PrimaryLip; // shadow #8D5590
+        private static readonly Color HowGrey = Grape.C(0x6F6584);     // button Gray #536467
+        private static readonly Color HowGreyLip = Grape.C(0x4A3F5E);    // shadow #4F5760
+        private static readonly Color HowArrowOff = Grape.C(0xA79DBA); // JButton foregroundColorWhenDeactivated #6E888E
+        private static readonly Color HowDotOn = Grape.DayPrimary;    // SlideIndicator #FF9B5D
+        private static readonly Color HowDotOff = Grape.C(0xCFC6DE);  // #FFDDAF
         private static readonly string[] LevelPraise = { "AMAZING!", "WELL DONE!", "CONGRATS!", "AWESOME!", "BRILLIANT!", "GREAT!", "OUTSTANDING!" };
         private int _levelPraiseIndex;
 
@@ -221,9 +221,9 @@ namespace PocketArcade
             int variant = level <= 0 ? 0 : level % 1000 == 0 ? 3 : level % 100 == 0 ? 2 : level % 10 == 0 ? 1 : 0;
             // EveryLevel title #FFB600 renders #FCCA43 in every recording; the
             // recorded gold is kept for the common variant.
-            Color[] titles = { new Color32(252, 202, 67, 255), new Color32(233, 43, 198, 255), new Color32(43, 233, 143, 255), new Color32(155, 233, 43, 255) };
-            Color[] glows = { new Color32(55, 39, 94, 217), new Color32(75, 31, 84, 217), new Color32(28, 60, 54, 217), new Color32(75, 45, 61, 255) };
-            Color[] covers = { new Color32(89, 64, 100, 197), new Color32(89, 64, 100, 197), new Color32(64, 97, 100, 197), new Color32(100, 64, 70, 197) };
+            Color[] titles = { Grape.NightReward, Grape.NightDanger, Grape.NightInfo, Grape.NightPrimary };
+            Color[] glows = { Grape.C(0x3A1F6B, 217), Grape.C(0x5A1F4A, 217), Grape.C(0x1B3A66, 217), Grape.C(0x3D2459) };
+            Color[] covers = { Grape.C(0x2E1A4F, 215), Grape.C(0x3A1A44, 215), Grape.C(0x172F52, 215), Grape.C(0x45203A, 215) };
             StartCoroutine(LevelPraiseSequence(advance, word, color ?? titles[variant], glows[variant], covers[variant]));
         }
 
@@ -264,7 +264,7 @@ namespace PocketArcade
             // Word centred on the page (NEXT LEVEL x 82-642, y 771-841 at H 1612).
             float y = ReviewHeight * .5f - 60;
             NutsFxImage(words, Art.Glow, glow, 360, y + 60, 760, 300);
-            back = ReviewText(words, word, 3, y + 4, 720, 120, 96, new Color32(68, 39, 27, 255)); back.alignment = TextAnchor.MiddleCenter; back.supportRichText = true;
+            back = ReviewText(words, word, 3, y + 4, 720, 120, 96, Grape.NightPage); back.alignment = TextAnchor.MiddleCenter; back.supportRichText = true;
             front = ReviewText(words, word, 0, y, 720, 120, 96, title); front.alignment = TextAnchor.MiddleCenter; front.supportRichText = true;
             foreach (var label in new[] { back, front }) { label.resizeTextForBestFit = true; label.resizeTextMinSize = 48; label.resizeTextMaxSize = 96; }
             return layer;
@@ -330,7 +330,7 @@ namespace PocketArcade
             Play(Sfx.Win);
             float y = ReviewHeight * .5f;
             // Thin magenta light streak across the word line (~0.17 s).
-            var streak = NutsFxImage(layer, Art.Glow, new Color32(224, 64, 160, 255), 360, y, 720, 26);
+            var streak = NutsFxImage(layer, Art.Glow, Grape.PrimaryMid, 360, y, 720, 26);
             var streakFx = streak.gameObject.AddComponent<NutsFxParticle>(); streakFx.Life = .2f; streakFx.FadeOut = .12f; streakFx.StartAlpha = .8f;
             // ~20 five-point stars burst from radius ~90 to ~260 in 0.3 s, then
             // drift and fade by ~0.55 s.

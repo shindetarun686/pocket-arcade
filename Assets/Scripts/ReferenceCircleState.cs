@@ -25,8 +25,8 @@ namespace PocketArcade
             bool active = _button.IsInteractable();
             if (_initialized && active == _last) return;
             _initialized = true; _last = active;
-            _button.image.color = active ? _fill : new Color32(65, 76, 81, 255);
-            _icon.color = active ? _ink : new Color32(120, 131, 143, 255);
+            _button.image.color = active ? _fill : new Color32(74, 63, 94, 255);
+            _icon.color = active ? _ink : new Color32(142, 132, 163, 255);
             if (_caption != null) _caption.color = active ? _fill : new Color32(55, 59, 67, 255);
         }
     }

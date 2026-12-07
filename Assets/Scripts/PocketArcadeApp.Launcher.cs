@@ -24,10 +24,7 @@ namespace PocketArcade
             for (int y = 0; y < size; y++)
             for (int x = 0; x < size; x++)
             {
-                float dx = Mathf.Max(radius - x - 0.5f, x + 0.5f - (size - radius));
-                float dy = Mathf.Max(radius - y - 0.5f, y + 0.5f - (size - radius));
-                float distance = new Vector2(Mathf.Max(0, dx), Mathf.Max(0, dy)).magnitude;
-                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255 * Mathf.Clamp01(radius + 0.5f - distance)));
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255 * Grape.ChamferAlpha(x, y, size, radius * .7f)));
             }
             texture.SetPixels32(pixels); texture.Apply();
             _launcherRounded = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), 100, 0,

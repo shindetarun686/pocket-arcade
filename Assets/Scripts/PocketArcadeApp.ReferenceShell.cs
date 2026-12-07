@@ -16,9 +16,9 @@ namespace PocketArcade
         public static readonly Color ShellBlue = new Color32(0, 112, 174, 255);
         public static readonly Color ShellInactive = new Color32(46, 50, 59, 255);
         public static readonly Color ShellInactiveIcon = new Color32(98, 106, 117, 255);
-        public static readonly Color ShellGreen = new Color32(37, 162, 65, 255);
-        public static readonly Color ShellPurpleButton = new Color32(147, 97, 153, 255);
-        public static readonly Color ShellCoral = new Color32(222, 113, 93, 255);
+        public static readonly Color ShellGreen = Grape.PrimaryMid;
+        public static readonly Color ShellPurpleButton = Grape.InfoMid;
+        public static readonly Color ShellCoral = Grape.DangerMid;
 
         public enum ShellBadge { None, Count, Free, Video }
 
@@ -48,7 +48,7 @@ namespace PocketArcade
         {
             var view = new ShellPowerButton { Fill = fill };
             view.Button = ReviewButton(parent, name, "", fill, action, cx - size / 2, cy - size / 2, size, size);
-            view.Circle = view.Button.image; view.Circle.sprite = ReviewDisc(); view.Circle.type = Image.Type.Simple;
+            view.Circle = view.Button.image; view.Circle.sprite = Grape.Octagon; view.Circle.type = Image.Type.Simple;
             var states = view.Button.colors; states.disabledColor = Color.white; states.normalColor = states.selectedColor = Color.white;
             states.pressedColor = new Color(.88f, .88f, .88f, 1); view.Button.colors = states;
             var ring = Art.ReferenceIcon("PowerButtonFrame");
@@ -305,6 +305,8 @@ namespace PocketArcade
         // Rounded button with a darker bottom lip (failure screens).
         private Button ShellLipButton(RectTransform parent, string name, string text, Color fill, Color lip, float x, float y, float w, float h, Action action, int fontSize = 40)
         {
+            // Callers pass the old per-colour lips; the shared fills get their matching Grape lip.
+            if (fill == ShellGreen) lip = Grape.PrimaryLip; else if (fill == ShellCoral) lip = Grape.DangerLip; else if (fill == ShellPurpleButton) lip = Grape.InfoLip;
             var under = Panel(parent, lip); Place(under, x, y + 5, w, h); ReviewPlate(under, lip, 16); under.GetComponent<Image>().raycastTarget = false;
             var button = ReviewButton(parent, name, "", fill, action, x, y, w, h - 5);
             ReviewPlate(button.GetComponent<RectTransform>(), fill, 16);
@@ -333,7 +335,7 @@ namespace PocketArcade
             build = final =>
             {
                 if (final) AnalyticsSharedLevelEnd(GameOutcome.Loss);
-                var overlay = Panel(_root, new Color(53 / 255f, 42 / 255f, 60 / 255f, .95f)); overlay.name = "Shell.LevelFailed";
+                var overlay = Panel(_root, Grape.C(0x150E22, 242)); overlay.name = "Shell.LevelFailed";
                 Stretch(overlay); overlay.GetComponent<Image>().raycastTarget = true;
                 // [O] Cross Sums 0.28 s / Minesweeper 0.21 s: the plum dim fades in
                 // together with the modal (it used to appear instantly).
@@ -374,7 +376,7 @@ namespace PocketArcade
                     if (heart != null)
                     {
                         var img = new GameObject("Heart", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                        img.transform.SetParent(disc, false); img.sprite = heart; img.preserveAspect = true; img.color = new Color32(236, 78, 60, 255); img.raycastTarget = false;
+                        img.transform.SetParent(disc, false); img.sprite = heart; img.preserveAspect = true; img.color = Grape.DangerMid; img.raycastTarget = false;
                         Place(img.rectTransform, 16, 18, 52, 50);
                     }
                     _back = () => { close(); if (onNoThanks != null) onNoThanks(); build(true); };

@@ -41,3 +41,12 @@ No other file was changed. Nothing pushed.
 
 ### Next (only after approval)
 Needs a machine with Unity 6000.3.28f1 and an emulator or device for before/after checks.
+
+## Session 2 (2026-12-07): batch one, approved style "B" (Grape)
+- Approval relayed by the coordinator: user replied "B" (variant B in variants/variants.py).
+- Done: style guide and board, Grape tokens, chamfered shapes, fonts, 11 icons, launcher, settings, shared popups.
+  Posters skipped. Details, risks and test steps: REPORT.md.
+- check_assets.py: 0 errors, 0 warnings, 340 INFO (not reskinned yet).
+- C# reviewed by reading the diff only; no compiler available. No build, no ui_check, no screen viewed.
+- The skill's inventory fixes were reported by the coordinator; inventory was not re-run (baseline kept).
+- variants.py reads variant A from style_board.py, which is now Grape, so re-running it would not reproduce A.

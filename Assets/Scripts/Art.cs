@@ -96,13 +96,11 @@ namespace PocketArcade
                 for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
                 {
-                    float dx = Mathf.Max(radius - x - .5f, x + .5f - (size - radius));
-                    float dy = Mathf.Max(radius - y - .5f, y + .5f - (size - radius));
-                    float distance = new Vector2(Mathf.Max(0, dx), Mathf.Max(0, dy)).magnitude;
-                    float alpha = Mathf.Clamp01(radius + .5f - distance);
-                    // Distance inward from the rounded edge.
-                    float inset = radius - distance;
-                    if (dx < 0 && dy < 0) inset = Mathf.Min(Mathf.Min(x, size - 1 - x), Mathf.Min(y, size - 1 - y));
+                    float cut = radius * .7f;
+                    float alpha = Grape.ChamferAlpha(x, y, size, cut);
+                    // Distance inward from the chamfered edge.
+                    float ex = Mathf.Min(x, size - 1 - x), ey = Mathf.Min(y, size - 1 - y);
+                    float inset = Mathf.Max(0, Mathf.Min(Mathf.Min(ex, ey), (ex + ey - cut) * .7071f));
                     float v = y / (float)(size - 1); // 0 bottom, 1 top
                     float shade = Mathf.Lerp(.86f, 1f, v);
                     // Lower bevel lip and top rim light.
@@ -230,6 +228,48 @@ namespace PocketArcade
                 rect.anchoredPosition = new Vector2(centerTopLeft.x, -centerTopLeft.y); rect.sizeDelta = new Vector2(size, size);
                 float angle = (float)(random.NextDouble() * Mathf.PI * 2), distance = spread * (.5f + (float)random.NextDouble() * .7f);
                 UiMotion.Exit(go.GetComponent<RectTransform>(), new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance, .45f + (float)random.NextDouble() * .25f);
+            }
+        }
+    }
+
+    // "Grape" reskin tokens (reskin/style-guide.md): shared colours and chamfered shapes.
+    public static class Grape
+    {
+        public static readonly Color DayPage = C(0xF1ECFA), DaySurface = C(0xFFFFFF), DayInk = C(0x221535), DayMuted = C(0x5C4C75);
+        public static readonly Color DayPrimary = C(0x6B2FB3), DayDanger = C(0xB02A55), DayInfo = C(0x1F5FA8), Reward = C(0xFFC23D);
+        public static readonly Color NightPage = C(0x150E22), NightSurface = C(0x251A3A), NightSurfaceHi = C(0x372955), NightInk = C(0xF3EEFC);
+        public static readonly Color NightMuted = C(0xBCAED6), NightPrimary = C(0xBE9BFF), NightDanger = C(0xFF93B4), NightInfo = C(0x8FC4FF), NightReward = C(0xFFCE5C);
+        // Button fills that carry white text and stay visible on light and dark pages, with their drop-shadow lips.
+        public static readonly Color PrimaryMid = C(0x8A4FD6), DangerMid = C(0xC93B68), InfoMid = C(0x3A74C4);
+        public static readonly Color PrimaryLip = C(0x52288F), DangerLip = C(0x86203F), InfoLip = C(0x244D87);
+
+        public static Color C(int rgb, int alpha = 255)
+        {
+            return new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, (byte)alpha);
+        }
+
+        // Anti-aliased coverage of pixel (x, y) in a square whose corners are cut at 45 degrees.
+        public static float ChamferAlpha(int x, int y, int size, float cut)
+        {
+            float ex = Mathf.Min(x + .5f, size - x - .5f), ey = Mathf.Min(y + .5f, size - y - .5f);
+            return Mathf.Clamp01((ex + ey - cut) * .7071f + .5f);
+        }
+
+        private static Sprite _octagon;
+        // Octagon for round buttons and knobs. Game pieces that are round by rule keep their discs.
+        public static Sprite Octagon
+        {
+            get
+            {
+                if (_octagon != null) return _octagon;
+                const int size = 128;
+                var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "Grape octagon", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                var pixels = new Color32[size * size];
+                for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255 * ChamferAlpha(x, y, size, size * .29f)));
+                texture.SetPixels32(pixels); texture.Apply(false, true);
+                return _octagon = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), 100);
             }
         }
     }

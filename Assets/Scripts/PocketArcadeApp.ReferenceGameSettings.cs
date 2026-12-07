@@ -41,7 +41,7 @@ namespace PocketArcade
         private static readonly Color GameSettingsPillFill = new Color32(55, 78, 102, 255);   // Spades Option Background #374E66
         private static readonly Color GameSettingsRing = new Color32(78, 102, 130, 255);      // UncheckedRing #4E6682
         private static readonly Color GameSettingsSelected = new Color32(118, 202, 62, 255);  // Selected #76CA3E
-        private static Color GameSettingsPanelFill { get { return ReferenceDarkMode ? ReviewCream : (Color)new Color32(255, 243, 223, 255); } } // Content #FFF3DF
+        private static Color GameSettingsPanelFill { get { return ReferenceDarkMode ? ReviewCream : Grape.DaySurface; } } // Content #FFF3DF
         private static Color GameSettingsCardFill { get { return ReferenceDarkMode ? (Color)new Color32(35, 33, 41, 255) : Color.white; } }       // #FFFFFF / #232129
         private static Color GameSettingsInk { get { return ReferenceDarkMode ? Color.white : (Color)new Color32(66, 73, 82, 255); } }            // #424952 / #FFFFFF
 

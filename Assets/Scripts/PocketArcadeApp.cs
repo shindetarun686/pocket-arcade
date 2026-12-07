@@ -312,7 +312,7 @@ namespace PocketArcade
         // recorded Level Failed fills.
         private void Confirm(string title, string message, Action confirmed)
         {
-            var overlay = Panel(_root, new Color(51 / 255f, 42 / 255f, 58 / 255f, 242 / 255f));
+            var overlay = Panel(_root, Grape.C(0x150E22, 242));
             overlay.gameObject.name = "ConfirmationOverlay";
             Stretch(overlay); overlay.GetComponent<Image>().raycastTarget = true;
             var layer = new GameObject("ConfirmationOverlay.Layer", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -327,7 +327,7 @@ namespace PocketArcade
             Color purple = ShellPurpleButton, purpleLip = new Color32(138, 85, 144, 255);
             Color noFill = restart ? green : red, noLip = restart ? greenLip : redLip;
             Color yesFill = restart ? red : reward ? green : purple, yesLip = restart ? redLip : reward ? greenLip : purpleLip;
-            var heading = ReviewText(layer, Loc.T(title), 20, 388 + shift, 680, 110, 80, new Color32(255, 191, 47, 255));
+            var heading = ReviewText(layer, Loc.T(title), 20, 388 + shift, 680, 110, 80, Grape.NightReward);
             heading.name = "ConfirmationOverlay.Title"; heading.alignment = TextAnchor.MiddleCenter;
             heading.resizeTextForBestFit = true; heading.resizeTextMinSize = 34; heading.resizeTextMaxSize = 80;
             var detail = ReviewText(layer, Loc.T(message), 50, 770 + shift, 620, 152, 40, Color.white);

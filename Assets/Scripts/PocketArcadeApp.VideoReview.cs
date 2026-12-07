@@ -22,13 +22,13 @@ namespace PocketArcade
             }
         }
         private static bool ReferenceDarkMode { get { return PlayerPrefs.GetInt("settings.reference.darkmode", 0) != 0; } }
-        private static Color ReviewCream { get { return ReferenceDarkMode ? new Color32(40, 35, 49, 255) : new Color32(254, 242, 230, 255); } }
-        private static Color ReviewHeaderFill { get { return ReferenceDarkMode ? new Color32(49, 42, 58, 255) : Color.white; } }
-        private static readonly Color ReviewPink = new Color32(204, 137, 171, 255); // recorded chevron #CC89AB
-        private static readonly Color ReviewPurple = new Color32(143, 88, 157, 255);
-        private static Color ReviewInk { get { return ReferenceDarkMode ? new Color32(247, 234, 241, 255) : new Color32(70, 73, 79, 255); } }
-        private static readonly Color ReviewPlum = new Color32(40, 31, 57, 255);
-        private static readonly Color ReviewGold = new Color32(255, 197, 40, 255);
+        private static Color ReviewCream { get { return ReferenceDarkMode ? Grape.NightPage : Grape.DayPage; } }
+        private static Color ReviewHeaderFill { get { return ReferenceDarkMode ? Grape.NightSurface : Grape.DaySurface; } }
+        private static readonly Color ReviewPink = Grape.DayPrimary;
+        private static readonly Color ReviewPurple = Grape.DayPrimary;
+        private static Color ReviewInk { get { return ReferenceDarkMode ? Grape.NightInk : Grape.DayInk; } }
+        private static readonly Color ReviewPlum = Grape.NightSurface;
+        private static readonly Color ReviewGold = Grape.Reward;
         private static Sprite _reviewDisc;
         private static Sprite ReviewDisc()
         {
@@ -88,7 +88,7 @@ namespace PocketArcade
         private Button ReviewCircle(Transform parent, string name, string kind, string label, float x, float y, float size, Color fill, Color ink, Action action)
         {
             var button = ReviewButton(parent, name, "", fill, action, x, y, size, size);
-            button.image.sprite = ReviewDisc(); button.image.type = Image.Type.Simple;
+            button.image.sprite = Grape.Octagon; button.image.type = Image.Type.Simple;
             string assetName = kind == "undo" ? "Undo" : kind == "bulb" ? "Hint" : kind == "restart" ? "RestartIcon" : null;
             // "ref:<Name>" uses any original icon imported into Resources/ReferenceUI
             // (Add, Bolt, Erase, Pencil, Shovel, Flag, Broom, Reshuffle, Home, Settings, ...).
@@ -132,7 +132,7 @@ namespace PocketArcade
         {
             var header = Panel(page, ReviewHeaderFill); header.name = "Reference.Header";
             Place(header, 0, 0, 720, 218); header.GetComponent<Image>().raycastTarget = false;
-            var divider = Panel(header, new Color32(216, 159, 127, 255));
+            var divider = Panel(header, Grape.PrimaryMid);
             Place(divider, 0, 209, 720, 9); divider.GetComponent<Image>().raycastTarget = false;
             var b = ReviewButton(header, menu ? "Launcher.Settings" : "TopBar.Back", "", Color.clear, back, 10, 107, 112, 96);
             if (menu)
@@ -145,13 +145,13 @@ namespace PocketArcade
             }
             else
             {
-                var chevron = ReviewText(b.transform, "‹", 22, 8, 60, 76, 68, ReviewPink);
+                var chevron = ReviewText(b.transform, "‹", 22, 8, 60, 76, 68, ReferenceDarkMode ? Grape.NightPrimary : ReviewPink);
                 chevron.alignment = TextAnchor.MiddleCenter;
             }
             if (title != null)
             {
                 var heading = ReviewText(header, title, 130, 126, 460, 72, headingSize,
-                    ReferenceDarkMode ? new Color32(241, 179, 144, 255) : new Color32(168, 90, 57, 255));
+                    ReferenceDarkMode ? Grape.NightPrimary : Grape.DayPrimary);
                 heading.alignment = TextAnchor.MiddleCenter;
             }
         }
@@ -401,46 +401,33 @@ namespace PocketArcade
         private void LauncherBackground(RectTransform page, float h)
         {
             bool dark = ReferenceDarkMode;
-            Color hill = dark ? LauncherHex("252729") : LauncherHex("FEE8D7");
-            Color ground = dark ? LauncherHex("2C2F30") : LauncherHex("FED7BE");
-            Color cloud = dark ? LauncherHex("252729") : Color.white;
-            float u = LauncherUnit, bottomCentre = h - 15.6f * u;
+            Color tile = dark ? Grape.C(0x251A3A, 120) : Grape.C(0xFFFFFF, 150);
+            Color cluster = dark ? Grape.C(0x372955, 150) : Grape.C(0xDCCFF3, 170);
+            Color ground = dark ? Grape.NightSurface : Grape.C(0xDCCFF3);
+            float u = LauncherUnit;
             var layer = new GameObject("Launcher.Background", typeof(RectTransform)).GetComponent<RectTransform>();
             layer.SetParent(page, false); Place(layer, 0, 0, 720, h);
 
-            Vector3[] clouds = { new Vector3(-118.2f, -145.7f, .03f), new Vector3(109.1f, 49.0f, .02f) };
-            for (int c = 0; c < clouds.Length; c++)
+            // Faint staggered tile field.
+            for (int row = 0; row * 150 < h; row++)
+            for (int col = 0; col < 5; col++)
+                LauncherImage(layer, "Tile", Grape.Octagon, tile, 60 + col * 160 + (row % 2) * 40, 270 + row * 150, 54, 54, false);
+
+            // Two drifting groups of tiles.
+            Vector3[] groups = { new Vector3(-118.2f, -145.7f, .03f), new Vector3(109.1f, 49.0f, .02f) };
+            for (int c = 0; c < groups.Length; c++)
             {
                 var root = new GameObject("Cloud." + c, typeof(RectTransform)).GetComponent<RectTransform>();
-                root.SetParent(layer, false); Place(root, 360 + clouds[c].x * u, h / 2 - clouds[c].y * u, 0, 0);
-                float s = .4f * u;
-                var pill = LauncherImage(root, "Puff", LauncherRounded(), cloud, -3.9f * s, 19.0f * s, 140.8f * s, 67.8f * s, false);
-                pill.type = Image.Type.Sliced; pill.pixelsPerUnitMultiplier = 40f / (33.9f * s);
-                LauncherImage(root, "Puff.1", ReviewDisc(), cloud, -43f * s, 7f * s, 91.8f * s, 91.8f * s, false);
-                LauncherImage(root, "Puff.2", ReviewDisc(), cloud, 27.1f * s, 12f * s, 81.8f * s, 81.8f * s, false);
+                root.SetParent(layer, false); Place(root, 360 + groups[c].x * u, h / 2 - groups[c].y * u, 0, 0);
+                LauncherImage(root, "Block", Grape.Octagon, cluster, -62, 12, 86, 86, false);
+                LauncherImage(root, "Block.1", Grape.Octagon, cluster, 32, 12, 86, 86, false);
+                LauncherImage(root, "Block.2", Grape.Octagon, cluster, 32, -82, 86, 86, false);
                 var drift = root.gameObject.AddComponent<LauncherCloudDrift>();
-                drift.Travel = (c == 0 ? 179.42f : -179.42f) * u; drift.CyclesPerSecond = clouds[c].z;
+                drift.Travel = (c == 0 ? 179.42f : -179.42f) * u; drift.CyclesPerSecond = groups[c].z;
             }
 
-            float[,] hills = { { 29.0f, 48.4f, 138.5f, 63.2f }, { 132.6f, 56.6f, 138.5f, 63.2f }, { 244.5f, 45.2f, 138.5f, 63.2f },
-                { 353.6f, 57.5f, 138.5f, 63.2f }, { -375.5f, 41.6f, 138.5f, 63.2f }, { -271.9f, 49.8f, 138.5f, 63.2f },
-                { -160.0f, 38.4f, 138.5f, 63.2f }, { -66.1f, 52.4f, 117.7f, 53.7f }, { 448.0f, 45.0f, 138.5f, 63.2f } };
-            for (int i = 0; i < hills.GetLength(0); i++)
-            {
-                float w = hills[i, 2] * u, hh = hills[i, 3] * u;
-                var image = LauncherImage(layer, "Hill." + i, ReviewDisc(), hill, 0, 0, w, hh, false);
-                Place(image.rectTransform, 360 + (hills[i, 0] - .54f * hills[i, 2]) * u, bottomCentre - hills[i, 1] * u, w, hh);
-            }
             var bar = Panel(layer, ground); bar.name = "Ground"; bar.GetComponent<Image>().raycastTarget = false;
             Place(bar, 0, h - 30 * u, 720, 30 * u);
-            var crown = Art.ReferenceIcon("BackgroundCrown");
-            if (crown != null)
-            {
-                float[,] tufts = { { -68.1f, 14, 9.3f }, { -191.4f, 14, 9.3f }, { 78.0f, 14, 9.3f }, { -109.3f, 9, 5.9f },
-                    { 45.9f, 9, 5.9f }, { 96.3f, 9, 5.9f }, { 235.4f, 14, 9.3f }, { 194.2f, 9, 5.9f } };
-                for (int i = 0; i < tufts.GetLength(0); i++)
-                    LauncherImage(layer, "Crown." + i, crown, ground, 360 + tufts[i, 0] * u, bottomCentre - 17.2f * u, tufts[i, 1] * u, tufts[i, 2] * u, false);
-            }
         }
 
         private void BuildVideoLauncher()
@@ -448,7 +435,7 @@ namespace PocketArcade
             EnsureReferenceSettingsPreferences();
             bool dark = ReferenceDarkMode;
             float h = ReviewHeight;
-            var page = ReviewPage(dark ? LauncherHex("202224") : LauncherHex("FEF2E1"), "VideoReview.Launcher");
+            var page = ReviewPage(ReviewCream, "VideoReview.Launcher");
             LauncherBackground(page, h);
 
             // List: viewport from the header bar's lower edge so cards pass under
@@ -473,7 +460,7 @@ namespace PocketArcade
             // Favourites first [I: GameBannerButton keeps an originalIndex], then
             // the original order [O].
             var games = PlayableGames().OrderBy(g => IsFavourite(g.Id) ? 0 : 1).ThenBy(g => Array.IndexOf(LauncherOriginalOrder, g.Id)).ToArray();
-            Color frameColor = dark ? LauncherHex("2F2E2F") : Color.white;   // Frame DarkModeToggler [D]
+            Color frameColor = ReviewHeaderFill;
             for (int i = 0; i < games.Length; i++)
             {
                 var game = games[i];
@@ -526,7 +513,7 @@ namespace PocketArcade
                     // 21 px from the right edge and 17 px from the top [D].
                     var favourite = new GameObject("Favourite", typeof(RectTransform)).GetComponent<RectTransform>();
                     favourite.SetParent(banner, false); Place(favourite, 0, 0, LauncherBannerW, LauncherBannerH);
-                    LauncherImage(favourite, "Badge", ReviewDisc(), Color.white, 317.3f, 16.6f, 56.4f, 56.4f, false);
+                    LauncherImage(favourite, "Badge", Grape.Octagon, Color.white, 317.3f, 16.6f, 56.4f, 56.4f, false);
                     var star = Art.ReferenceIcon("StarCollect");
                     if (star != null) LauncherImage(favourite, "Star", star, LauncherHex("FFBF2F"), 317.3f, 15.2f, 56.6f, 37.5f, true);
                     else Glyph(favourite, "star", LauncherHex("FFBF2F"), 297, -4, 40, 40);
@@ -542,7 +529,7 @@ namespace PocketArcade
             // right edge 15 px from the screen edge, auto-hidden [D]/[O].
             var track = Panel(page, new Color(0, 0, 0, 0)); track.name = "Launcher.Scrollbar"; Place(track, 666, 218, 40, h - 227);
             track.GetComponent<Image>().raycastTarget = false;
-            Color handleColor = dark ? LauncherHex("FFF1DC", .427f) : LauncherHex("22272B", .427f);
+            Color handleColor = dark ? Grape.C(0xF3EEFC, 109) : Grape.C(0x221535, 109);
             var handle = Panel(track, handleColor); Stretch(handle); ReviewPlate(handle, handleColor, 20);
             var scrollbar = track.gameObject.AddComponent<Scrollbar>(); scrollbar.handleRect = handle; scrollbar.targetGraphic = handle.GetComponent<Image>(); scrollbar.direction = Scrollbar.Direction.BottomToTop;
             scrollbar.transition = Selectable.Transition.None;
@@ -562,14 +549,14 @@ namespace PocketArcade
         // Tapping the bar scrolls the list to the top (ScrollToTopTapArea) [D].
         private void LauncherHeader(RectTransform page, LauncherNavigation navigation, bool dark)
         {
-            var header = Panel(page, dark ? LauncherHex("181818") : Color.white); header.name = "Reference.Header";
+            var header = Panel(page, ReviewHeaderFill); header.name = "Reference.Header";
             Place(header, 0, 0, 720, 209);
             var toTop = header.gameObject.AddComponent<Button>(); toTop.transition = Selectable.Transition.None;
             toTop.onClick.AddListener(navigation.ScrollToTop);
-            var shadow = Panel(page, dark ? LauncherHex("242829", .945f) : LauncherHex("CB805E", .71f)); shadow.name = "Launcher.HeaderShadow";
+            var shadow = Panel(page, dark ? Grape.C(0x07040C, 240) : Grape.PrimaryMid); shadow.name = "Launcher.HeaderShadow";
             Place(shadow, 0, 209, 720, 9); shadow.GetComponent<Image>().raycastTarget = false;
             var menu = ReviewButton(header, "Launcher.Settings", "", Color.clear, () => { _referenceSettingsReturn = null; ShowSettings(); }, 10, 97, 112, 116);
-            Color ink = dark ? Color.white : LauncherHex("CD89AB");
+            Color ink = dark ? Grape.NightPrimary : Grape.DayPrimary;
             foreach (var line in new[] { new Vector3(38, 140, 66), new Vector3(38, 164, 41) })
             {
                 var stroke = Panel(menu.transform, ink); stroke.GetComponent<Image>().raycastTarget = false;
@@ -583,7 +570,7 @@ namespace PocketArcade
         // or setup leaves by fading to white over ~0.12 s, and the menu returns
         // by fading in from white over ~0.12 s. Dark mode uses the dark page
         // colour instead of white [I].
-        private Color ReferenceTransitionColor { get { return ReferenceDarkMode ? LauncherHex("202224") : Color.white; } }
+        private Color ReferenceTransitionColor { get { return ReferenceDarkMode ? Grape.NightPage : Grape.DayPage; } }
 
         private void ReferenceWhiteReveal(float duration)
         {

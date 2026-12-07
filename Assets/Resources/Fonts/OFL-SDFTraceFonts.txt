@@ -1,19 +1,16 @@
-Pocket Arcade SDF-trace fonts (2026-11-26)
+Pocket Arcade reskin fonts (see reskin/make_fonts.py). The file names are kept from the earlier fonts so that
+paths and Unity GUIDs stay valid; the contents are new.
 
-The *-SDFTrace*.ttf files in this folder are outline approximations traced from TextMeshPro SDF atlas
-textures packaged in the original app's data (no source font file was packaged for these faces).
-Generator: analysis-input/reference/resources/trace_sdf_fonts_20261126.py; provenance and hashes:
-PocketArcadeOffline/UIReview/parity-20261126/fonts.md. They are renamed modified versions, not upstream fonts.
+Modified (instanced, subset, rescaled, renamed) from Bitter - CocogooseNarrow-Regular-SDFTrace(.ttf/-Title),
+ReferenceMenu.otf and the *_Numbers-SDFTrace.ttf files:
+Copyright 2011 The Bitter Project Authors (https://github.com/solmatas/BitterPro)
+with Reserved Font Name "Bitter Pro".
 
-OFL-licensed sources (the licence below applies to these derived files):
-- Figtree*_Numbers-SDFTrace.ttf: from Figtree (Erik Kennedy). Copyright 2022 The Figtree Project Authors.
-- NotoSansOthers-Black-SDFTrace*.ttf: from Noto Sans Black. Copyright 2022 The Noto Project Authors.
+Modified from Sofia Sans Semi Condensed - CocogooseNarrow-Regular-SDFTrace-Body.ttf:
+Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans)
 
-NOT covered by this licence:
-- CocogooseNarrow-Regular-SDFTrace*.ttf: traced from "CocogooseNarrow-Regular SDF", i.e. Cocogoose Narrow
-  (commercial typeface, Zetafonts). Redistribution rights have NOT been established.
-- ReferenceMenu.otf: Brother 1816 Black (commercial typeface, Tipo Pèpel), recovered byte-for-byte from the
-  original app. Redistribution rights have NOT been established.
+NotoSansOthers-Black-SDFTrace*.ttf are unchanged: outlines traced from another app's atlas, from Noto Sans Black,
+Copyright 2022 The Noto Project Authors.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

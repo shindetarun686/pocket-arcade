@@ -1,14 +1,14 @@
-# Style guide: "Signal Tiles" (proposal, awaiting approval)
+# Style guide: "Grape" (approved: variant B)
 
 Board: `style-board.png` (drawn by `style_board.py`). See `app-analysis.md` for the constraints behind it.
 
 ## Idea
-Enamel transit signs and game tiles: cool, crisp, high-contrast. Keeps the friendly casual-puzzle feel while
+Chamfered game tiles in violet: crisp and high-contrast. Keeps the friendly casual-puzzle feel while
 changing hue, shape and type.
 
 | | now | proposed |
 |---|---|---|
-| Base | warm cream, plum, pink, gold | cool mist, deep slate, teal, cobalt |
+| Base | warm cream, plum, pink, gold | lavender white / deep aubergine, violet, raspberry, blue, amber |
 | Shape | large round corners, circles, lip buttons | chamfered (45 degree) corners, octagons, hard offset shadow |
 | Outline | thick black icon outlines | no black outlines; light inset keyline on key surfaces |
 | Type | condensed geometric sans, all caps | slab serif headings, semi-condensed sans body |
@@ -17,26 +17,34 @@ changing hue, shape and type.
 ## Palette (day = light mode, night = Dark Mode toggle)
 | text on background | day | ratio | night | ratio |
 |---|---|---|---|---|
-| ink on page | #10232C / #E6EFEE | 13.82 | #EAF5F3 / #0C1B22 | 15.77 |
-| ink on surface | #10232C / #FFFFFF | 16.17 | #EAF5F3 / #172D37 | 12.85 |
-| muted on page | #48606A / #E6EFEE | 5.68 | #A8C1C6 / #0C1B22 | 9.29 |
-| muted on surface | #48606A / #FFFFFF | 6.65 | #A8C1C6 / #172D37 | 7.57 |
-| on on primary | #FFFFFF / #0B6B5E | 6.40 | #0C1B22 / #63D6BA | 9.92 |
-| on on danger | #FFFFFF / #B33A22 | 5.92 | #0C1B22 / #FF9A80 | 8.52 |
-| ink on reward | #10232C / #F2B90C | 9.02 | #10232C / #F7C948 | 10.32 |
-| on on info | #FFFFFF / #2447B8 | 7.87 | #0C1B22 / #A3B8FF | 9.08 |
-| primary on surface | #0B6B5E / #FFFFFF | 6.40 | #63D6BA / #172D37 | 8.08 |
-| primary on page | #0B6B5E / #E6EFEE | 5.47 | #63D6BA / #0C1B22 | 9.92 |
-| danger on surface | #B33A22 / #FFFFFF | 5.92 | #FF9A80 / #172D37 | 6.94 |
-| danger on page | #B33A22 / #E6EFEE | 5.06 | #FF9A80 / #0C1B22 | 8.52 |
-| info on surface | #2447B8 / #FFFFFF | 7.87 | #A3B8FF / #172D37 | 7.40 |
-| info on page | #2447B8 / #E6EFEE | 6.73 | #A3B8FF / #0C1B22 | 9.08 |
-lowest 5.06
+| ink on page | #221535 / #F1ECFA | 14.77 | #F3EEFC / #150E22 | 16.50 |
+| ink on surface | #221535 / #FFFFFF | 17.12 | #F3EEFC / #251A3A | 14.33 |
+| muted on page | #5C4C75 / #F1ECFA | 6.60 | #BCAED6 / #150E22 | 9.09 |
+| muted on surface | #5C4C75 / #FFFFFF | 7.65 | #BCAED6 / #251A3A | 7.89 |
+| on on primary | #FFFFFF / #6B2FB3 | 7.83 | #150E22 / #BE9BFF | 8.34 |
+| on on danger | #FFFFFF / #B02A55 | 6.35 | #150E22 / #FF93B4 | 9.02 |
+| ink on reward | #221535 / #FFC23D | 10.63 | #221535 / #FFCE5C | 11.60 |
+| on on info | #FFFFFF / #1F5FA8 | 6.44 | #150E22 / #8FC4FF | 10.30 |
+| primary on surface | #6B2FB3 / #FFFFFF | 7.83 | #BE9BFF / #251A3A | 7.24 |
+| primary on page | #6B2FB3 / #F1ECFA | 6.75 | #BE9BFF / #150E22 | 8.34 |
+| danger on surface | #B02A55 / #FFFFFF | 6.35 | #FF93B4 / #251A3A | 7.83 |
+| danger on page | #B02A55 / #F1ECFA | 5.48 | #FF93B4 / #150E22 | 9.02 |
+| info on surface | #1F5FA8 / #FFFFFF | 6.44 | #8FC4FF / #251A3A | 8.94 |
+| info on page | #1F5FA8 / #F1ECFA | 5.56 | #8FC4FF / #150E22 | 10.30 |
+lowest 5.48
 
-All text pairs are 4.5:1 or better (lowest 5.06). Day reward yellow is a fill only: never yellow text on light.
-Game pages take one of four accents (primary, info, danger, slate) with a faint tint, not a new colour per game.
+All text pairs are 4.5:1 or better (lowest 5.48). Day reward yellow is a fill only: never yellow text on light.
+Game pages take one of four accents (primary, info, danger, muted) with a faint tint, not a new colour per game.
 Game-piece set (water, nuts, Ludo, Simon, cards) is a separate extended set, fixed during step 4 and checked for
 colour-blind separation (lightness steps plus the existing symbols). That set is not yet defined.
+
+### Shared button fills (white text, used on both light and dark)
+
+| fill | white on it | against night page |
+|---|---|---|
+| primary #8A4FD6 | 5.04 | 3.73 |
+| danger #C93B68 | 4.87 | 3.85 |
+| info #3A74C4 | 4.69 | 4.00 |
 
 ## Type (SIL OFL 1.1, from github.com/google/fonts; copies and licences in `reskin/fonts/`)
 - **Bitter** ExtraBold (`ofl/bitter/Bitter[wght].ttf`): titles, buttons, big numbers. Latin, Latin-Ext, Cyrillic,

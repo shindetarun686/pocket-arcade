@@ -3,10 +3,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).parent
-DAY = dict(page="#E6EFEE", surface="#FFFFFF", ink="#10232C", muted="#48606A", primary="#0B6B5E",
-           danger="#B33A22", reward="#F2B90C", info="#2447B8", on="#FFFFFF", shade="#10232C", shade2="#48606A")
-NIGHT = dict(page="#0C1B22", surface="#172D37", ink="#EAF5F3", muted="#A8C1C6", primary="#63D6BA",
-             danger="#FF9A80", reward="#F7C948", info="#A3B8FF", on="#0C1B22", shade="#04090C", shade2="#04090C")
+DAY = dict(page="#F1ECFA", surface="#FFFFFF", ink="#221535", muted="#5C4C75", primary="#6B2FB3",
+           danger="#B02A55", reward="#FFC23D", info="#1F5FA8", on="#FFFFFF", shade="#221535", shade2="#5C4C75")
+NIGHT = dict(page="#150E22", surface="#251A3A", ink="#F3EEFC", muted="#BCAED6", primary="#BE9BFF",
+             danger="#FF93B4", reward="#FFCE5C", info="#8FC4FF", on="#150E22", shade="#07040C", shade2="#07040C")
 PAIRS = [("ink", "page"), ("ink", "surface"), ("muted", "page"), ("muted", "surface"), ("on", "primary"),
          ("on", "danger"), ("ink@reward", "reward"), ("on", "info"), ("primary", "surface"), ("primary", "page"),
          ("danger", "surface"), ("danger", "page"), ("info", "surface"), ("info", "page")]
@@ -76,7 +76,7 @@ def icon(d, kind, x, y, s, col, hole="#FFFFFF"):
 
 def column(d, ox, t, name):
     d.rectangle([ox, 0, ox + 800, 1500], fill=t["page"])
-    d.text((ox + 40, 30), "SIGNAL TILES / " + name, font=font(40), fill=t["ink"])
+    d.text((ox + 40, 30), "GRAPE / " + name, font=font(40), fill=t["ink"])
     for i, k in enumerate(("page", "surface", "ink", "muted", "primary", "danger", "reward", "info")):
         x, y = ox + 40 + (i % 4) * 182, 100 + (i // 4) * 120
         plate(d, [x, y, x + 166, y + 72], t[k], 12, inset=t["muted"])

@@ -12,19 +12,19 @@ namespace PocketArcade
     {
         private static class Ui
         {
-            public static readonly Color Bg = new Color32(18, 22, 30, 255);
-            public static readonly Color Surface = new Color32(32, 39, 52, 255);
-            public static readonly Color SurfaceHi = new Color32(46, 56, 74, 255);
-            public static readonly Color Text = new Color32(243, 245, 248, 255);
-            public static readonly Color Muted = new Color32(160, 170, 188, 255);
-            public static readonly Color Primary = new Color32(255, 183, 64, 255);
-            public static readonly Color OnPrimary = new Color32(43, 28, 4, 255);
-            public static readonly Color Accent = new Color32(56, 214, 185, 255);
-            public static readonly Color Danger = new Color32(255, 98, 112, 255);
+            public static readonly Color Bg = Grape.NightPage;
+            public static readonly Color Surface = Grape.NightSurface;
+            public static readonly Color SurfaceHi = Grape.NightSurfaceHi;
+            public static readonly Color Text = Grape.NightInk;
+            public static readonly Color Muted = Grape.NightMuted;
+            public static readonly Color Primary = Grape.NightPrimary;
+            public static readonly Color OnPrimary = Grape.NightPage;
+            public static readonly Color Accent = Grape.NightInfo;
+            public static readonly Color Danger = Grape.NightDanger;
             public static readonly Color Success = new Color32(84, 214, 132, 255);
-            public static readonly Color Gold = new Color32(255, 214, 102, 255);
+            public static readonly Color Gold = Grape.NightReward;
             public static readonly Color Paper = new Color32(246, 248, 251, 255);
-            public static readonly Color PaperInk = new Color32(28, 36, 48, 255);
+            public static readonly Color PaperInk = Grape.DayInk;
         }
 
         // ---------- Layout ----------
@@ -126,7 +126,7 @@ namespace PocketArcade
                 }
                 if (a.Badge != null)
                 {
-                    var badge = Panel(button.transform, Ui.Danger); badge.GetComponent<Image>().raycastTarget = false;
+                    var badge = Panel(button.transform, Grape.DangerMid); badge.GetComponent<Image>().raycastTarget = false;
                     Place(badge, width - 46, -14, 50, 50); badge.GetComponent<Image>().sprite = DuelDisc();
                     var count = Text(badge, a.Badge, 25, FontStyle.Bold, Color.white); count.color = Color.white;
                     count.alignment = TextAnchor.MiddleCenter; Stretch(count.rectTransform);
@@ -347,11 +347,13 @@ namespace PocketArcade
                 UiMotion.Slide(row, new Vector2(0, -24), .22f, .12f + i * .06f);
             }
             float y = 300 + rows * 86;
-            var go = Button(card, Loc.T(primaryLabel), Purple, () => { CloseOverlay(overlay); primary(); });
+            var go = Button(card, Loc.T(primaryLabel), Grape.PrimaryMid, () => { CloseOverlay(overlay); primary(); });
+            RoundSurface(go.GetComponent<RectTransform>(), Grape.PrimaryMid);
             go.name = "Result.Primary"; Place(go.GetComponent<RectTransform>(), 50, y, width - 100, 106);
             if (secondaryLabel != null)
             {
-                var other = Button(card, Loc.T(secondaryLabel), Ink, () => { CloseOverlay(overlay); if (secondary != null) secondary(); });
+                var other = Button(card, Loc.T(secondaryLabel), Grape.InfoMid, () => { CloseOverlay(overlay); if (secondary != null) secondary(); });
+                RoundSurface(other.GetComponent<RectTransform>(), Grape.InfoMid);
                 other.name = "Result.Secondary"; Place(other.GetComponent<RectTransform>(), 50, y + 122, width - 100, 100);
             }
             var menu = Button(card, "MENU", new Color(0, 0, 0, 0), () => { CloseOverlay(overlay); ShowLauncher(); });

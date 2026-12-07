@@ -17,18 +17,18 @@ namespace PocketArcade
         // options live behind "Additional settings" in the original's
         // Change-Privacy-Options button slot (hidden in the recording).
         private const float SettingsUnit = 1612f / 600f;
-        private static readonly Color SettingsTrack = new Color32(210, 210, 210, 255);   // Slider Background #D2D2D2
-        private static readonly Color SettingsFill = new Color32(205, 137, 171, 255);    // Slider Fill #CD89AB
-        private static readonly Color SettingsKnob = new Color32(147, 91, 152, 255);     // Handle / On knob #935B98
-        private static readonly Color SettingsOnPill = new Color32(229, 191, 210, 255);  // On background #E5BFD2
-        private static readonly Color SettingsOffPill = new Color32(210, 210, 210, 255); // Off background #D2D2D2
-        private static readonly Color SettingsOffKnob = new Color32(96, 96, 96, 255);    // Off knob #606060
-        private static readonly Color SettingsCheck = new Color32(173, 113, 178, 255);   // CheckIcon1/2 #AD71B2
-        private static readonly Color SettingsCross = new Color32(132, 132, 132, 255);   // XIcon1/2 #848484
-        private static readonly Color SettingsButtonShadow = new Color32(141, 85, 144, 255); // ButtonBackgrounds/Purple shadow #8D5590
+        private static readonly Color SettingsTrack = Grape.C(0xCFC6DE);   // Slider Background #D2D2D2
+        private static readonly Color SettingsFill = Grape.PrimaryMid;    // Slider Fill #CD89AB
+        private static readonly Color SettingsKnob = Grape.DayPrimary;     // Handle / On knob #935B98
+        private static readonly Color SettingsOnPill = Grape.C(0xD6C2F5);  // On background #E5BFD2
+        private static readonly Color SettingsOffPill = Grape.C(0xCFC6DE); // Off background #D2D2D2
+        private static readonly Color SettingsOffKnob = Grape.DayMuted;    // Off knob #606060
+        private static readonly Color SettingsCheck = Grape.DayPrimary;   // CheckIcon1/2 #AD71B2
+        private static readonly Color SettingsCross = Grape.DayMuted;   // XIcon1/2 #848484
+        private static readonly Color SettingsButtonShadow = Grape.PrimaryLip; // ButtonBackgrounds/Purple shadow #8D5590
         // DarkModeToggler text colours: light #525963, dark #FFFFFF.
-        private static Color SettingsInk { get { return ReferenceDarkMode ? Color.white : (Color)new Color32(82, 89, 99, 255); } }
-        private static Color SettingsTitleInk { get { return ReferenceDarkMode ? (Color)new Color32(241, 179, 144, 255) : (Color)new Color32(183, 100, 63, 255); } } // Title #B7643F
+        private static Color SettingsInk { get { return ReferenceDarkMode ? Grape.NightInk : Grape.DayInk; } }
+        private static Color SettingsTitleInk { get { return ReferenceDarkMode ? Grape.NightPrimary : Grape.DayPrimary; } } // Title #B7643F
 
         private Action _referenceSettingsReturn;
         private bool _referencePreferencesApplied, _referenceSettingsClosing;
@@ -178,7 +178,7 @@ namespace PocketArcade
             handle.anchorMin = new Vector2(0, 0); handle.anchorMax = new Vector2(0, 1); handle.sizeDelta = new Vector2(knob * 2, 0);
             var dot = Panel(handle, SettingsKnob); dot.name = "Handle (1)";
             dot.anchorMin = dot.anchorMax = new Vector2(.5f, .5f); dot.sizeDelta = new Vector2(knob, knob); dot.anchoredPosition = Vector2.zero;
-            dot.GetComponent<Image>().sprite = ReviewDisc(); dot.GetComponent<Image>().raycastTarget = false;
+            dot.GetComponent<Image>().sprite = Grape.Octagon; dot.GetComponent<Image>().raycastTarget = false;
             slider.fillRect = fill; slider.handleRect = handle; slider.targetGraphic = dot.GetComponent<Image>();
             slider.SetValueWithoutNotify(current);
             slider.onValueChanged.AddListener(value => change(value));
@@ -202,7 +202,7 @@ namespace PocketArcade
             if (on) Glyph(button.transform, "check", SettingsCheck, pillX + 23, pillY + 21, 28, 28).Weight = 6.7f;
             else Glyph(button.transform, "cross", SettingsCross, pillX + 82, pillY + 22, 24, 24).Weight = 6.7f;
             var dot = Panel(button.transform, on ? SettingsKnob : SettingsOffKnob); dot.name = "CheckIcon";
-            dot.GetComponent<Image>().sprite = ReviewDisc(); dot.GetComponent<Image>().raycastTarget = false;
+            dot.GetComponent<Image>().sprite = Grape.Octagon; dot.GetComponent<Image>().raycastTarget = false;
             Place(dot, (100 / 2f + (on ? 22.4f : -4.1f)) * SettingsUnit - knob / 2, pillY, knob, knob);
             if (!available)
             {
@@ -287,7 +287,7 @@ namespace PocketArcade
             // 2026-12-04: AdMob builds show ads (user option A), so they say so.
             var footerRect = SettingsRect(c, 0, -255.4f, 212.5f, 19.9f);
             string disclosure = AdsEnabled ? "ads and usage analytics" : "usage analytics, no ad tracking";
-            var footer = ReviewText(body, "<color=#935B98>Pocket Arcade</color> · plays offline · " + disclosure, footerRect.x - 60, footerRect.y,
+            var footer = ReviewText(body, (ReferenceDarkMode ? "<color=#BE9BFF>" : "<color=#6B2FB3>") + "Pocket Arcade</color> · plays offline · " + disclosure, footerRect.x - 60, footerRect.y,
                 footerRect.width + 120, footerRect.height, 30, SettingsInk);
             footer.alignment = TextAnchor.MiddleCenter; footer.supportRichText = true;
             footer.resizeTextForBestFit = true; footer.resizeTextMinSize = 22; footer.resizeTextMaxSize = 32;
@@ -297,10 +297,10 @@ namespace PocketArcade
 
         private void BuildReferenceFpsCard(RectTransform body, Rect r)
         {
-            var card = Panel(body, ReferenceDarkMode ? new Color32(92, 67, 73, 255) : new Color32(237, 202, 177, 255)); // RoundedCorner #EDCAB1
+            var card = Panel(body, ReferenceDarkMode ? Grape.NightSurfaceHi : Grape.C(0xDCCFF3));
             card.name = "Settings.LiveFPS"; Place(card, r.x, r.y, r.width, r.height); ReviewPlate(card, card.GetComponent<Image>().color, 36);
             card.GetComponent<Image>().raycastTarget = false;
-            Color fpsInk = ReferenceDarkMode ? new Color32(242, 178, 149, 255) : new Color32(183, 100, 63, 255);
+            Color fpsInk = ReferenceDarkMode ? Grape.NightInk : Grape.DayPrimary;
             var counter = ReviewText(card, "--", 15, 8, 180, 60, 48, fpsInk);
             counter.gameObject.AddComponent<ReferenceSettingsDisplay>().Label = counter;
             var fpsLabel = ReviewText(card, "FPS", 15, 66, 160, 43, 33, fpsInk);
@@ -338,7 +338,7 @@ namespace PocketArcade
             int index = Loc.PickerIndex;
             var language = ReviewButton(body, "Settings.Language", "", SettingsKnob, () => ShowReferenceLanguagePicker(body, r), r.x, r.y, r.width, r.height);
             ReviewPlate(language.GetComponent<RectTransform>(), SettingsKnob, 16);
-            var frame = Panel(language.transform, new Color32(254, 242, 225, 255)); frame.name = "FlagFrame";
+            var frame = Panel(language.transform, Grape.DayPage); frame.name = "FlagFrame";
             ReviewPlate(frame, frame.GetComponent<Image>().color, 9); frame.GetComponent<Image>().raycastTarget = false;
             Place(frame, 5.8f * SettingsUnit, (r.height - 16.8f * SettingsUnit) / 2, 23.4f * SettingsUnit, 16.8f * SettingsUnit);
             AddFlag(language.transform, Loc.PickerFlags[index], 7.3f * SettingsUnit, (r.height - 13.7f * SettingsUnit) / 2, 20.3f * SettingsUnit, 13.7f * SettingsUnit);
@@ -378,12 +378,12 @@ namespace PocketArcade
             if (top < 8) top = anchor.y + anchor.height + 2.6f * SettingsUnit; // fall back to opening downward
             var popup = Panel(blocker.transform, Color.clear); popup.name = "Settings.LanguagePicker";
             Place(popup, anchor.x, top, width, height);
-            var glow = Panel(popup, new Color32(150, 76, 50, 46)); glow.name = "FrameShadow";
+            var glow = Panel(popup, Grape.C(0x221535, 60)); glow.name = "FrameShadow";
             Place(glow, -10, -6, width + 20, height + 18); ReviewPlate(glow, glow.GetComponent<Image>().color, 30);
             glow.GetComponent<Image>().raycastTarget = false;
-            Color background = ReferenceDarkMode ? new Color32(229, 191, 210, 255) : new Color32(255, 249, 239, 255);
+            Color background = ReferenceDarkMode ? Grape.NightSurfaceHi : Grape.DaySurface;
             var panel = Panel(popup, background); panel.name = "Background"; Stretch(panel); ReviewPlate(panel, background, 22);
-            Color ink = ReferenceDarkMode ? new Color32(44, 47, 48, 255) : new Color32(64, 70, 82, 255);
+            Color ink = ReferenceDarkMode ? Grape.NightInk : Grape.DayInk;
             int selected = Loc.PickerIndex;
             for (int i = 0; i < rows; i++)
             {
@@ -467,7 +467,7 @@ namespace PocketArcade
             if (on) Glyph(button.transform, "check", SettingsCheck, 53, 41, 28, 28).Weight = 6.7f;
             else Glyph(button.transform, "cross", SettingsCross, 112, 42, 24, 24).Weight = 6.7f;
             var dot = Panel(button.transform, on ? SettingsKnob : SettingsOffKnob);
-            dot.GetComponent<Image>().sprite = ReviewDisc(); dot.GetComponent<Image>().raycastTarget = false;
+            dot.GetComponent<Image>().sprite = Grape.Octagon; dot.GetComponent<Image>().raycastTarget = false;
             Place(dot, on ? 30 + pillW - knob + 7 : 30, 20, knob, knob);
         }
     }
