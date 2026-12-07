@@ -224,6 +224,7 @@ namespace PocketArcade
             string t, u;
             switch (id)
             {
+                case "87_BACKGAMMON": t = u = "FFE08A"; break;
                 case "132_SLOPE": t = u = "8FE3FF"; break;
                 case "110_UNBLOCKME": t = u = "FFFFFF"; break;
                 case "116_BLOCKBLAST": t = u = "FFC23D"; break;
@@ -268,8 +269,7 @@ namespace PocketArcade
                 // Code-drawn cards added 2026-11-27 (no original banner): inks chosen
                 // for >= 4.5:1 contrast on LauncherArtwork.BackgroundFor [I].
                 case "66_CHESS2": t = u = "FFD66B"; break;      // on #5B4FA6, 4.8:1
-                case "23_DAMA": t = u = "3D0F0A"; break;        // on #E05A47, 4.5:1
-                case "87_BACKGAMMON": t = u = "FFE6A6"; break;  // on #2B6F4A, 4.9:1
+                case "23_DAMA": t = u = "3D0F0A"; break;        // on #E05A47, 4.5:1
                 case "70_LUDO": t = u = "FFFFFF"; break;        // on #2E4E9A, 7.9:1
                 case "71_YAZY": t = u = "4A2208"; break;        // on #F2A93B, 6.9:1
                 case "107_DOMINO": t = u = "FFFFFF"; break;     // on #17767E, 5.3:1

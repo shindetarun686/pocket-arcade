@@ -129,7 +129,7 @@ namespace PocketArcade
                     "Clear your hand by placing dominoes with matching end values. Score points across multiple rounds, and reach the target score first!", "O BlueStacks 2026-12-01 setup; D 3 difficulty intervals + Easy/Medium/Hard labels; F canPlayVsHuman 0, no settings, 8 tutorial pages");
                 d["3_POOL"] = new SetupScreenInfo(3, true, true, true, false, "#31B743",
                     "A classic! Sink all the balls of your colour, then finish with the black to win!", "O BlueStacks 2026-12-01 setup; D 3 ControllerPool intervals; F canPlayVsHuman 1, minigame settings (guide/split/cue left), 7 tutorial pages");
-                d["87_BACKGAMMON"] = new SetupScreenInfo(3, true, false, true, false, "#325873",
+                d["87_BACKGAMMON"] = new SetupScreenInfo(3, true, false, true, false, "#5A2563",
                     "Move your 15 pieces according to the roll of two dice. The objective is to move all pieces into your home quadrant, after which you can remove them from the board. You can also land on a single opponent's piece to send it to the center, delaying their progress.", "O BlueStacks 2026-12-01 setup; D intervals Easy/Medium/Hard; F canPlayVsHuman/gameColor, no settings");
                 d["70_LUDO"] = new SetupScreenInfo(3, true, true, true, false, "#325873",
                     "Roll the die, bring your pieces out with a 6 and race them home. Land on a rival to send it back to its base.", "D intervals Easy/Medium/Hard; F canPlayVsHuman/hasMinigameSettings/gameColor");

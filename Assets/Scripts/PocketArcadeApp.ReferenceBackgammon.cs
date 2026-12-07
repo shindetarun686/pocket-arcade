@@ -28,16 +28,17 @@ namespace PocketArcade
         private BackgammonRefGame _backgammonRef;
         private const string BackgammonRefKey = "backgammon.v1";
 
-        private static readonly Color BgPage = new Color32(50, 88, 115, 255);
+        private static Color BgPage { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0x3D2A63); } }
         // Warm wood frame, peach face, ivory / grey points: the APK's colour
         // mood (frame #90331B-ish, face #FFC48E-ish, "White" / "Gray" points); own values.
-        private static readonly Color BgFrame = new Color32(138, 54, 32, 255);
-        private static readonly Color BgFace = new Color32(255, 202, 152, 255);
-        private static readonly Color BgPointDark = new Color32(134, 126, 124, 255);
-        private static readonly Color BgPointLight = new Color32(255, 246, 232, 255);
-        private static readonly Color BgBarFill = new Color32(138, 54, 32, 255);
-        private static readonly Color BgSelect = new Color32(118, 214, 96, 255);
-        private static readonly Color[] BgChecker = { new Color32(242, 99, 90, 255), new Color32(43, 179, 230, 255) };
+        private static readonly Color BgFrame = Grape.C(0x6E2F78);
+        private static readonly Color BgFace = Grape.C(0xE9DCFA);
+        private static readonly Color BgPointDark = Grape.C(0x8A6FC4);
+        private static readonly Color BgPointLight = Grape.C(0xFFFFFF);
+        private static readonly Color BgBarFill = Grape.C(0x6E2F78);
+        private static readonly Color BgSelect = Grape.C(0x46D39A);
+        private static readonly Color[] BgChecker = {
+            Grape.C(0xFF6F59), Grape.C(0x1FA9C9) };
 
         // For the lead: PLAY VS. BOT / PLAY VS. FRIEND.
         private void SetReferenceBackgammonMode(bool vsBot) { SaveStore.SetInt(BackgammonRefKey + ".mode", vsBot ? 1 : 0); }

@@ -68,12 +68,12 @@ namespace PocketArcade
     public sealed partial class PocketArcadeApp
     {
         // Pocket Arcade dice palette (own colours).
-        private static readonly Color DiceKitIvory = new Color32(255, 251, 243, 255);
-        private static readonly Color DiceKitInk = new Color32(54, 58, 66, 255);
+        private static readonly Color DiceKitIvory = Grape.C(0xFFFFFF);
+        private static readonly Color DiceKitInk = Grape.C(0x2F1D52);
         private static readonly Color DiceKitShade = new Color32(0, 0, 0, 56);
-        private static readonly Color DiceKitGreen = new Color32(76, 186, 92, 255);
-        private static readonly Color DiceKitGreenDark = new Color32(52, 146, 70, 255);
-        private static readonly Color DiceKitSlate = new Color32(66, 73, 82, 255);
+        private static readonly Color DiceKitGreen = Grape.C(0x8A4FD6);
+        private static readonly Color DiceKitGreenDark = Grape.C(0x52288F);
+        private static readonly Color DiceKitSlate = Grape.C(0x4A3D66);
         // BackgammonDice _movementCurve [D]: (-0.004, 0.129, 1.239) (0.716, 0.936, 0.673) (1, 1, 0).
         private static readonly float[] DiceKitThrowCurve = { -.004f, .129f, 1.239f, 1.239f, .716f, .936f, .673f, .673f, 1, 1, 0, 0 };
 
@@ -215,7 +215,7 @@ namespace PocketArcade
 
         // Visible-but-inactive controls drawn grey at full opacity (APK "Gray"
         // button state) instead of the 45 % fade; still not interactable.
-        private static readonly Color DiceKitGrey = new Color32(160, 167, 177, 255);
+        private static readonly Color DiceKitGrey = Grape.C(0xA89CC4);
         private static void DiceKitState(Button button, bool enabled, Color onColor, bool visible = true)
         {
             if (button == null) return;
