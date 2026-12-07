@@ -76,7 +76,7 @@ namespace PocketArcade
                     "Swipe to paint all squares to complete each level!", "O 4 tiers, gear");
                 d["154_QUEENS"] = new SetupScreenInfo(5, false, true, true, true, "#6B3FA8",
                     "Solve the puzzle by working out how to place one pet per column and row, and one pet per color, without any pets touching.", "O 5 tiers, gear");
-                d["158_SHIKAKU"] = new SetupScreenInfo(5, false, true, true, true, "#876B52",
+                d["158_SHIKAKU"] = new SetupScreenInfo(5, false, true, true, true, "#4B3478",
                     "Divide the grid into rectangles, each containing exactly one number. That number tells you how many squares the rectangle should cover.", "O 5 tiers, gear");
                 d["92_FLOW"] = new SetupScreenInfo(4, false, false, true, true, "#594064",
                     "Connect dots of the same color by dragging lines between them.\n\nConnect all dots to complete the level!", "O 4 tiers, gear (recorded)");

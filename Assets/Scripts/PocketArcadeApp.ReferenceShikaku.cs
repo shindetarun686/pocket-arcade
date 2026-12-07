@@ -24,19 +24,19 @@ namespace PocketArcade
         // badge: a rewarded ad in AdMob builds, granted directly where there
         // are no ads (audit 2026-11-25; ads 2026-12-04).
         private const int ShikakuHintsPerLevel = 1;
-        private static readonly Color ShikakuCard = new Color32(255, 238, 213, 255);      // APK cardBackgroundColor #FFEED5
-        private static readonly Color ShikakuCardTitle = new Color32(147, 91, 152, 255);  // APK cardTitleColor #935B98
-        private static readonly Color ShikakuCardBody = new Color32(52, 56, 61, 255);     // APK cardBodyTextColor #34383D
-        private static readonly Color ShikakuHintMark = new Color32(255, 171, 31, 255);   // APK clue reference colour #FFAB1F
+        private static readonly Color ShikakuCard = Grape.C(0xF1ECFA);
+        private static readonly Color ShikakuCardTitle = Grape.C(0x6B2FB3);
+        private static readonly Color ShikakuCardBody = Grape.C(0x221535);
+        private static readonly Color ShikakuHintMark = Grape.C(0xE08A00);
 
-        private static readonly Color ShikakuPageColor = new Color32(245, 224, 211, 255);
-        private static readonly Color ShikakuEmpty = new Color32(252, 252, 252, 255);
-        private static readonly Color ShikakuClue = new Color32(89, 89, 89, 255);
-        private static readonly Color ShikakuClueSolid = new Color32(57, 53, 65, 255);
-        private static readonly Color ShikakuPill = new Color32(179, 158, 154, 255);
-        private static readonly Color ShikakuTitle = new Color32(58, 55, 64, 255);
-        private static readonly Color ShikakuSubtitle = new Color32(102, 101, 93, 255);
-        private static readonly Color ShikakuIcon = new Color32(204, 137, 171, 255);
+        private static Color ShikakuPageColor { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0xEFE9FB); } }
+        private static readonly Color ShikakuEmpty = Grape.C(0xFFFFFF);
+        private static readonly Color ShikakuClue = Grape.C(0x4A3D66);
+        private static readonly Color ShikakuClueSolid = Grape.C(0x221535);
+        private static readonly Color ShikakuPill = Grape.C(0x6E5E8A);
+        private static Color ShikakuTitle { get { return ReferenceDarkMode ? Grape.C(0xF3EEFC) : Grape.C(0x221535); } }
+        private static Color ShikakuSubtitle { get { return ReferenceDarkMode ? Grape.C(0xBCAED6) : Grape.C(0x5C4C75); } }
+        private static readonly Color ShikakuIcon = Grape.C(0x6B2FB3);
         private const float ShikakuPreviewAlpha = .9f;
         // Pale colours observed for new rectangles. Solids are the pale colour
         // un-blended ~52% from white (brown and purple are measured exactly);
@@ -599,8 +599,8 @@ namespace PocketArcade
             var text = ReviewText(card, body, 47, 92, cardW - 94, 132, 32, ShikakuCardBody, false); text.alignment = TextAnchor.MiddleCenter;
             text.supportRichText = true; text.resizeTextForBestFit = true; text.resizeTextMinSize = 20; text.resizeTextMaxSize = 32;
             ReviewCircle(layer, "Shikaku.HintClose", "cross", null, cardX + cardW - 76, cardY - 20, 86, Color.white, ShikakuIcon, close);
-            Color fill = remove ? (Color)new Color32(211, 106, 96, 255) : new Color32(49, 183, 67, 255);
-            Color lip = remove ? (Color)new Color32(200, 97, 88, 255) : new Color32(49, 176, 66, 255);
+            Color fill = remove ? Grape.DangerMid : Grape.PrimaryMid;
+            Color lip = remove ? Grape.DangerLip : Grape.PrimaryLip;
             ShellLipButton(card, remove ? "Shikaku.HintRemove" : "Shikaku.HintApply", remove ? "Remove" : "Apply", fill, lip,
                 cardW - 21 - 231, cardH - 18 - 78, 231, 78, () => { Play(Sfx.Tap); act(); }, 36);
             if (!MotionInstant)
@@ -630,7 +630,7 @@ namespace PocketArcade
             }
             var white = Panel(holder, Color.white); Place(white, 63, 63, 50, 50);
             white.GetComponent<Image>().sprite = ReviewDisc(); white.GetComponent<Image>().raycastTarget = false; white.name = "Shikaku.HintVideo";
-            var green = Panel(white, new Color32(47, 183, 69, 255)); Place(green, 4, 4, 42, 42);
+            var green = Panel(white, Grape.C(0x1D8A60)); Place(green, 4, 4, 42, 42);
             green.GetComponent<Image>().sprite = ReviewDisc(); green.GetComponent<Image>().raycastTarget = false;
             var clap = Art.ReferenceIcon("WatchAdIcon");
             if (clap != null)
