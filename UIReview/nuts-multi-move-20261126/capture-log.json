@@ -1,0 +1,74 @@
+{
+  "url": "http://127.0.0.1:4179/",
+  "capturedUtc": "2026-11-26T10:48:00.963Z",
+  "plan": [
+    [
+      1,
+      3,
+      1
+    ],
+    [
+      2,
+      3,
+      1
+    ],
+    [
+      1,
+      2,
+      1
+    ],
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      2,
+      0,
+      2
+    ],
+    [
+      2,
+      3,
+      1
+    ]
+  ],
+  "level2": "log: ReferenceNuts level=2 tubes=5 height=5 moves=0 selected=-1 hints=2 board=00111|00101|||L busy=True geometry=187,465,272,378\n",
+  "shots": [
+    "00-level1-start.png",
+    "01-selected-lift.png",
+    "02-single-flight.png",
+    "03-multi-2-nuts-00.png",
+    "04-multi-2-nuts-01.png",
+    "05-multi-2-nuts-02.png",
+    "06-multi-2-nuts-03.png",
+    "07-multi-2-nuts-04.png",
+    "08-multi-2-nuts-05.png",
+    "09-multi-2-nuts-06.png",
+    "10-multi-2-nuts-07.png",
+    "11-multi-2-nuts-08.png",
+    "12-multi-2-nuts-09.png",
+    "13-multi-2-nuts-10.png",
+    "14-multi-2-nuts-11.png",
+    "15-bolt-complete-a.png",
+    "16-bolt-complete-b.png",
+    "17-bolt-complete-a.png",
+    "18-bolt-complete-b.png",
+    "19-win-0080ms.png",
+    "20-win-0400ms.png",
+    "21-win-0750ms.png",
+    "22-win-1000ms.png",
+    "23-win-1250ms.png",
+    "24-win-1500ms.png",
+    "25-win-1800ms.png",
+    "26-win-2150ms.png",
+    "27-win-2450ms.png",
+    "28-win-2750ms.png",
+    "29-win-3050ms.png",
+    "30-win-3400ms.png",
+    "31-win-3800ms.png",
+    "32-win-4300ms.png"
+  ],
+  "errors": [],
+  "note": "Actual WebGL review-build captures through pointer input. Not original-app frames."
+}

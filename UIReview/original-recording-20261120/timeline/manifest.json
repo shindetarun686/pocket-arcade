@@ -1,0 +1,225 @@
+{
+  "source": "C:\\Users\\shind\\Downloads\\Screen_Recording_20261120_114731.mp4",
+  "width": 720,
+  "height": 1612,
+  "reported_fps": 22.370394820312086,
+  "reported_frame_count": 1485,
+  "estimated_duration_seconds": 66.38237777777778,
+  "limitations": [
+    "Sampled frames omit intermediate motion and states.",
+    "Frames are decoded sequentially and timestamped by the video decoder."
+  ],
+  "frames": [
+    {
+      "sample_threshold_seconds": 0.0,
+      "decoder_seconds": 0.0,
+      "frame_index": 0,
+      "file": "frame-000.00s.png"
+    },
+    {
+      "sample_threshold_seconds": 2.0,
+      "decoder_seconds": 2.080566666666667,
+      "frame_index": 35,
+      "file": "frame-002.08s.png"
+    },
+    {
+      "sample_threshold_seconds": 4.0,
+      "decoder_seconds": 4.0975,
+      "frame_index": 44,
+      "file": "frame-004.10s.png"
+    },
+    {
+      "sample_threshold_seconds": 6.0,
+      "decoder_seconds": 6.496888888888889,
+      "frame_index": 68,
+      "file": "frame-006.50s.png"
+    },
+    {
+      "sample_threshold_seconds": 8.0,
+      "decoder_seconds": 8.008144444444445,
+      "frame_index": 104,
+      "file": "frame-008.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 10.0,
+      "decoder_seconds": 10.010233333333334,
+      "frame_index": 140,
+      "file": "frame-010.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 12.0,
+      "decoder_seconds": 12.024866666666668,
+      "frame_index": 186,
+      "file": "frame-012.02s.png"
+    },
+    {
+      "sample_threshold_seconds": 14.0,
+      "decoder_seconds": 14.004966666666668,
+      "frame_index": 234,
+      "file": "frame-014.00s.png"
+    },
+    {
+      "sample_threshold_seconds": 16.0,
+      "decoder_seconds": 16.006655555555557,
+      "frame_index": 282,
+      "file": "frame-016.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 18.0,
+      "decoder_seconds": 18.00238888888889,
+      "frame_index": 330,
+      "file": "frame-018.00s.png"
+    },
+    {
+      "sample_threshold_seconds": 20.0,
+      "decoder_seconds": 20.002322222222222,
+      "frame_index": 378,
+      "file": "frame-020.00s.png"
+    },
+    {
+      "sample_threshold_seconds": 22.0,
+      "decoder_seconds": 22.006733333333333,
+      "frame_index": 426,
+      "file": "frame-022.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 24.0,
+      "decoder_seconds": 24.009866666666667,
+      "frame_index": 474,
+      "file": "frame-024.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 26.0,
+      "decoder_seconds": 26.008300000000002,
+      "frame_index": 522,
+      "file": "frame-026.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 28.0,
+      "decoder_seconds": 28.000722222222223,
+      "frame_index": 570,
+      "file": "frame-028.00s.png"
+    },
+    {
+      "sample_threshold_seconds": 30.0,
+      "decoder_seconds": 30.049255555555558,
+      "frame_index": 619,
+      "file": "frame-030.05s.png"
+    },
+    {
+      "sample_threshold_seconds": 32.0,
+      "decoder_seconds": 32.0493,
+      "frame_index": 667,
+      "file": "frame-032.05s.png"
+    },
+    {
+      "sample_threshold_seconds": 34.0,
+      "decoder_seconds": 34.006455555555554,
+      "frame_index": 714,
+      "file": "frame-034.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 36.0,
+      "decoder_seconds": 36.048255555555556,
+      "frame_index": 763,
+      "file": "frame-036.05s.png"
+    },
+    {
+      "sample_threshold_seconds": 38.0,
+      "decoder_seconds": 38.04837777777778,
+      "frame_index": 811,
+      "file": "frame-038.05s.png"
+    },
+    {
+      "sample_threshold_seconds": 40.0,
+      "decoder_seconds": 40.00107777777778,
+      "frame_index": 858,
+      "file": "frame-040.00s.png"
+    },
+    {
+      "sample_threshold_seconds": 42.0,
+      "decoder_seconds": 42.004088888888894,
+      "frame_index": 906,
+      "file": "frame-042.00s.png"
+    },
+    {
+      "sample_threshold_seconds": 44.0,
+      "decoder_seconds": 44.013488888888894,
+      "frame_index": 954,
+      "file": "frame-044.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 46.0,
+      "decoder_seconds": 46.00752222222222,
+      "frame_index": 1002,
+      "file": "frame-046.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 48.0,
+      "decoder_seconds": 48.048922222222224,
+      "frame_index": 1045,
+      "file": "frame-048.05s.png"
+    },
+    {
+      "sample_threshold_seconds": 50.0,
+      "decoder_seconds": 50.052688888888895,
+      "frame_index": 1093,
+      "file": "frame-050.05s.png"
+    },
+    {
+      "sample_threshold_seconds": 52.0,
+      "decoder_seconds": 52.04726666666667,
+      "frame_index": 1141,
+      "file": "frame-052.05s.png"
+    },
+    {
+      "sample_threshold_seconds": 54.0,
+      "decoder_seconds": 54.011744444444446,
+      "frame_index": 1188,
+      "file": "frame-054.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 56.0,
+      "decoder_seconds": 56.012933333333336,
+      "frame_index": 1236,
+      "file": "frame-056.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 58.0,
+      "decoder_seconds": 58.013933333333334,
+      "frame_index": 1284,
+      "file": "frame-058.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 60.0,
+      "decoder_seconds": 60.012666666666675,
+      "frame_index": 1332,
+      "file": "frame-060.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 62.0,
+      "decoder_seconds": 62.01345555555556,
+      "frame_index": 1380,
+      "file": "frame-062.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 64.0,
+      "decoder_seconds": 64.04805555555556,
+      "frame_index": 1429,
+      "file": "frame-064.05s.png"
+    },
+    {
+      "sample_threshold_seconds": 66.0,
+      "decoder_seconds": 66.0109,
+      "frame_index": 1476,
+      "file": "frame-066.01s.png"
+    }
+  ],
+  "sha256": "3558c2b3de82707cc7a85412d79a0f36ac3dc382a8d61b270894e803fe70d5b6",
+  "decoded_frame_count": 1485,
+  "last_frame_timestamp_seconds": 66.34016666666668,
+  "contact_sheets": [
+    "contact-sheet-01.jpg",
+    "contact-sheet-02.jpg"
+  ]
+}

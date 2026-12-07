@@ -1,0 +1,673 @@
+{
+  "source": "C:\\Users\\shind\\Downloads\\Screen_Recording_20261124_110231.mp4",
+  "width": 720,
+  "height": 1612,
+  "reported_fps": 23.99902612647603,
+  "reported_frame_count": 644,
+  "estimated_duration_seconds": 26.83442222222222,
+  "limitations": [
+    "Sampled frames omit intermediate motion and states.",
+    "Frames are decoded sequentially and timestamped by the video decoder."
+  ],
+  "frames": [
+    {
+      "sample_threshold_seconds": 0.0,
+      "decoder_seconds": 0.0,
+      "frame_index": 0,
+      "file": "frame-000.00s.png"
+    },
+    {
+      "sample_threshold_seconds": 0.25,
+      "decoder_seconds": 0.2970777777777778,
+      "frame_index": 7,
+      "file": "frame-000.30s.png"
+    },
+    {
+      "sample_threshold_seconds": 0.5,
+      "decoder_seconds": 0.5473555555555556,
+      "frame_index": 13,
+      "file": "frame-000.55s.png"
+    },
+    {
+      "sample_threshold_seconds": 0.75,
+      "decoder_seconds": 0.765688888888889,
+      "frame_index": 18,
+      "file": "frame-000.77s.png"
+    },
+    {
+      "sample_threshold_seconds": 1.0,
+      "decoder_seconds": 1.015211111111111,
+      "frame_index": 24,
+      "file": "frame-001.02s.png"
+    },
+    {
+      "sample_threshold_seconds": 1.25,
+      "decoder_seconds": 1.2501666666666666,
+      "frame_index": 30,
+      "file": "frame-001.25s.png"
+    },
+    {
+      "sample_threshold_seconds": 1.5,
+      "decoder_seconds": 1.5008444444444444,
+      "frame_index": 36,
+      "file": "frame-001.50s.png"
+    },
+    {
+      "sample_threshold_seconds": 1.75,
+      "decoder_seconds": 1.7504555555555557,
+      "frame_index": 42,
+      "file": "frame-001.75s.png"
+    },
+    {
+      "sample_threshold_seconds": 2.0,
+      "decoder_seconds": 2.0489222222222225,
+      "frame_index": 49,
+      "file": "frame-002.05s.png"
+    },
+    {
+      "sample_threshold_seconds": 2.25,
+      "decoder_seconds": 2.2501444444444445,
+      "frame_index": 54,
+      "file": "frame-002.25s.png"
+    },
+    {
+      "sample_threshold_seconds": 2.5,
+      "decoder_seconds": 2.5008444444444446,
+      "frame_index": 60,
+      "file": "frame-002.50s.png"
+    },
+    {
+      "sample_threshold_seconds": 2.75,
+      "decoder_seconds": 2.8003666666666667,
+      "frame_index": 67,
+      "file": "frame-002.80s.png"
+    },
+    {
+      "sample_threshold_seconds": 3.0,
+      "decoder_seconds": 3.0504000000000002,
+      "frame_index": 73,
+      "file": "frame-003.05s.png"
+    },
+    {
+      "sample_threshold_seconds": 3.25,
+      "decoder_seconds": 3.299455555555556,
+      "frame_index": 79,
+      "file": "frame-003.30s.png"
+    },
+    {
+      "sample_threshold_seconds": 3.5,
+      "decoder_seconds": 3.5,
+      "frame_index": 84,
+      "file": "frame-003.50s.png"
+    },
+    {
+      "sample_threshold_seconds": 3.75,
+      "decoder_seconds": 3.750411111111111,
+      "frame_index": 90,
+      "file": "frame-003.75s.png"
+    },
+    {
+      "sample_threshold_seconds": 4.0,
+      "decoder_seconds": 4.048566666666667,
+      "frame_index": 97,
+      "file": "frame-004.05s.png"
+    },
+    {
+      "sample_threshold_seconds": 4.25,
+      "decoder_seconds": 4.251477777777778,
+      "frame_index": 102,
+      "file": "frame-004.25s.png"
+    },
+    {
+      "sample_threshold_seconds": 4.5,
+      "decoder_seconds": 4.502655555555556,
+      "frame_index": 108,
+      "file": "frame-004.50s.png"
+    },
+    {
+      "sample_threshold_seconds": 4.75,
+      "decoder_seconds": 4.750955555555556,
+      "frame_index": 114,
+      "file": "frame-004.75s.png"
+    },
+    {
+      "sample_threshold_seconds": 5.0,
+      "decoder_seconds": 5.018533333333334,
+      "frame_index": 120,
+      "file": "frame-005.02s.png"
+    },
+    {
+      "sample_threshold_seconds": 5.25,
+      "decoder_seconds": 5.254444444444445,
+      "frame_index": 126,
+      "file": "frame-005.25s.png"
+    },
+    {
+      "sample_threshold_seconds": 5.5,
+      "decoder_seconds": 5.514777777777778,
+      "frame_index": 132,
+      "file": "frame-005.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 5.75,
+      "decoder_seconds": 5.7557888888888895,
+      "frame_index": 138,
+      "file": "frame-005.76s.png"
+    },
+    {
+      "sample_threshold_seconds": 6.0,
+      "decoder_seconds": 6.013511111111112,
+      "frame_index": 144,
+      "file": "frame-006.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 6.25,
+      "decoder_seconds": 6.259833333333334,
+      "frame_index": 150,
+      "file": "frame-006.26s.png"
+    },
+    {
+      "sample_threshold_seconds": 6.5,
+      "decoder_seconds": 6.511133333333333,
+      "frame_index": 156,
+      "file": "frame-006.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 6.75,
+      "decoder_seconds": 6.790822222222222,
+      "frame_index": 163,
+      "file": "frame-006.79s.png"
+    },
+    {
+      "sample_threshold_seconds": 7.0,
+      "decoder_seconds": 7.007244444444445,
+      "frame_index": 168,
+      "file": "frame-007.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 7.25,
+      "decoder_seconds": 7.262311111111112,
+      "frame_index": 174,
+      "file": "frame-007.26s.png"
+    },
+    {
+      "sample_threshold_seconds": 7.5,
+      "decoder_seconds": 7.543477777777778,
+      "frame_index": 181,
+      "file": "frame-007.54s.png"
+    },
+    {
+      "sample_threshold_seconds": 7.75,
+      "decoder_seconds": 7.7919888888888895,
+      "frame_index": 187,
+      "file": "frame-007.79s.png"
+    },
+    {
+      "sample_threshold_seconds": 8.0,
+      "decoder_seconds": 8.009166666666667,
+      "frame_index": 192,
+      "file": "frame-008.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 8.25,
+      "decoder_seconds": 8.252555555555556,
+      "frame_index": 198,
+      "file": "frame-008.25s.png"
+    },
+    {
+      "sample_threshold_seconds": 8.5,
+      "decoder_seconds": 8.505177777777778,
+      "frame_index": 204,
+      "file": "frame-008.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 8.75,
+      "decoder_seconds": 8.758466666666667,
+      "frame_index": 210,
+      "file": "frame-008.76s.png"
+    },
+    {
+      "sample_threshold_seconds": 9.0,
+      "decoder_seconds": 9.013411111111111,
+      "frame_index": 216,
+      "file": "frame-009.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 9.25,
+      "decoder_seconds": 9.259311111111112,
+      "frame_index": 222,
+      "file": "frame-009.26s.png"
+    },
+    {
+      "sample_threshold_seconds": 9.5,
+      "decoder_seconds": 9.50818888888889,
+      "frame_index": 228,
+      "file": "frame-009.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 9.75,
+      "decoder_seconds": 9.789966666666666,
+      "frame_index": 235,
+      "file": "frame-009.79s.png"
+    },
+    {
+      "sample_threshold_seconds": 10.0,
+      "decoder_seconds": 10.049644444444445,
+      "frame_index": 241,
+      "file": "frame-010.05s.png"
+    },
+    {
+      "sample_threshold_seconds": 10.25,
+      "decoder_seconds": 10.257611111111112,
+      "frame_index": 246,
+      "file": "frame-010.26s.png"
+    },
+    {
+      "sample_threshold_seconds": 10.5,
+      "decoder_seconds": 10.508766666666666,
+      "frame_index": 252,
+      "file": "frame-010.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 10.75,
+      "decoder_seconds": 10.756388888888889,
+      "frame_index": 258,
+      "file": "frame-010.76s.png"
+    },
+    {
+      "sample_threshold_seconds": 11.0,
+      "decoder_seconds": 11.007277777777778,
+      "frame_index": 264,
+      "file": "frame-011.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 11.25,
+      "decoder_seconds": 11.260900000000001,
+      "frame_index": 270,
+      "file": "frame-011.26s.png"
+    },
+    {
+      "sample_threshold_seconds": 11.5,
+      "decoder_seconds": 11.513477777777778,
+      "frame_index": 276,
+      "file": "frame-011.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 11.75,
+      "decoder_seconds": 11.756,
+      "frame_index": 282,
+      "file": "frame-011.76s.png"
+    },
+    {
+      "sample_threshold_seconds": 12.0,
+      "decoder_seconds": 12.008111111111111,
+      "frame_index": 288,
+      "file": "frame-012.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 12.25,
+      "decoder_seconds": 12.270455555555555,
+      "frame_index": 294,
+      "file": "frame-012.27s.png"
+    },
+    {
+      "sample_threshold_seconds": 12.5,
+      "decoder_seconds": 12.51218888888889,
+      "frame_index": 300,
+      "file": "frame-012.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 12.75,
+      "decoder_seconds": 12.755211111111112,
+      "frame_index": 306,
+      "file": "frame-012.76s.png"
+    },
+    {
+      "sample_threshold_seconds": 13.0,
+      "decoder_seconds": 13.008077777777778,
+      "frame_index": 312,
+      "file": "frame-013.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 13.25,
+      "decoder_seconds": 13.256355555555556,
+      "frame_index": 318,
+      "file": "frame-013.26s.png"
+    },
+    {
+      "sample_threshold_seconds": 13.5,
+      "decoder_seconds": 13.511522222222222,
+      "frame_index": 324,
+      "file": "frame-013.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 13.75,
+      "decoder_seconds": 13.768522222222224,
+      "frame_index": 330,
+      "file": "frame-013.77s.png"
+    },
+    {
+      "sample_threshold_seconds": 14.0,
+      "decoder_seconds": 14.011633333333334,
+      "frame_index": 336,
+      "file": "frame-014.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 14.25,
+      "decoder_seconds": 14.261255555555556,
+      "frame_index": 342,
+      "file": "frame-014.26s.png"
+    },
+    {
+      "sample_threshold_seconds": 14.5,
+      "decoder_seconds": 14.51457777777778,
+      "frame_index": 348,
+      "file": "frame-014.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 14.75,
+      "decoder_seconds": 14.753955555555557,
+      "frame_index": 354,
+      "file": "frame-014.75s.png"
+    },
+    {
+      "sample_threshold_seconds": 15.0,
+      "decoder_seconds": 15.040533333333334,
+      "frame_index": 361,
+      "file": "frame-015.04s.png"
+    },
+    {
+      "sample_threshold_seconds": 15.25,
+      "decoder_seconds": 15.254755555555557,
+      "frame_index": 366,
+      "file": "frame-015.25s.png"
+    },
+    {
+      "sample_threshold_seconds": 15.5,
+      "decoder_seconds": 15.511766666666668,
+      "frame_index": 372,
+      "file": "frame-015.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 15.75,
+      "decoder_seconds": 15.770088888888889,
+      "frame_index": 378,
+      "file": "frame-015.77s.png"
+    },
+    {
+      "sample_threshold_seconds": 16.0,
+      "decoder_seconds": 16.000566666666668,
+      "frame_index": 384,
+      "file": "frame-016.00s.png"
+    },
+    {
+      "sample_threshold_seconds": 16.25,
+      "decoder_seconds": 16.257177777777777,
+      "frame_index": 390,
+      "file": "frame-016.26s.png"
+    },
+    {
+      "sample_threshold_seconds": 16.5,
+      "decoder_seconds": 16.508011111111113,
+      "frame_index": 396,
+      "file": "frame-016.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 16.75,
+      "decoder_seconds": 16.793866666666666,
+      "frame_index": 403,
+      "file": "frame-016.79s.png"
+    },
+    {
+      "sample_threshold_seconds": 17.0,
+      "decoder_seconds": 17.007077777777777,
+      "frame_index": 408,
+      "file": "frame-017.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 17.25,
+      "decoder_seconds": 17.259333333333334,
+      "frame_index": 414,
+      "file": "frame-017.26s.png"
+    },
+    {
+      "sample_threshold_seconds": 17.5,
+      "decoder_seconds": 17.504933333333334,
+      "frame_index": 420,
+      "file": "frame-017.50s.png"
+    },
+    {
+      "sample_threshold_seconds": 17.75,
+      "decoder_seconds": 17.76216666666667,
+      "frame_index": 426,
+      "file": "frame-017.76s.png"
+    },
+    {
+      "sample_threshold_seconds": 18.0,
+      "decoder_seconds": 18.012133333333335,
+      "frame_index": 432,
+      "file": "frame-018.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 18.25,
+      "decoder_seconds": 18.262544444444444,
+      "frame_index": 438,
+      "file": "frame-018.26s.png"
+    },
+    {
+      "sample_threshold_seconds": 18.5,
+      "decoder_seconds": 18.508833333333335,
+      "frame_index": 444,
+      "file": "frame-018.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 18.75,
+      "decoder_seconds": 18.757355555555556,
+      "frame_index": 450,
+      "file": "frame-018.76s.png"
+    },
+    {
+      "sample_threshold_seconds": 19.0,
+      "decoder_seconds": 19.01096666666667,
+      "frame_index": 456,
+      "file": "frame-019.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 19.25,
+      "decoder_seconds": 19.26828888888889,
+      "frame_index": 462,
+      "file": "frame-019.27s.png"
+    },
+    {
+      "sample_threshold_seconds": 19.5,
+      "decoder_seconds": 19.51651111111111,
+      "frame_index": 468,
+      "file": "frame-019.52s.png"
+    },
+    {
+      "sample_threshold_seconds": 19.75,
+      "decoder_seconds": 19.75038888888889,
+      "frame_index": 474,
+      "file": "frame-019.75s.png"
+    },
+    {
+      "sample_threshold_seconds": 20.0,
+      "decoder_seconds": 20.00408888888889,
+      "frame_index": 480,
+      "file": "frame-020.00s.png"
+    },
+    {
+      "sample_threshold_seconds": 20.25,
+      "decoder_seconds": 20.261277777777778,
+      "frame_index": 486,
+      "file": "frame-020.26s.png"
+    },
+    {
+      "sample_threshold_seconds": 20.5,
+      "decoder_seconds": 20.503522222222223,
+      "frame_index": 492,
+      "file": "frame-020.50s.png"
+    },
+    {
+      "sample_threshold_seconds": 20.75,
+      "decoder_seconds": 20.76816666666667,
+      "frame_index": 498,
+      "file": "frame-020.77s.png"
+    },
+    {
+      "sample_threshold_seconds": 21.0,
+      "decoder_seconds": 21.011255555555557,
+      "frame_index": 504,
+      "file": "frame-021.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 21.25,
+      "decoder_seconds": 21.260744444444445,
+      "frame_index": 510,
+      "file": "frame-021.26s.png"
+    },
+    {
+      "sample_threshold_seconds": 21.5,
+      "decoder_seconds": 21.51178888888889,
+      "frame_index": 516,
+      "file": "frame-021.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 21.75,
+      "decoder_seconds": 21.76201111111111,
+      "frame_index": 522,
+      "file": "frame-021.76s.png"
+    },
+    {
+      "sample_threshold_seconds": 22.0,
+      "decoder_seconds": 22.011966666666666,
+      "frame_index": 528,
+      "file": "frame-022.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 22.25,
+      "decoder_seconds": 22.261177777777778,
+      "frame_index": 534,
+      "file": "frame-022.26s.png"
+    },
+    {
+      "sample_threshold_seconds": 22.5,
+      "decoder_seconds": 22.511466666666667,
+      "frame_index": 540,
+      "file": "frame-022.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 22.75,
+      "decoder_seconds": 22.76046666666667,
+      "frame_index": 546,
+      "file": "frame-022.76s.png"
+    },
+    {
+      "sample_threshold_seconds": 23.0,
+      "decoder_seconds": 23.0122,
+      "frame_index": 552,
+      "file": "frame-023.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 23.25,
+      "decoder_seconds": 23.260633333333335,
+      "frame_index": 558,
+      "file": "frame-023.26s.png"
+    },
+    {
+      "sample_threshold_seconds": 23.5,
+      "decoder_seconds": 23.511111111111113,
+      "frame_index": 564,
+      "file": "frame-023.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 23.75,
+      "decoder_seconds": 23.76037777777778,
+      "frame_index": 570,
+      "file": "frame-023.76s.png"
+    },
+    {
+      "sample_threshold_seconds": 24.0,
+      "decoder_seconds": 24.011044444444444,
+      "frame_index": 576,
+      "file": "frame-024.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 24.25,
+      "decoder_seconds": 24.266733333333335,
+      "frame_index": 582,
+      "file": "frame-024.27s.png"
+    },
+    {
+      "sample_threshold_seconds": 24.5,
+      "decoder_seconds": 24.503622222222223,
+      "frame_index": 588,
+      "file": "frame-024.50s.png"
+    },
+    {
+      "sample_threshold_seconds": 24.75,
+      "decoder_seconds": 24.75548888888889,
+      "frame_index": 594,
+      "file": "frame-024.76s.png"
+    },
+    {
+      "sample_threshold_seconds": 25.0,
+      "decoder_seconds": 25.004733333333334,
+      "frame_index": 600,
+      "file": "frame-025.00s.png"
+    },
+    {
+      "sample_threshold_seconds": 25.25,
+      "decoder_seconds": 25.2546,
+      "frame_index": 606,
+      "file": "frame-025.25s.png"
+    },
+    {
+      "sample_threshold_seconds": 25.5,
+      "decoder_seconds": 25.51031111111111,
+      "frame_index": 612,
+      "file": "frame-025.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 25.75,
+      "decoder_seconds": 25.760533333333335,
+      "frame_index": 618,
+      "file": "frame-025.76s.png"
+    },
+    {
+      "sample_threshold_seconds": 26.0,
+      "decoder_seconds": 26.01005555555556,
+      "frame_index": 624,
+      "file": "frame-026.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 26.25,
+      "decoder_seconds": 26.265922222222223,
+      "frame_index": 630,
+      "file": "frame-026.27s.png"
+    },
+    {
+      "sample_threshold_seconds": 26.5,
+      "decoder_seconds": 26.51217777777778,
+      "frame_index": 636,
+      "file": "frame-026.51s.png"
+    },
+    {
+      "sample_threshold_seconds": 26.75,
+      "decoder_seconds": 26.754822222222224,
+      "frame_index": 642,
+      "file": "frame-026.75s.png"
+    }
+  ],
+  "sha256": "f984695fe408404384c422aa49fa06e6683a03ccb24adcd716bbe2444b7b268a",
+  "decoded_frame_count": 644,
+  "last_frame_timestamp_seconds": 26.794622222222223,
+  "contact_sheets": [
+    "contact-sheet-01.jpg",
+    "contact-sheet-02.jpg",
+    "contact-sheet-03.jpg",
+    "contact-sheet-04.jpg",
+    "contact-sheet-05.jpg",
+    "contact-sheet-06.jpg"
+  ]
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Arcade | Play 43 games</title>
+<link rel="icon" href="data:,">
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#eee6df;color:#503f50;font:14px system-ui,sans-serif}
+  header{height:60px;display:flex;align-items:center;justify-content:center;gap:18px;padding:8px 16px}
+  header span{font-size:12px;color:#756575}main{display:flex;justify-content:center}
+  #player{position:relative;height:calc(100dvh - 60px);max-width:100vw;aspect-ratio:720/1612;background:#fef2e6;box-shadow:0 12px 70px #57434a20}
+  canvas{width:100%;height:100%;display:block;outline:none}#loading{position:absolute;inset:0;display:grid;place-content:center;background:#fef2e6;text-align:center;padding:24px}
+  progress{accent-color:#8f589d;width:230px;max-width:100%;margin:18px auto}#error{max-width:300px;white-space:pre-wrap;color:#ae3152}
+  @media(max-width:600px){header{height:48px;font-size:12px;gap:8px}header span{font-size:10px}#player{height:calc(100dvh - 48px)}}
+</style>
+<header><strong>Pocket Arcade</strong><span>Offline games &middot; web preview</span></header>
+<main><div id="player"><canvas id="unity-canvas" width="540" height="1209" tabindex="0" aria-label="Playable Pocket Arcade, 43 games"></canvas>
+<div id="loading">Loading your playable Unity demo&hellip;<progress id="progress" max="1" value="0" aria-label="Loading progress"></progress><p id="error" role="alert"></p></div></div></main>
+<script src="Build/{{{ LOADER_FILENAME }}}"></script>
+<script>
+const canvas=document.getElementById('unity-canvas');
+createUnityInstance(canvas,{
+dataUrl:'Build/{{{ DATA_FILENAME }}}',frameworkUrl:'Build/{{{ FRAMEWORK_FILENAME }}}',codeUrl:'Build/{{{ CODE_FILENAME }}}',streamingAssetsUrl:'StreamingAssets',
+companyName:'Pocket Arcade',productName:'Pocket Arcade - Reference Review',productVersion:'{{{ PRODUCT_VERSION }}}',
+matchWebGLToCanvasSize:false,devicePixelRatio:Math.min(window.devicePixelRatio||1,2)
+},v=>document.getElementById('progress').value=v).then(instance=>{
+window.pocketArcadeUnity=instance;document.getElementById('loading').style.display='none';canvas.focus();
+}).catch(error=>{document.getElementById('error').textContent='Unable to start: '+error;console.error(error)});
+</script>
+</html>

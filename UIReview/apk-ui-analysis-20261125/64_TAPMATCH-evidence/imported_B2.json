@@ -1,0 +1,182 @@
+[
+ {
+  "file": "B2_TapTile01.png",
+  "source": "Tile01__5998.png",
+  "sha256": "c96d818c934b38cba00fff03064b77b28874e9376f8b0edc8f7a12ca76ee541f"
+ },
+ {
+  "file": "B2_TapTile02.png",
+  "source": "Tile02__5843.png",
+  "sha256": "57737f14c963be7bf652aaff78b5c7bf8dc457c8c90dd37d2183a1157779af67"
+ },
+ {
+  "file": "B2_TapTile03.png",
+  "source": "Tile03__5831.png",
+  "sha256": "048115b3c4a0cb3ab4e94e1f2937735fc1fd218e3b642d3b5a5e12b6687d170f"
+ },
+ {
+  "file": "B2_TapTile04.png",
+  "source": "Tile04__5930.png",
+  "sha256": "5c9ed971b0cd049e92a03d183fa451d0b37e137bfc7c93484042988fbff1b90a"
+ },
+ {
+  "file": "B2_TapTile05.png",
+  "source": "Tile05__5967.png",
+  "sha256": "e47f49d30a5ed9dd58b62bd2e290c1a6ddc43f5f71d29aad1261aff01fb01783"
+ },
+ {
+  "file": "B2_TapTile06.png",
+  "source": "Tile06__6055.png",
+  "sha256": "da61fa130e567703e653f17869d439bc62410cb61079e78817bd3119307575a0"
+ },
+ {
+  "file": "B2_TapTile07.png",
+  "source": "Tile07__5812.png",
+  "sha256": "fb3885d3387cf4fc24cd99fd265122321ad6a4bbc25f7805665636f11472f5e5"
+ },
+ {
+  "file": "B2_TapTile08.png",
+  "source": "Tile08__5886.png",
+  "sha256": "91bf6ad6f1a480e046d7a34c1004a65dead8defda5fe20d82350d13dc1686c18"
+ },
+ {
+  "file": "B2_TapTile09.png",
+  "source": "Tile09__5971.png",
+  "sha256": "ecf8674afbe94f085ba0f8d089635641674c6aab29051b9ad5a19f79cb22826a"
+ },
+ {
+  "file": "B2_TapTile10.png",
+  "source": "Tile10__5842.png",
+  "sha256": "51be04ff34c59852fdd30e3b47a2f98a3dbb05ab8ff580ba40e8492e5a7a86bb"
+ },
+ {
+  "file": "B2_TapTile11.png",
+  "source": "Tile11__5823.png",
+  "sha256": "79263c52bb97a02231f74a6c002e12ce934ed22b26298001833f774b9125e842"
+ },
+ {
+  "file": "B2_TapTile12.png",
+  "source": "Tile12__5878.png",
+  "sha256": "763f443152542bf67697724a36a1bd71f8a0c44a8570170d60bc2728a6270982"
+ },
+ {
+  "file": "B2_TapTile13.png",
+  "source": "Tile13__5936.png",
+  "sha256": "c9ba0384acdf8cbe3dbf50e27cb8e946cb382428ed1127bf393f8dc4d47f0634"
+ },
+ {
+  "file": "B2_TapTile14.png",
+  "source": "Tile14__5888.png",
+  "sha256": "0d1fee1ce08660f7055a47883d55789e03868f484bdf48d08e3662225f9fb4cd"
+ },
+ {
+  "file": "B2_TapTile15.png",
+  "source": "Tile15__5803.png",
+  "sha256": "787be2af616bb4954074a6aee831d95d44962fb3d16d64f5fdaba695d4c0ceb4"
+ },
+ {
+  "file": "B2_TapTile16.png",
+  "source": "Tile16__5880.png",
+  "sha256": "9e322543b5fc7ef7e68651115252b8a25a03aabc324531f493fa670aa111c20e"
+ },
+ {
+  "file": "B2_TapTile17.png",
+  "source": "Tile17__5928.png",
+  "sha256": "0e85775a8aea46fb5c3ac8827cbc647ab1d15955b4821715699302c4a2dd52eb"
+ },
+ {
+  "file": "B2_TapTile18.png",
+  "source": "Tile18__6045.png",
+  "sha256": "67d1e1c36d1f0ca2d558577f495581b7088e488ddac3204a82653258ed67e0ef"
+ },
+ {
+  "file": "B2_TapTile19.png",
+  "source": "Tile19__5921.png",
+  "sha256": "f7e8e3f2139b2faeb593134c4d4ae866d09377a9793f5fa89afaf7449b548022"
+ },
+ {
+  "file": "B2_TapTile20.png",
+  "source": "Tile20__5896.png",
+  "sha256": "75110abdea832fc990fa858a7830ca12f3367033f428e25284f661d81373b8f5"
+ },
+ {
+  "file": "B2_TapTile21.png",
+  "source": "Tile21__5932.png",
+  "sha256": "08f159cc2557876038a8b4710fe2a398f7804af0d35bb6270b3d521590e07863"
+ },
+ {
+  "file": "B2_TapTile22.png",
+  "source": "Tile22__6007.png",
+  "sha256": "9632dc68d640928233a8a35c303437cbd21c40940c00a84af245dad6bc7156fe"
+ },
+ {
+  "file": "B2_TapTile23.png",
+  "source": "Tile23__5873.png",
+  "sha256": "2a11df59b1721b7164c17913603f77fb3eb32950210e50bf6b3bc9b05a505233"
+ },
+ {
+  "file": "B2_TapTile24.png",
+  "source": "Tile24__5965.png",
+  "sha256": "633bdd7e1a14e3d6fe28f7d2a988012490af71588a3f8dee35467ddda8d0990e"
+ },
+ {
+  "file": "B2_TapTile25.png",
+  "source": "Tile25__5844.png",
+  "sha256": "d2e059757407376dbad41c55ec13555cd5d0dc3e53605716caa1ecd61ce3223b"
+ },
+ {
+  "file": "B2_TapTile26.png",
+  "source": "Tile26__5948.png",
+  "sha256": "91749a8e593c6c18e97ef5bcb898e26569861f606764dbcd6826deb59db94466"
+ },
+ {
+  "file": "B2_TapTile28.png",
+  "source": "Tile28__5934.png",
+  "sha256": "6ef557fee05c346bab79a0428c2ea5f783bb005b889b586144bbb5433c3a3554"
+ },
+ {
+  "file": "B2_TapTile29.png",
+  "source": "Tile29__5927.png",
+  "sha256": "eae915c10e4e85eccf2a3b7d520fe80509a0b0a959cf489f65b4649d9743ebe8"
+ },
+ {
+  "file": "B2_TapTile30.png",
+  "source": "Tile30__5940.png",
+  "sha256": "ad275dff0ce64919271fdf3b3f4c66aa45bbab33865470d99a909ec57c0f340d"
+ },
+ {
+  "file": "B2_TapTile31.png",
+  "source": "Tile31__5986.png",
+  "sha256": "57c73c4a03e9e197e8817cc7d27e1200a2880873f65040567b5fe746540d61d0"
+ },
+ {
+  "file": "B2_TapTile32.png",
+  "source": "Tile32__5991.png",
+  "sha256": "ad2d0813aef54104de3fef8b62bbce06fa881502b516dc840bc9b99244251c2d"
+ },
+ {
+  "file": "B2_TapTile33.png",
+  "source": "Tile33__5966.png",
+  "sha256": "0d4cfade6a7ceeb376d0c1f67203639721ce0a037dce987bf3f78cca8d5c426d"
+ },
+ {
+  "file": "B2_TapTile34.png",
+  "source": "Tile34__6049.png",
+  "sha256": "fc08476d301483eab439fa01184f500dcd829cd0d425fa8de28188eb7e72e317"
+ },
+ {
+  "file": "B2_TapTile35.png",
+  "source": "Tile35__5972.png",
+  "sha256": "122e8dc28c937db665da75b83a4156413bfca78ecb9e9e66a99d79377af647ef"
+ },
+ {
+  "file": "B2_TapTile36.png",
+  "source": "Tile36__6041.png",
+  "sha256": "450c6a92e4c1b94253ce5ac1a9b6d46ed4814182c7c48bac0452873471d0021b"
+ },
+ {
+  "file": "B2_TapTileShadow.png",
+  "source": "TileShadow__5890.png",
+  "sha256": "e7c22df57e0a5587e76248fa17325a27db34f46549357aa6f23da31ccff92ffa"
+ }
+]

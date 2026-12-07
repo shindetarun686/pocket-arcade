@@ -1,0 +1,2034 @@
+{
+ "note": "Decoded packaged sprites re-encoded as PNG for visual reference only (not for import into the project; redistribution rights not established).",
+ "sprites": [
+  {
+   "png": "sprites/_shared/Add__5866.png",
+   "sprite": "Add",
+   "file": "resources.assets",
+   "path_id": 5866,
+   "rect": [
+    218,
+    218
+   ],
+   "size_png": [
+    122,
+    122
+   ],
+   "used_by": [
+    "118_RINGSORT",
+    "152_MATCHINGNUMBERS",
+    "99_WATERSORT"
+   ],
+   "sha256": "ac380106e05606bd29377091c0e6a07e8621a3fce1d2a53e31754f61a575b937"
+  },
+  {
+   "png": "sprites/_shared/Alone__50.png",
+   "sprite": "Alone",
+   "file": "sharedassets0.assets",
+   "path_id": 50,
+   "rect": [
+    256,
+    256
+   ],
+   "size_png": [
+    256,
+    256
+   ],
+   "used_by": [
+    "108_FILL",
+    "108_FILL2",
+    "110_UNBLOCKME",
+    "111_NUMBERSUMS",
+    "118_RINGSORT",
+    "125_AMAZE",
+    "141_ARROWS",
+    "152_MATCHINGNUMBERS",
+    "154_QUEENS",
+    "158_SHIKAKU",
+    "59_SUDOKU",
+    "73_2048",
+    "74_WORDLE",
+    "76_HANGMAN",
+    "80_MINESWEEPER",
+    "81_CHESSPUZZLE",
+    "92_FLOW",
+    "99_WATERSORT"
+   ],
+   "sha256": "445956cdb59446266cd35bdea5a1912eed7bdce6dcff8ebc136fe8047eca3fb9"
+  },
+  {
+   "png": "sprites/110_UNBLOCKME/BUS_01__5867.png",
+   "sprite": "BUS_01",
+   "file": "resources.assets",
+   "path_id": 5867,
+   "rect": [
+    256,
+    768
+   ],
+   "size_png": [
+    256,
+    767
+   ],
+   "used_by": [
+    "110_UNBLOCKME"
+   ],
+   "sha256": "a41ce60322f80f4636a659be47dcd873084d5c4d829c1168f495766dee1955d4"
+  },
+  {
+   "png": "sprites/118_RINGSORT/Bolt__5993.png",
+   "sprite": "Bolt",
+   "file": "resources.assets",
+   "path_id": 5993,
+   "rect": [
+    218,
+    218
+   ],
+   "size_png": [
+    149,
+    144
+   ],
+   "used_by": [
+    "118_RINGSORT"
+   ],
+   "sha256": "f2a87bb65b742b0a2930a0df562db26c102c5315e2af17dc543b9acd9aca3286"
+  },
+  {
+   "png": "sprites/_shared/BordoCircle__69.png",
+   "sprite": "BordoCircle",
+   "file": "sharedassets0.assets",
+   "path_id": 69,
+   "rect": [
+    278,
+    278
+   ],
+   "size_png": [
+    278,
+    278
+   ],
+   "used_by": [
+    "108_FILL",
+    "108_FILL2",
+    "110_UNBLOCKME",
+    "111_NUMBERSUMS",
+    "117_REVERSI",
+    "118_RINGSORT",
+    "125_AMAZE",
+    "141_ARROWS",
+    "152_MATCHINGNUMBERS",
+    "154_QUEENS",
+    "158_SHIKAKU",
+    "44_CONNECT4",
+    "49_MEMORY",
+    "4_TRIS",
+    "57_DOTSBOXES",
+    "59_SUDOKU",
+    "60_SLIDINGPUZZLE",
+    "74_WORDLE",
+    "76_HANGMAN",
+    "80_MINESWEEPER",
+    "99_WATERSORT",
+    "_shell"
+   ],
+   "sha256": "6d9ecf26ab89a996fe9c46fc8ceda5433eb724b0f196d385f60b1f59d6d5eb14"
+  },
+  {
+   "png": "sprites/_shared/BordoRounded__72.png",
+   "sprite": "BordoRounded",
+   "file": "sharedassets0.assets",
+   "path_id": 72,
+   "rect": [
+    256,
+    256
+   ],
+   "size_png": [
+    256,
+    256
+   ],
+   "used_by": [
+    "110_UNBLOCKME",
+    "111_NUMBERSUMS",
+    "49_MEMORY",
+    "76_HANGMAN"
+   ],
+   "sha256": "558c6f16df2e5f1365d67bccaa1ca6c2513226c5b4535a8c46eca7000b522b05"
+  },
+  {
+   "png": "sprites/118_RINGSORT/BottleFillIcon1__5851.png",
+   "sprite": "BottleFillIcon1",
+   "file": "resources.assets",
+   "path_id": 5851,
+   "rect": [
+    83,
+    217
+   ],
+   "size_png": [
+    83,
+    217
+   ],
+   "used_by": [
+    "118_RINGSORT",
+    "99_WATERSORT"
+   ],
+   "sha256": "ad1514b18034d9369a9cc8a0bd121587a85ab73e8322f67430b774e7d7090906"
+  },
+  {
+   "png": "sprites/118_RINGSORT/BottleFillIcon2__5924.png",
+   "sprite": "BottleFillIcon2",
+   "file": "resources.assets",
+   "path_id": 5924,
+   "rect": [
+    83,
+    213
+   ],
+   "size_png": [
+    83,
+    213
+   ],
+   "used_by": [
+    "118_RINGSORT",
+    "99_WATERSORT"
+   ],
+   "sha256": "0756b27a5e4cfbcdba2154bc61503f62848e24dc906bf477dfcd0f10f42c709e"
+  },
+  {
+   "png": "sprites/118_RINGSORT/BottleFillIcon3__5908.png",
+   "sprite": "BottleFillIcon3",
+   "file": "resources.assets",
+   "path_id": 5908,
+   "rect": [
+    83,
+    213
+   ],
+   "size_png": [
+    83,
+    213
+   ],
+   "used_by": [
+    "118_RINGSORT",
+    "99_WATERSORT"
+   ],
+   "sha256": "3b733495dfbc2b84e26910fd1ed2c1904949b8781e5a1d5a99ba9334de7dae8e"
+  },
+  {
+   "png": "sprites/118_RINGSORT/BottleFillIcon4__6031.png",
+   "sprite": "BottleFillIcon4",
+   "file": "resources.assets",
+   "path_id": 6031,
+   "rect": [
+    93,
+    217
+   ],
+   "size_png": [
+    93,
+    217
+   ],
+   "used_by": [
+    "118_RINGSORT",
+    "99_WATERSORT"
+   ],
+   "sha256": "388194f64aa0dd2fd37d66f5cbcddfd5e8e2e573180663c48beb73f1ce3de20d"
+  },
+  {
+   "png": "sprites/99_WATERSORT/BottleMask__5840.png",
+   "sprite": "BottleMask",
+   "file": "resources.assets",
+   "path_id": 5840,
+   "rect": [
+    549,
+    1278
+   ],
+   "size_png": [
+    377,
+    1155
+   ],
+   "used_by": [
+    "99_WATERSORT"
+   ],
+   "sha256": "74feb45199362e6788ae54aa7e60e07ad716de28600c157a71d77833c08b7c27"
+  },
+  {
+   "png": "sprites/99_WATERSORT/BottleOutline__5826.png",
+   "sprite": "BottleOutline",
+   "file": "resources.assets",
+   "path_id": 5826,
+   "rect": [
+    549,
+    1278
+   ],
+   "size_png": [
+    476,
+    1227
+   ],
+   "used_by": [
+    "99_WATERSORT"
+   ],
+   "sha256": "1617c6e1c6ddbeae7adc47c362add0c12d1038ea15408eda20aea51dc21a0221"
+  },
+  {
+   "png": "sprites/81_CHESSPUZZLE/Broom__5836.png",
+   "sprite": "Broom",
+   "file": "resources.assets",
+   "path_id": 5836,
+   "rect": [
+    218,
+    218
+   ],
+   "size_png": [
+    163,
+    177
+   ],
+   "used_by": [
+    "81_CHESSPUZZLE",
+    "92_FLOW"
+   ],
+   "sha256": "ec7c4a3a43980fed8b7a04f62a75b0dc691d82078f67258dfb0f253047793bfd"
+  },
+  {
+   "png": "sprites/_shared/Bulb__5852.png",
+   "sprite": "Bulb",
+   "file": "resources.assets",
+   "path_id": 5852,
+   "rect": [
+    118,
+    156
+   ],
+   "size_png": [
+    118,
+    156
+   ],
+   "used_by": [
+    "118_RINGSORT",
+    "59_SUDOKU",
+    "99_WATERSORT",
+    "_shell"
+   ],
+   "sha256": "e2d0fad06126d2bcec967534802718fd86bd80684747b1b6c0c373b0b8b2bb6c"
+  },
+  {
+   "png": "sprites/110_UNBLOCKME/CAR_01__5859.png",
+   "sprite": "CAR_01",
+   "file": "resources.assets",
+   "path_id": 5859,
+   "rect": [
+    256,
+    512
+   ],
+   "size_png": [
+    256,
+    507
+   ],
+   "used_by": [
+    "110_UNBLOCKME"
+   ],
+   "sha256": "4513fc6fdcdb688ac973d3fc938390c7df14d78029578ce43c2566647009f82b"
+  },
+  {
+   "png": "sprites/110_UNBLOCKME/CAR_02__5943.png",
+   "sprite": "CAR_02",
+   "file": "resources.assets",
+   "path_id": 5943,
+   "rect": [
+    256,
+    512
+   ],
+   "size_png": [
+    256,
+    510
+   ],
+   "used_by": [
+    "110_UNBLOCKME"
+   ],
+   "sha256": "91de5615a164ee215c506beac828597f67eaad77dec6641b4a6de4c9010dc2fe"
+  },
+  {
+   "png": "sprites/154_QUEENS/Cat__5969.png",
+   "sprite": "Cat",
+   "file": "resources.assets",
+   "path_id": 5969,
+   "rect": [
+    153,
+    153
+   ],
+   "size_png": [
+    153,
+    148
+   ],
+   "used_by": [
+    "154_QUEENS"
+   ],
+   "sha256": "3d342a936bb15c2cb06f3b74e49d026ea31cb6c9ee3c4c81dc977e5f572ff162"
+  },
+  {
+   "png": "sprites/78_SIMON/Circle3b__6000.png",
+   "sprite": "Circle3b",
+   "file": "resources.assets",
+   "path_id": 6000,
+   "rect": [
+    640,
+    640
+   ],
+   "size_png": [
+    580,
+    577
+   ],
+   "used_by": [
+    "78_SIMON"
+   ],
+   "sha256": "11ced6d964f71914e9fa79812316b3471225ad912cb898fe08aa24271e74211a"
+  },
+  {
+   "png": "sprites/78_SIMON/Circle3p__5891.png",
+   "sprite": "Circle3p",
+   "file": "resources.assets",
+   "path_id": 5891,
+   "rect": [
+    579,
+    875
+   ],
+   "size_png": [
+    579,
+    875
+   ],
+   "used_by": [
+    "78_SIMON"
+   ],
+   "sha256": "e07e4a5543eba373c57239a890e5942e839f144206c83101e81e0cbcb82619e7"
+  },
+  {
+   "png": "sprites/44_CONNECT4/Connect4Grid__6057.png",
+   "sprite": "Connect4Grid",
+   "file": "resources.assets",
+   "path_id": 6057,
+   "rect": [
+    1024,
+    955
+   ],
+   "size_png": [
+    1024,
+    955
+   ],
+   "used_by": [
+    "44_CONNECT4"
+   ],
+   "sha256": "bef8095f45c463bc67b7a306cc72694959b97025e01978d21b77db04e94b66af"
+  },
+  {
+   "png": "sprites/_shared/DifficultyEmoji_Horn__76.png",
+   "sprite": "DifficultyEmoji_Horn",
+   "file": "sharedassets0.assets",
+   "path_id": 76,
+   "rect": [
+    256,
+    256
+   ],
+   "size_png": [
+    241,
+    252
+   ],
+   "used_by": [
+    "152_MATCHINGNUMBERS",
+    "_shell"
+   ],
+   "sha256": "65211b338588887d70439bd4a0f1f2d1142c27f08dff2e0dd20f331362c321ab"
+  },
+  {
+   "png": "sprites/_shared/DifficultyEmoji_Mouth__55.png",
+   "sprite": "DifficultyEmoji_Mouth",
+   "file": "sharedassets0.assets",
+   "path_id": 55,
+   "rect": [
+    87,
+    48
+   ],
+   "size_png": [
+    87,
+    48
+   ],
+   "used_by": [
+    "152_MATCHINGNUMBERS",
+    "_shell"
+   ],
+   "sha256": "5bfb19c9758eb366aa11d9aa648a843440acf26a93669ea4d155786b6f78920f"
+  },
+  {
+   "png": "sprites/110_UNBLOCKME/DirectionArrow__6025.png",
+   "sprite": "DirectionArrow",
+   "file": "resources.assets",
+   "path_id": 6025,
+   "rect": [
+    170,
+    105
+   ],
+   "size_png": [
+    170,
+    105
+   ],
+   "used_by": [
+    "110_UNBLOCKME"
+   ],
+   "sha256": "643649f65505ea8c79f6ea89277356e53c20743fb601c71059c0230fffe648e4"
+  },
+  {
+   "png": "sprites/_shared/DropdownArrow__71.png",
+   "sprite": "DropdownArrow",
+   "file": "sharedassets1.assets",
+   "path_id": 71,
+   "rect": [
+    40,
+    40
+   ],
+   "size_png": [
+    24,
+    16
+   ],
+   "used_by": [
+    "_shell"
+   ],
+   "sha256": "0d757107658b7733239d7260ca600aab1c09a234d4fd9f76f009fc61c867d3fa"
+  },
+  {
+   "png": "sprites/111_NUMBERSUMS/Erase__5900.png",
+   "sprite": "Erase",
+   "file": "resources.assets",
+   "path_id": 5900,
+   "rect": [
+    218,
+    218
+   ],
+   "size_png": [
+    132,
+    137
+   ],
+   "used_by": [
+    "111_NUMBERSUMS",
+    "59_SUDOKU"
+   ],
+   "sha256": "e4b527633074c7135985cf7b0e8de4660c60c3988798f1b4e66cc69b8d30c11c"
+  },
+  {
+   "png": "sprites/80_MINESWEEPER/Flag__5869.png",
+   "sprite": "Flag",
+   "file": "resources.assets",
+   "path_id": 5869,
+   "rect": [
+    67,
+    74
+   ],
+   "size_png": [
+    67,
+    74
+   ],
+   "used_by": [
+    "80_MINESWEEPER"
+   ],
+   "sha256": "8c07b5aa3bf0a241b8d9eea658157e768970aa5c40aacc78c19a3ce8ae592774"
+  },
+  {
+   "png": "sprites/76_HANGMAN/Flag_France__68.png",
+   "sprite": "Flag_France",
+   "file": "sharedassets0.assets",
+   "path_id": 68,
+   "rect": [
+    200,
+    135
+   ],
+   "size_png": [
+    200,
+    135
+   ],
+   "used_by": [
+    "76_HANGMAN"
+   ],
+   "sha256": "86014aa0797c2c873262d25b58940645b68f53c9ddc53a0274a1217f82041d68"
+  },
+  {
+   "png": "sprites/76_HANGMAN/Flag_Germany__20.png",
+   "sprite": "Flag_Germany",
+   "file": "sharedassets0.assets",
+   "path_id": 20,
+   "rect": [
+    200,
+    135
+   ],
+   "size_png": [
+    200,
+    135
+   ],
+   "used_by": [
+    "76_HANGMAN"
+   ],
+   "sha256": "29e700d1eeed8125175b5a435e4e5c5fd75302a10a4f7deef27d36c2fb89b356"
+  },
+  {
+   "png": "sprites/76_HANGMAN/Flag_Italy__61.png",
+   "sprite": "Flag_Italy",
+   "file": "sharedassets0.assets",
+   "path_id": 61,
+   "rect": [
+    200,
+    135
+   ],
+   "size_png": [
+    200,
+    135
+   ],
+   "used_by": [
+    "76_HANGMAN"
+   ],
+   "sha256": "c2cbc72a993e47b411bbe7b8abad9fca836e22af5870f83355428470c9497564"
+  },
+  {
+   "png": "sprites/76_HANGMAN/Flag_Portugal__66.png",
+   "sprite": "Flag_Portugal",
+   "file": "sharedassets0.assets",
+   "path_id": 66,
+   "rect": [
+    200,
+    135
+   ],
+   "size_png": [
+    200,
+    135
+   ],
+   "used_by": [
+    "76_HANGMAN"
+   ],
+   "sha256": "b7ede7e3527501e98ff22fd6501f6a4449c194804bc2bee9571bb3563fd93fb0"
+  },
+  {
+   "png": "sprites/76_HANGMAN/Flag_Spain__63.png",
+   "sprite": "Flag_Spain",
+   "file": "sharedassets0.assets",
+   "path_id": 63,
+   "rect": [
+    200,
+    135
+   ],
+   "size_png": [
+    200,
+    135
+   ],
+   "used_by": [
+    "76_HANGMAN"
+   ],
+   "sha256": "777502f7de7151347bd611a5b2dca6741298ef525361172681e72a1e41ec7d67"
+  },
+  {
+   "png": "sprites/76_HANGMAN/Flag_UK__27.png",
+   "sprite": "Flag_UK",
+   "file": "sharedassets0.assets",
+   "path_id": 27,
+   "rect": [
+    200,
+    135
+   ],
+   "size_png": [
+    200,
+    135
+   ],
+   "used_by": [
+    "76_HANGMAN"
+   ],
+   "sha256": "63075c196801bfa40d21f9f7b615b4c826c43bf08eddc6ac3f85a1822ab9358a"
+  },
+  {
+   "png": "sprites/_shared/GradienteBiancoVerticale1__22.png",
+   "sprite": "GradienteBiancoVerticale1",
+   "file": "sharedassets0.assets",
+   "path_id": 22,
+   "rect": [
+    341,
+    170
+   ],
+   "size_png": [
+    341,
+    170
+   ],
+   "used_by": [
+    "141_ARROWS",
+    "152_MATCHINGNUMBERS",
+    "44_CONNECT4",
+    "60_SLIDINGPUZZLE",
+    "_shell"
+   ],
+   "sha256": "6fd29201cf006242eb03cf0f9bfd7f995ebfe71aa86143f0017276205b495372"
+  },
+  {
+   "png": "sprites/44_CONNECT4/GradienteBiancoVerticale2__79.png",
+   "sprite": "GradienteBiancoVerticale2",
+   "file": "sharedassets0.assets",
+   "path_id": 79,
+   "rect": [
+    341,
+    170
+   ],
+   "size_png": [
+    341,
+    170
+   ],
+   "used_by": [
+    "44_CONNECT4",
+    "4_TRIS"
+   ],
+   "sha256": "7db9579daf11aecb01b58c7609d135b40ae04c0a8ffc7edaccb78fc62a7ea665"
+  },
+  {
+   "png": "sprites/_shared/HalfCircleBorder__56.png",
+   "sprite": "HalfCircleBorder",
+   "file": "sharedassets0.assets",
+   "path_id": 56,
+   "rect": [
+    330,
+    165
+   ],
+   "size_png": [
+    330,
+    165
+   ],
+   "used_by": [
+    "_shell"
+   ],
+   "sha256": "46e9f61344572e4ce6568f64e99cc7f375861d41e89f539ca16861e5e9b2e718"
+  },
+  {
+   "png": "sprites/_shared/Heart__5801.png",
+   "sprite": "Heart",
+   "file": "resources.assets",
+   "path_id": 5801,
+   "rect": [
+    155,
+    145
+   ],
+   "size_png": [
+    155,
+    145
+   ],
+   "used_by": [
+    "111_NUMBERSUMS",
+    "141_ARROWS",
+    "59_SUDOKU",
+    "_shell"
+   ],
+   "sha256": "e50f8b943bf4500d1744b15ea663b28d1c552a0ba5151a8203b526714d81c6c5"
+  },
+  {
+   "png": "sprites/_shared/HeartPower__5838.png",
+   "sprite": "HeartPower",
+   "file": "resources.assets",
+   "path_id": 5838,
+   "rect": [
+    218,
+    218
+   ],
+   "size_png": [
+    148,
+    139
+   ],
+   "used_by": [
+    "_shell"
+   ],
+   "sha256": "5c904ba9670cbbca1abe6f20dd812223ececd02f337ca3c45e4428f9f4afcefd"
+  },
+  {
+   "png": "sprites/_shared/Hint__5893.png",
+   "sprite": "Hint",
+   "file": "resources.assets",
+   "path_id": 5893,
+   "rect": [
+    218,
+    218
+   ],
+   "size_png": [
+    163,
+    167
+   ],
+   "used_by": [
+    "108_FILL",
+    "108_FILL2",
+    "110_UNBLOCKME",
+    "111_NUMBERSUMS",
+    "118_RINGSORT",
+    "125_AMAZE",
+    "141_ARROWS",
+    "152_MATCHINGNUMBERS",
+    "154_QUEENS",
+    "158_SHIKAKU",
+    "59_SUDOKU",
+    "74_WORDLE",
+    "76_HANGMAN",
+    "80_MINESWEEPER",
+    "81_CHESSPUZZLE",
+    "92_FLOW",
+    "99_WATERSORT"
+   ],
+   "sha256": "db0e6b301a943998a1ab203c707b82240eeb6244b0682ac44c3098e8cdccde43"
+  },
+  {
+   "png": "sprites/_shared/Home__46.png",
+   "sprite": "Home",
+   "file": "sharedassets0.assets",
+   "path_id": 46,
+   "rect": [
+    151,
+    135
+   ],
+   "size_png": [
+    151,
+    135
+   ],
+   "used_by": [
+    "108_FILL",
+    "108_FILL2",
+    "110_UNBLOCKME",
+    "111_NUMBERSUMS",
+    "118_RINGSORT",
+    "125_AMAZE",
+    "141_ARROWS",
+    "152_MATCHINGNUMBERS",
+    "154_QUEENS",
+    "158_SHIKAKU",
+    "76_HANGMAN",
+    "81_CHESSPUZZLE",
+    "92_FLOW",
+    "99_WATERSORT",
+    "_shell"
+   ],
+   "sha256": "75c69c607b24b031fb5de44040ce16dd2e952577b4f46264bb1a120674bac7d1"
+  },
+  {
+   "png": "sprites/_shared/Impatto__5902.png",
+   "sprite": "Impatto",
+   "file": "resources.assets",
+   "path_id": 5902,
+   "rect": [
+    256,
+    512
+   ],
+   "size_png": [
+    256,
+    512
+   ],
+   "used_by": [
+    "152_MATCHINGNUMBERS",
+    "_shell"
+   ],
+   "sha256": "81493f2baf2e441fa19f83e44ea087ad35f636f248d15aa929c0ff0469c56eff"
+  },
+  {
+   "png": "sprites/49_MEMORY/M_Icon_01__6103.png",
+   "sprite": "M_Icon_01",
+   "file": "resources.assets",
+   "path_id": 6103,
+   "rect": [
+    144,
+    144
+   ],
+   "size_png": [
+    144,
+    144
+   ],
+   "used_by": [
+    "49_MEMORY"
+   ],
+   "sha256": "858298952a8c6a106ed9a90d36d77bd76d3bf3c8d157d202214d030df0f2b55f"
+  },
+  {
+   "png": "sprites/49_MEMORY/M_Icon_02__5766.png",
+   "sprite": "M_Icon_02",
+   "file": "resources.assets",
+   "path_id": 5766,
+   "rect": [
+    144,
+    144
+   ],
+   "size_png": [
+    144,
+    144
+   ],
+   "used_by": [
+    "49_MEMORY"
+   ],
+   "sha256": "e0e7a260c907e9105a2b796b42b383aefd5b854b2b58ef67500f607a6c9b7fca"
+  },
+  {
+   "png": "sprites/49_MEMORY/M_Icon_05__6085.png",
+   "sprite": "M_Icon_05",
+   "file": "resources.assets",
+   "path_id": 6085,
+   "rect": [
+    144,
+    144
+   ],
+   "size_png": [
+    144,
+    144
+   ],
+   "used_by": [
+    "49_MEMORY"
+   ],
+   "sha256": "e591c78b82d7447d0372cf82e96223ad19e450fc983c391b26f7acc492be393e"
+  },
+  {
+   "png": "sprites/49_MEMORY/M_Icon_08__6091.png",
+   "sprite": "M_Icon_08",
+   "file": "resources.assets",
+   "path_id": 6091,
+   "rect": [
+    144,
+    144
+   ],
+   "size_png": [
+    144,
+    144
+   ],
+   "used_by": [
+    "49_MEMORY"
+   ],
+   "sha256": "ed744eade098327567e37ddb0c7ea4178e163e9ab5ecb3ad876cd764d05319b4"
+  },
+  {
+   "png": "sprites/49_MEMORY/M_Icon_10__6092.png",
+   "sprite": "M_Icon_10",
+   "file": "resources.assets",
+   "path_id": 6092,
+   "rect": [
+    144,
+    144
+   ],
+   "size_png": [
+    144,
+    144
+   ],
+   "used_by": [
+    "49_MEMORY"
+   ],
+   "sha256": "a2dc70859a081259075a2b194615eade8d7af200debeb815ff0b7decf6675fec"
+  },
+  {
+   "png": "sprites/49_MEMORY/M_Icon_Background__6093.png",
+   "sprite": "M_Icon_Background",
+   "file": "resources.assets",
+   "path_id": 6093,
+   "rect": [
+    144,
+    144
+   ],
+   "size_png": [
+    144,
+    144
+   ],
+   "used_by": [
+    "49_MEMORY"
+   ],
+   "sha256": "2236de0f9e6bd57450c99208dcbf9f33e77d89c93804892928bdaf083c835182"
+  },
+  {
+   "png": "sprites/_shared/Mano__5929.png",
+   "sprite": "Mano",
+   "file": "resources.assets",
+   "path_id": 5929,
+   "rect": [
+    302,
+    458
+   ],
+   "size_png": [
+    302,
+    458
+   ],
+   "used_by": [
+    "108_FILL",
+    "108_FILL2",
+    "110_UNBLOCKME",
+    "111_NUMBERSUMS",
+    "117_REVERSI",
+    "118_RINGSORT",
+    "125_AMAZE",
+    "141_ARROWS",
+    "152_MATCHINGNUMBERS",
+    "44_CONNECT4",
+    "49_MEMORY",
+    "4_TRIS",
+    "57_DOTSBOXES",
+    "59_SUDOKU",
+    "60_SLIDINGPUZZLE",
+    "73_2048",
+    "74_WORDLE",
+    "76_HANGMAN",
+    "80_MINESWEEPER",
+    "92_FLOW",
+    "99_WATERSORT",
+    "_shell"
+   ],
+   "sha256": "17bcd880d2b557443cfb158ca01db03f62b91ca8111734781b076f0446727855"
+  },
+  {
+   "png": "sprites/_shared/NextStep__47.png",
+   "sprite": "NextStep",
+   "file": "sharedassets0.assets",
+   "path_id": 47,
+   "rect": [
+    185,
+    146
+   ],
+   "size_png": [
+    185,
+    146
+   ],
+   "used_by": [
+    "110_UNBLOCKME",
+    "111_NUMBERSUMS",
+    "81_CHESSPUZZLE"
+   ],
+   "sha256": "9700121c324fe36645b48ccbe4e0e7bcbfda4ba788d3f56b09bd0aa16b67b042"
+  },
+  {
+   "png": "sprites/60_SLIDINGPUZZLE/Numbers_0__13.png",
+   "sprite": "Numbers_0",
+   "file": "sharedassets0.assets",
+   "path_id": 13,
+   "rect": [
+    72,
+    90
+   ],
+   "size_png": [
+    72,
+    90
+   ],
+   "used_by": [
+    "60_SLIDINGPUZZLE"
+   ],
+   "sha256": "01e54017c8059cb46b3d7751f59907f1cc5fb0e404e8920ab48be02f2265a003"
+  },
+  {
+   "png": "sprites/60_SLIDINGPUZZLE/Numbers_1__17.png",
+   "sprite": "Numbers_1",
+   "file": "sharedassets0.assets",
+   "path_id": 17,
+   "rect": [
+    33,
+    86
+   ],
+   "size_png": [
+    33,
+    86
+   ],
+   "used_by": [
+    "60_SLIDINGPUZZLE"
+   ],
+   "sha256": "3b5c900d7466394a87d720bc67c4610d43b9f3bfa7c6145b5444a6786d1063e6"
+  },
+  {
+   "png": "sprites/60_SLIDINGPUZZLE/Numbers_2__16.png",
+   "sprite": "Numbers_2",
+   "file": "sharedassets0.assets",
+   "path_id": 16,
+   "rect": [
+    57,
+    88
+   ],
+   "size_png": [
+    57,
+    88
+   ],
+   "used_by": [
+    "60_SLIDINGPUZZLE"
+   ],
+   "sha256": "4d5c48ee0db21c7d95c5fd6563eea08e4b50e9d3c43b61746ae84bed9b177a0a"
+  },
+  {
+   "png": "sprites/60_SLIDINGPUZZLE/Numbers_3__14.png",
+   "sprite": "Numbers_3",
+   "file": "sharedassets0.assets",
+   "path_id": 14,
+   "rect": [
+    59,
+    90
+   ],
+   "size_png": [
+    59,
+    90
+   ],
+   "used_by": [
+    "60_SLIDINGPUZZLE"
+   ],
+   "sha256": "23ae33ffec27cd8690e62dcee99c8e694213ae509a95b79f7ed277236b3ac3e3"
+  },
+  {
+   "png": "sprites/60_SLIDINGPUZZLE/Numbers_4__15.png",
+   "sprite": "Numbers_4",
+   "file": "sharedassets0.assets",
+   "path_id": 15,
+   "rect": [
+    64,
+    87
+   ],
+   "size_png": [
+    64,
+    87
+   ],
+   "used_by": [
+    "60_SLIDINGPUZZLE"
+   ],
+   "sha256": "4c7bb35cb4f5f8d772ab8325b33023bd9df5c2d50d0c2821e6ad99328d380223"
+  },
+  {
+   "png": "sprites/60_SLIDINGPUZZLE/Numbers_5__82.png",
+   "sprite": "Numbers_5",
+   "file": "sharedassets0.assets",
+   "path_id": 82,
+   "rect": [
+    57,
+    88
+   ],
+   "size_png": [
+    57,
+    88
+   ],
+   "used_by": [
+    "60_SLIDINGPUZZLE"
+   ],
+   "sha256": "5b0f6c9bbb0d569f63e36992d6d1630c3c36e2409ed1470d9e76b4f91b18dd1c"
+  },
+  {
+   "png": "sprites/60_SLIDINGPUZZLE/Numbers_6__84.png",
+   "sprite": "Numbers_6",
+   "file": "sharedassets0.assets",
+   "path_id": 84,
+   "rect": [
+    59,
+    88
+   ],
+   "size_png": [
+    59,
+    88
+   ],
+   "used_by": [
+    "60_SLIDINGPUZZLE"
+   ],
+   "sha256": "29c0522a112ae6dcbdb7ecf99a5cc9b40b38ff5072704d1894753a949cc23e1e"
+  },
+  {
+   "png": "sprites/60_SLIDINGPUZZLE/Numbers_7__19.png",
+   "sprite": "Numbers_7",
+   "file": "sharedassets0.assets",
+   "path_id": 19,
+   "rect": [
+    57,
+    86
+   ],
+   "size_png": [
+    57,
+    86
+   ],
+   "used_by": [
+    "60_SLIDINGPUZZLE"
+   ],
+   "sha256": "7abdfab1f0db651fbe3b47b53c0f5703d2bce504bff1af21b5db381cfe2fb7b5"
+  },
+  {
+   "png": "sprites/60_SLIDINGPUZZLE/Numbers_8__18.png",
+   "sprite": "Numbers_8",
+   "file": "sharedassets0.assets",
+   "path_id": 18,
+   "rect": [
+    59,
+    87
+   ],
+   "size_png": [
+    59,
+    87
+   ],
+   "used_by": [
+    "60_SLIDINGPUZZLE"
+   ],
+   "sha256": "c41668c510460e37f7f7630ce43a3759f08c7092e5829afe6a8d339922e23bec"
+  },
+  {
+   "png": "sprites/60_SLIDINGPUZZLE/Numbers_9__83.png",
+   "sprite": "Numbers_9",
+   "file": "sharedassets0.assets",
+   "path_id": 83,
+   "rect": [
+    59,
+    90
+   ],
+   "size_png": [
+    59,
+    90
+   ],
+   "used_by": [
+    "60_SLIDINGPUZZLE"
+   ],
+   "sha256": "267faf4a06d20fcee4a622653bbf5579307c3303588fec4316d7771a7dd2fb4a"
+  },
+  {
+   "png": "sprites/59_SUDOKU/Pencil__5990.png",
+   "sprite": "Pencil",
+   "file": "resources.assets",
+   "path_id": 5990,
+   "rect": [
+    218,
+    218
+   ],
+   "size_png": [
+    144,
+    142
+   ],
+   "used_by": [
+    "59_SUDOKU"
+   ],
+   "sha256": "099a8d157891d57a1a4367c4102165352cdf8f851cd3a124a2a41b156f69efea"
+  },
+  {
+   "png": "sprites/111_NUMBERSUMS/PencilCircle__5904.png",
+   "sprite": "PencilCircle",
+   "file": "resources.assets",
+   "path_id": 5904,
+   "rect": [
+    218,
+    218
+   ],
+   "size_png": [
+    157,
+    158
+   ],
+   "used_by": [
+    "111_NUMBERSUMS"
+   ],
+   "sha256": "3a2b7e82cf00b6f94d9b24c8736f9bc322c032e1456f6bf4d63b4f4648bd4d12"
+  },
+  {
+   "png": "sprites/59_SUDOKU/Pencil_Fast__6020.png",
+   "sprite": "Pencil_Fast",
+   "file": "resources.assets",
+   "path_id": 6020,
+   "rect": [
+    218,
+    218
+   ],
+   "size_png": [
+    144,
+    150
+   ],
+   "used_by": [
+    "59_SUDOKU"
+   ],
+   "sha256": "46b73ac70059ad06f52405b0deecb3871528b5759a7be5c6f94c5b8c65c5181c"
+  },
+  {
+   "png": "sprites/_shared/PowerButtonFrame__5955.png",
+   "sprite": "PowerButtonFrame",
+   "file": "resources.assets",
+   "path_id": 5955,
+   "rect": [
+    216,
+    216
+   ],
+   "size_png": [
+    216,
+    216
+   ],
+   "used_by": [
+    "108_FILL",
+    "108_FILL2",
+    "110_UNBLOCKME",
+    "111_NUMBERSUMS",
+    "118_RINGSORT",
+    "125_AMAZE",
+    "141_ARROWS",
+    "152_MATCHINGNUMBERS",
+    "154_QUEENS",
+    "158_SHIKAKU",
+    "59_SUDOKU",
+    "73_2048",
+    "74_WORDLE",
+    "76_HANGMAN",
+    "80_MINESWEEPER",
+    "81_CHESSPUZZLE",
+    "92_FLOW",
+    "99_WATERSORT",
+    "_shell"
+   ],
+   "sha256": "46eb8d923a4ce72935c3769a2a3685a966eef65611d5362baefd262d7dc5b910"
+  },
+  {
+   "png": "sprites/_shared/RatingStar_Emply__81.png",
+   "sprite": "RatingStar_Emply",
+   "file": "sharedassets0.assets",
+   "path_id": 81,
+   "rect": [
+    277,
+    265
+   ],
+   "size_png": [
+    277,
+    265
+   ],
+   "used_by": [
+    "152_MATCHINGNUMBERS",
+    "_shell"
+   ],
+   "sha256": "6ce099ce3de9725e2dce143ba81dffd99677a2a8dd9f3bdf9d52cb82f739297b"
+  },
+  {
+   "png": "sprites/152_MATCHINGNUMBERS/Reshuffle__5968.png",
+   "sprite": "Reshuffle",
+   "file": "resources.assets",
+   "path_id": 5968,
+   "rect": [
+    218,
+    218
+   ],
+   "size_png": [
+    154,
+    155
+   ],
+   "used_by": [
+    "152_MATCHINGNUMBERS"
+   ],
+   "sha256": "63e34addc3e60f4721d3b7a6e8c613e07ecf4118f7859267e700c29c1807bb6a"
+  },
+  {
+   "png": "sprites/_shared/RestartIcon__23.png",
+   "sprite": "RestartIcon",
+   "file": "sharedassets0.assets",
+   "path_id": 23,
+   "rect": [
+    209,
+    186
+   ],
+   "size_png": [
+    209,
+    186
+   ],
+   "used_by": [
+    "_shell"
+   ],
+   "sha256": "47f30a876692756cf2d1e371cb06ff335f5f01f0b560161c6c5e2d78d59ceb07"
+  },
+  {
+   "png": "sprites/117_REVERSI/Ring__5828.png",
+   "sprite": "Ring",
+   "file": "resources.assets",
+   "path_id": 5828,
+   "rect": [
+    492,
+    492
+   ],
+   "size_png": [
+    492,
+    492
+   ],
+   "used_by": [
+    "117_REVERSI",
+    "118_RINGSORT"
+   ],
+   "sha256": "a9cbf70cb4cba329d92d18394abfff582122089a80af9c4451cfc2fc5f60ac13"
+  },
+  {
+   "png": "sprites/78_SIMON/RingHighlightLarge__5894.png",
+   "sprite": "RingHighlightLarge",
+   "file": "resources.assets",
+   "path_id": 5894,
+   "rect": [
+    395,
+    408
+   ],
+   "size_png": [
+    283,
+    358
+   ],
+   "used_by": [
+    "78_SIMON"
+   ],
+   "sha256": "2b80d2a7e02fc73cc26dec2341a7b22183d9eeabb91626823ec7f83351f50c65"
+  },
+  {
+   "png": "sprites/78_SIMON/RingHighlightSmall__6028.png",
+   "sprite": "RingHighlightSmall",
+   "file": "resources.assets",
+   "path_id": 6028,
+   "rect": [
+    265,
+    251
+   ],
+   "size_png": [
+    169,
+    219
+   ],
+   "used_by": [
+    "78_SIMON"
+   ],
+   "sha256": "8f8d5361a5d0d7e3f4184604a35e1d639c2c369ffa5bdd9e2192c0a5157d6404"
+  },
+  {
+   "png": "sprites/81_CHESSPUZZLE/Scacchi_Re__5963.png",
+   "sprite": "Scacchi_Re",
+   "file": "resources.assets",
+   "path_id": 5963,
+   "rect": [
+    134,
+    168
+   ],
+   "size_png": [
+    134,
+    168
+   ],
+   "used_by": [
+    "81_CHESSPUZZLE"
+   ],
+   "sha256": "8de83417d69e5486e12e9294c92a9eb9850a412666542a955ab4255db4fa6f61"
+  },
+  {
+   "png": "sprites/_shared/Settings__30.png",
+   "sprite": "Settings",
+   "file": "sharedassets0.assets",
+   "path_id": 30,
+   "rect": [
+    178,
+    188
+   ],
+   "size_png": [
+    178,
+    188
+   ],
+   "used_by": [
+    "111_NUMBERSUMS",
+    "_shell"
+   ],
+   "sha256": "c295c85c7b346e3ab91422422b9f209a5aecc0aaff80a7fae6702cedc91df7b3"
+  },
+  {
+   "png": "sprites/80_MINESWEEPER/Shovel__5909.png",
+   "sprite": "Shovel",
+   "file": "resources.assets",
+   "path_id": 5909,
+   "rect": [
+    45,
+    111
+   ],
+   "size_png": [
+    45,
+    111
+   ],
+   "used_by": [
+    "80_MINESWEEPER"
+   ],
+   "sha256": "a5e498b323e06b5389a7bc28ab79b8cea862d15894547228eac0253610341daa"
+  },
+  {
+   "png": "sprites/60_SLIDINGPUZZLE/SlidingPuzzle_Image_1__5835.png",
+   "sprite": "SlidingPuzzle_Image_1",
+   "file": "resources.assets",
+   "path_id": 5835,
+   "rect": [
+    1200,
+    1200
+   ],
+   "size_png": [
+    1200,
+    1200
+   ],
+   "used_by": [
+    "60_SLIDINGPUZZLE"
+   ],
+   "sha256": "1e099af7c35499886480ba49bbfb4510ebcd7365f6b270fc3fc239ebfc51b706"
+  },
+  {
+   "png": "sprites/44_CONNECT4/Snake_Corpo__6005.png",
+   "sprite": "Snake_Corpo",
+   "file": "resources.assets",
+   "path_id": 6005,
+   "rect": [
+    128,
+    128
+   ],
+   "size_png": [
+    128,
+    128
+   ],
+   "used_by": [
+    "44_CONNECT4"
+   ],
+   "sha256": "444170e05f8800f4df57a99e3c933ac413e4ea956ca5362669fd45e4e995ae6d"
+  },
+  {
+   "png": "sprites/154_QUEENS/Solitaire_Hearts__5889.png",
+   "sprite": "Solitaire_Hearts",
+   "file": "resources.assets",
+   "path_id": 5889,
+   "rect": [
+    192,
+    183
+   ],
+   "size_png": [
+    192,
+    183
+   ],
+   "used_by": [
+    "154_QUEENS"
+   ],
+   "sha256": "d555010b9ac7ac71d32c3ced6b14da03e96891a12ea98c8068def897acd0c633"
+  },
+  {
+   "png": "sprites/154_QUEENS/Solitaire_Hearts_Light__6024.png",
+   "sprite": "Solitaire_Hearts_Light",
+   "file": "resources.assets",
+   "path_id": 6024,
+   "rect": [
+    192,
+    183
+   ],
+   "size_png": [
+    192,
+    183
+   ],
+   "used_by": [
+    "154_QUEENS"
+   ],
+   "sha256": "fc0088ce6c31a3bd9e7469f1744fe20498e344a2613491fd8211dd5586ad5652"
+  },
+  {
+   "png": "sprites/_shared/Star2__5898.png",
+   "sprite": "Star2",
+   "file": "resources.assets",
+   "path_id": 5898,
+   "rect": [
+    118,
+    118
+   ],
+   "size_png": [
+    118,
+    118
+   ],
+   "used_by": [
+    "108_FILL",
+    "108_FILL2",
+    "110_UNBLOCKME",
+    "111_NUMBERSUMS",
+    "118_RINGSORT",
+    "125_AMAZE",
+    "141_ARROWS",
+    "152_MATCHINGNUMBERS",
+    "154_QUEENS",
+    "158_SHIKAKU",
+    "73_2048",
+    "80_MINESWEEPER",
+    "92_FLOW",
+    "99_WATERSORT",
+    "_shell"
+   ],
+   "sha256": "e98a3ab4ef3fc983303225921b27e96fbe16e20617cab7c51494786519dfff3b"
+  },
+  {
+   "png": "sprites/108_FILL/StarCollect__5820.png",
+   "sprite": "StarCollect",
+   "file": "resources.assets",
+   "path_id": 5820,
+   "rect": [
+    113,
+    108
+   ],
+   "size_png": [
+    113,
+    108
+   ],
+   "used_by": [
+    "108_FILL",
+    "108_FILL2"
+   ],
+   "sha256": "c1920b38b58265d7cddb1e4a307243dd17f62520586de161c5c480554ef8f301"
+  },
+  {
+   "png": "sprites/108_FILL/StarRotation__26.png",
+   "sprite": "StarRotation",
+   "file": "sharedassets0.assets",
+   "path_id": 26,
+   "rect": [
+    234,
+    223
+   ],
+   "size_png": [
+    234,
+    223
+   ],
+   "used_by": [
+    "108_FILL",
+    "108_FILL2"
+   ],
+   "sha256": "d9882442a5e6cfbb420df5c3090bb997754e55a480b7a76160839e1538c2da78"
+  },
+  {
+   "png": "sprites/_shared/Stats__24.png",
+   "sprite": "Stats",
+   "file": "sharedassets0.assets",
+   "path_id": 24,
+   "rect": [
+    111,
+    125
+   ],
+   "size_png": [
+    111,
+    125
+   ],
+   "used_by": [
+    "108_FILL",
+    "108_FILL2",
+    "110_UNBLOCKME",
+    "111_NUMBERSUMS",
+    "118_RINGSORT",
+    "125_AMAZE",
+    "141_ARROWS",
+    "152_MATCHINGNUMBERS",
+    "154_QUEENS",
+    "158_SHIKAKU",
+    "92_FLOW",
+    "99_WATERSORT",
+    "_shell"
+   ],
+   "sha256": "f58213f66f99486b0ac3a4cd12a81a23d7063ef8089fbd7df1e0a77fdf8f6a1e"
+  },
+  {
+   "png": "sprites/_shared/Stella__31.png",
+   "sprite": "Stella",
+   "file": "sharedassets0.assets",
+   "path_id": 31,
+   "rect": [
+    128,
+    128
+   ],
+   "size_png": [
+    126,
+    120
+   ],
+   "used_by": [
+    "_shell"
+   ],
+   "sha256": "3792adcf123c4614d4a23ce8b2d9e81676e1e143169797c85d49f01164a4c43c"
+  },
+  {
+   "png": "sprites/110_UNBLOCKME/TRUCK_04__5845.png",
+   "sprite": "TRUCK_04",
+   "file": "resources.assets",
+   "path_id": 5845,
+   "rect": [
+    256,
+    512
+   ],
+   "size_png": [
+    256,
+    512
+   ],
+   "used_by": [
+    "110_UNBLOCKME"
+   ],
+   "sha256": "af26bc48747be5e7c8485a85d1422dc2ce4413468d5ccb046c81fb0fd0911b69"
+  },
+  {
+   "png": "sprites/110_UNBLOCKME/TRUCK_06__5964.png",
+   "sprite": "TRUCK_06",
+   "file": "resources.assets",
+   "path_id": 5964,
+   "rect": [
+    256,
+    768
+   ],
+   "size_png": [
+    256,
+    768
+   ],
+   "used_by": [
+    "110_UNBLOCKME"
+   ],
+   "sha256": "7343771dfa3ffb97e3c6253a83f0cd8953e7cb90fba712fb93a5f5fca615dd34"
+  },
+  {
+   "png": "sprites/80_MINESWEEPER/Tile1__5807.png",
+   "sprite": "Tile1",
+   "file": "resources.assets",
+   "path_id": 5807,
+   "rect": [
+    90,
+    90
+   ],
+   "size_png": [
+    27,
+    64
+   ],
+   "used_by": [
+    "80_MINESWEEPER"
+   ],
+   "sha256": "a867208a8f60811ebe5effe32b5ce0a362e36fea8f4a6c399cd7fd00598cbd25"
+  },
+  {
+   "png": "sprites/80_MINESWEEPER/Tile2__5860.png",
+   "sprite": "Tile2",
+   "file": "resources.assets",
+   "path_id": 5860,
+   "rect": [
+    90,
+    90
+   ],
+   "size_png": [
+    44,
+    66
+   ],
+   "used_by": [
+    "80_MINESWEEPER"
+   ],
+   "sha256": "86e8b14fa80656f7ccf8f4c3a1848375ac2184e1ceb863d14b5721994e3830b6"
+  },
+  {
+   "png": "sprites/80_MINESWEEPER/Tile3__5876.png",
+   "sprite": "Tile3",
+   "file": "resources.assets",
+   "path_id": 5876,
+   "rect": [
+    90,
+    90
+   ],
+   "size_png": [
+    45,
+    66
+   ],
+   "used_by": [
+    "80_MINESWEEPER"
+   ],
+   "sha256": "a6248556d63184ec8e8a0d1b7cb6046000ebddcff270eb67a2a062164a4f624d"
+  },
+  {
+   "png": "sprites/80_MINESWEEPER/TileEmpty__5884.png",
+   "sprite": "TileEmpty",
+   "file": "resources.assets",
+   "path_id": 5884,
+   "rect": [
+    90,
+    90
+   ],
+   "size_png": [
+    5,
+    5
+   ],
+   "used_by": [
+    "80_MINESWEEPER"
+   ],
+   "sha256": "3a64a035db7992674b31452b2509366c367f521bc73b74d44a4650b5b8e386ce"
+  },
+  {
+   "png": "sprites/80_MINESWEEPER/TileFlag__5958.png",
+   "sprite": "TileFlag",
+   "file": "resources.assets",
+   "path_id": 5958,
+   "rect": [
+    90,
+    90
+   ],
+   "size_png": [
+    90,
+    90
+   ],
+   "used_by": [
+    "80_MINESWEEPER"
+   ],
+   "sha256": "f7c1404e37c08830485b063cf3acd8221154f76a72cc2164fa2c07fb85b81f6b"
+  },
+  {
+   "png": "sprites/80_MINESWEEPER/TileMine__5837.png",
+   "sprite": "TileMine",
+   "file": "resources.assets",
+   "path_id": 5837,
+   "rect": [
+    90,
+    90
+   ],
+   "size_png": [
+    90,
+    90
+   ],
+   "used_by": [
+    "80_MINESWEEPER"
+   ],
+   "sha256": "d8e8d3f7804b57f41314e30af9406a3820405fbfe4a44d780a2bb3d912f9ca27"
+  },
+  {
+   "png": "sprites/141_ARROWS/TileShadow__5825.png",
+   "sprite": "TileShadow",
+   "file": "resources.assets",
+   "path_id": 5825,
+   "rect": [
+    226,
+    65
+   ],
+   "size_png": [
+    226,
+    39
+   ],
+   "used_by": [
+    "141_ARROWS"
+   ],
+   "sha256": "db636e38e949f514b2eb4b42191b416bf4d379861053efe1bc83428121eaa420"
+  },
+  {
+   "png": "sprites/80_MINESWEEPER/TileUnknown__5992.png",
+   "sprite": "TileUnknown",
+   "file": "resources.assets",
+   "path_id": 5992,
+   "rect": [
+    90,
+    90
+   ],
+   "size_png": [
+    90,
+    90
+   ],
+   "used_by": [
+    "80_MINESWEEPER"
+   ],
+   "sha256": "9c5b157b5f608e070cd36d439143474cf6821679b70a2284ef9e0ec42c250f18"
+  },
+  {
+   "png": "sprites/_shared/TokenValueBackground__6010.png",
+   "sprite": "TokenValueBackground",
+   "file": "resources.assets",
+   "path_id": 6010,
+   "rect": [
+    98,
+    98
+   ],
+   "size_png": [
+    98,
+    98
+   ],
+   "used_by": [
+    "108_FILL",
+    "108_FILL2",
+    "110_UNBLOCKME",
+    "111_NUMBERSUMS",
+    "118_RINGSORT",
+    "125_AMAZE",
+    "141_ARROWS",
+    "152_MATCHINGNUMBERS",
+    "154_QUEENS",
+    "158_SHIKAKU",
+    "59_SUDOKU",
+    "73_2048",
+    "74_WORDLE",
+    "76_HANGMAN",
+    "80_MINESWEEPER",
+    "81_CHESSPUZZLE",
+    "92_FLOW",
+    "99_WATERSORT",
+    "_shell"
+   ],
+   "sha256": "a8f1c173e3f2c19dc5883356041891a78f08fbeec9e3e156e6c334efc97a04d5"
+  },
+  {
+   "png": "sprites/_shared/TokenValueFreeBackground__57.png",
+   "sprite": "TokenValueFreeBackground",
+   "file": "sharedassets0.assets",
+   "path_id": 57,
+   "rect": [
+    51,
+    98
+   ],
+   "size_png": [
+    46,
+    88
+   ],
+   "used_by": [
+    "108_FILL",
+    "108_FILL2",
+    "110_UNBLOCKME",
+    "111_NUMBERSUMS",
+    "118_RINGSORT",
+    "125_AMAZE",
+    "141_ARROWS",
+    "152_MATCHINGNUMBERS",
+    "154_QUEENS",
+    "158_SHIKAKU",
+    "59_SUDOKU",
+    "73_2048",
+    "74_WORDLE",
+    "76_HANGMAN",
+    "80_MINESWEEPER",
+    "81_CHESSPUZZLE",
+    "92_FLOW",
+    "99_WATERSORT",
+    "_shell"
+   ],
+   "sha256": "1f07701dbb4f4f275fb98801036752733b4c5c0467fbf2e739e94d834ba056c9"
+  },
+  {
+   "png": "sprites/4_TRIS/Tris_O__5875.png",
+   "sprite": "Tris_O",
+   "file": "resources.assets",
+   "path_id": 5875,
+   "rect": [
+    256,
+    256
+   ],
+   "size_png": [
+    256,
+    256
+   ],
+   "used_by": [
+    "4_TRIS"
+   ],
+   "sha256": "26ec2e3382e25d32edbb261e9a84254cf903a17396f5ae0fd3237e7820cc4684"
+  },
+  {
+   "png": "sprites/4_TRIS/Tris_X__6018.png",
+   "sprite": "Tris_X",
+   "file": "resources.assets",
+   "path_id": 6018,
+   "rect": [
+    256,
+    256
+   ],
+   "size_png": [
+    256,
+    256
+   ],
+   "used_by": [
+    "4_TRIS",
+    "92_FLOW"
+   ],
+   "sha256": "39d7873876e0e2ad6fa69f485c64c3160241c40e7d65eaa6f918ddcba7b2871f"
+  },
+  {
+   "png": "sprites/_shared/Trophy__65.png",
+   "sprite": "Trophy",
+   "file": "sharedassets0.assets",
+   "path_id": 65,
+   "rect": [
+    272,
+    272
+   ],
+   "size_png": [
+    272,
+    272
+   ],
+   "used_by": [
+    "152_MATCHINGNUMBERS",
+    "_shell"
+   ],
+   "sha256": "b96ade9087e0be637bcde9901f292f6c7bd50f70c768f1902ea7781487a56b71"
+  },
+  {
+   "png": "sprites/_shared/Undo__5905.png",
+   "sprite": "Undo",
+   "file": "resources.assets",
+   "path_id": 5905,
+   "rect": [
+    218,
+    218
+   ],
+   "size_png": [
+    143,
+    126
+   ],
+   "used_by": [
+    "110_UNBLOCKME",
+    "118_RINGSORT",
+    "152_MATCHINGNUMBERS",
+    "154_QUEENS",
+    "158_SHIKAKU",
+    "59_SUDOKU",
+    "73_2048",
+    "99_WATERSORT",
+    "_shell"
+   ],
+   "sha256": "dbcc4364142e6a52fb389e360631d776f4e3bb99935ba70e2289f0b8b3992345"
+  },
+  {
+   "png": "sprites/_shared/UnlockIcon__40.png",
+   "sprite": "UnlockIcon",
+   "file": "sharedassets0.assets",
+   "path_id": 40,
+   "rect": [
+    313,
+    378
+   ],
+   "size_png": [
+    313,
+    378
+   ],
+   "used_by": [
+    "108_FILL",
+    "108_FILL2",
+    "110_UNBLOCKME",
+    "111_NUMBERSUMS",
+    "118_RINGSORT",
+    "125_AMAZE",
+    "141_ARROWS",
+    "152_MATCHINGNUMBERS",
+    "154_QUEENS",
+    "158_SHIKAKU",
+    "59_SUDOKU",
+    "73_2048",
+    "74_WORDLE",
+    "76_HANGMAN",
+    "80_MINESWEEPER",
+    "81_CHESSPUZZLE",
+    "92_FLOW",
+    "99_WATERSORT",
+    "_shell"
+   ],
+   "sha256": "8fc918ff737a28ba8130bef1ad65571e29b5bc65bb121ea95668a257e946ff30"
+  },
+  {
+   "png": "sprites/_shared/WatchAdIcon__58.png",
+   "sprite": "WatchAdIcon",
+   "file": "sharedassets0.assets",
+   "path_id": 58,
+   "rect": [
+    358,
+    397
+   ],
+   "size_png": [
+    358,
+    397
+   ],
+   "used_by": [
+    "108_FILL",
+    "108_FILL2",
+    "110_UNBLOCKME",
+    "111_NUMBERSUMS",
+    "118_RINGSORT",
+    "125_AMAZE",
+    "141_ARROWS",
+    "152_MATCHINGNUMBERS",
+    "154_QUEENS",
+    "158_SHIKAKU",
+    "59_SUDOKU",
+    "73_2048",
+    "74_WORDLE",
+    "76_HANGMAN",
+    "80_MINESWEEPER",
+    "81_CHESSPUZZLE",
+    "92_FLOW",
+    "99_WATERSORT",
+    "_shell"
+   ],
+   "sha256": "e4b07ab502cd9d6a9febd02f4c76fd042faef049ed279ba54fbf55686923bdcb"
+  },
+  {
+   "png": "sprites/154_QUEENS/Xcross__5994.png",
+   "sprite": "Xcross",
+   "file": "resources.assets",
+   "path_id": 5994,
+   "rect": [
+    100,
+    100
+   ],
+   "size_png": [
+    100,
+    100
+   ],
+   "used_by": [
+    "154_QUEENS"
+   ],
+   "sha256": "eb4f683cd46b3c81e46bd3244fc7553617742693fa714c48a63eb02dd3f069c5"
+  }
+ ]
+}

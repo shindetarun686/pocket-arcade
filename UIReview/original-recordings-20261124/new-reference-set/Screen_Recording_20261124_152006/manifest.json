@@ -1,0 +1,563 @@
+{
+  "source": "C:\\Users\\shind\\Downloads\\Screen_Recording_20261124_152006.mp4",
+  "sha256": "b30160d102842223d18ceb70366674e5a4a65d9d1d399e5bd9320b3f44e94bb3",
+  "size_bytes": 6817384,
+  "width": 720,
+  "height": 1612,
+  "fps": 23.464132343609343,
+  "decoded_frames": 530,
+  "duration_seconds": 22.5877,
+  "sample_interval_seconds": 0.25,
+  "sampled_frames": [
+    {
+      "time": 0.0,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000000-0000.000s.jpg"
+    },
+    {
+      "time": 0.2557,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000006-0000.256s.jpg"
+    },
+    {
+      "time": 0.5114,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000012-0000.511s.jpg"
+    },
+    {
+      "time": 0.7671,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000018-0000.767s.jpg"
+    },
+    {
+      "time": 1.0228,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000024-0001.023s.jpg"
+    },
+    {
+      "time": 1.2785,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000030-0001.279s.jpg"
+    },
+    {
+      "time": 1.5343,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000036-0001.534s.jpg"
+    },
+    {
+      "time": 1.79,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000042-0001.790s.jpg"
+    },
+    {
+      "time": 2.0457,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000048-0002.046s.jpg"
+    },
+    {
+      "time": 2.3014,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000054-0002.301s.jpg"
+    },
+    {
+      "time": 2.5571,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000060-0002.557s.jpg"
+    },
+    {
+      "time": 2.8128,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000066-0002.813s.jpg"
+    },
+    {
+      "time": 3.0685,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000072-0003.069s.jpg"
+    },
+    {
+      "time": 3.3242,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000078-0003.324s.jpg"
+    },
+    {
+      "time": 3.5799,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000084-0003.580s.jpg"
+    },
+    {
+      "time": 3.8356,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000090-0003.836s.jpg"
+    },
+    {
+      "time": 4.0914,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000096-0004.091s.jpg"
+    },
+    {
+      "time": 4.3471,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000102-0004.347s.jpg"
+    },
+    {
+      "time": 4.6028,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000108-0004.603s.jpg"
+    },
+    {
+      "time": 4.8585,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000114-0004.858s.jpg"
+    },
+    {
+      "time": 5.1142,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000120-0005.114s.jpg"
+    },
+    {
+      "time": 5.3699,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000126-0005.370s.jpg"
+    },
+    {
+      "time": 5.6256,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000132-0005.626s.jpg"
+    },
+    {
+      "time": 5.8813,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000138-0005.881s.jpg"
+    },
+    {
+      "time": 6.137,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000144-0006.137s.jpg"
+    },
+    {
+      "time": 6.3927,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000150-0006.393s.jpg"
+    },
+    {
+      "time": 6.6484,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000156-0006.648s.jpg"
+    },
+    {
+      "time": 6.9042,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000162-0006.904s.jpg"
+    },
+    {
+      "time": 7.1599,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000168-0007.160s.jpg"
+    },
+    {
+      "time": 7.4156,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000174-0007.416s.jpg"
+    },
+    {
+      "time": 7.6713,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000180-0007.671s.jpg"
+    },
+    {
+      "time": 7.927,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000186-0007.927s.jpg"
+    },
+    {
+      "time": 8.1827,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000192-0008.183s.jpg"
+    },
+    {
+      "time": 8.4384,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000198-0008.438s.jpg"
+    },
+    {
+      "time": 8.6941,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000204-0008.694s.jpg"
+    },
+    {
+      "time": 8.9498,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000210-0008.950s.jpg"
+    },
+    {
+      "time": 9.2055,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000216-0009.206s.jpg"
+    },
+    {
+      "time": 9.4612,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000222-0009.461s.jpg"
+    },
+    {
+      "time": 9.717,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000228-0009.717s.jpg"
+    },
+    {
+      "time": 9.9727,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000234-0009.973s.jpg"
+    },
+    {
+      "time": 10.2284,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000240-0010.228s.jpg"
+    },
+    {
+      "time": 10.4841,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000246-0010.484s.jpg"
+    },
+    {
+      "time": 10.7398,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000252-0010.740s.jpg"
+    },
+    {
+      "time": 10.9955,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000258-0010.996s.jpg"
+    },
+    {
+      "time": 11.2512,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000264-0011.251s.jpg"
+    },
+    {
+      "time": 11.5069,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000270-0011.507s.jpg"
+    },
+    {
+      "time": 11.7626,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000276-0011.763s.jpg"
+    },
+    {
+      "time": 12.0183,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000282-0012.018s.jpg"
+    },
+    {
+      "time": 12.2741,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000288-0012.274s.jpg"
+    },
+    {
+      "time": 12.5298,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000294-0012.530s.jpg"
+    },
+    {
+      "time": 12.7855,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000300-0012.785s.jpg"
+    },
+    {
+      "time": 13.0412,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000306-0013.041s.jpg"
+    },
+    {
+      "time": 13.2969,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000312-0013.297s.jpg"
+    },
+    {
+      "time": 13.5526,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000318-0013.553s.jpg"
+    },
+    {
+      "time": 13.8083,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000324-0013.808s.jpg"
+    },
+    {
+      "time": 14.064,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000330-0014.064s.jpg"
+    },
+    {
+      "time": 14.3197,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000336-0014.320s.jpg"
+    },
+    {
+      "time": 14.5754,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000342-0014.575s.jpg"
+    },
+    {
+      "time": 14.8311,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000348-0014.831s.jpg"
+    },
+    {
+      "time": 15.0869,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000354-0015.087s.jpg"
+    },
+    {
+      "time": 15.3426,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000360-0015.343s.jpg"
+    },
+    {
+      "time": 15.5983,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000366-0015.598s.jpg"
+    },
+    {
+      "time": 15.854,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000372-0015.854s.jpg"
+    },
+    {
+      "time": 16.1097,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000378-0016.110s.jpg"
+    },
+    {
+      "time": 16.3654,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000384-0016.365s.jpg"
+    },
+    {
+      "time": 16.6211,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000390-0016.621s.jpg"
+    },
+    {
+      "time": 16.8768,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000396-0016.877s.jpg"
+    },
+    {
+      "time": 17.1325,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000402-0017.133s.jpg"
+    },
+    {
+      "time": 17.3882,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000408-0017.388s.jpg"
+    },
+    {
+      "time": 17.644,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000414-0017.644s.jpg"
+    },
+    {
+      "time": 17.8997,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000420-0017.900s.jpg"
+    },
+    {
+      "time": 18.1554,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000426-0018.155s.jpg"
+    },
+    {
+      "time": 18.4111,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000432-0018.411s.jpg"
+    },
+    {
+      "time": 18.6668,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000438-0018.667s.jpg"
+    },
+    {
+      "time": 18.9225,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000444-0018.922s.jpg"
+    },
+    {
+      "time": 19.1782,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000450-0019.178s.jpg"
+    },
+    {
+      "time": 19.4339,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000456-0019.434s.jpg"
+    },
+    {
+      "time": 19.6896,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000462-0019.690s.jpg"
+    },
+    {
+      "time": 19.9453,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000468-0019.945s.jpg"
+    },
+    {
+      "time": 20.201,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000474-0020.201s.jpg"
+    },
+    {
+      "time": 20.4568,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000480-0020.457s.jpg"
+    },
+    {
+      "time": 20.7125,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000486-0020.712s.jpg"
+    },
+    {
+      "time": 20.9682,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000492-0020.968s.jpg"
+    },
+    {
+      "time": 21.2239,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000498-0021.224s.jpg"
+    },
+    {
+      "time": 21.4796,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000504-0021.480s.jpg"
+    },
+    {
+      "time": 21.7353,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000510-0021.735s.jpg"
+    },
+    {
+      "time": 21.991,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000516-0021.991s.jpg"
+    },
+    {
+      "time": 22.2467,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000522-0022.247s.jpg"
+    },
+    {
+      "time": 22.5024,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000528-0022.502s.jpg"
+    },
+    {
+      "time": 22.545,
+      "path": "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\sampled-frames\\frame-000529-0022.545s.jpg"
+    }
+  ],
+  "contact_sheets": [
+    "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\contact-sheet-01.jpg",
+    "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\contact-sheet-02.jpg",
+    "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\contact-sheet-03.jpg",
+    "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\contact-sheet-04.jpg",
+    "PocketArcadeOffline\\UIReview\\original-recordings-20261124\\new-reference-set\\Screen_Recording_20261124_152006\\contact-sheet-05.jpg"
+  ],
+  "largest_frame_changes": [
+    {
+      "frame": 9,
+      "time": 0.3836,
+      "mean_abs_diff": 86.9242,
+      "changed_fraction": 0.86448
+    },
+    {
+      "frame": 18,
+      "time": 0.7671,
+      "mean_abs_diff": 0.4122,
+      "changed_fraction": 0.00065
+    },
+    {
+      "frame": 28,
+      "time": 1.1933,
+      "mean_abs_diff": 0.0803,
+      "changed_fraction": 0.00037
+    },
+    {
+      "frame": 37,
+      "time": 1.5769,
+      "mean_abs_diff": 0.3189,
+      "changed_fraction": 0.0
+    },
+    {
+      "frame": 48,
+      "time": 2.0457,
+      "mean_abs_diff": 0.2073,
+      "changed_fraction": 0.00025
+    },
+    {
+      "frame": 58,
+      "time": 2.4719,
+      "mean_abs_diff": 0.0269,
+      "changed_fraction": 0.00059
+    },
+    {
+      "frame": 67,
+      "time": 2.8554,
+      "mean_abs_diff": 28.7422,
+      "changed_fraction": 0.50139
+    },
+    {
+      "frame": 77,
+      "time": 3.2816,
+      "mean_abs_diff": 186.5508,
+      "changed_fraction": 0.99472
+    },
+    {
+      "frame": 96,
+      "time": 4.0914,
+      "mean_abs_diff": 0.1022,
+      "changed_fraction": 0.0
+    },
+    {
+      "frame": 118,
+      "time": 5.029,
+      "mean_abs_diff": 164.3943,
+      "changed_fraction": 0.94096
+    },
+    {
+      "frame": 144,
+      "time": 6.137,
+      "mean_abs_diff": 0.07,
+      "changed_fraction": 0.0
+    },
+    {
+      "frame": 168,
+      "time": 7.1599,
+      "mean_abs_diff": 0.0098,
+      "changed_fraction": 0.0
+    },
+    {
+      "frame": 192,
+      "time": 8.1827,
+      "mean_abs_diff": 0.0098,
+      "changed_fraction": 0.0
+    },
+    {
+      "frame": 216,
+      "time": 9.2055,
+      "mean_abs_diff": 0.0098,
+      "changed_fraction": 0.0
+    },
+    {
+      "frame": 248,
+      "time": 10.5693,
+      "mean_abs_diff": 0.1385,
+      "changed_fraction": 0.00451
+    },
+    {
+      "frame": 260,
+      "time": 11.0807,
+      "mean_abs_diff": 0.635,
+      "changed_fraction": 0.00685
+    },
+    {
+      "frame": 276,
+      "time": 11.7626,
+      "mean_abs_diff": 0.4808,
+      "changed_fraction": 0.00509
+    },
+    {
+      "frame": 288,
+      "time": 12.2741,
+      "mean_abs_diff": 0.0114,
+      "changed_fraction": 0.0
+    },
+    {
+      "frame": 312,
+      "time": 13.2969,
+      "mean_abs_diff": 0.0096,
+      "changed_fraction": 0.0
+    },
+    {
+      "frame": 336,
+      "time": 14.3197,
+      "mean_abs_diff": 0.0096,
+      "changed_fraction": 0.0
+    },
+    {
+      "frame": 360,
+      "time": 15.3426,
+      "mean_abs_diff": 0.0096,
+      "changed_fraction": 0.0
+    },
+    {
+      "frame": 384,
+      "time": 16.3654,
+      "mean_abs_diff": 0.0096,
+      "changed_fraction": 0.0
+    },
+    {
+      "frame": 408,
+      "time": 17.3882,
+      "mean_abs_diff": 0.0096,
+      "changed_fraction": 0.0
+    },
+    {
+      "frame": 430,
+      "time": 18.3258,
+      "mean_abs_diff": 0.6584,
+      "changed_fraction": 0.01256
+    },
+    {
+      "frame": 452,
+      "time": 19.2634,
+      "mean_abs_diff": 0.6165,
+      "changed_fraction": 0.0088
+    },
+    {
+      "frame": 469,
+      "time": 19.988,
+      "mean_abs_diff": 1.9147,
+      "changed_fraction": 0.02867
+    },
+    {
+      "frame": 478,
+      "time": 20.3715,
+      "mean_abs_diff": 0.4145,
+      "changed_fraction": 0.00438
+    },
+    {
+      "frame": 498,
+      "time": 21.2239,
+      "mean_abs_diff": 0.1558,
+      "changed_fraction": 0.00309
+    },
+    {
+      "frame": 515,
+      "time": 21.9484,
+      "mean_abs_diff": 1.817,
+      "changed_fraction": 0.02355
+    },
+    {
+      "frame": 527,
+      "time": 22.4598,
+      "mean_abs_diff": 0.018,
+      "changed_fraction": 0.00068
+    }
+  ],
+  "method": "Every frame decoded sequentially; full-frame luminance deltas measured between adjacent frames; JPEG evidence sampled at a fixed interval."
+}

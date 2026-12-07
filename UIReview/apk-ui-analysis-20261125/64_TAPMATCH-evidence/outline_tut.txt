@@ -1,0 +1,324 @@
+64_TAPMATCH_TUTORIAL  [0.0, 0.0] None None None 
+  TutorialTapmatch  [0.0, 0.0] [249.7, 343.7] [0.5, 0.5] [0.5, 0.5] 
+    WhiteFrameBG  [0.0, 4.3] [252.9, 335.1] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Cerchio_1024]#FFFFFFFF
+    GameBG  [0.0, 54.0] [232.8, 217.6] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Cerchio_1024]#6F2D42FF | Animator
+    Game  [0.0, 54.1] [232.1, 211.5] [0.5, 0.5] [0.5, 0.5] CanvasGroup | SortingGroup
+      TutorialLayout  [0.0, 0.0] [0.0, 0.0] [0.0, 0.0] [1.0, 1.0] CanvasRenderer
+        UILayout  [0.0, 0.0] [0.0, 0.0] [0.0, 0.0] [1.0, 1.0] Canvas | CanvasScaler {"m_UiScaleMode": 0, "m_ReferencePixelsPerUnit": 100.0, "m_ScaleFactor": 1.0, "m_ReferenceResolution": {"x": 800.0, "y": 600.0}, "m_ScreenMatchMode": 0, "m_MatchWidthOrHeight": 0.0, "m_PhysicalUnit": 3, "m_FallbackScreenDPI": 96.0, "m_DefaultSpriteDPI": 96.0, "m_DynamicPixelsPerUnit": 1.0, "m_PresetInfoIsWorld": 0} | GraphicRaycaster {"m_IgnoreReversedGraphics": 1, "m_BlockingObjects": 0, "m_BlockingMask": {"m_Bits": 4294967295}} | CanvasRenderer
+          Scene01  [0.0, 0.0] [232.8, 217.6] [0.5, 0.5] [0.5, 0.5] Animator | CanvasGroup | Mask {"m_ShowMaskGraphic": 0} | CanvasRenderer | Image#FFFFFFFF
+            Stack  [0.0, -80.7] [179.1, 30.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Cerchio_128]#00000032
+              StackItemBackgroundContainer  [0.0, 0.0] [1117.0, 170.0] [0.5, 0.5] [0.5, 0.5] HorizontalLayoutGroup {"m_Padding": {"m_Left": 0, "m_Right": 0, "m_Top": 0, "m_Bottom": 0}, "m_ChildAlignment": 0, "m_Spacing": 0.0, "m_ChildForceExpandWidth": 1, "m_ChildForceExpandHeight": 1, "m_ChildControlWidth": 0, "m_ChildControlHeight": 0, "m_ChildScaleWidth": 0, "m_ChildScaleHeight": 0, "m_ReverseArrangement": 0}
+                StackItemBackground01  [0.0, 0.0] [160.0, 170.0] [0.0, 0.0] [0.0, 0.0] CanvasRenderer | Image[Cerchio_128]#FAFFD728
+                StackItemBackground02  [0.0, 0.0] [160.0, 170.0] [0.0, 0.0] [0.0, 0.0] CanvasRenderer | Image[Cerchio_128]#FAFFD728
+                StackItemBackground03  [0.0, 0.0] [160.0, 170.0] [0.0, 0.0] [0.0, 0.0] CanvasRenderer | Image[Cerchio_128]#FAFFD728
+                StackItemBackground04  [0.0, 0.0] [160.0, 170.0] [0.0, 0.0] [0.0, 0.0] CanvasRenderer | Image[Cerchio_128]#FAFFD728
+                StackItemBackground05  [0.0, 0.0] [160.0, 170.0] [0.0, 0.0] [0.0, 0.0] CanvasRenderer | Image[Cerchio_128]#FAFFD728
+                StackItemBackground06  [0.0, 0.0] [160.0, 170.0] [0.0, 0.0] [0.0, 0.0] CanvasRenderer | Image[Cerchio_128]#FAFFD728
+                StackItemBackground07  [0.0, 0.0] [160.0, 170.0] [0.0, 0.0] [0.0, 0.0] CanvasRenderer | Image[Cerchio_128]#FAFFD728
+            StagePieces  [4.6, -91.4] [100.0, 100.0] [0.5, 0.5] [0.5, 0.5] Animator
+              FirstLineBottom  [47.5, 33.6] [9.0, 11.0] [0.5, 0.5] [0.5, 0.5] 
+                Mandatory_Tile01_Banana  [0.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile02]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile02]#ABABABFF
+                Mandatory_Tile01_Blueberry  [1.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#ABABABFF
+                Mandatory_Tile01_Cherries  [2.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile22]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile22]#ABABABFF
+              SecondLineBottom  [30.4, 15.5] [9.0, 11.0] [0.5, 0.5] [0.5, 0.5] 
+                Tile00  [0.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile13]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile13]#ABABABFF
+                Mandatory_Tile01_Apple  [1.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile03]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile03]#ABABABFF
+                Mandatory_Tile01_Banana  [2.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile13]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile13]#ABABABFF
+                Mandatory_Tile01_Blueberry  [3.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#ABABABFF
+                Mandatory_Tile01_Cherries  [4.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile03]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile03]#ABABABFF
+              ThirdLineBottom  [30.4, -2.4] [9.0, 11.0] [0.5, 0.5] [0.5, 0.5] 
+                Tile00  [0.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile03]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile03]#ABABABFF
+                Mandatory_Tile01_Apple  [1.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#ABABABFF
+                Mandatory_Tile01_Banana  [2.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile02]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile02]#ABABABFF
+                Mandatory_Tile01_Blueberry  [3.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile13]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile13]#ABABABFF
+                Mandatory_Tile01_Cherries  [4.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile22]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile22]#ABABABFF
+              FourthLineBottom  [30.4, -20.5] [9.0, 11.0] [0.5, 0.5] [0.5, 0.5] 
+                Tile00  [0.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#ABABABFF
+                Mandatory_Tile01_Apple  [1.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile03]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile03]#ABABABFF
+                Mandatory_Tile01_Banana  [2.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile13]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile13]#ABABABFF
+                Mandatory_Tile01_Blueberry  [3.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#ABABABFF
+                Mandatory_Tile01_Cherries  [4.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile13]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile13]#ABABABFF
+              FifithLineBottom  [47.5, -38.7] [9.0, 11.0] [0.5, 0.5] [0.5, 0.5] 
+                Mandatory_Tile01_Banana  [0.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile02]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile02]#ABABABFF
+                Mandatory_Tile01_Blueberry  [1.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#ABABABFF
+                Mandatory_Tile01_Cherries  [2.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile22]#FFFFFFFF
+                    Locked  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile22]#ABABABFF
+              FirstLineTop  [55.1, 23.6] [9.0, 11.0] [0.5, 0.5] [0.5, 0.5] 
+                Mandatory_Tile01_Blueberry  [0.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile03]#FFFFFFFF
+                    Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile03]#ABABABFF
+                Mandatory_Tile01_Cherries  [1.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile22]#FFFFFFFF
+                    Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile22]#ABABABFF
+              SecondLineTop  [38.5, 5.6] [9.0, 11.0] [0.5, 0.5] [0.5, 0.5] 
+                Mandatory_Tile01_Banana  [0.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile13]#FFFFFFFF
+                    Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile13]#ABABABFF
+                Mandatory_Tile01_Banana (1)  [1.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile02]#FFFFFFFF
+                    Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile02]#ABABABFF
+                Mandatory_Tile01_Blueberry  [2.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#FFFFFFFF
+                    Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#ABABABFF
+                Mandatory_Tile01_Cherries  [3.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile22]#FFFFFFFF
+                    Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile22]#ABABABFF
+              ThirdLineTop  [38.5, -12.5] [9.0, 11.0] [0.5, 0.5] [0.5, 0.5] 
+                Mandatory_Tile01_Banana  [0.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile02]#FFFFFFFF
+                    Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile02]#ABABABFF
+                Mandatory_Tile01_Banana (1)  [1.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile03]#FFFFFFFF
+                    Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile03]#ABABABFF
+                Mandatory_Tile01_Blueberry  [2.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#FFFFFFFF
+                    Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#ABABABFF
+                Mandatory_Tile01_Cherries  [3.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile02]#FFFFFFFF
+                    Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile02]#ABABABFF
+              FourthLineTop  [55.1, -30.1] [9.0, 11.0] [0.5, 0.5] [0.5, 0.5] 
+                Mandatory_Tile01_Blueberry  [0.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#FFFFFFFF
+                    Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#ABABABFF
+                Mandatory_Tile01_Cherries  [1.5, -0.5] [1.0, 1.0] [0.0, 1.0] [0.0, 1.0] 
+                  Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                    Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile22]#FFFFFFFF
+                    Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                      Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile22]#ABABABFF
+            PiecesReference (off) [0.0, 0.0] [9.0, 11.0] [0.5, 0.5] [0.5, 0.5] GridLayoutGroup {"m_Padding": {"m_Left": 0, "m_Right": 0, "m_Top": 0, "m_Bottom": 0}, "m_ChildAlignment": 0, "m_StartCorner": 0, "m_StartAxis": 0, "m_CellSize": {"x": 1.1, "y": 1.15}, "m_Spacing": {"x": 0.0, "y": 0.0}, "m_Constraint": 0, "m_ConstraintCount": 2}
+              Tile00  [0.6, -0.6] [1.1, 1.1] [0.0, 1.0] [0.0, 1.0] 
+                Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                  Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                  Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile00]#FFFFFFFF
+                  Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile00]#ABABABFF
+              Mandatory_Tile01_Apple  [1.7, -0.6] [1.1, 1.1] [0.0, 1.0] [0.0, 1.0] 
+                Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                  Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                  Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile03]#FFFFFFFF
+                  Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile03]#ABABABFF
+              Mandatory_Tile01_Banana  [2.8, -0.6] [1.1, 1.1] [0.0, 1.0] [0.0, 1.0] 
+                Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                  Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                  Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile02]#FFFFFFFF
+                  Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile02]#ABABABFF
+              Mandatory_Tile01_Blueberry  [3.9, -0.6] [1.1, 1.1] [0.0, 1.0] [0.0, 1.0] 
+                Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                  Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                  Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#FFFFFFFF
+                  Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile04]#ABABABFF
+              Mandatory_Tile01_Cherries  [5.0, -0.6] [1.1, 1.1] [0.0, 1.0] [0.0, 1.0] 
+                Content  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                  Shadow  [0.1, -0.1] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[TileShadow]#FFFFFFFF
+                  Open  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile22]#FFFFFFFF
+                  Locked (off) [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] 
+                    Tile  [0.0, 0.0] [1.0, 1.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Tile22]#ABABABFF
+            Highlight  [0.0, 0.0] [100.0, 100.0] [0.5, 0.5] [0.5, 0.5] CanvasGroup | Animator
+              Image  [0.5, -79.7] [178.6, 35.2] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[BordoRounded]#FECC02FF
+              arrow  [-97.4, -79.7] [20.8, 17.6] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[NextStep]#FECC02FF
+            LooseScreen  [0.0, 0.0] [300.0, 220.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image#2B2323F8 | CanvasGroup | Animator
+              Text (TMP)  [0.0, -11.0] [200.0, 50.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | TextMeshProUGUI"LEVEL FAILED"#FFFFFFFF
+            Clean Effect  [0.0, 0.0] [100.0, 100.0] [0.5, 0.5] [0.5, 0.5] Animator
+              Image  [-64.2, -76.4] [4.0, 4.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[StarGlow1]#FFDC00FF
+              Image (1)  [-68.3, -83.4] [4.0, 4.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[StarGlow1]#FFDC00FF
+              Image (2)  [-74.1, -78.2] [4.0, 4.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[StarGlow1]#FFDC00FF
+              Image (3)  [-69.9, -76.3] [4.0, 4.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[StarGlow1]#FFDC00FF
+            Clean Effect (1)  [20.8, 0.0] [100.0, 100.0] [0.5, 0.5] [0.5, 0.5] Animator
+              Image  [-64.2, -76.4] [4.0, 4.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[StarGlow1]#FFDC00FF
+              Image (1)  [-68.3, -83.4] [4.0, 4.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[StarGlow1]#FFDC00FF
+              Image (2)  [-74.1, -78.2] [4.0, 4.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[StarGlow1]#FFDC00FF
+              Image (3)  [-69.9, -76.3] [4.0, 4.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[StarGlow1]#FFDC00FF
+            Clean Effect (2)  [45.1, 0.0] [100.0, 100.0] [0.5, 0.5] [0.5, 0.5] Animator
+              Image  [-64.2, -76.4] [4.0, 4.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[StarGlow1]#FFDC00FF
+              Image (1)  [-68.3, -83.4] [4.0, 4.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[StarGlow1]#FFDC00FF
+              Image (2)  [-74.1, -78.2] [4.0, 4.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[StarGlow1]#FFDC00FF
+              Image (3)  [-69.9, -76.3] [4.0, 4.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[StarGlow1]#FFDC00FF
+          TextStep01  [0.0, -167.6] [227.4, 88.2] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | TextMeshProUGUI"Your objective is to clear the entire board by finding and m"#424952FF | Animator | CanvasGroup
+          TextStep02  [0.0, -167.6] [227.4, 88.2] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | TextMeshProUGUI"Tap a card to move it to the Stack Area. After collecting th"#424952FF | Animator | CanvasGroup
+          TextStep03  [0.0, -167.6] [227.4, 88.2] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | TextMeshProUGUI"Cards are layered. You must match and clear top cards to unc"#424952FF | Animator | CanvasGroup
+          TextStep04  [0.0, -167.6] [227.4, 88.2] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | TextMeshProUGUI"The Stack Area holds a maximum of seven cards. You must matc"#424952FF | Animator | CanvasGroup
+          TextStep05  [0.0, -167.6] [227.4, 88.2] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | TextMeshProUGUI"Take care! If you fill your stack, you will run out of space"#424952FF | Animator | CanvasGroup
+    TutorialHand (1)  [64.5, 18.9] [49.8, 52.2] [0.5, 0.5] [0.5, 0.5] CanvasGroup | Animator
+      Hand  [0.0, 0.0] [49.8, 52.2] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Animator | CanvasGroup
+        Clickeffect (off) [-5.6, 20.1] [0.0, 0.0] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[BordoCircle]#F5CF00FF
+        Hand (1)  [-5.6, 20.1] [49.8, 52.2] [0.5, 0.5] [0.5, 0.5] CanvasRenderer | Image[Mano]#FFFFFFFF | CanvasGroup
+    Timeline  [0.0, 0.0] [100.0, 100.0] [0.5, 0.5] [0.5, 0.5] PlayableDirector | TutorialStepsScript {"playableDirector": {"type": "PlayableDirector", "file": "resources.assets", "path_id": 246803, "name": null}} | SignalReceiver {"m_Events": {"m_Signals": [{"type": "MonoBehaviour", "file": "resources.assets", "path_id": 254024, "name": "TutorialStep01"}, {"type": "MonoBehaviour", "file": "resources.assets", "path_id": 254025, "name": "TutorialStep02"}, {"type": "MonoBehaviour", "file": "resources.assets", "path_id": 254026, "name": "TutorialStep03"}, {"type": "MonoBehaviour", "file": "resources.assets", "path_id": 254027, "name": "TutorialStep04"}, {"type": "MonoBehaviour", "file": "resources.assets", "path_id": 254028, "name": "TutorialStep05"}, {"type": "MonoBehaviour", "file": "resources.assets", "path_id": 254029,

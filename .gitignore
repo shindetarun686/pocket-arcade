@@ -136,3 +136,31 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# ---- PocketArcade additions -------------------------------------------------
+# Firebase client config (contains the project's API key): keep local only.
+/Assets/google-services.json
+/Assets/google-services.json.meta
+/Assets/StreamingAssets/google-services-desktop.json
+/Assets/StreamingAssets/google-services-desktop.json.meta
+/Assets/Plugins/Android/FirebaseApp.androidlib/res/values/google-services.xml
+
+# Signing keys
+*.keystore
+*.jks
+
+# Node tooling
+node_modules/
+
+# Review media (recordings, screenshots, captures): large, kept locally.
+# The reports (.md/.json) in UIReview are still committed.
+/UIReview/**/*.png
+/UIReview/**/*.jpg
+/UIReview/**/*.jpeg
+/UIReview/**/*.bmp
+/UIReview/**/*.gif
+/UIReview/**/*.webp
+/UIReview/**/*.mp4
+/UIReview/**/*.webm
+/UIReview/**/*.mov
+/UIReview/**/*.zip

@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "checkedUtc": "2026-12-01T05:22:14.244Z",
+  "count": 43,
+  "ownArtCount": 17,
+  "checks": [
+    "43 poster-backed executable IDs plus 17 explicitly poster-free own-art IDs",
+    "Exact GameInfo poster pointers, including explicitly recorded Spider poster sharing",
+    "PNG source/import SHA-256 equality",
+    "624x800 geometry",
+    "Original font identity",
+    "4 exact bound original UI assets"
+  ],
+  "originalParityVerified": false
+}

@@ -1,0 +1,38 @@
+{
+  "source": "C:\\Users\\shind\\Downloads\\Screen_Recording_20261122_124327.mp4",
+  "width": 720,
+  "height": 1612,
+  "reported_fps": 23.454105690063766,
+  "reported_frame_count": 96,
+  "estimated_duration_seconds": 4.0931,
+  "limitations": [
+    "Sampled frames omit intermediate motion and states.",
+    "Frames are decoded sequentially and timestamped by the video decoder."
+  ],
+  "frames": [
+    {
+      "sample_threshold_seconds": 0.0,
+      "decoder_seconds": 0.0,
+      "frame_index": 0,
+      "file": "frame-000.00s.png"
+    },
+    {
+      "sample_threshold_seconds": 2.0,
+      "decoder_seconds": 2.0064111111111114,
+      "frame_index": 46,
+      "file": "frame-002.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 4.0,
+      "decoder_seconds": 4.005744444444445,
+      "frame_index": 94,
+      "file": "frame-004.01s.png"
+    }
+  ],
+  "sha256": "d78a0f4c6cf69bd309a2adc7e5756c369578269ed9ca2b5805bde0a2fcb1c415",
+  "decoded_frame_count": 96,
+  "last_frame_timestamp_seconds": 4.049422222222223,
+  "contact_sheets": [
+    "contact-sheet-01.jpg"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checkedUtc": "2026-11-18T07:38:29.160Z",
+  "checks": [
+    "20 rebuilt Unity gameplay captures rendered",
+    "All image assets load",
+    "Source hashes match capture manifest",
+    "Original baseline captures preserved"
+  ],
+  "limitations": [
+    "Opening-state captures, not exhaustive playthroughs",
+    "Not original parity certification"
+  ]
+}

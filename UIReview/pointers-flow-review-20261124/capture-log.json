@@ -1,0 +1,17 @@
+{
+  "url": "http://127.0.0.1:4179/",
+  "info": "log: ReferencePointers level=1 grid=25x21 pointers=44 remaining=44 lives=3 cell=28.8\n",
+  "capturedUtc": "2026-11-23T12:33:13.886Z",
+  "blocked": true,
+  "shots": [
+    "00-start.png",
+    "01-hinted.png",
+    "02-exit-a.png",
+    "03-exit-b.png",
+    "04-after-exit.png",
+    "05-blocked-try-1.png",
+    "06-blocked-after-1.png"
+  ],
+  "errors": [],
+  "note": "Actual WebGL review-build captures through pointer input. Not original-app frames."
+}

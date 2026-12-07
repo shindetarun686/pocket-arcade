@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "checkedUtc": "2026-11-21T06:21:36.339Z",
+  "scope": "Seven pre-existing game model sources remain byte-identical throughout the reference visual pass",
+  "models": [
+    {
+      "file": "ClassicGameModels.cs",
+      "sha256": "28c35c3737c2f9db10ea07705806cc91382d849b265898efe881c72e63f1ceac"
+    },
+    {
+      "file": "DuelGameModels.cs",
+      "sha256": "37857f9ece3118102c6046238390af0d55f874a23ee7375d5e0b1112ab144731"
+    },
+    {
+      "file": "GameModels.cs",
+      "sha256": "0597b56bd2d0736b4b10335775bfa5a105342e31c8b21f49ffb74e1a71936a7d"
+    },
+    {
+      "file": "LogicPuzzleModels.cs",
+      "sha256": "d30f424ca077dc725dbac74a794fd28f3b3b0706137365aaf0d650ba503bd321"
+    },
+    {
+      "file": "NumberGameModels.cs",
+      "sha256": "b15bd068fdbffeda802f9e8d3a432200b54c0722f2f0266ffc12a5fd3e85e50d"
+    },
+    {
+      "file": "SortGameModels.cs",
+      "sha256": "0aefb8f7e65f9626ebedac57f1460e9120dfd287324d64b8bc83abb0ad869f47"
+    },
+    {
+      "file": "WordGameModels.cs",
+      "sha256": "dc71f95baeed69d9523dd5af4c07d765837d6fd77a82fb76ef1ac8760a20897a"
+    }
+  ]
+}

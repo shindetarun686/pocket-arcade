@@ -1,0 +1,82 @@
+[
+  {
+    "source": "C:\\Users\\shind\\Downloads\\Screen_Recording_20261124_152114.mp4",
+    "sha256": "67c763cbba8cb90f731aa327add3e99a8fcebb813ab322a1c7bbdd64be0cf8e5",
+    "size_bytes": 82519774,
+    "width": 720,
+    "height": 1612,
+    "fps": 23.797689049714215,
+    "decoded_frames": 4019,
+    "duration_seconds": 168.8819
+  },
+  {
+    "source": "C:\\Users\\shind\\Downloads\\Screen_Recording_20261124_151334.mp4",
+    "sha256": "e720001309bacb21218aa8893437356d8c5b9b503435d8ab9868835325d9fc73",
+    "size_bytes": 13127171,
+    "width": 720,
+    "height": 1612,
+    "fps": 23.94007074183066,
+    "decoded_frames": 888,
+    "duration_seconds": 37.0926
+  },
+  {
+    "source": "C:\\Users\\shind\\Downloads\\Screen_Recording_20261124_151829.mp4",
+    "sha256": "409efa12ab9c16bb7d57b7c9825899eebd26bfa5725ecc2587d004fb566c13c0",
+    "size_bytes": 11586033,
+    "width": 720,
+    "height": 1612,
+    "fps": 23.426975639165537,
+    "decoded_frames": 582,
+    "duration_seconds": 24.8432
+  },
+  {
+    "source": "C:\\Users\\shind\\Downloads\\Screen_Recording_20261124_151914.mp4",
+    "sha256": "b256f206f1108a4f3250f8649cc0036276fe311e8cf83bd1b0577f9e27094004",
+    "size_bytes": 10832658,
+    "width": 720,
+    "height": 1612,
+    "fps": 23.835958877115544,
+    "decoded_frames": 588,
+    "duration_seconds": 24.6686
+  },
+  {
+    "source": "C:\\Users\\shind\\Downloads\\Screen_Recording_20261124_152006.mp4",
+    "sha256": "b30160d102842223d18ceb70366674e5a4a65d9d1d399e5bd9320b3f44e94bb3",
+    "size_bytes": 6817384,
+    "width": 720,
+    "height": 1612,
+    "fps": 23.464132343609343,
+    "decoded_frames": 530,
+    "duration_seconds": 22.5877
+  },
+  {
+    "source": "C:\\Users\\shind\\Downloads\\Screen_Recording_20261124_151941.mp4",
+    "sha256": "a89ee8f4faec5d38c09f40d3efb47f8a0f1c4fa11c44a8621df85459384b696f",
+    "size_bytes": 7024938,
+    "width": 720,
+    "height": 1612,
+    "fps": 23.942800180901155,
+    "decoded_frames": 510,
+    "duration_seconds": 21.3008
+  },
+  {
+    "source": "C:\\Users\\shind\\Downloads\\Screen_Recording_20261124_113945~2.mp4",
+    "sha256": "52836e1ff90a4f2863d67dde31cfa751ab458d1e8177ff16343c35d3c2c0717f",
+    "size_bytes": 10892557,
+    "width": 720,
+    "height": 1612,
+    "fps": 23.659483023086327,
+    "decoded_frames": 527,
+    "duration_seconds": 22.2744
+  },
+  {
+    "source": "C:\\Users\\shind\\Downloads\\Screen_Recording_20261124_115226.mp4",
+    "sha256": "603b2fdd8d53ebbe76c70210999c0f4fa26a101e6089b3cc8644db9b7ea5f9c5",
+    "size_bytes": 15437317,
+    "width": 720,
+    "height": 1612,
+    "fps": 23.985207512288618,
+    "decoded_frames": 745,
+    "duration_seconds": 31.0608
+  }
+]

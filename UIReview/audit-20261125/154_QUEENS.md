@@ -1,0 +1,34 @@
+# 154_QUEENS: Petdoku audit (2026-11-25)
+
+Files: `Assets/Scripts/PocketArcadeApp.ReferencePetdoku.cs`, `Assets/Scripts/PetdokuRefModels.cs`, `Tests/Test-PetdokuRefModels.ps1`.
+
+Labels: **[O]** observed in recording `Screen_Recording_20261124_151829.mp4` (spec `UIReview/specs-20261124/154_QUEENS.md`), **[D]** serialized APK data (prefab `154_QUEENS`, `_SETTINGS`, TextAsset `QueensLocalization2`), **[F]** GameInfo flag, **[I]** inferred, **[?]** unknown.
+
+New evidence found in this audit: the TextAsset `QueensLocalization2` (resources.assets path 1021) holds the in-game texts: tutorial steps, input help, hint explanations, emoji toasts and settings. `QueensController` serializes `levelCompleteDelaySeconds = 1.0`.
+
+| Aspect | Original (label, source) | Ours before | Status | Change |
+|---|---|---|---|---|
+| Page, header | Light page `#FDF0ED`, white back/restart circles, grey `MEDIUM` pill, mauve "Level N" [O] | Same | match | none |
+| Pet counter and hearts | White pill with cat and "1/6" (green placed, brown total). Hearts pill with 3 hearts `#B50006` [O]. QueensRemaining and LivesView [D] | Same | match | none |
+| Rule legend | 3 cards: "1 Cat per color", "1 Cat per column and row", "Cats cannot touch" [O][D RuleOnePerColor/Line/CannotTouch] | Same text and diagrams | match | none |
+| Board look and entry | 6x6 Medium, 101 px tiles, 8 px gaps, flat region colours. Diagonal wave about 0.062 s per step [O] | Same | match | none |
+| X mark draw | Two strokes 0.10 s and 0.12 s with a 35 % flash between them [O] | Same | match | none |
+| Drag to cross out | Sliding crosses empty squares and never removes an X [O]. "Tap on the squares, or slide across them, to cross out" [D] | Same | match | none |
+| **Cat placement gesture** | Cats are placed by a **double-tap** (default) or a long press, chosen in settings: "Placement Mode: Double tap / Long press" [D _SETTINGS]. Texts: "Double-tap a square to place {0}." / "Press and hold a square to place {0}." (WrongInput*) and "{0} the highlighted square to place {1}" [D]. A single tap only crosses out [D]. The recording shows no placement [O] | A single tap cycled empty → X → cat → empty, so a slow second tap on an X placed a cat | **fixed** | Single tap: empty ↔ X; a tap on a placed cat clears it. A double-tap (two taps on the same square within 0.35 s) places a cat. A wrong double-tap costs a heart and leaves an X. The first time a crossed square is tapped back to empty, the toast "Double-tap a square to place a cat." is shown once per visit. Its trigger is [I]. The long-press option is not offered (we have no per-game settings panel) |
+| Given cat | Inert on tap [O] | Same | match | none |
+| Hint: wrong X | Dim fades in 0.21 s; translucent panel "You've incorrectly marked this square. The highlighted X should be removed."; pink tile above the dim; APPLY removes the X in about 0.09 s [O][D HintIncorrectMark] | Same | match | none |
+| Hint: no wrong X | Logical explanations (many Hint* texts, e.g. "HintActionPlace: Place {0} in the highlighted square.", "HintDefaultReason: This deduction identifies the highlighted move.") [D]. Not recorded | Our own text: "A cat belongs in this square. Apply to place the cat…" | **fixed (text)** | Text is now the APK generic pair: "This deduction identifies the highlighted move. Place a cat in the highlighted square." Our deduction is still "next solution cat" [I]. The original's specific deductions (region locked to row, adjacent pair and so on) are not implemented |
+| Hint badge and count | Badge "1" (free hint); after use, green video badge at the lower right [O] | Same. At 0 the hint is granted offline | match | none |
+| Undo | Yellow 3D button bottom-left, label "Undo" [O][D] | Same | match | none |
+| Centre MainActionToggle (X vs cat) | Exists in the prefab [D] but is **not visible** in the recording [O] (probably shown only in another placement mode) | Absent | match (recording) | none |
+| Heart loss | Wrong cat costs a heart [I: LivesView + mistakeSound] | Wrong cat: cat ghost, shake, heart drop (independent) | unknown | Animation kept (not recorded) |
+| **Out of hearts** | Shared shell fail flow, as recorded for heart games (Cross Sums): Level Failed → SAVE ME / NO THANKS → LEVEL FAILED with Home / PLAY AGAIN. `forceShowPlayAgainInGameOver=1` [F]. Petdoku itself was not recorded [I] | Generic result card "Out of lives" with TRY AGAIN / SKIP LEVEL | **fixed** | Now `ShowLevelFailed`. SAVE ME gives 1 heart back and keeps the board (offline, no ad; `PetdokuRefBoard.Revive`). NO THANKS resets the level after 0.29 s, then LEVEL FAILED appears. PLAY AGAIN restarts and Home goes to the lobby. The SKIP LEVEL shortcut is removed (not in the original) |
+| **Level complete delay** | `levelCompleteDelaySeconds = 1.0` [D]; then the shared NextLevel transition, EveryLevel title "GREAT!" [D] | About 1.2 s (0.45 + n × 0.07 + 0.35) | **fixed** | 1.0 s, then the shared `ShowLevelPraise` |
+| In-game tutorial | `tutorialRunsInGame=1` [F]. Guided board with hand pointer (`tutorialPointerSprite` Mano) [D]. Steps: TutorialFirstRule "Only one {0} per color", TutorialFirstPlacement, TutorialLineRule "Each row and column can contain only one {0}.", TutorialMarkLines, TutorialNoTouching "{0} cannot touch, not even diagonally.", TutorialMarkNeighbours, TutorialFindLast "Now find the last {0}!", TutorialTapForHint "Tap here if you need a hint", TutorialComplete "Excellent! You now know all the rules!", buttons Skip / Start Game [D] | None | **not fixed** | The tutorial boards and the step order and conditions are not in the evidence (only the texts). Building them would be an invented design. Listed for the lead |
+| Emoji toasts | `QueensEmojiToastController` with "Well Spotted!", "Nice Catch!", "Great Match!", "Good Spot!", "Well Played!", "Sharp eye!", "Nice Find!", "Great spot!" [D] | None | unknown | Trigger not recorded or serialized; not added |
+| Settings | Placement Mode, Pet (Theme A/B, Random pet), Auto Fill, Colorblind mode [D] | None (no per-game settings) | not fixed | Shared settings work; outside this file set |
+| Board sizes for other tiers | Only Medium 6x6 observed [O] | 5/6/7/8/9 by tier | unknown | none |
+| Saves | `petdoku.v2` | unchanged | ok | `Tap` is kept; new `ToggleCross`, `PlaceCat` and `Revive` change no fields |
+| How to play | No `154_QUEENS_TUTORIAL` prefab; the original teaches in game [D] | `HowToPlayPages.cs` has no Petdoku pages | report | The lead could add pages built from the tutorial texts above |
+
+Tests: `Tests/Test-PetdokuRefModels.ps1` now also checks single tap toggles X, double-tap places or costs a heart, given cats are inert, a failed board is locked and Revive gives one heart. Result: PASS 26454 assertions. UI test names are unchanged. `VerifyPocketArcade` clicks a cell twice in the same frame, which counts as a double-tap, so its wrong-cat and right-cat checks still hold.

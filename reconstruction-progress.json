@@ -1,0 +1,2081 @@
+{
+  "schemaVersion": 1,
+  "target": {
+    "packageId": "com.JindoBlu.OfflineGames",
+    "declaredVersion": "3.16.1",
+    "declaredVersionCode": 3418,
+    "metadataSha256": "2ab52004dfed1d3c381491c1ca2a74af51afe094e5334f0f4accececd169dfe6",
+    "inventoryEvidenceId": "ev_4e39e6e380e02fd5836ae8463672a36f563721d862cabc1ef64957431dc41b64",
+    "resourceCatalogPath": "../analysis-input/reference/resources/game-catalog-candidates.json",
+    "resourceCatalogSha256": "6e9ae90d3e6464ce0db5f13f99597c5ca102a227148ccee127e8a10cfdc2c0ad"
+  },
+  "scope": "Full application with matching games, rules, functions and UI; independent code; new app identity only.",
+  "reference": {
+    "versionConfirmed": false,
+    "launcherInventoryConfirmed": false,
+    "evidence": [],
+    "catalogReconciledAtRuntime": false
+  },
+  "sharedFlows": [
+    {
+      "id": "launcher",
+      "verified": false,
+      "evidence": []
+    },
+    {
+      "id": "settings",
+      "verified": false,
+      "evidence": []
+    },
+    {
+      "id": "instructions",
+      "verified": false,
+      "evidence": []
+    },
+    {
+      "id": "navigation",
+      "verified": false,
+      "evidence": []
+    },
+    {
+      "id": "persistence",
+      "verified": false,
+      "evidence": []
+    },
+    {
+      "id": "mode-selection",
+      "verified": false,
+      "evidence": []
+    }
+  ],
+  "games": [
+    {
+      "id": "SoccerStars",
+      "metadataTypeDefs": [
+        1482
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": ["ev_1a8809334fc37e5722b70d82bda59082ab4c7d1b25ec4f641d5c46071a767760", "ev_34efad57a5e430ff351ee53859ede0b1404d13fc488c13eb8c811a259527a537", "ev_23def8b63550f0dbfd6f6da3db4f3996811518f476f3e35e0a7fbb0d3b507731"],
+      "catalogDeclarations": [
+        {
+          "name": "82_SOCCERSTARS",
+          "file": "sharedassets1.assets",
+          "pathId": 253,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 24738
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "SlidingPuzzle",
+      "metadataTypeDefs": [
+        1494
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "60_SLIDINGPUZZLE",
+          "file": "sharedassets1.assets",
+          "pathId": 237,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 24888
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "Pool",
+      "metadataTypeDefs": [
+        1501
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "3_POOL",
+          "file": "sharedassets1.assets",
+          "pathId": 230,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 22118
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "UIReview/apk-ui-analysis-20261127/3_POOL.md",
+        "modelTest": "Tests/Test-PoolRefModels.ps1",
+        "sourceKind": "Independent implementation (2026-11-27) informed by static APK data for rules/settings/timings; own art and wording; not original runtime parity."
+      }
+    },
+    {
+      "id": "Freecell",
+      "metadataTypeDefs": [
+        1564
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "ev_5c02a9cea2cc020b5d6ac9fbd7f3645d7f83e4a0bef51d4fd2801e8c80139e7c",
+        "ev_49db0ae7186c54c5c91e5023ae345151a3e177a3209da2316c55ed1458f180e8",
+        "ev_48c3cab8932b372a887913e80d3605753f6e6911083a65ca7bff0b239bb0a435",
+        "ev_954abff6e9757c2da5a6ba2c863cecf87baaa79acf820844b31ad92838a0b6a4"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "93_FREECELL",
+          "file": "sharedassets1.assets",
+          "pathId": 259,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 25592
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "FlappyDunk",
+      "metadataTypeDefs": [
+        1593,
+        2836
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": ["ev_1a8809334fc37e5722b70d82bda59082ab4c7d1b25ec4f641d5c46071a767760", "ev_34efad57a5e430ff351ee53859ede0b1404d13fc488c13eb8c811a259527a537", "ev_23def8b63550f0dbfd6f6da3db4f3996811518f476f3e35e0a7fbb0d3b507731"],
+      "catalogDeclarations": [
+        {
+          "name": "72_FLAPPYDUNK",
+          "file": "sharedassets1.assets",
+          "pathId": 244,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 26121
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "TapMatch",
+      "metadataTypeDefs": [
+        1675
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "ev_2528752229a1a07e68dc11da0000acb53fb2a91df9cea4552f1253d517ecfdc4",
+        "ev_423453446e3cad2c71a8261b17e50507d83a869a7ebbbffa575e462c96415a49"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "64_TAPMATCH",
+          "file": "sharedassets1.assets",
+          "pathId": 239,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 27529
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "BlockPuzzle",
+      "metadataTypeDefs": [
+        1800
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "ev_2528752229a1a07e68dc11da0000acb53fb2a91df9cea4552f1253d517ecfdc4",
+        "ev_423453446e3cad2c71a8261b17e50507d83a869a7ebbbffa575e462c96415a49"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "62_BLOCKPUZZLE",
+          "file": "sharedassets1.assets",
+          "pathId": 238,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 24382
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "Sudoku",
+      "metadataTypeDefs": [
+        1840
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "59_SUDOKU",
+          "file": "sharedassets1.assets",
+          "pathId": 236,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 27014
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "game-specs/number-games.md",
+        "modelTest": "Tests/Test-NumberModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "Solitaire",
+      "metadataTypeDefs": [
+        1935
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "ev_5c02a9cea2cc020b5d6ac9fbd7f3645d7f83e4a0bef51d4fd2801e8c80139e7c",
+        "ev_49db0ae7186c54c5c91e5023ae345151a3e177a3209da2316c55ed1458f180e8",
+        "ev_48c3cab8932b372a887913e80d3605753f6e6911083a65ca7bff0b239bb0a435",
+        "ev_954abff6e9757c2da5a6ba2c863cecf87baaa79acf820844b31ad92838a0b6a4"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "58_SOLITAIRE",
+          "file": "sharedassets1.assets",
+          "pathId": 235,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 22372
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "Memory",
+      "metadataTypeDefs": [
+        1947
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "49_MEMORY",
+          "file": "sharedassets1.assets",
+          "pathId": 232,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 25169
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "Hearts",
+      "metadataTypeDefs": [
+        1981
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "ev_5c02a9cea2cc020b5d6ac9fbd7f3645d7f83e4a0bef51d4fd2801e8c80139e7c",
+        "ev_49db0ae7186c54c5c91e5023ae345151a3e177a3209da2316c55ed1458f180e8",
+        "ev_48c3cab8932b372a887913e80d3605753f6e6911083a65ca7bff0b239bb0a435",
+        "ev_954abff6e9757c2da5a6ba2c863cecf87baaa79acf820844b31ad92838a0b6a4"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "98_HEARTS",
+          "file": "sharedassets1.assets",
+          "pathId": 261,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 26109
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "Backgammon",
+      "metadataTypeDefs": [
+        2115
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "87_BACKGAMMON",
+          "file": "sharedassets1.assets",
+          "pathId": 256,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 27395
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "UIReview/apk-ui-analysis-20261127/87_BACKGAMMON.md",
+        "modelTest": "Tests/Test-BackgammonRefModels.ps1",
+        "sourceKind": "Independent implementation (2026-11-27) informed by static APK data for rules/settings/timings; own art and wording; not original runtime parity."
+      }
+    },
+    {
+      "id": "Yazy",
+      "metadataTypeDefs": [
+        2215
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "71_YAZY",
+          "file": "sharedassets1.assets",
+          "pathId": 243,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 25941
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "UIReview/apk-ui-analysis-20261127/71_YAZY.md",
+        "modelTest": "Tests/Test-YatzyRefModels.ps1",
+        "sourceKind": "Independent implementation (2026-11-27) informed by static APK data for rules/settings/timings; own art and wording; not original runtime parity."
+      }
+    },
+    {
+      "id": "LudoClassic",
+      "metadataTypeDefs": [
+        2267
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "70_LUDO",
+          "file": "sharedassets1.assets",
+          "pathId": 242,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 25067
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "UIReview/apk-ui-analysis-20261127/70_LUDO.md",
+        "modelTest": "Tests/Test-LudoRefModels.ps1",
+        "sourceKind": "Independent implementation (2026-11-27) informed by static APK data for rules/settings/timings; own art and wording; not original runtime parity."
+      }
+    },
+    {
+      "id": "Mancala",
+      "metadataTypeDefs": [
+        2294
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "ev_43e9a3880d52425d490612aec13da460c610d1f0605e9ae9cd21a4c0faf70dd1",
+        "ev_de9c4b2c2487ba5ba40e4ab9ceaee932cc7c37cfdf7392ed375ede457d3a4e4e",
+        "ev_84c27123298af5acb7b65946aeddaad8ebdb7d969fdcf711bc009d8f1e0c6071"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "67_MANCALA",
+          "file": "sharedassets1.assets",
+          "pathId": 241,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 21428
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "Evidence/SmallBatch/evidence.md",
+        "modelTest": "Tests/Test-SmallBatchModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "DotsBoxes",
+      "metadataTypeDefs": [
+        2307
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "57_DOTSBOXES",
+          "file": "sharedassets1.assets",
+          "pathId": 234,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 21543
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "game-specs/sort-games.md",
+        "modelTest": "Tests/Test-SortModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "GuessThePerson",
+      "metadataTypeDefs": [
+        2379
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": ["ev_a59c08fa0bab70c430d608a795dd08e7cdcd11980d08055f850e2352306abe88"],
+      "catalogDeclarations": [
+        {
+          "name": "145_GUESS_THE_PERSON",
+          "file": "sharedassets1.assets",
+          "pathId": 220,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 26784
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "AnimalTower",
+      "metadataTypeDefs": [
+        2466
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": ["ev_a59c08fa0bab70c430d608a795dd08e7cdcd11980d08055f850e2352306abe88"],
+      "catalogDeclarations": [
+        {
+          "name": "128_ANIMALTOWER",
+          "file": "sharedassets1.assets",
+          "pathId": 211,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 22024
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "SpiderSolitaire",
+      "metadataTypeDefs": [
+        2621
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "ev_5c02a9cea2cc020b5d6ac9fbd7f3645d7f83e4a0bef51d4fd2801e8c80139e7c",
+        "ev_49db0ae7186c54c5c91e5023ae345151a3e177a3209da2316c55ed1458f180e8",
+        "ev_48c3cab8932b372a887913e80d3605753f6e6911083a65ca7bff0b239bb0a435",
+        "ev_954abff6e9757c2da5a6ba2c863cecf87baaa79acf820844b31ad92838a0b6a4"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "109_SPIDERSOLITAIRE",
+          "file": "sharedassets1.assets",
+          "pathId": 199,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 21226
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "CardParty",
+      "metadataTypeDefs": [
+        2658
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "ev_5c02a9cea2cc020b5d6ac9fbd7f3645d7f83e4a0bef51d4fd2801e8c80139e7c",
+        "ev_49db0ae7186c54c5c91e5023ae345151a3e177a3209da2316c55ed1458f180e8",
+        "ev_48c3cab8932b372a887913e80d3605753f6e6911083a65ca7bff0b239bb0a435",
+        "ev_954abff6e9757c2da5a6ba2c863cecf87baaa79acf820844b31ad92838a0b6a4"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "102_CARDPARTY",
+          "file": "sharedassets1.assets",
+          "pathId": 193,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 25500
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "Z048",
+      "metadataTypeDefs": [
+        2829
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "73_2048",
+          "file": "sharedassets1.assets",
+          "pathId": 245,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 21359
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "game-specs/number-games.md",
+        "modelTest": "Tests/Test-NumberModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "Shikaku",
+      "metadataTypeDefs": [
+        2842
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "158_SHIKAKU",
+          "file": "sharedassets1.assets",
+          "pathId": 223,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 21455
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "game-specs/logic-puzzles.md",
+        "modelTest": "Tests/Test-LogicModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "Queens",
+      "metadataTypeDefs": [
+        3189
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "154_QUEENS",
+          "file": "sharedassets1.assets",
+          "pathId": 222,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 25947
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "game-specs/logic-puzzles.md",
+        "modelTest": "Tests/Test-LogicModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "MatchingNumbers",
+      "metadataTypeDefs": [
+        3342
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "152_MATCHINGNUMBERS",
+          "file": "sharedassets1.assets",
+          "pathId": 221,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 25650
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "Arrows",
+      "metadataTypeDefs": [
+        3528
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "141_ARROWS",
+          "file": "sharedassets1.assets",
+          "pathId": 218,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 21969
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "game-specs/logic-puzzles.md",
+        "modelTest": "Tests/Test-LogicModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "Snakes",
+      "metadataTypeDefs": [
+        3627
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": ["ev_a59c08fa0bab70c430d608a795dd08e7cdcd11980d08055f850e2352306abe88"],
+      "catalogDeclarations": [
+        {
+          "name": "136_SNAKES",
+          "file": "sharedassets1.assets",
+          "pathId": 215,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 27126
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "Spades",
+      "metadataTypeDefs": [
+        3734
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "ev_5c02a9cea2cc020b5d6ac9fbd7f3645d7f83e4a0bef51d4fd2801e8c80139e7c",
+        "ev_49db0ae7186c54c5c91e5023ae345151a3e177a3209da2316c55ed1458f180e8",
+        "ev_48c3cab8932b372a887913e80d3605753f6e6911083a65ca7bff0b239bb0a435",
+        "ev_954abff6e9757c2da5a6ba2c863cecf87baaa79acf820844b31ad92838a0b6a4"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "134_SPADES",
+          "file": "sharedassets1.assets",
+          "pathId": 214,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 27298
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "Amaze",
+      "metadataTypeDefs": [
+        3768
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "125_AMAZE",
+          "file": "sharedassets1.assets",
+          "pathId": 210,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 27396
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "game-specs/logic-puzzles.md",
+        "modelTest": "Tests/Test-LogicModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "SandFall",
+      "metadataTypeDefs": [
+        3804
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": ["ev_a59c08fa0bab70c430d608a795dd08e7cdcd11980d08055f850e2352306abe88"],
+      "catalogDeclarations": [
+        {
+          "name": "121_SANDFALL",
+          "file": "sharedassets1.assets",
+          "pathId": 208,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 27528
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "RingSort",
+      "metadataTypeDefs": [
+        3935
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "118_RINGSORT",
+          "file": "sharedassets1.assets",
+          "pathId": 206,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 25347
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "game-specs/sort-games.md",
+        "modelTest": "Tests/Test-SortModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "BlockBlast",
+      "metadataTypeDefs": [
+        4031
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "ev_2528752229a1a07e68dc11da0000acb53fb2a91df9cea4552f1253d517ecfdc4",
+        "ev_423453446e3cad2c71a8261b17e50507d83a869a7ebbbffa575e462c96415a49"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "116_BLOCKBLAST",
+          "file": "sharedassets1.assets",
+          "pathId": 204,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 24851
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "NumberDrop",
+      "metadataTypeDefs": [
+        4118
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "ev_2528752229a1a07e68dc11da0000acb53fb2a91df9cea4552f1253d517ecfdc4",
+        "ev_423453446e3cad2c71a8261b17e50507d83a869a7ebbbffa575e462c96415a49"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "115_NUMBERDROP",
+          "file": "sharedassets1.assets",
+          "pathId": 203,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 21374
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "NumberSums",
+      "metadataTypeDefs": [
+        4142
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "111_NUMBERSUMS",
+          "file": "sharedassets1.assets",
+          "pathId": 201,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 21000
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "UnblockMe",
+      "metadataTypeDefs": [
+        4218
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "110_UNBLOCKME",
+          "file": "sharedassets1.assets",
+          "pathId": 200,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 24556
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "Fill",
+      "metadataTypeDefs": [
+        4298
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "108_FILL",
+          "file": "sharedassets1.assets",
+          "pathId": 196,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 21017
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "Domino",
+      "metadataTypeDefs": [
+        4346
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "107_DOMINO",
+          "file": "sharedassets1.assets",
+          "pathId": 195,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 23868
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "UIReview/apk-ui-analysis-20261127/107_DOMINO.md",
+        "modelTest": "Tests/Test-DominoRefModels.ps1",
+        "sourceKind": "Independent implementation (2026-11-27) informed by static APK data for rules/settings/timings; own art and wording; not original runtime parity."
+      }
+    },
+    {
+      "id": "WaterSort",
+      "metadataTypeDefs": [
+        4434
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "99_WATERSORT",
+          "file": "sharedassets1.assets",
+          "pathId": 262,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 22691
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "game-specs/sort-games.md",
+        "modelTest": "Tests/Test-SortModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "Z248",
+      "metadataTypeDefs": [
+        4499
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "ev_2528752229a1a07e68dc11da0000acb53fb2a91df9cea4552f1253d517ecfdc4",
+        "ev_423453446e3cad2c71a8261b17e50507d83a869a7ebbbffa575e462c96415a49"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "83_2248",
+          "file": "sharedassets1.assets",
+          "pathId": 254,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 26305
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:1_PINGPONG",
+      "metadataTypeDefs": [
+        2342
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "ev_43e9a3880d52425d490612aec13da460c610d1f0605e9ae9cd21a4c0faf70dd1",
+        "ev_de9c4b2c2487ba5ba40e4ab9ceaee932cc7c37cfdf7392ed375ede457d3a4e4e",
+        "ev_84c27123298af5acb7b65946aeddaad8ebdb7d969fdcf711bc009d8f1e0c6071"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "1_PINGPONG",
+          "file": "sharedassets1.assets",
+          "pathId": 228,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 25105
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "Evidence/SmallBatch/evidence.md",
+        "modelTest": "Tests/Test-SmallBatchModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "catalog:4_TRIS",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "4_TRIS",
+          "file": "sharedassets1.assets",
+          "pathId": 233,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 26966
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "game-specs/duel-games.md",
+        "modelTest": "Tests/Test-DuelModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "catalog:23_DAMA",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "23_DAMA",
+          "file": "sharedassets1.assets",
+          "pathId": 229,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 26850
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "UIReview/apk-ui-analysis-20261127/23_DAMA.md",
+        "modelTest": "Tests/Test-CheckersRefModels.ps1",
+        "sourceKind": "Independent implementation (2026-11-27) informed by static APK data for rules/settings/timings; own art and wording; not original runtime parity."
+      }
+    },
+    {
+      "id": "catalog:44_CONNECT4",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "44_CONNECT4",
+          "file": "sharedassets1.assets",
+          "pathId": 231,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 21004
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "game-specs/duel-games.md",
+        "modelTest": "Tests/Test-DuelModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "catalog:66_CHESS2",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "66_CHESS2",
+          "file": "sharedassets1.assets",
+          "pathId": 240,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 25349
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "UIReview/apk-ui-analysis-20261127/66_CHESS2.md",
+        "modelTest": "Tests/Test-Chess2RefModels.ps1",
+        "sourceKind": "Independent implementation (2026-11-27) informed by static APK data for rules/settings/timings; own art and wording; not original runtime parity."
+      }
+    },
+    {
+      "id": "catalog:74_WORDLE",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "74_WORDLE",
+          "file": "sharedassets1.assets",
+          "pathId": 246,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 24225
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "game-specs/word-games.md",
+        "modelTest": "Tests/Test-WordModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "catalog:75_WORDFINDER",
+      "metadataTypeDefs": [4595],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": ["ev_1a8809334fc37e5722b70d82bda59082ab4c7d1b25ec4f641d5c46071a767760", "ev_34efad57a5e430ff351ee53859ede0b1404d13fc488c13eb8c811a259527a537"],
+      "catalogDeclarations": [
+        {
+          "name": "75_WORDFINDER",
+          "file": "sharedassets1.assets",
+          "pathId": 247,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 21561
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:76_HANGMAN",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "76_HANGMAN",
+          "file": "sharedassets1.assets",
+          "pathId": 248,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 25651
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "game-specs/word-games.md",
+        "modelTest": "Tests/Test-WordModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "catalog:78_SIMON",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "78_SIMON",
+          "file": "sharedassets1.assets",
+          "pathId": 249,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 22274
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "game-specs/word-games.md",
+        "modelTest": "Tests/Test-WordModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "catalog:79_SNAKE2",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "REA ev_b4e50f810c0bb4b427c59e9c2db8b4ea9fd185cc6a14b2c4dcee80ec58a9f999 (namespace type inventory)",
+        "REA ev_0933f96b17f14ad9d8ce68b63ba7289a3ce3666790c90dbce15ba023919b304f (method inventory)",
+        "REA ev_70f68072af80f71319532344b50d64c47e1cb5c251d425f8b1acfceaca2fce7d (controller fields)"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "79_SNAKE2",
+          "file": "sharedassets1.assets",
+          "pathId": 250,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 24452
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:80_MINESWEEPER",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "80_MINESWEEPER",
+          "file": "sharedassets1.assets",
+          "pathId": 251,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 26909
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "game-specs/number-games.md",
+        "modelTest": "Tests/Test-NumberModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "catalog:81_CHESSPUZZLE",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "81_CHESSPUZZLE",
+          "file": "sharedassets1.assets",
+          "pathId": 252,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 23338
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:84_BATTLESHIP",
+      "metadataTypeDefs": [2138, 2140, 2142, 2143, 2144, 2145, 2146, 2148, 2149, 2159, 2161, 2162],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": ["ev_ecaf67dac361fe769f769f7b51b6dc30514593e9d32f2a207638ce4b9d5ef74f"],
+      "catalogDeclarations": [
+        {
+          "name": "84_BATTLESHIP",
+          "file": "sharedassets1.assets",
+          "pathId": 255,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 27158
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:90_MILL",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "not-started",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "90_MILL",
+          "file": "sharedassets1.assets",
+          "pathId": 257,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 26409
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:92_FLOW",
+      "metadataTypeDefs": [
+        4459,
+        4461,
+        4464,
+        4470,
+        4471,
+        4473,
+        4476,
+        4477
+      ],
+      "runtimePresence": "confirmed",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "UIReview/original-recordings-20261124/new-reference-set/Screen_Recording_20261124_152114/manifest.json",
+        "REA ev_6d325d66896fd32faabcaf5d91eaab2f6f865fcbbdaef49f7a1b68135cc83db2 (namespace inventory)",
+        "REA ev_f475e275507174fb74f12ab6340c21bbbf4d548f1feacd302213698618648051 (IL2CPP metadata parent)"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "92_FLOW",
+          "file": "sharedassets1.assets",
+          "pathId": 258,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 25269
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration joined to JungleFrog.Games.Flow metadata. The supplied 152114 recording directly observes the launcher card, setup, runtime route and partial gameplay; full behavior and parity remain unverified."
+    },
+    {
+      "id": "catalog:95_WATERMELON",
+      "metadataTypeDefs": [2764],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": ["ev_1a8809334fc37e5722b70d82bda59082ab4c7d1b25ec4f641d5c46071a767760", "ev_34efad57a5e430ff351ee53859ede0b1404d13fc488c13eb8c811a259527a537"],
+      "catalogDeclarations": [
+        {
+          "name": "95_WATERMELON",
+          "file": "sharedassets1.assets",
+          "pathId": 260,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 23600
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:101_MAHJONG",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "not-started",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "101_MAHJONG",
+          "file": "sharedassets1.assets",
+          "pathId": 192,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 22817
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:105_DARTS",
+      "metadataTypeDefs": [
+        2643
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "ev_43e9a3880d52425d490612aec13da460c610d1f0605e9ae9cd21a4c0faf70dd1",
+        "ev_de9c4b2c2487ba5ba40e4ab9ceaee932cc7c37cfdf7392ed375ede457d3a4e4e",
+        "ev_84c27123298af5acb7b65946aeddaad8ebdb7d969fdcf711bc009d8f1e0c6071"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "105_DARTS",
+          "file": "sharedassets1.assets",
+          "pathId": 194,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 25764
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "Evidence/SmallBatch/evidence.md",
+        "modelTest": "Tests/Test-SmallBatchModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "catalog:108_FILL2",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "108_FILL2",
+          "file": "sharedassets1.assets",
+          "pathId": 197,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 21302
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:109_SPIDERETTE",
+      "metadataTypeDefs": [
+        2621
+      ],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "ev_5c02a9cea2cc020b5d6ac9fbd7f3645d7f83e4a0bef51d4fd2801e8c80139e7c",
+        "ev_49db0ae7186c54c5c91e5023ae345151a3e177a3209da2316c55ed1458f180e8",
+        "ev_48c3cab8932b372a887913e80d3605753f6e6911083a65ca7bff0b239bb0a435",
+        "ev_954abff6e9757c2da5a6ba2c863cecf87baaa79acf820844b31ad92838a0b6a4"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "109_SPIDERETTE",
+          "file": "sharedassets1.assets",
+          "pathId": 198,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 23663
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:112_ARCHERY2",
+      "metadataTypeDefs": [2588],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": ["ev_1a8809334fc37e5722b70d82bda59082ab4c7d1b25ec4f641d5c46071a767760", "ev_34efad57a5e430ff351ee53859ede0b1404d13fc488c13eb8c811a259527a537"],
+      "catalogDeclarations": [
+        {
+          "name": "112_ARCHERY2",
+          "file": "sharedassets1.assets",
+          "pathId": 202,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 22388
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:117_REVERSI",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "117_REVERSI",
+          "file": "sharedassets1.assets",
+          "pathId": 205,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 27002
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use.",
+      "implementationEvidence": {
+        "spec": "game-specs/duel-games.md",
+        "modelTest": "Tests/Test-DuelModels.ps1",
+        "sourceKind": "Independent implementation informed by static declarations; not original runtime parity."
+      }
+    },
+    {
+      "id": "catalog:119_HEXASORT",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "not-started",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "119_HEXASORT",
+          "file": "sharedassets1.assets",
+          "pathId": 207,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 26942
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:124_BUBBLES",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "not-started",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "124_BUBBLES",
+          "file": "sharedassets1.assets",
+          "pathId": 209,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 27125
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:128_ANIMALTOWER_BRAINROT",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "not-started",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "128_ANIMALTOWER_BRAINROT",
+          "file": "sharedassets1.assets",
+          "pathId": 212,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 22068
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:132_SLOPE",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "REA ev_b4e50f810c0bb4b427c59e9c2db8b4ea9fd185cc6a14b2c4dcee80ec58a9f999 (namespace type inventory)",
+        "REA ev_0933f96b17f14ad9d8ce68b63ba7289a3ce3666790c90dbce15ba023919b304f (method inventory)",
+        "REA ev_70f68072af80f71319532344b50d64c47e1cb5c251d425f8b1acfceaca2fce7d (controller fields)"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "132_SLOPE",
+          "file": "sharedassets1.assets",
+          "pathId": 213,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 24275
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:139_TOWER",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "prototype",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [
+        "REA ev_b4e50f810c0bb4b427c59e9c2db8b4ea9fd185cc6a14b2c4dcee80ec58a9f999 (namespace type inventory)",
+        "REA ev_0933f96b17f14ad9d8ce68b63ba7289a3ce3666790c90dbce15ba023919b304f (method inventory)",
+        "REA ev_70f68072af80f71319532344b50d64c47e1cb5c251d425f8b1acfceaca2fce7d (controller fields)"
+      ],
+      "catalogDeclarations": [
+        {
+          "name": "139_TOWER",
+          "file": "sharedassets1.assets",
+          "pathId": 216,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 24187
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:140_CONQUER",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "not-started",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "140_CONQUER",
+          "file": "sharedassets1.assets",
+          "pathId": 217,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 25594
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:142_NONOGRAMS",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "not-started",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "142_NONOGRAMS",
+          "file": "sharedassets1.assets",
+          "pathId": 219,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 25564
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:159_JUMP",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "not-started",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "159_JUMP",
+          "file": "sharedassets1.assets",
+          "pathId": 224,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 26383
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:160_CARPARK",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "not-started",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "160_CARPARK",
+          "file": "sharedassets1.assets",
+          "pathId": 225,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 21439
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:168_REMOVEBLOCKS",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "not-started",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "168_REMOVEBLOCKS",
+          "file": "sharedassets1.assets",
+          "pathId": 226,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 26729
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    },
+    {
+      "id": "catalog:170_CROSSING",
+      "metadataTypeDefs": [],
+      "runtimePresence": "unknown",
+      "implementation": "not-started",
+      "uiVerified": false,
+      "rulesVerified": false,
+      "functionsVerified": false,
+      "evidence": [],
+      "catalogDeclarations": [
+        {
+          "name": "170_CROSSING",
+          "file": "sharedassets1.assets",
+          "pathId": 227,
+          "banners": [
+            {
+              "file": "level1",
+              "pathId": 22909
+            }
+          ]
+        }
+      ],
+      "catalogMapping": "Static declaration; association to a metadata candidate is inferred from the identifier, not observed runtime use."
+    }
+  ],
+  "delivery": {
+    "fullDemoApproved": false,
+    "apkReleaseApproved": false,
+    "browserDevelopmentPreview": {
+      "explicitlyRequested": true,
+      "built": true,
+      "moduleCount": 20,
+      "originalParityVerified": false,
+      "output": "Builds/WebPreview",
+      "localhostUrl": "http://127.0.0.1:4174",
+      "startupEvidence": "Logs/web-preview/result.json",
+      "uiMilestone": "Approved launcher plus twenty-game gameplay presentation rollout: game-scoped Unity uGUI skins, boards/cards/objects, glass masks, independent mesh icons, focus and control states. See UIReview/gameplay-implementation.md. Original-app visual parity remains unverified.",
+      "limitations": "Partial independent prototypes. Twenty browser routes, pointer paging, keyboard Home, return position and small-phone wrapper checked; not complete game playthroughs, Android device verification or original-app parity certification."
+    },
+    "developmentPreview": {
+      "explicitlyRequested": true,
+      "built": true,
+      "moduleCount": 20,
+      "originalParityVerified": false,
+      "executable": "Builds/WindowsPreview/PocketArcadeOfflinePreview/PocketArcadeOfflinePreview.exe",
+      "startupEvidence": "Logs/windows-preview-startup.log",
+      "limitations": "Partial independent prototypes; standalone startup is checked, not original visual/rule equivalence or full-app completion."
+    }
+  }
+}

@@ -1,0 +1,21 @@
+# 105_DARTS Darts: motion audit (2026-11-27)
+
+No recording exists. Evidence: [D] `data.unity3d` root `105_DARTS` (resources.assets 97271), decoded read-only this pass with UnityPy + il2cpp type trees: every `Transizione` tween (delay, duration, Hermite keys), the `Scala` knob pulse, and all ParticleSystem modules and sprites under `DartsShared/Particles` (probe script and dumps: session scratch `duel-motion/probe_fx.py`, `darts_fx.json`, `darts_fx.txt`). Earlier sheet: `apk-ui-analysis-20261126/105_DARTS.md`. Ours: `PocketArcadeApp.ReferenceDarts.cs`. A Transizione entry animates from its stored value to the object's own value along the curve (checked on `BotsTurnText`: alpha 0 -> 1 -> hold -> 0 only makes sense that way).
+
+| Event | Original (evidence) | Ours before | Status | Change |
+|---|---|---|---|---|
+| Throw | `_dartThrowTime` 0.5 s, `_verticalThrowCurve` Hermite 0 -> ~0.9 -> 0, `_delayAfterThrow` 1.5 s [D] | same | match | - |
+| Slider sweep | `_slidersSpeed` 2.0 [D]; shape [?] | triangle wave [I] | unknown shape | - |
+| Slider lock flash (PressEffect) | white, alpha **1 -> 0 over 0.2 s** (flat start, slope -2.39 at the end), scale 0 -> 1 over 0.15 s from the slider centre (2000-unit image, so it covers the slider almost at once) [D] | alpha 0.6 -> 0 linear over 0.25 s | **fixed** | full-alpha flash, [D] curve, 0.2 s |
+| Knob lock pulse | `Scala` scalaFinale 0.4, velocita 5 (0.2 s), curve 0 -> 1 -> 0 [D]; whether 0.4 is a target or an amount is unknown [?] | UiMotion.Pop 0.2 s | partly (duration matches) | - |
+| "BOTS TURN" | alpha 0 -> 1 over 0.495 s (flat tangents), hold to 2.25 s, out by 3.27 s (gradient 6 s variant) [D] | 0.2 s fade-in; hidden at the throw (2.15 s) | **fixed** (fade-in) | 0.495 s smooth fade-in; the throw still hides it [I] |
+| Region hit flash (HitAnimation, #FFBF2F) | alpha keys over **1.0 s**: four blinks peaking at 0.095 / 0.209 / 0.371 / 0.485 s, then a 0.5 s fade [D] | two blinks over 0.9 s | **fixed** | exact Hermite keys |
+| Hit stars (StarCollect) | 1x: 3-5 after 0.1 s; 2x: +2-3 at 0.3 s; 3x: 5-7 / 3-5 / 2-3 at 0 / 0.3 / 0.6 s; life 0.5-0.7 s; speed 1.5 / 2.1 / 3.0 units (x30 local scale = 200.7 px each) with a clamp-velocity limit 1 -> 0 over half the life (dampen 0.1); size 0.15-0.3 growing in over 75 % of the life; random rotation, +-180 deg/s spin; colour random #FFBF2F-#FFDD8F; alpha 0 -> 1 at 50 % -> 0 after 83 % [D] | 8-16 small gold/white dots flying out with gravity | **fixed** | rebuilt with these numbers (new `VersusFxParticle`) |
+| Hit ring (BordoCircle #FFBF2F) | life 0.25 s, grows 0 -> 1 (ease-out), alpha peak at 8.5 %; size 0.8 (1x), 1.8 x curve at 0 / 0.2 s (2x), 2.7 at 0 / 0.2 / 0.4 s (3x), bullseye 3.6 x (1 - t) at 0 / 0.1 / 0.2 / 0.3 / 0.4 s turning #FF5F57 [D] | one Ring sprite growing 3.5x over 0.45 s | **fixed** | as data |
+| Hit flash (HitStar 8-point star) | one particle, life 0.1 s, size 0.45 / 0.9 / 1.35 / 1.5 (miss 0.15), #FFDC8D (bullseye #FF261C, miss #D6D6D6), fades [D] | none | **fixed** (added) | shape drawn independently |
+| Bullseye burst | stars emitted at 20/s decaying to 0 at 0.75 s, speed 4.5-9, size 0.15-0.45, #FFBF2F/#FF5F57; 5-10 HitEffect streaks (stretched) at speed 3, life 0.2-0.4 [D] | 18 dots + 8 white lines | **fixed** | as data; streak drawn independently |
+| Miss | 5-10 tiny grey #DBDBDB streaks at speed 0.2, plus a 0.15 grey flash [D] | 6 grey dots with gravity | **fixed** | as data |
+| 25-point bull | which system plays is not in the data [?] | 12 dots | unknown | uses the 2x set [I] |
+| Score / multiplier text | entry: y-scale 0 -> 1 over 0.3 s with a small overshoot (slopes 2.17 / -1.76), alpha in 0.2 s; exit: alpha 1 -> 0 over 0.3 s (ease-in) after 0.7 s (score) / 0.4 s (multiplier); **no position tween** [D] | Pop 0.25 s, drifted up 50 px, faded at 1.04-1.4 s together | **fixed** | [D] entry/exit per text; drift removed; exit started with the entry [I] |
+| Win burst | `_hitParticleWin` = the bullseye system [D]; position [?] | 24 spinning stars | **fixed** | bullseye burst at the board centre [I] |
+| Camera follow / zoom | `_focusOnDart`, FOV 35/45, focus distance 150 [D]; path [?] | 2D zoom x1.88 during the throw, 0.45 s back [I] | unknown | - |

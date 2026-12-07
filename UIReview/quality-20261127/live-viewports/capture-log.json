@@ -1,0 +1,67 @@
+{
+ "url": "http://127.0.0.1:4179/",
+ "viewports": [
+  [
+   800,
+   1280
+  ]
+ ],
+ "games": [
+  "118_RINGSORT",
+  "116_BLOCKBLAST",
+  "99_WATERSORT",
+  "109_SPIDERETTE",
+  "59_SUDOKU",
+  "44_CONNECT4",
+  "74_WORDLE",
+  "60_SLIDINGPUZZLE"
+ ],
+ "columnAspect": 1.5,
+ "shots": [
+  "800x1280-settings",
+  "800x1280-menu",
+  "800x1280-setup-118_RINGSORT",
+  "800x1280-game-118_RINGSORT",
+  "800x1280-game-116_BLOCKBLAST",
+  "800x1280-game-99_WATERSORT",
+  "800x1280-game-109_SPIDERETTE",
+  "800x1280-game-59_SUDOKU",
+  "800x1280-setup-44_CONNECT4",
+  "800x1280-game-44_CONNECT4",
+  "800x1280-game-74_WORDLE",
+  "800x1280-game-60_SLIDINGPUZZLE"
+ ],
+ "errors": [],
+ "lastLogs": [
+  "log: PocketArcade development preview ready: 43 playable modules.\n",
+  "log: Audio context resumed after 2.099 seconds.",
+  "log: ReferenceSettings language=en setting=system dark=False\n",
+  "log: VideoReview screen=settings\n",
+  "log: VideoReview screen=launcher games=43\n",
+  "log: ReferenceLobby id=118_RINGSORT layout=single tiers=5 selected=0 gear=True help=True level=Level 1\n",
+  "log: ReferenceNuts level=1 tubes=6 height=3 moves=0 selected=-1 hints=2 board=200|021|121|||L busy=False geometry=187,325,189,370\n",
+  "log: VideoReview screen=launcher games=43\n",
+  "log: ReferenceLobby id=116_BLOCKBLAST layout=single tiers=3 selected=0 gear=False help=True level=none\n",
+  "log: ReferenceColorBlocks tier=0 size=8 score=0 best=0 streak=0 combo=0 moves=0 lines=0 tray=14:1,39:7,15:5 fits=1,1,1 filled=0 selected=-1 over=False revived=False undos=3 shuffles=3 hints=3 canUndo=False\n",
+  "log: VideoReview screen=launcher games=43\n",
+  "log: ReferenceLobby id=99_WATERSORT layout=single tiers=4 selected=0 gear=True help=True level=Level 1\n",
+  "log: VideoReview screen=water level=1 tubes=6 moves=0 selected=-1 busy=False geometry=187,274,303,372,3 hints=2\n",
+  "log: VideoReview screen=launcher games=43\n",
+  "log: ReferenceLobby id=109_SPIDERETTE layout=single tiers=4 selected=0 gear=False help=True level=none\n",
+  "log: ReferenceSpiderette tier=0 suits=1 columns=7 deals=4 completed=0/4 moves=0 undos=0 extra=False streak=0 won=False stuck=False\n",
+  "log: VideoReview screen=launcher games=43\n",
+  "log: ReferenceLobby id=59_SUDOKU layout=single tiers=5 selected=0 gear=True help=True level=none\n",
+  "log: ReferenceSudoku tier=0 filled=42/81 lives=3 hints=3 selected=-1 notes=off streak=0 best=0 solved=False side=503\n",
+  "log: VideoReview screen=launcher games=43\n",
+  "log: ReferenceLobby id=44_CONNECT4 layout=versus tiers=3 selected=0 gear=False help=True level=none\n",
+  "log: ReferenceConnectFour tier=EASY mode=bot moves=0 turn=you result=0 wins=0-0\n",
+  "log: ReferenceConnectFour tier=EASY mode=bot moves=0 turn=you result=0 wins=0-0\n",
+  "log: VideoReview screen=launcher games=43\n",
+  "log: ReferenceLobby id=74_WORDLE layout=single tiers=3 selected=0 gear=False help=True level=none\n",
+  "log: ReferenceWordGuess tier=0 limit=6 row=0 entry= hints=1 absent=QXZD streak=0 won=False over=False tile=53\n",
+  "log: VideoReview screen=launcher games=43\n",
+  "log: ReferenceLobby id=60_SLIDINGPUZZLE layout=single tiers=3 selected=0 gear=False help=True level=none\n",
+  "log: ReferenceSliding tier=0 size=3x3 picture=SlidingPuzzle_Image_3 moves=0 gap=5 solved=False tiles=8,3,5,7,1,0,6,2,4 pitch=204.3\n",
+  "log: VideoReview screen=launcher games=43\n"
+ ]
+}

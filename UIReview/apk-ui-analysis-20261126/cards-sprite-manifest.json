@@ -1,0 +1,496 @@
+{
+ "source": "analysis-input/reference/resources/data.unity3d (original APK)",
+ "note": "Decoded original sprites, re-encoded PNG. Redistribution rights not established.",
+ "sprites": [
+  {
+   "name": "Redo",
+   "file": "resources.assets",
+   "path_id": 6054,
+   "size": [
+    143,
+    126
+   ],
+   "sha256": "abcba5cab5cb8ea67d5bbf394b74e0808d4e6c438768ea65a0b3bf74fb048c15"
+  },
+  {
+   "name": "Redo_Color",
+   "file": "resources.assets",
+   "path_id": 5942,
+   "size": [
+    153,
+    138
+   ],
+   "sha256": "18ccf4fe4b75eddf33949e11bd5c11efa4d428c9386d208c8fc904ef26263e1e"
+  },
+  {
+   "name": "Solitaire_CJ",
+   "file": "resources.assets",
+   "path_id": 6082,
+   "size": [
+    220,
+    192
+   ],
+   "sha256": "935d33ac5cf87e082f7dc497dd75c4b54721f5c0d7fb783853890ee78d3cb9ef"
+  },
+  {
+   "name": "Solitaire_CK",
+   "file": "resources.assets",
+   "path_id": 6074,
+   "size": [
+    220,
+    192
+   ],
+   "sha256": "859a340017e142b316c9f095eb5423b348f2026704537dd15acc87113c731b21"
+  },
+  {
+   "name": "Solitaire_CQ",
+   "file": "resources.assets",
+   "path_id": 6071,
+   "size": [
+    220,
+    192
+   ],
+   "sha256": "dbf2584766e8cfc3ce7c5d8d4e46f5c2d0b51424735616ffb28aac41049ff6e6"
+  },
+  {
+   "name": "Solitaire_Clubs",
+   "file": "resources.assets",
+   "path_id": 5824,
+   "size": [
+    184,
+    200
+   ],
+   "sha256": "d0fadd487e97873b0a6422837ae9e353a5cb886d8ccf90560414e2072692bd48"
+  },
+  {
+   "name": "Solitaire_Clubs_Light",
+   "file": "resources.assets",
+   "path_id": 5954,
+   "size": [
+    184,
+    200
+   ],
+   "sha256": "ef7cafbda68782ae5508fc5c39a8987319ed1c2ee7a146ab95e8fed94cb8da4a"
+  },
+  {
+   "name": "Solitaire_Clubs_White",
+   "file": "resources.assets",
+   "path_id": 5872,
+   "size": [
+    184,
+    200
+   ],
+   "sha256": "bda1645b601d27bd56597cda907e0e3e86abe6b4150386e47957791c25d13c02"
+  },
+  {
+   "name": "Solitaire_DJ",
+   "file": "resources.assets",
+   "path_id": 6069,
+   "size": [
+    220,
+    192
+   ],
+   "sha256": "acd3d9c0e2abe24c43f3a77b48f12ee721be82660c163fb8e96fbf77cce3343c"
+  },
+  {
+   "name": "Solitaire_DK",
+   "file": "resources.assets",
+   "path_id": 5776,
+   "size": [
+    220,
+    192
+   ],
+   "sha256": "f055d99a9c1739dbe8f90a4e6404e93a8023551e589a1f1da67b3b44e81f26af"
+  },
+  {
+   "name": "Solitaire_DQ",
+   "file": "resources.assets",
+   "path_id": 5792,
+   "size": [
+    220,
+    192
+   ],
+   "sha256": "9bc9683e2c8a753352ff31409d6203144f733f1f862dc902cbd9f89ce33119a7"
+  },
+  {
+   "name": "Solitaire_Diamonds",
+   "file": "resources.assets",
+   "path_id": 5830,
+   "size": [
+    150,
+    189
+   ],
+   "sha256": "14b3f14da8c2a2b1cb0c6fa97284b62812baf2815a7909ec6990abfe0da8cebc"
+  },
+  {
+   "name": "Solitaire_Diamonds_Light",
+   "file": "resources.assets",
+   "path_id": 5952,
+   "size": [
+    172,
+    215
+   ],
+   "sha256": "939252e32204f519a02eec1096f0c2ee8313f7842469610c992bb397537be839"
+  },
+  {
+   "name": "Solitaire_Diamonds_White",
+   "file": "resources.assets",
+   "path_id": 5808,
+   "size": [
+    184,
+    227
+   ],
+   "sha256": "cc1e18b05bda20b68cf82221a3206bd1433a1a2250b25f59aa7bb02301a7ec7a"
+  },
+  {
+   "name": "Solitaire_HJ",
+   "file": "resources.assets",
+   "path_id": 5793,
+   "size": [
+    220,
+    192
+   ],
+   "sha256": "898d0cdce159a8585087a6a3c18c042da5a3c73ca5338c1cd92dee82fc076cba"
+  },
+  {
+   "name": "Solitaire_HK",
+   "file": "resources.assets",
+   "path_id": 6065,
+   "size": [
+    220,
+    192
+   ],
+   "sha256": "1bbb2d34cb74c65e4a7fcde6f14ee4ab937a4f49217ce60975224bf237c7309b"
+  },
+  {
+   "name": "Solitaire_HQ",
+   "file": "resources.assets",
+   "path_id": 6064,
+   "size": [
+    220,
+    192
+   ],
+   "sha256": "9592cdd88da092e2845c4dd109b5df390690fd8aefe0846fa4d534398aa1810a"
+  },
+  {
+   "name": "Solitaire_Hearts",
+   "file": "resources.assets",
+   "path_id": 5889,
+   "size": [
+    192,
+    183
+   ],
+   "sha256": "d555010b9ac7ac71d32c3ced6b14da03e96891a12ea98c8068def897acd0c633"
+  },
+  {
+   "name": "Solitaire_Hearts_Light",
+   "file": "resources.assets",
+   "path_id": 6024,
+   "size": [
+    192,
+    183
+   ],
+   "sha256": "fc0088ce6c31a3bd9e7469f1744fe20498e344a2613491fd8211dd5586ad5652"
+  },
+  {
+   "name": "Solitaire_Hearts_White",
+   "file": "resources.assets",
+   "path_id": 6013,
+   "size": [
+    192,
+    183
+   ],
+   "sha256": "8d36447ece413c85835416c1537359a7c17afe57bcf332733aee299444374678"
+  },
+  {
+   "name": "Solitaire_Jack",
+   "file": "resources.assets",
+   "path_id": 6047,
+   "size": [
+    121,
+    205
+   ],
+   "sha256": "207aad843003f40f46b5c40e72b29bf5c400b8016966abf04dae282e517b1dbb"
+  },
+  {
+   "name": "Solitaire_Jack_Head",
+   "file": "resources.assets",
+   "path_id": 5829,
+   "size": [
+    194,
+    189
+   ],
+   "sha256": "d31c1a26dca2ca576fad49559a52eaf3485b716b0c6fbe0b1114cc121726674c"
+  },
+  {
+   "name": "Solitaire_King",
+   "file": "resources.assets",
+   "path_id": 5933,
+   "size": [
+    160,
+    185
+   ],
+   "sha256": "878242ebce658ac233c58463f050e7d72fd7e0f87ee985e0687cd667dabb9c99"
+  },
+  {
+   "name": "Solitaire_King_Head",
+   "file": "resources.assets",
+   "path_id": 5883,
+   "size": [
+    194,
+    217
+   ],
+   "sha256": "bc37c36e6038859dca09b5d0a1432a6e891c32a6f536e3b00e8fd989f5e6877a"
+  },
+  {
+   "name": "Solitaire_Numbers_1",
+   "file": "resources.assets",
+   "path_id": 5761,
+   "size": [
+    87,
+    87
+   ],
+   "sha256": "6d4f53a4f3c001ebdd6f434219ff415e20de0f23130502e690d35ff796ff49bd"
+  },
+  {
+   "name": "Solitaire_Numbers_10",
+   "file": "resources.assets",
+   "path_id": 6086,
+   "size": [
+    104,
+    88
+   ],
+   "sha256": "520f81d1b467d4216e8cd9fda5f5798d7b0c5f9e51675eab3226da90fdd6dd43"
+  },
+  {
+   "name": "Solitaire_Numbers_11",
+   "file": "resources.assets",
+   "path_id": 5762,
+   "size": [
+    58,
+    90
+   ],
+   "sha256": "66b7c5b514d8e9e12d7eaed33ca9b158b29975f0dbf9cf1018fd20e2634019ef"
+  },
+  {
+   "name": "Solitaire_Numbers_12",
+   "file": "resources.assets",
+   "path_id": 6104,
+   "size": [
+    88,
+    98
+   ],
+   "sha256": "70b6125479eb12b689a956db8e02206aacbccab92669e0ab6f1d788b81795a29"
+  },
+  {
+   "name": "Solitaire_Numbers_13",
+   "file": "resources.assets",
+   "path_id": 5767,
+   "size": [
+    76,
+    87
+   ],
+   "sha256": "44f9d15feaa6dd560797579d2a0962e9ab0a50554cbe8610bf9aa751ec0796a7"
+  },
+  {
+   "name": "Solitaire_Numbers_2",
+   "file": "resources.assets",
+   "path_id": 6094,
+   "size": [
+    60,
+    87
+   ],
+   "sha256": "cfadeb88f6f2ee29a2705c92830638ca882928472ee36fa14cc97d41229ea540"
+  },
+  {
+   "name": "Solitaire_Numbers_3",
+   "file": "resources.assets",
+   "path_id": 5772,
+   "size": [
+    59,
+    88
+   ],
+   "sha256": "95ddb3a956bd69b387d36fc9552cd6844c8556de33049261815a4cee9685eca1"
+  },
+  {
+   "name": "Solitaire_Numbers_4",
+   "file": "resources.assets",
+   "path_id": 5771,
+   "size": [
+    64,
+    86
+   ],
+   "sha256": "4e15ad12d6e4db99ccacc0b1962dfe832f501448fc2e38cee79d9c01b01ac179"
+  },
+  {
+   "name": "Solitaire_Numbers_5",
+   "file": "resources.assets",
+   "path_id": 5773,
+   "size": [
+    60,
+    87
+   ],
+   "sha256": "e31e63c48b4ccf9df32f17bc00487d69b9a619a68a60a42d052f2f8b346cba38"
+  },
+  {
+   "name": "Solitaire_Numbers_6",
+   "file": "resources.assets",
+   "path_id": 6088,
+   "size": [
+    59,
+    88
+   ],
+   "sha256": "4405ad782f20b2514304a85a58bcdd5d591d43ebd5a15c95685340b4c122bca9"
+  },
+  {
+   "name": "Solitaire_Numbers_7",
+   "file": "resources.assets",
+   "path_id": 5768,
+   "size": [
+    58,
+    86
+   ],
+   "sha256": "e9fdfce30999fc1dcf78c9ddf5ef72f86fa28b446788a35fe4113937f0c68d48"
+  },
+  {
+   "name": "Solitaire_Numbers_8",
+   "file": "resources.assets",
+   "path_id": 5760,
+   "size": [
+    59,
+    88
+   ],
+   "sha256": "a6a984069896540c746dcde9f929076bebb6894e1e57c649dcc287e0d2e92d7c"
+  },
+  {
+   "name": "Solitaire_Numbers_9",
+   "file": "resources.assets",
+   "path_id": 5764,
+   "size": [
+    60,
+    88
+   ],
+   "sha256": "8f4518fa7286a8ce81d566321aaeeb75b3128eccf95b2b69fb9a48c53c5f98a1"
+  },
+  {
+   "name": "Solitaire_Queen",
+   "file": "resources.assets",
+   "path_id": 6046,
+   "size": [
+    185,
+    187
+   ],
+   "sha256": "4e2b2ee484117145dbb69c3d0e994f725675fea6c7006d7279d69660e307384d"
+  },
+  {
+   "name": "Solitaire_Queen_Head",
+   "file": "resources.assets",
+   "path_id": 5945,
+   "size": [
+    191,
+    210
+   ],
+   "sha256": "06aef42fcecace9c2780d04b154442af02c0bf551bbf8e7e29225c66686f5112"
+  },
+  {
+   "name": "Solitaire_SJ",
+   "file": "resources.assets",
+   "path_id": 6063,
+   "size": [
+    220,
+    192
+   ],
+   "sha256": "59a626f800b5899cd26ca143f5d703f579f38db47c9c041a97bc2e71e60d1243"
+  },
+  {
+   "name": "Solitaire_SK",
+   "file": "resources.assets",
+   "path_id": 5789,
+   "size": [
+    220,
+    192
+   ],
+   "sha256": "5656a20b6dec440f943c586e7ce41731238d614a1560a677fd42b50971923ee1"
+  },
+  {
+   "name": "Solitaire_SQ",
+   "file": "resources.assets",
+   "path_id": 6083,
+   "size": [
+    220,
+    192
+   ],
+   "sha256": "298d4873ad7c0f16548e03ccaaaea0fd1a36b7261650bb464fba38c59c235963"
+  },
+  {
+   "name": "Solitaire_Spades",
+   "file": "resources.assets",
+   "path_id": 5850,
+   "size": [
+    188,
+    188
+   ],
+   "sha256": "a7d03e8b4980d1f587d953e6188b750947c7d55e2fdc089c129ea70df17bcc76"
+  },
+  {
+   "name": "Solitaire_Spades_Light",
+   "file": "resources.assets",
+   "path_id": 6033,
+   "size": [
+    188,
+    188
+   ],
+   "sha256": "87e1c5785fb55caa8b7706f050885ef7abf0b915744cd34617f49de7d85cae01"
+  },
+  {
+   "name": "Solitaire_Spades_White",
+   "file": "resources.assets",
+   "path_id": 5922,
+   "size": [
+    188,
+    188
+   ],
+   "sha256": "31644b7491dbb50de2e566379e22636bf9c0c20699f4888fcc4fc13b17ec897b"
+  },
+  {
+   "name": "Spider",
+   "file": "resources.assets",
+   "path_id": 5980,
+   "size": [
+    241,
+    308
+   ],
+   "sha256": "6dcbae802a2ebb5169e0a47aa0e39efd584bc3c082a6c7fa32b2fa46e1454f28"
+  },
+  {
+   "name": "UndoAll_Color",
+   "file": "resources.assets",
+   "path_id": 6036,
+   "size": [
+    134,
+    138
+   ],
+   "sha256": "f1077aa1b2da01aa4fc0acf029287eb36d4aef1de5b38064bfffff3cdf8856e5"
+  },
+  {
+   "name": "Undo_Color",
+   "file": "resources.assets",
+   "path_id": 5863,
+   "size": [
+    153,
+    138
+   ],
+   "sha256": "2944d671ecf18073cf61ba66411cf7a09310aa463c77d21d0cdf7fefe3676de5"
+  },
+  {
+   "name": "WildCard",
+   "file": "resources.assets",
+   "path_id": 5995,
+   "size": [
+    299,
+    436
+   ],
+   "sha256": "cbd841c036527b49ca7543edb6d37ed016bc5916ad824d23d93055621d6c0183"
+  }
+ ]
+}

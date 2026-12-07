@@ -1,0 +1,189 @@
+{
+  "source": "C:\\Users\\shind\\Downloads\\Screen_Recording_20261120_114731.mp4",
+  "sha256": "3558c2b3de82707cc7a85412d79a0f36ac3dc382a8d61b270894e803fe70d5b6",
+  "width": 720,
+  "height": 1612,
+  "reported_fps": 22.370394820312086,
+  "reported_frame_count": 1485,
+  "estimated_duration_seconds": 66.38237777777778,
+  "limitations": [
+    "Sampled frames omit intermediate motion and states.",
+    "Timestamps are requested seek positions; actual decoder times are recorded separately."
+  ],
+  "frames": [
+    {
+      "requested_seconds": 0.0,
+      "decoder_seconds": 0.0,
+      "file": "frame-000.00s.png"
+    },
+    {
+      "requested_seconds": 2.0,
+      "decoder_seconds": 4.563977777777778,
+      "file": "frame-002.00s.png"
+    },
+    {
+      "requested_seconds": 4.0,
+      "decoder_seconds": 7.458866666666667,
+      "file": "frame-004.00s.png"
+    },
+    {
+      "requested_seconds": 6.0,
+      "decoder_seconds": 6.973455555555555,
+      "file": "frame-006.00s.png"
+    },
+    {
+      "requested_seconds": 8.0,
+      "decoder_seconds": 7.926155555555556,
+      "file": "frame-008.00s.png"
+    },
+    {
+      "requested_seconds": 10.0,
+      "decoder_seconds": 10.4251,
+      "file": "frame-010.00s.png"
+    },
+    {
+      "requested_seconds": 12.0,
+      "decoder_seconds": 11.924777777777779,
+      "file": "frame-012.00s.png"
+    },
+    {
+      "requested_seconds": 14.0,
+      "decoder_seconds": 13.923033333333334,
+      "file": "frame-014.00s.png"
+    },
+    {
+      "requested_seconds": 16.0,
+      "decoder_seconds": 15.956233333333333,
+      "file": "frame-016.00s.png"
+    },
+    {
+      "requested_seconds": 18.0,
+      "decoder_seconds": 17.9688,
+      "file": "frame-018.00s.png"
+    },
+    {
+      "requested_seconds": 20.0,
+      "decoder_seconds": 19.918977777777776,
+      "file": "frame-020.00s.png"
+    },
+    {
+      "requested_seconds": 22.0,
+      "decoder_seconds": 21.97051111111111,
+      "file": "frame-022.00s.png"
+    },
+    {
+      "requested_seconds": 24.0,
+      "decoder_seconds": 23.958211111111112,
+      "file": "frame-024.00s.png"
+    },
+    {
+      "requested_seconds": 26.0,
+      "decoder_seconds": 25.961166666666667,
+      "file": "frame-026.00s.png"
+    },
+    {
+      "requested_seconds": 28.0,
+      "decoder_seconds": 27.91648888888889,
+      "file": "frame-028.00s.png"
+    },
+    {
+      "requested_seconds": 30.0,
+      "decoder_seconds": 29.966833333333334,
+      "file": "frame-030.00s.png"
+    },
+    {
+      "requested_seconds": 32.0,
+      "decoder_seconds": 31.965455555555558,
+      "file": "frame-032.00s.png"
+    },
+    {
+      "requested_seconds": 34.0,
+      "decoder_seconds": 33.968922222222226,
+      "file": "frame-034.00s.png"
+    },
+    {
+      "requested_seconds": 36.0,
+      "decoder_seconds": 35.91646666666667,
+      "file": "frame-036.00s.png"
+    },
+    {
+      "requested_seconds": 38.0,
+      "decoder_seconds": 37.965411111111116,
+      "file": "frame-038.00s.png"
+    },
+    {
+      "requested_seconds": 40.0,
+      "decoder_seconds": 39.96732222222222,
+      "file": "frame-040.00s.png"
+    },
+    {
+      "requested_seconds": 42.0,
+      "decoder_seconds": 41.96635555555556,
+      "file": "frame-042.00s.png"
+    },
+    {
+      "requested_seconds": 44.0,
+      "decoder_seconds": 43.92946666666667,
+      "file": "frame-044.00s.png"
+    },
+    {
+      "requested_seconds": 46.0,
+      "decoder_seconds": 45.93251111111111,
+      "file": "frame-046.00s.png"
+    },
+    {
+      "requested_seconds": 48.0,
+      "decoder_seconds": 48.216255555555556,
+      "file": "frame-048.00s.png"
+    },
+    {
+      "requested_seconds": 50.0,
+      "decoder_seconds": 49.91426666666667,
+      "file": "frame-050.00s.png"
+    },
+    {
+      "requested_seconds": 52.0,
+      "decoder_seconds": 51.88088888888889,
+      "file": "frame-052.00s.png"
+    },
+    {
+      "requested_seconds": 54.0,
+      "decoder_seconds": 53.88012222222223,
+      "file": "frame-054.00s.png"
+    },
+    {
+      "requested_seconds": 56.0,
+      "decoder_seconds": 55.92973333333334,
+      "file": "frame-056.00s.png"
+    },
+    {
+      "requested_seconds": 58.0,
+      "decoder_seconds": 57.88334444444445,
+      "file": "frame-058.00s.png"
+    },
+    {
+      "requested_seconds": 60.0,
+      "decoder_seconds": 59.88184444444445,
+      "file": "frame-060.00s.png"
+    },
+    {
+      "requested_seconds": 62.0,
+      "decoder_seconds": 61.879133333333336,
+      "file": "frame-062.00s.png"
+    },
+    {
+      "requested_seconds": 64.0,
+      "decoder_seconds": 63.91366666666667,
+      "file": "frame-064.00s.png"
+    },
+    {
+      "requested_seconds": 66.0,
+      "decoder_seconds": 65.87855555555556,
+      "file": "frame-066.00s.png"
+    }
+  ],
+  "contact_sheets": [
+    "contact-sheet-01.jpg",
+    "contact-sheet-02.jpg"
+  ]
+}

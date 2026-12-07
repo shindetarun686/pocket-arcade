@@ -1,0 +1,52 @@
+{
+ "SaveMe": [
+  "SaveMe",
+  "\n",
+  "Save me!"
+ ],
+ "Home": [
+  "Home",
+  "\n",
+  "Home"
+ ],
+ "Level": [
+  "Level",
+  "\n",
+  "Level"
+ ],
+ "StackFull": [
+  "StackFull",
+  "\n",
+  "Ohh, the stack is full"
+ ],
+ "TapMatchTutorialBack": [
+  "TapMatchTutorialBack",
+  "\n",
+  "Made a mistake?\nUse the ‘Back’ power to undo your last move."
+ ],
+ "TapMatchTutorialComplete": [
+  "TapMatchTutorialComplete",
+  "\n",
+  "Use the ‘Solve’ power to complete a set of 3. \nPerfect for getting out of a tight spot."
+ ],
+ "TapMatchTutorialReshuffle": [
+  "TapMatchTutorialReshuffle",
+  "\n",
+  "Can’t find a match? \nUse the ‘Shuffle’ power to remix the remaining cards."
+ ],
+ "TapMatchTutorialUnlucky": [
+  "TapMatchTutorialUnlucky",
+  "\n",
+  "Unlucky!\nYou ran out of space.\nYou can hold up to 7 cards in your stack, so collect strategically."
+ ],
+ "TapMatchTutorial_1": [
+  "TapMatchTutorial_1",
+  "\n",
+  "Tap to collect cards. \nComplete sets of 3 to clear cards. \nYou can hold up to 7 cards in your stack, so collect strategically!"
+ ],
+ "YouFail": [
+  "YouFail",
+  "\n",
+  "Level Failed"
+ ]
+}

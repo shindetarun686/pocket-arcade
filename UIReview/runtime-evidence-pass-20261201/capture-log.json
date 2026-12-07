@@ -1,0 +1,20 @@
+{
+  "url": "http://127.0.0.1:4181/",
+  "capturedUtc": "2026-12-01T12:44:07.826Z",
+  "shots": [
+    "guess-person-setup-after.png",
+    "guess-person-settings-after.png",
+    "snakes-setup-after.png",
+    "snakes-gameplay-after.png",
+    "snakes-save-me-after.png",
+    "snakes-revived-after.png"
+  ],
+  "errors": [],
+  "checks": [
+    "Guess setup and settings route rendered",
+    "Snakes setup and gameplay rendered",
+    "Snakes death showed Save Me offer",
+    "Save Me resumed a live non-dead run"
+  ],
+  "note": "Actual reconstructed WebGL frames. Original reference remains under original-bluestacks-20261201."
+}

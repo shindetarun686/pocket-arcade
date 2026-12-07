@@ -1,0 +1,31 @@
+fileFormatVersion: 2
+guid: a00cd4d0df4c47e0b982693313c368e7
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - CocogooseNarrow SDF Trace Body
+  - NotoSans Black Cyrillic SDF Trace Body
+  - Pocket Arcade Loc Cyrillic
+  - Pocket Arcade Loc Japanese
+  - Pocket Arcade Loc Chinese
+  - Pocket Arcade Loc Korean
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: e65635c216c2484ea0756c755e4996f8, type: 3}
+  - {fileID: 12800000, guid: 3d4f9d67aa634dae9191208b7db634d1, type: 3}
+  - {fileID: 12800000, guid: 6b8ab446ace84a4f9bf6e8ce4f9739bd, type: 3}
+  - {fileID: 12800000, guid: e0a1fe91578a417a97a564623231be0f, type: 3}
+  - {fileID: 12800000, guid: 46f74cba39f6421c8c73604fa105014a, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

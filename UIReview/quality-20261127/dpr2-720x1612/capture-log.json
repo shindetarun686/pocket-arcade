@@ -1,0 +1,54 @@
+{
+ "url": "http://127.0.0.1:4179/",
+ "viewports": [
+  [
+   360,
+   806
+  ]
+ ],
+ "games": [
+  "118_RINGSORT",
+  "59_SUDOKU"
+ ],
+ "columnAspect": 1.5,
+ "shots": [
+  "360x806-settings",
+  "360x806-menu",
+  "360x806-setup-118_RINGSORT",
+  "360x806-game-118_RINGSORT",
+  "360x806-game-59_SUDOKU"
+ ],
+ "errors": [],
+ "lastLogs": [
+  "log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_render_snorm EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 KHR_parallel_shader_compile NV_shader_noperspective_interpolation OES_draw_buffers_indexed OES_sample_variables OES_shader_multisample_interpolation OES_texture_float_linear OVR_multiview2 WEBGL_blend_func_extended WEBGL_clip_cull_distance WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode WEBGL_provoking_vertex WEBGL_shader_pixel_local_storage WEBGL_stencil_texturing GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_\n",
+  "log: clamp GL_EXT_render_snorm GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_KHR_parallel_shader_compile GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_blend_func_extended GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode GL_WEBGL_provoking_vertex GL_WEBGL_shader_pixel_local_storage GL_WEBGL_stencil_texturing\n",
+  "warning: WebGL: INVALID_ENUM: getInternalformatParameter: invalid internalformat",
+  "warning: WebGL: INVALID_ENUM: getInternalformatParameter: invalid internalformat",
+  "warning: WebGL: INVALID_ENUM: getInternalformatParameter: invalid internalformat",
+  "warning: WebGL: INVALID_ENUM: getInternalformatParameter: invalid internalformat",
+  "warning: WebGL: INVALID_ENUM: getInternalformatParameter: invalid internalformat",
+  "warning: WebGL: INVALID_ENUM: getInternalformatParameter: invalid internalformat",
+  "log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1\n",
+  "log: [Physics::Module] Selected backend.\n",
+  "log: [Physics::Module] Name: PhysX\n",
+  "log: [Physics::Module] Id: 0xf2b8ea05\n",
+  "log: [Physics::Module] SDK Version: 4.1.2\n",
+  "log: [Physics::Module] Integration Version: 1.0.0\n",
+  "log: [Physics::Module] Threading Mode: Single-Threaded\n",
+  "log: Input Manager initialize...\n",
+  "log: UnloadTime: 13.050000 ms\n",
+  "warning: Manual synchronization of Unity Application.persistentDataPath via JS_FileSystem_Sync() is deprecated and will be later removed in a future Unity version. The persistent data directory will be automatically synchronized instead on file modification. Pass config.autoSyncPersistentDataPath = true; to configuration in createUnityInstance() to opt in to the new behavior.",
+  "log: VideoReview screen=launcher games=43\n",
+  "log: PocketArcade development preview ready: 43 playable modules.\n",
+  "log: Audio context resumed after 1.734 seconds.",
+  "log: ReferenceSettings language=en setting=system dark=False\n",
+  "log: VideoReview screen=settings\n",
+  "log: VideoReview screen=launcher games=43\n",
+  "log: ReferenceLobby id=118_RINGSORT layout=single tiers=5 selected=0 gear=True help=True level=Level 1\n",
+  "log: ReferenceNuts level=1 tubes=6 height=3 moves=0 selected=-1 hints=2 board=200|021|121|||L busy=False geometry=187,550,189,370\n",
+  "log: VideoReview screen=launcher games=43\n",
+  "log: ReferenceLobby id=59_SUDOKU layout=single tiers=5 selected=0 gear=True help=True level=none\n",
+  "log: ReferenceSudoku tier=0 filled=42/81 lives=3 hints=3 selected=-1 notes=off streak=0 best=0 solved=False side=696\n",
+  "log: VideoReview screen=launcher games=43\n"
+ ]
+}

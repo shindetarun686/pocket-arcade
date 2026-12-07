@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1040" height="960" viewBox="0 0 1040 960">
+  <rect width="1040" height="960" fill="#12161c"/>
+  <g font-family="Arial, sans-serif">
+    <text x="38" y="45" font-size="25" fill="#f3f5f7" font-weight="700">Pocket Arcade / Main-menu direction</text>
+    <text x="38" y="72" font-size="14" fill="#b7c1cc">REFERENCE-LED CONCEPT · NOT A UNITY BUILD OR ORIGINAL SCREENSHOT</text>
+    <rect x="36" y="96" width="414" height="836" rx="26" fill="#252a32" stroke="#48515d"/>
+    <g transform="translate(48 110)">
+      <g stroke="#f5f7fa" stroke-width="2.5" fill="none" transform="translate(24 26)">
+        <circle r="9"/><circle r="3"/>
+        <path d="M0-15v5 M0 10v5 M-15 0h5 M10 0h5 M-11-11l4 4 M7 7l4 4 M-11 11l4-4 M7-7l4-4"/>
+      </g>
+      <text x="202" y="33" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="900">POCKET ARCADE</text>
+      <path d="M8 61h374" stroke="#414a56"/>
+      <image x="6" y="78" width="184" height="236" xlink:href="../../analysis-input/reference/resources/ui-review/sharedassets1.assets-128-Banner_111_NUMBERSUMS.png"/>
+      <image x="202" y="78" width="184" height="236" xlink:href="../../analysis-input/reference/resources/ui-review/sharedassets1.assets-132-Banner_152_MATCHINGNUMBERS.png"/>
+      <image x="6" y="328" width="184" height="236" xlink:href="../../analysis-input/reference/resources/ui-review/sharedassets1.assets-90-Banner_49_MEMORY.png"/>
+      <image x="202" y="328" width="184" height="236" xlink:href="../../analysis-input/reference/resources/ui-review/sharedassets1.assets-87-Banner_59_SUDOKU.png"/>
+      <image x="6" y="578" width="184" height="236" xlink:href="../../analysis-input/reference/resources/ui-review/sharedassets1.assets-86-Banner_99_WATERSORT.png"/>
+      <image x="202" y="578" width="184" height="236" xlink:href="../../analysis-input/reference/resources/ui-review/sharedassets1.assets-116-Banner_118_RINGSORT.png"/>
+      <g text-anchor="middle" fill="#ffffff" font-size="20" font-weight="900">
+        <text x="98" y="115" fill="#252a32">Cross Sums</text>
+        <text x="294" y="111" font-size="18" fill="#252a32">Matching</text><text x="294" y="134" font-size="18" fill="#252a32">Numbers</text>
+        <text x="98" y="366">Memory</text><text x="294" y="366" fill="#252a32">Sudoku</text>
+        <text x="98" y="616">Water Sort</text><text x="294" y="612" font-size="18">Nuts and Bolts</text>
+      </g>
+      <rect x="391" y="88" width="3" height="150" rx="1.5" fill="#adb9c8"/>
+    </g>
+    <g transform="translate(493 113)">
+      <text y="23" fill="#02c1ef" font-size="14" font-weight="700">01 / COMPACT CHROME</text>
+      <text y="53" fill="#f3f5f7" font-size="20" font-weight="700">Games become the main content.</text>
+      <text y="81" fill="#bcc6d2" font-size="16">Top-left settings follows the packaged hierarchy.</text>
+      <text y="106" fill="#bcc6d2" font-size="16">App name changes; no oversized marketing subtitle.</text>
+      <text y="170" fill="#02c1ef" font-size="14" font-weight="700">02 / ART-LED GAME GRID</text>
+      <text y="201" fill="#f3f5f7" font-size="20" font-weight="700">Recognize the game before reading.</text>
+      <text y="231" fill="#bcc6d2" font-size="16">Portrait rounded cards use the source 624:800 ratio.</text>
+      <text y="256" fill="#bcc6d2" font-size="16">Whole-card target replaces the small PLAY button.</text>
+      <text y="281" fill="#bcc6d2" font-size="16">Same twenty existing launch callbacks; no new games.</text>
+      <text y="345" fill="#02c1ef" font-size="14" font-weight="700">03 / A REFERENCE STUDY, NOT A PARITY CLAIM</text>
+      <text y="377" fill="#f3f5f7" font-size="20" font-weight="700">Verify the layout before rollout.</text>
+      <text y="407" fill="#bcc6d2" font-size="16">Two columns and sample order are provisional.</text>
+      <text y="432" fill="#bcc6d2" font-size="16">Charcoal, title sizing and header need screen captures.</text>
+      <text y="457" fill="#bcc6d2" font-size="16">Dark-mode variant shown; default theme is unknown.</text>
+      <rect y="504" width="495" height="139" rx="12" fill="#1c2630" stroke="#3c5365"/>
+      <text x="18" y="534" fill="#ffffff" font-size="17" font-weight="700">Original art is reference-only here.</text>
+      <text x="18" y="563" fill="#bcc6d2" font-size="15">Six decoded APK sprites are shown to explain direction.</text>
+      <text x="18" y="588" fill="#bcc6d2" font-size="15">Nothing has been imported into Unity Assets.</text>
+      <text x="18" y="613" fill="#bcc6d2" font-size="15">Production art and font rights need a separate decision.</text>
+      <text y="699" fill="#f3f5f7" font-size="18" font-weight="700">FIRST APPROVAL: MAIN MENU ONLY</text>
+      <text y="728" fill="#bcc6d2" font-size="16">Then setup → gameplay → results, with references.</text>
+      <text y="773" fill="#8e9baa" font-size="14">Implementation target: Unity Canvas + uGUI + TMP.</text>
+    </g>
+  </g>
+</svg>

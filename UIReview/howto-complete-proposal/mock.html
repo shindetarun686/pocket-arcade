@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:720px;height:1612px;font-family:'Arial Rounded MT Bold','Segoe UI',Arial,sans-serif;font-weight:900;overflow:hidden;position:relative}
+.bg{position:absolute;inset:0}.dim{position:absolute;inset:0;background:rgba(10,4,18,.72)}
+.card{position:absolute;left:6px;top:188px;width:708px;height:1242px;background:#FDF3E4;border-radius:60px}
+.title{position:absolute;top:30px;width:100%;text-align:center;font-size:52px;color:#3A404A;letter-spacing:1px}
+.panel{position:absolute;left:22px;top:124px;width:664px;height:880px;background:#fff;border-radius:38px}
+.art{position:absolute;left:25px;top:23px;width:614px;height:572px;border-radius:10px;overflow:hidden}
+.text{position:absolute;top:620px;left:30px;right:30px;text-align:center;font-size:37px;line-height:47px;color:#3A404A}
+.dots{position:absolute;top:1040px;width:100%;text-align:center}.dots i{display:inline-block;width:36px;height:36px;border-radius:50%;margin:0 5px;background:#FAD8AE}.dots i.on{background:#F8955A}
+.btn{position:absolute;top:1107px;height:96px;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:44px}
+.prev{left:67px;width:96px;background:#546470}.ok{left:197px;width:314px;height:118px;top:1106px;background:#93599E;border-radius:18px}.next{left:546px;width:96px;background:#93599E}
+.praise{position:absolute;left:0;width:720px;text-align:center;font-size:96px;letter-spacing:1px}
+.star{position:absolute;width:22px;height:22px;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.hdr{position:absolute;top:110px;width:96px;height:96px;border-radius:50%;background:#fff}
+</style></head><body><div class="bg" id="bg"></div><div id="root"></div>
+<script>
+const q=new URLSearchParams(location.search), mode=q.get('m');
+const root=document.getElementById('root'), bg=document.getElementById('bg');
+function arrowSvg(d){return `<svg width="52" height="52" viewBox="0 0 52 52" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`}
+const prevI=arrowSvg('<path d="M10 10v32M44 26H18M28 14 16 26l12 12" stroke="#9AA9B2"/>'), nextI=arrowSvg('<path d="M42 10v32M8 26h26M24 14l12 12-12 12"/>');
+const arts={
+ pointers:`<svg width="614" height="572" viewBox="0 0 614 572"><rect width="614" height="572" fill="#D4E8E6"/>${[...Array(9)].map((_,y)=>[...Array(10)].map((_,x)=>`<circle cx="${62+x*54}" cy="${70+y*54}" r="3" fill="#A0B6B6"/>`).join('')).join('')}
+  <g fill="none" stroke="#2E3E4E" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M116 448V232q0-27 27-27h108"/><path d="M332 340h162"/><path d="M386 124v108q0 27 27 27h81"/></g>
+  <g fill="#2E3E4E"><path d="M268 205l-26-16v32z"/><path d="M512 340l-26-16v32z"/><path d="M512 259l-26-16v32z"/></g>
+  <g fill="none" stroke-width="9" stroke-linecap="round"><path d="M170 448V286" stroke="url(#rb)"/></g><path d="M170 266l-16 26h32z" fill="#B44CE0"/>
+  <defs><linearGradient id="rb" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFD400"/><stop offset=".5" stop-color="#22D07A"/><stop offset="1" stop-color="#B44CE0"/></linearGradient></defs>
+  ${[...Array(10)].map((_,i)=>`<circle cx="${160+Math.sin(i*2)*14}" cy="${470+i*9}" r="5" fill="hsl(${i*36},80%,60%)"/>`).join('')}
+  <circle cx="172" cy="380" r="30" fill="#fff" opacity=".55"/></svg>`,
+ nuts:`<svg width="614" height="572" viewBox="0 0 614 572"><rect width="614" height="572" fill="#24143E"/>
+  ${[[150,'#E81C40','#E81C40','#FFC000'],[307,'#FFC000','#106EF0',null],[464,'#106EF0',null,null]].map(([x,...c])=>`<ellipse cx="${x}" cy="470" rx="62" ry="17" fill="#AEB2C2"/><rect x="${x-17}" y="${c[2]?250:300}" width="34" height="${c[2]?220:170}" rx="12" fill="#D6DAE6"/>`+c.map((col,i)=>col?`<path d="M${x-50} ${445-i*46}h100v-38h-100z" fill="${col}"/><path d="M${x-50} ${407-i*46}l14-10h72l14 10z" fill="${col}" opacity=".7"/>`:'').join('')).join('')}
+  <path d="M440 210h48v-34h-48z" fill="#FFC000" transform="rotate(-8 464 193)"/><circle cx="470" cy="290" r="30" fill="#fff" opacity=".55"/></svg>`};
+const texts={pointers:'Tap a pointer to slide it off the board. Its way to the edge must be clear.',nuts:'Tap a bolt to lift its top nut, then tap another bolt to screw it on'};
+if(mode==='howto'){const g=q.get('g');bg.style.background=g==='nuts'?'#24143E':'#D4E8E6';
+ root.innerHTML=`<div class="dim"></div><div class="card"><div class="title">HOW TO PLAY</div><div class="panel"><div class="art">${arts[g]}</div><div class="text">${texts[g]}</div></div>
+ <div class="dots"><i class="on"></i><i></i><i></i></div><div class="btn prev">${prevI}</div><div class="btn ok">OK</div><div class="btn next">${nextI}</div></div>`;}
+if(mode==='done'){const g=q.get('g');bg.style.background='#D4E8E6';
+ const word=q.get('w'), col=q.get('c'), shade=q.get('s');
+ let stars='';for(let i=0;i<26;i++){const x=40+Math.random()*640,y=620+Math.random()*330,c=['#FFC82E','#FF6EE6','#ffffff'][i%3];stars+=`<div class="star" style="left:${x}px;top:${y}px;background:${c};transform:scale(${.6+Math.random()})"></div>`}
+ root.innerHTML=`<img src="${q.get('img')}" style="position:absolute;inset:0;width:720px;height:1612px"><div class="dim" style="background:rgba(78,48,104,.62)"></div>
+ <div style="position:absolute;left:10px;top:690px;width:700px;height:230px;border-radius:50%;background:radial-gradient(${col}55,transparent 70%)"></div>
+ <div class="praise" style="top:722px;color:${shade}">${word}</div><div class="praise" style="top:716px;color:${col};-webkit-text-stroke:3px ${shade}">${word}</div>${stars}`;}
+</script></body></html>

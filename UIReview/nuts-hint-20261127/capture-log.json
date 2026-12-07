@@ -1,0 +1,44 @@
+{
+  "url": "http://127.0.0.1:4179/",
+  "capturedUtc": "2026-11-27T11:19:23.179Z",
+  "firstMove": [
+    1,
+    3,
+    1
+  ],
+  "hintsUsed": 5,
+  "shots": [
+    "00-start.png",
+    "01-selected.png",
+    "02-screw-down-00.png",
+    "03-screw-down-01.png",
+    "04-screw-down-02.png",
+    "05-screw-down-03.png",
+    "06-screw-down-04.png",
+    "07-screw-down-05.png",
+    "08-screw-down-06.png",
+    "09-screw-down-07.png",
+    "10-screw-down-08.png",
+    "11-screw-down-09.png",
+    "12-hint1-060ms.png",
+    "13-hint1-160ms.png",
+    "14-hint1-260ms.png",
+    "15-hint1-360ms.png",
+    "16-hint1-460ms.png",
+    "17-hint1-600ms.png",
+    "18-hint-solved.png"
+  ],
+  "errors": [
+    "still waiting on run dependencies:",
+    "dependency: wasm-instantiate",
+    "(end of list)"
+  ],
+  "hintLines": [
+    "log: ReferenceNuts hint from=2 to=3\n",
+    "log: ReferenceNuts hint from=1 to=2\n",
+    "log: ReferenceNuts hint from=0 to=1\n",
+    "log: ReferenceNuts hint from=2 to=0\n",
+    "log: ReferenceNuts hint from=2 to=3\n"
+  ],
+  "note": "Actual WebGL review-build captures through pointer input. Not original-app frames."
+}

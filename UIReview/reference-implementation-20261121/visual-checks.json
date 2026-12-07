@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "capturedUtc": "2026-11-21T06:26:58.0659793Z",
+  "checks": [
+    "all twenty reference posters loaded",
+    "pour remains view-only until completion",
+    "tilted source stays inside the page",
+    "liquid stream is visible mid-pour",
+    "animated pour commits one model move",
+    "undo restores exact cells and move count",
+    "back cancels animation without changing model",
+    "reduced motion commits synchronously",
+    "Eight non-black 420x940 actual player frames",
+    "Visible selected-tube movement",
+    "Changed contents after pour",
+    "Near-identical undo rendering",
+    "Continuous liquid stream in pixels"
+  ],
+  "undoMeanChannelDelta": 0.0,
+  "longestGreenVerticalRunPixels": 260,
+  "images": [
+    {
+      "file": "launcher.png",
+      "sha256": "9daf8e35dba0fbd332114b881345545bc4b5c8ecac7037dc757fa4ddfeb07c79"
+    },
+    {
+      "file": "launcher-scrolled.png",
+      "sha256": "1ad7830346544da9be9c5b3ee99c0c4eee85d696101d994f19e5ba598adbd144"
+    },
+    {
+      "file": "settings.png",
+      "sha256": "1c52b47a7431063d117165aa3d81b7c8c556c8d9295c415fab1e76b676d2f573"
+    },
+    {
+      "file": "water-sort.png",
+      "sha256": "9f6b7df683d57bc18c66df8996dc7e69bded12fe2fb435bf617537db656bb91a"
+    },
+    {
+      "file": "water-sort-selected.png",
+      "sha256": "cd36131cee03b6bdea24f82e240100a73bbc73811855b95770d596499c90612d"
+    },
+    {
+      "file": "water-sort-pouring.png",
+      "sha256": "f83a6de30a64ba0a6f07f0aa63e598d7d10e8b1e61200ce05a86bb05e711e66d"
+    },
+    {
+      "file": "water-sort-after-pour.png",
+      "sha256": "652ff99e2c66d3cbac84d07f48b39514ccf1f013edac628c4812da76d4dd8c66"
+    },
+    {
+      "file": "water-sort-undo.png",
+      "sha256": "9f6b7df683d57bc18c66df8996dc7e69bded12fe2fb435bf617537db656bb91a"
+    }
+  ],
+  "originalParityVerified": false
+}

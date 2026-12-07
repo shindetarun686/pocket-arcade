@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "data": {
+    "evidence_id": "ev_73892db53bbcf9a1662046ccd6017bfdf2cf6a75e704ff5fffbb2f3ac61fbbce",
+    "subject": null,
+    "provider": {
+      "id": "adb",
+      "name": "Android Debug Bridge",
+      "version": "37.0.1-15733141"
+    },
+    "analysis_profile": null,
+    "predicate_type": "rea.analysis",
+    "operation": "inspect_adb_package",
+    "parameters": {
+      "serial": "127.0.0.1:5555",
+      "package": "com.JindoBlu.OfflineGames"
+    },
+    "raw_result": null,
+    "normalized_result": {
+      "client": {
+        "binary_path": "C:\\Users\\shind\\Downloads\\com.JindoBlu.OfflineGames\\analysis-input\\tools\\android\\platform-tools\\adb.exe",
+        "path_source": "environment",
+        "version": "37.0.1-15733141",
+        "installed_path": "C:\\Users\\shind\\Downloads\\com.JindoBlu.OfflineGames\\analysis-input\\tools\\android\\platform-tools\\adb.exe"
+      },
+      "serial": "127.0.0.1:5555",
+      "package_name": "com.JindoBlu.OfflineGames",
+      "version_name": "3.16.1",
+      "version_code": "3418",
+      "first_install_time": "2026-12-01 12:34:25",
+      "last_update_time": "2026-12-01 12:34:25",
+      "installer_package_name": null,
+      "user_id": 10064,
+      "pkg_flags": "[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]",
+      "requested_permissions_count": 16,
+      "numeric_issues": {
+        "sample": [],
+        "total": 0
+      },
+      "coverage": "complete"
+    },
+    "confidence": "observed",
+    "authority": "shipped-artifact",
+    "environment": null,
+    "limitations": [
+      "Artifact identity is unavailable for this observation.",
+      "Fields are a fixed projection of dumpsys package output; version-dependent sections are ignored rather than guessed",
+      "requested_permissions_count counts the listed requested permissions section; an absent section is zero only when dumpsys confirms a loaded parsed package",
+      "A null requested_permissions_count means dumpsys reported pkg=null or did not establish that an omitted permission section is an empty inventory"
+    ],
+    "relationship_coverage": null,
+    "locations": [],
+    "evidence_links": []
+  },
+  "meta": {
+    "command": "inspect-adb-package",
+    "duration": "972ms"
+  }
+}

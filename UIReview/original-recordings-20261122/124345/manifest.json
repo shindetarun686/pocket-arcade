@@ -1,0 +1,92 @@
+{
+  "source": "C:\\Users\\shind\\Downloads\\Screen_Recording_20261122_124345.mp4",
+  "width": 720,
+  "height": 1612,
+  "reported_fps": 23.774704281058117,
+  "reported_frame_count": 541,
+  "estimated_duration_seconds": 22.755277777777778,
+  "limitations": [
+    "Sampled frames omit intermediate motion and states.",
+    "Frames are decoded sequentially and timestamped by the video decoder."
+  ],
+  "frames": [
+    {
+      "sample_threshold_seconds": 0.0,
+      "decoder_seconds": 0.0,
+      "frame_index": 0,
+      "file": "frame-000.00s.png"
+    },
+    {
+      "sample_threshold_seconds": 2.0,
+      "decoder_seconds": 2.0084444444444447,
+      "frame_index": 48,
+      "file": "frame-002.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 4.0,
+      "decoder_seconds": 4.002477777777778,
+      "frame_index": 96,
+      "file": "frame-004.00s.png"
+    },
+    {
+      "sample_threshold_seconds": 6.0,
+      "decoder_seconds": 6.008111111111111,
+      "frame_index": 144,
+      "file": "frame-006.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 8.0,
+      "decoder_seconds": 8.006111111111112,
+      "frame_index": 188,
+      "file": "frame-008.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 10.0,
+      "decoder_seconds": 10.021788888888889,
+      "frame_index": 235,
+      "file": "frame-010.02s.png"
+    },
+    {
+      "sample_threshold_seconds": 12.0,
+      "decoder_seconds": 12.003033333333335,
+      "frame_index": 283,
+      "file": "frame-012.00s.png"
+    },
+    {
+      "sample_threshold_seconds": 14.0,
+      "decoder_seconds": 14.005855555555556,
+      "frame_index": 331,
+      "file": "frame-014.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 16.0,
+      "decoder_seconds": 16.005311111111112,
+      "frame_index": 379,
+      "file": "frame-016.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 18.0,
+      "decoder_seconds": 18.005644444444446,
+      "frame_index": 427,
+      "file": "frame-018.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 20.0,
+      "decoder_seconds": 20.011133333333333,
+      "frame_index": 475,
+      "file": "frame-020.01s.png"
+    },
+    {
+      "sample_threshold_seconds": 22.0,
+      "decoder_seconds": 22.010122222222222,
+      "frame_index": 523,
+      "file": "frame-022.01s.png"
+    }
+  ],
+  "sha256": "ded90ca2c04edd5775bcfb5824a4466e413248a8bb7268236695f7d88832957d",
+  "decoded_frame_count": 541,
+  "last_frame_timestamp_seconds": 22.712555555555557,
+  "contact_sheets": [
+    "contact-sheet-01.jpg"
+  ]
+}

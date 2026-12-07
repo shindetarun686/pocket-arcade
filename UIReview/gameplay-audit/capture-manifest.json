@@ -1,0 +1,194 @@
+{
+  "capturedUtc": "2026-11-18T06:33:33.042Z",
+  "kind": "Actual existing Unity Web build; isolated browser saves",
+  "viewport": {
+    "x": 290.890625,
+    "y": 63,
+    "width": 518.21875,
+    "height": 921.984375
+  },
+  "games": [
+    {
+      "id": "111_NUMBERSUMS",
+      "title": "Cross Sums",
+      "capture": "111_NUMBERSUMS.png",
+      "selectedCapture": "111_NUMBERSUMS-selected.png"
+    },
+    {
+      "id": "152_MATCHINGNUMBERS",
+      "title": "Matching Numbers",
+      "capture": "152_MATCHINGNUMBERS.png"
+    },
+    {
+      "id": "49_MEMORY",
+      "title": "Memory",
+      "capture": "49_MEMORY.png"
+    },
+    {
+      "id": "60_SLIDINGPUZZLE",
+      "title": "Sliding Puzzle",
+      "capture": "60_SLIDINGPUZZLE.png"
+    },
+    {
+      "id": "4_TRIS",
+      "title": "Tic Tac Toe",
+      "capture": "4_TRIS.png"
+    },
+    {
+      "id": "44_CONNECT4",
+      "title": "4 in a row",
+      "capture": "44_CONNECT4.png"
+    },
+    {
+      "id": "117_REVERSI",
+      "title": "Reversi",
+      "capture": "117_REVERSI.png"
+    },
+    {
+      "id": "59_SUDOKU",
+      "title": "Sudoku",
+      "capture": "59_SUDOKU.png"
+    },
+    {
+      "id": "80_MINESWEEPER",
+      "title": "Minesweeper",
+      "capture": "80_MINESWEEPER.png"
+    },
+    {
+      "id": "73_2048",
+      "title": "Number Slide",
+      "capture": "73_2048.png"
+    },
+    {
+      "id": "99_WATERSORT",
+      "title": "Water Sort",
+      "capture": "99_WATERSORT.png",
+      "selectedCapture": "99_WATERSORT-selected.png"
+    },
+    {
+      "id": "118_RINGSORT",
+      "title": "Nuts and Bolts",
+      "capture": "118_RINGSORT.png"
+    },
+    {
+      "id": "57_DOTSBOXES",
+      "title": "Dots and Boxes",
+      "capture": "57_DOTSBOXES.png"
+    },
+    {
+      "id": "74_WORDLE",
+      "title": "Word Guess",
+      "capture": "74_WORDLE.png"
+    },
+    {
+      "id": "76_HANGMAN",
+      "title": "Hangman",
+      "capture": "76_HANGMAN.png"
+    },
+    {
+      "id": "78_SIMON",
+      "title": "Sound Memory",
+      "capture": "78_SIMON.png"
+    },
+    {
+      "id": "141_ARROWS",
+      "title": "Pointers",
+      "capture": "141_ARROWS.png"
+    },
+    {
+      "id": "125_AMAZE",
+      "title": "Maze Paint",
+      "capture": "125_AMAZE.png"
+    },
+    {
+      "id": "154_QUEENS",
+      "title": "Petdoku",
+      "capture": "154_QUEENS.png"
+    },
+    {
+      "id": "158_SHIKAKU",
+      "title": "Shikaku",
+      "capture": "158_SHIKAKU.png"
+    }
+  ],
+  "sources": [
+    {
+      "name": "ClassicGameModels.cs",
+      "sha256": "66369e298ab357feab534efaac8faac2c7fd259452c6922005ac46627697eed0"
+    },
+    {
+      "name": "DuelGameModels.cs",
+      "sha256": "37857f9ece3118102c6046238390af0d55f874a23ee7375d5e0b1112ab144731"
+    },
+    {
+      "name": "GameModels.cs",
+      "sha256": "f8e977982220a81077a2472dee25e3e4210203049792128add09961251afef53"
+    },
+    {
+      "name": "LauncherArtwork.cs",
+      "sha256": "2e102e10648a0d917d6e8de442ffd456f56350e50a00b617bbf95778287e243e"
+    },
+    {
+      "name": "LauncherNavigation.cs",
+      "sha256": "1580ba7d8372ac057785fd4b9c3fe7dea862655bd92604b00bd079e1f10c205a"
+    },
+    {
+      "name": "LogicPuzzleModels.cs",
+      "sha256": "b686ff3272a083b7d00eb834999ee94ac2c20f076a15a1e457aebccf92e0f180"
+    },
+    {
+      "name": "NumberGameModels.cs",
+      "sha256": "26726412daa141b797cff1669485fbf10740d83cc6fc34556d8fd773453522d7"
+    },
+    {
+      "name": "PocketArcadeApp.Catalog.cs",
+      "sha256": "d38cdd8522e43b69a4fc2cf11b3c45e0520dee64f4812d87325a5c7a746bfda1"
+    },
+    {
+      "name": "PocketArcadeApp.cs",
+      "sha256": "d01f24944fae884bf21e8c52de0eaba8812c1fcaa8caab2a4e6a906d416b5092"
+    },
+    {
+      "name": "PocketArcadeApp.DuelGames.cs",
+      "sha256": "aecfe61bca7bec45141d64204a597ad2ff82e6ab4f3d8292245ae8fc77e1ebe7"
+    },
+    {
+      "name": "PocketArcadeApp.Launcher.cs",
+      "sha256": "95bd6433c7ea262829e4c3cd633e8a52092a6eab636acf2a3f99a326578bbe79"
+    },
+    {
+      "name": "PocketArcadeApp.LogicPuzzles.cs",
+      "sha256": "7ea9d44520492cb2e6ab326f14bae57c190ce67f12c380cdf9b1ca6197de02da"
+    },
+    {
+      "name": "PocketArcadeApp.NumberGames.cs",
+      "sha256": "29adaad30de402385b68b90175a62262527d7c244484ee61aa1f2a16a7dd5676"
+    },
+    {
+      "name": "PocketArcadeApp.SortGames.cs",
+      "sha256": "09258ae5ebe51112edd55df1b20b3918878a8475a1b2d6991f7e9b7f732b0581"
+    },
+    {
+      "name": "PocketArcadeApp.WordGames.cs",
+      "sha256": "4c11940dc026ebda2f66616656ac30cfbe12f69b12797be2a21b09f75207cff9"
+    },
+    {
+      "name": "SaveStore.cs",
+      "sha256": "55bfa8f0a632467beb04708b721c462de9bd4080bd873f2e2274ed5fc2fe13e7"
+    },
+    {
+      "name": "SortGameModels.cs",
+      "sha256": "c50e07be80e51d453f7a46375df21a30ccc1a4181afa49baa0b8aeceade53767"
+    },
+    {
+      "name": "WordGameModels.cs",
+      "sha256": "dc71f95baeed69d9523dd5af4c07d765837d6fd77a82fb76ef1ac8760a20897a"
+    }
+  ],
+  "limitations": [
+    "Opening-state captures, not complete playthroughs",
+    "No original app runtime captures",
+    "No Unity sources changed"
+  ],
+  "errors": []
+}

@@ -1,0 +1,16 @@
+{
+  "checkedUtc": "2026-11-18T06:54:56.512Z",
+  "passed": true,
+  "checks": [
+    "All 24 review images load",
+    "20 current-game figures",
+    "Two before/proposed-after comparison captures",
+    "No browser page errors",
+    "All gameplay/source hashes unchanged since capture"
+  ],
+  "limitations": [
+    "After panels are static design studies, not modified Unity gameplay",
+    "No original runtime screenshots",
+    "No end-state playthrough, device accessibility or original parity certification"
+  ]
+}
