@@ -18,7 +18,7 @@ namespace PocketArcade
         // Columns x rows per tier; Medium is measured from the recording (25 x 21).
         private static readonly int[,] PointerGrid = { { 15, 13 }, { 25, 21 }, { 25, 27 }, { 25, 31 }, { 25, 35 } };
         private const int PointerCoverage = 82;
-        private static readonly Color PointerPage = new Color32(212, 232, 230, 255);
+        private static Color PointerPage { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0xEFE9FB); } }
 
         private PointerPathBoard CreatePointerPaths(int level, int difficulty)
         {
@@ -44,17 +44,18 @@ namespace PocketArcade
             Action retry = () => replace(CreatePointerPaths(Level(id), difficulty));
             Action nextLevel = () => { int level = Level(id) + 1; SetLevel(id, level); replace(CreatePointerPaths(level, difficulty)); };
 
+            PointerPathGraphic.Ink = (ReferenceDarkMode ? Grape.C(0xE8E0FA) : Grape.C(0x2E1B52));
             var page = ReviewPage(PointerPage, "Reference.Pointers");
             _back = () => BackToLobby(id);
             ReviewCircle(page, "Pointers.Back", "chevron0", null, 20, 112, 96, Color.white, ReviewPink, _back);
             ReviewCircle(page, "Pointers.Restart", "restart", null, 604, 112, 96, Color.white, ReviewPink,
                 () => Confirm("Restart level?", "Put every pointer back?", () => { retry(); AnalyticsRestart(id); }));
             // Recording frame t06.0: pill #9DA3A1, "Level N" #9A577A.
-            var pill = Panel(page, new Color32(157, 163, 161, 255)); Place(pill, 272, 118, 176, 30); ReviewPlate(pill, new Color32(157, 163, 161, 255), 15);
+            var pill = Panel(page, Grape.C(0x6E5E8A)); Place(pill, 272, 118, 176, 30); ReviewPlate(pill, Grape.C(0x6E5E8A), 15);
             pill.GetComponent<Image>().raycastTarget = false;
             var tier = ReviewText(page, SortDifficultyNames[Mathf.Clamp(difficulty, 0, SortDifficultyNames.Length - 1)].ToUpperInvariant(), 272, 117, 176, 32, 19, Color.white);
             tier.alignment = TextAnchor.MiddleCenter;
-            var levelText = ReviewText(page, "Level " + Level(id), 160, 145, 400, 62, 44, new Color32(154, 87, 122, 255));
+            var levelText = ReviewText(page, "Level " + Level(id), 160, 145, 400, 62, 44, (ReferenceDarkMode ? Grape.C(0xF3EEFC) : Grape.C(0x5C4C75)));
             levelText.alignment = TextAnchor.MiddleCenter;
 
             var hearts = new PointerHeartGraphic[3];
@@ -68,10 +69,10 @@ namespace PocketArcade
             // Recording (t06.0, rows 320-343): the track is the page colour, the
             // fill #A2B6B4 is 12 px tall and a soft 12 px shadow (#C5DCD6 fading
             // to the page) runs the full width under it.
-            var track = Panel(page, new Color32(211, 231, 229, 255)); Place(track, 0, 320, 720, 12); track.GetComponent<Image>().raycastTarget = false;
-            var fill = Panel(page, new Color32(162, 182, 180, 255)); Place(fill, 0, 320, 0, 12); fill.GetComponent<Image>().raycastTarget = false;
-            var shade = Panel(page, new Color32(197, 220, 214, 255)); Place(shade, 0, 332, 720, 4); shade.GetComponent<Image>().raycastTarget = false;
-            var shadeSoft = Panel(page, new Color32(203, 223, 221, 255)); Place(shadeSoft, 0, 336, 720, 8); shadeSoft.GetComponent<Image>().raycastTarget = false;
+            var track = Panel(page, PointerPage); Place(track, 0, 320, 720, 12); track.GetComponent<Image>().raycastTarget = false;
+            var fill = Panel(page, Grape.PrimaryMid); Place(fill, 0, 320, 0, 12); fill.GetComponent<Image>().raycastTarget = false;
+            var shade = Panel(page, (ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xD9CFEF))); Place(shade, 0, 332, 720, 4); shade.GetComponent<Image>().raycastTarget = false;
+            var shadeSoft = Panel(page, (ReferenceDarkMode ? Grape.C(0x1E152F) : Grape.C(0xE4DCF5))); Place(shadeSoft, 0, 336, 720, 8); shadeSoft.GetComponent<Image>().raycastTarget = false;
             // APK ArrowsProgressBar: tweenDuration 1.0 s, ease 9 (out-cubic).
             float shownProgress = 720f * (board.Count - board.Remaining) / Mathf.Max(1, board.Count);
             fill.sizeDelta = new Vector2(shownProgress, 12);
@@ -79,7 +80,7 @@ namespace PocketArcade
             Action updateHud = () =>
             {
                 int lives = Mathf.Clamp(SaveStore.GetInt("pointers.lives", 3), 0, 3);
-                for (int i = 0; i < 3; i++) hearts[i].color = i < lives ? (Color)new Color32(190, 30, 36, 255) : Color.white;
+                for (int i = 0; i < 3; i++) hearts[i].color = i < lives ? Grape.C(0xE0426E) : (ReferenceDarkMode ? Grape.C(0x4A4260) : Grape.C(0xFFFFFF));
                 float target = 720f * (board.Count - board.Remaining) / Mathf.Max(1, board.Count);
                 if (MotionInstant || Mathf.Abs(target - fill.sizeDelta.x) < .5f) { fill.sizeDelta = new Vector2(target, 12); return; }
                 StartCoroutine(PointerProgressTween(fill, target, ++progressToken, () => progressToken, session));
@@ -92,9 +93,13 @@ namespace PocketArcade
             float boardW = board.Columns * cell, boardH = board.Rows * cell;
             var area = Panel(page, new Color(1, 1, 1, 0)); area.name = "Pointers.Board";
             Place(area, (720 - boardW) / 2, top + (available - boardH) / 2, boardW, boardH);
+            // Board mat (decoration only).
+            var mat = Panel(page, (ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xFFFFFF))); mat.name = "Pointers.Mat";
+            Place(mat, area.anchoredPosition.x - 4, -area.anchoredPosition.y - 10, boardW + 8, boardH + 20); ReviewPlate(mat, (ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xFFFFFF)), 28); mat.GetComponent<Image>().raycastTarget = false;
+            mat.SetSiblingIndex(area.GetSiblingIndex());
             var dots = new GameObject("Pointers.Dots", typeof(RectTransform), typeof(CanvasRenderer), typeof(PointerDotsGraphic)).GetComponent<PointerDotsGraphic>();
             dots.transform.SetParent(area, false); TopLeft(dots.rectTransform, boardW, boardH);
-            dots.Columns = board.Columns; dots.Rows = board.Rows; dots.Cell = cell; dots.color = new Color32(160, 182, 182, 255); dots.raycastTarget = false;
+            dots.Columns = board.Columns; dots.Rows = board.Rows; dots.Cell = cell; dots.color = (ReferenceDarkMode ? Grape.C(0x4A3D66) : Grape.C(0xC9BCE6)); dots.raycastTarget = false;
 
             var lines = new PointerPathGraphic[board.Count];
             var exits = new float[board.Count];

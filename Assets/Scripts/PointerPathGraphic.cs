@@ -11,9 +11,9 @@ namespace PocketArcade
     public sealed class PointerPathGraphic : MaskableGraphic
     {
         public enum Look { Normal, Mistake, Hint, Rainbow }
-        public static readonly Color Ink = new Color32(46, 62, 78, 255);
-        public static readonly Color MistakeInk = new Color32(205, 56, 36, 255);
-        public static readonly Color HintInk = new Color32(30, 140, 230, 255);
+        public static Color Ink = new Color32(46, 27, 82, 255);
+        public static readonly Color MistakeInk = new Color32(201, 59, 104, 255);
+        public static readonly Color HintInk = new Color32(58, 116, 196, 255);
 
         public float Cell = 28.8f;
         public Look Style;

@@ -70,7 +70,7 @@ namespace PocketArcade
                     "Guess all the letters that make up the word before you hang!", "O");
                 d["78_SIMON"] = new SetupScreenInfo(3, false, false, false, false, "#325873",
                     "Classic memory game! See how long you can repeat the sequence of button presses as it grows.", "O no help");
-                d["141_ARROWS"] = new SetupScreenInfo(4, false, true, true, true, "#17B2B7",
+                d["141_ARROWS"] = new SetupScreenInfo(4, false, true, true, true, "#0F5E66",
                     "Tap the pointers to move them off the board, but make sure their path is clear. Some pointers block others, choose the right order to clear every level.", "O 4 tiers, gear");
                 d["125_AMAZE"] = new SetupScreenInfo(4, false, true, true, true, "#E12F67",
                     "Swipe to paint all squares to complete each level!", "O 4 tiers, gear");

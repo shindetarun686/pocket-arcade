@@ -224,10 +224,10 @@ namespace PocketArcade
             string t, u;
             switch (id)
             {
+                case "141_ARROWS": t = u = "FFFFFF"; break;
                 case "154_QUEENS": t = u = "6B2FB3"; break;
                 case "118_RINGSORT": t = u = "FFC23D"; break;
-                case "118_RINGSORT": t = "FD6184"; u = "FD6084"; break;
-                case "141_ARROWS": t = u = "00A2C8"; break;
+                case "118_RINGSORT": t = "FD6184"; u = "FD6084"; break;
                 case "125_AMAZE": t = u = "FF3976"; break;
                 case "158_SHIKAKU": t = u = "D95F93"; break;
                 case "116_BLOCKBLAST": case "102_CARDPARTY": case "73_2048": t = u = "FFBF2F"; break;
