@@ -56,3 +56,7 @@ Needs a machine with Unity 6000.3.28f1 and an emulator or device for before/afte
 - Posters and 10 sprites drawn by make_posters.py. One commit for shared screens, one per game, one for fixes.
 - Problem found in review: duplicate case label from the title-colour edit script; fixed in the final commit.
 - No compiler, build, emulator or ui_check. Details in REPORT.md.
+
+## Session 4 (2026-12-07): 3D posters
+- Nuts and Bolts poster applied; nine mock-ups drawn (mockups/first9.py), awaiting approval.
+- make_posters.py no longer draws 118_RINGSORT, so re-running it keeps the 3D poster.

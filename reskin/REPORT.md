@@ -104,3 +104,22 @@ from Bitter (SIL OFL). The other 50 posters are still the old art.
 5. Specifically: Pointers mat edges, Maze background around the slab, Matching scroll edge at night, Petdoku counter,
    Escape vehicle tints and exit arrow, Ball Run death blocks against the floor.
 6. Repeat on a small phone and a notched phone.
+
+---
+
+# 3D posters
+
+- **In the app:** the approved 3D Nuts and Bolts poster (`reskin/mockups/nuts.py`). Title colour is unchanged
+  (#FFC23D): median 8.9:1 over the title area, but about 1% of that area is sparkles and trail dots where it drops
+  to about 1.5:1. Check "NUTS AND BOLTS" on a device. Its layout (three stacks and a flying nut) is close to the
+  original poster's.
+- **Mock-ups only, not in the app:** posters for the other nine in `reskin/mockups/` (`first9.py`), compared in
+  `first10-compare.png`. The app still has the flat versions for those nine. They are illustrations: their boards
+  do not reproduce a level's grid size or piece count.
+
+## Audit: no functionality or content changes
+Compared all script changes since the reskin started. No level data, model or rules file, grid size, count or
+on-screen wording was changed. Layout items that touch interaction:
+- Setup screen PLAY button is wider (368 to 440), so its tap area is larger. Same action.
+- The setup card and Pointers mat are decoration with input turned off.
+- Removed decorative launcher and setup scenery (hills, clouds), which had no function.
