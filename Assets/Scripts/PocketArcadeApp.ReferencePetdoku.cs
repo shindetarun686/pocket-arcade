@@ -21,24 +21,24 @@ namespace PocketArcade
     {
         private PetdokuRefBoard _petdokuRef;
         private const string PetdokuSaveKey = "petdoku.v2";
-        private static readonly Color PetPage = new Color32(253, 240, 237, 255);
-        private static readonly Color PetIconPink = new Color32(204, 137, 171, 255);
-        private static readonly Color PetTierPill = new Color32(177, 165, 170, 255);
-        private static readonly Color PetTitle = new Color32(154, 87, 122, 255);
-        private static readonly Color PetHeart = new Color32(181, 0, 6, 255);
-        private static readonly Color PetHeartLost = new Color32(226, 213, 216, 255);
-        private static readonly Color PetCard = new Color32(244, 224, 210, 255);
-        private static readonly Color PetMiniMarked = new Color32(178, 124, 96, 255);
-        private static readonly Color PetMiniEmpty = new Color32(226, 194, 178, 255);
-        private static readonly Color PetRuleText = new Color32(122, 80, 73, 255);
-        private static readonly Color PetModalText = new Color32(51, 37, 57, 255);
-        private static readonly Color PetHighlight = new Color32(209, 96, 169, 255);
-        private static readonly Color PetApply = new Color32(79, 155, 64, 255);
-        private static readonly Color PetApplyLip = new Color32(66, 128, 56, 255);
-        private static readonly Color PetGoldRim = new Color32(232, 174, 50, 255);
-        private static readonly Color PetBadgeRing = new Color32(195, 186, 178, 255);
-        private static readonly Color PetBadgeInk = new Color32(67, 74, 83, 255);
-        private static readonly Color PetVideo = new Color32(47, 183, 69, 255);
+        private static Color PetPage { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0xF6F1FF); } }
+        private static readonly Color PetIconPink = Grape.C(0x6B2FB3);
+        private static readonly Color PetTierPill = Grape.C(0x6E5E8A);
+        private static Color PetTitle { get { return ReferenceDarkMode ? Grape.C(0xF3EEFC) : Grape.C(0x5C4C75); } }
+        private static readonly Color PetHeart = Grape.C(0xC22A5A);
+        private static readonly Color PetHeartLost = Grape.C(0xD9CFE8);
+        private static Color PetCard { get { return ReferenceDarkMode ? Grape.C(0x2F2250) : Grape.C(0xE9E0FA); } }
+        private static readonly Color PetMiniMarked = Grape.C(0x8A6FC4);
+        private static Color PetMiniEmpty { get { return ReferenceDarkMode ? Grape.C(0x6E5E8A) : Grape.C(0xCDBDEE); } }
+        private static Color PetRuleText { get { return ReferenceDarkMode ? Grape.C(0xE7DCFF) : Grape.C(0x4A2E6B); } }
+        private static readonly Color PetModalText = Grape.C(0x221535);
+        private static readonly Color PetHighlight = Grape.C(0xC93B68);
+        private static readonly Color PetApply = Grape.C(0x8A4FD6);
+        private static readonly Color PetApplyLip = Grape.C(0x52288F);
+        private static readonly Color PetGoldRim = Grape.C(0xFFC23D);
+        private static readonly Color PetBadgeRing = Grape.C(0xBEB2D6);
+        private static readonly Color PetBadgeInk = Grape.C(0x3D2F5C);
+        private static readonly Color PetVideo = Grape.C(0x1D8A60);
         // Recorded six (largest region first), then independent extras for 7-9.
         private static readonly Color[] PetRegionColors = {
             new Color32(112, 157, 56, 255), new Color32(120, 66, 178, 255), new Color32(180, 59, 139, 255),
@@ -688,7 +688,7 @@ namespace PocketArcade
             {
                 vh.Clear(); _r = rectTransform.rect;
                 float w = _r.width;
-                Color32 dark = new Color32(56, 56, 64, 255), darker = new Color32(20, 20, 24, 255);
+                Color32 dark = new Color32(74, 50, 116, 255), darker = new Color32(38, 22, 66, 255);
                 Color32 white = new Color32(255, 255, 255, 255), shade = new Color32(214, 214, 224, 255);
                 // Shadow under the head.
                 Ellipse(vh, .5f, .075f, .33f, .055f, T(new Color32(60, 30, 30, 255), .18f), T(new Color32(60, 30, 30, 255), .18f), 1);
