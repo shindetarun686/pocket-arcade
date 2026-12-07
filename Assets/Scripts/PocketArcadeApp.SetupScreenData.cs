@@ -100,7 +100,7 @@ namespace PocketArcade
                     "Tap to collect cards. Complete sets of 3 to clear cards. You can hold up to 7 cards in your stack, so collect strategically.", "I tiers (easy/medium/hard intervals)");
                 d["79_SNAKE2"] = new SetupScreenInfo(3, false, false, false, false, "#FFC578",
                     "Eat food, while avoiding walls and your own tail. Swipe left / right / up / down to change direction. Keep your finger down between swipes for faster swiping!", "I tiers; F no tutorial");
-                d["132_SLOPE"] = new SetupScreenInfo(3, false, false, true, false, "#5D0F4A",
+                d["132_SLOPE"] = new SetupScreenInfo(3, false, false, true, false, "#1B1042",
                     "Steer your ball by dragging your finger left and right. Avoid obstacles and stay on the track. Survive as long as you can!", "I tiers");
                 d["139_TOWER"] = new SetupScreenInfo(3, false, false, true, false, "#B372C4",
                     "Time your taps to stack blocks. Build the tallest tower you can!", "I tiers");

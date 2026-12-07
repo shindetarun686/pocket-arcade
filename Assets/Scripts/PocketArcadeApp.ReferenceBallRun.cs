@@ -21,23 +21,23 @@ namespace PocketArcade
     // BallRunRefRun (ballrun.v2 holds the per-tier best scores).
     public sealed partial class PocketArcadeApp
     {
-        private static readonly Color BallRunFloorFace = new Color32(11, 15, 57, 255);     // Floor _Green #0B0F39
-        private static readonly Color BallRunFloorLine = new Color32(88, 100, 253, 255);   // Floor _Red #5864FD
-        private static readonly Color BallRunDeathFace = new Color32(119, 6, 253, 255);    // Death_Block _Green #7706FD
-        private static readonly Color BallRunDeathLine = new Color32(214, 27, 239, 255);   // Death_Block _Red #D61BEF
-        private static readonly Color BallRunTowerFace = new Color32(6, 7, 28, 255);       // Building_Base _Green #06071C
-        private static readonly Color BallRunTowerLine = new Color32(66, 96, 255, 255);    // Building_Base _Red #4260FF
-        private static readonly Color BallRunTunnelFace = new Color32(13, 12, 35, 255);    // Tunnel_Inside _Green #0D0C23
-        private static readonly Color BallRunRimFace = new Color32(77, 3, 177, 255);       // Death_Tunnel _Green #4D03B1
-        private static readonly Color BallRunRimLine = new Color32(255, 45, 255, 255);     // Death_Tunnel _Red #FF2DFF
-        private static readonly Color BallRunArrow = new Color32(0, 241, 255, 255);        // Speed_Up _Red #00F1FF
-        private static readonly Color BallRunBallUp = new Color32(255, 0, 203, 255);       // Ball_Mat _Color_Up #FF00CB
-        private static readonly Color BallRunBallDown = new Color32(67, 7, 99, 255);       // Ball_Mat _Color_Down #430763
-        private static readonly Color BallRunBallRim = new Color32(246, 78, 246, 255);     // Ball_Mat _Blue #F64EF6
-        private static readonly Color BallRunTrail = new Color32(238, 92, 255, 255);       // Ball_Trail key0 #EE5CFF
-        private static readonly Color BallRunHelperBg = new Color32(252, 173, 255, 103);   // Player_Helper BG #FCADFF67
-        private static readonly Color BallRunHelperInk = new Color32(146, 237, 255, 255);  // Slider / arrows #92EDFF
-        private static readonly Color BallRunPill = new Color32(20, 24, 74, 225);          // designed: header pills on the night scene
+        private static readonly Color BallRunFloorFace = Grape.C(0x150F3D);
+        private static readonly Color BallRunFloorLine = Grape.C(0x8268F5);
+        private static readonly Color BallRunDeathFace = Grape.C(0xA81F5A);
+        private static readonly Color BallRunDeathLine = Grape.C(0xFF93B4);
+        private static readonly Color BallRunTowerFace = Grape.C(0x0B0720);
+        private static readonly Color BallRunTowerLine = Grape.C(0x5A48C8);
+        private static readonly Color BallRunTunnelFace = Grape.C(0x0F0A26);
+        private static readonly Color BallRunRimFace = Grape.C(0x4D1A8F);
+        private static readonly Color BallRunRimLine = Grape.C(0xBE9BFF);
+        private static readonly Color BallRunArrow = Grape.C(0x8FE3FF);
+        private static readonly Color BallRunBallUp = Grape.C(0xFFC23D);
+        private static readonly Color BallRunBallDown = Grape.C(0x7A4A00);
+        private static readonly Color BallRunBallRim = Grape.C(0xFFE08A);
+        private static readonly Color BallRunTrail = Grape.C(0xFFCE5C);
+        private static readonly Color BallRunHelperBg = Grape.C(0xBE9BFF, 103);   // Player_Helper BG #FCADFF67
+        private static readonly Color BallRunHelperInk = Grape.C(0x8FE3FF);
+        private static readonly Color BallRunPill = Grape.C(0x251A3A, 225);          // designed: header pills on the night scene
         private const float BallRunTile = 2.7f;                                            // Platform_36x3: 100 x 8 floor = 36 x 3 tiles
         private const float BallRunCameraFov = 65f;                                        // defaultCameraFOV
         private static readonly Vector3 BallRunCameraOffset = new Vector3(0, 2.3f, -3f);   // cameraOffset
@@ -196,7 +196,7 @@ namespace PocketArcade
             var speedUp = ReviewText(page, Loc.T("Speed Up"), 0, H / 2 + 700 * k - 75, 720, 150, Mathf.RoundToInt(150 * k), Color.white);
             speedUp.name = "BallRun.SpeedUp"; speedUp.alignment = TextAnchor.MiddleCenter; speedUp.raycastTarget = false;
             speedUp.resizeTextForBestFit = true; speedUp.resizeTextMinSize = 40; speedUp.resizeTextMaxSize = Mathf.RoundToInt(150 * k);
-            var speedOutline = speedUp.gameObject.AddComponent<Outline>(); speedOutline.effectColor = new Color32(67, 7, 99, 200); speedOutline.effectDistance = new Vector2(3, -3);
+            var speedOutline = speedUp.gameObject.AddComponent<Outline>(); speedOutline.effectColor = Grape.C(0x221535, 200); speedOutline.effectDistance = new Vector2(3, -3);
             speedUp.gameObject.SetActive(false);
 
             // Player_Helper_Alternative: pink rounded plate, slider with two arrows, moving hand, "Drag your finger to move".
@@ -229,7 +229,7 @@ namespace PocketArcade
             var drag = ReviewText(helper, Loc.T("Drag your finger to move"), 0, H / 2 + 215.5f * k - 70, 720, 140, Mathf.RoundToInt(72 * k), Color.white);
             drag.name = "BallRun.Helper.Text"; drag.alignment = TextAnchor.MiddleCenter; drag.raycastTarget = false;
             drag.resizeTextForBestFit = true; drag.resizeTextMinSize = 28; drag.resizeTextMaxSize = Mathf.RoundToInt(72 * k);
-            var dragOutline = drag.gameObject.AddComponent<Outline>(); dragOutline.effectColor = new Color32(67, 7, 99, 190); dragOutline.effectDistance = new Vector2(2, -2);
+            var dragOutline = drag.gameObject.AddComponent<Outline>(); dragOutline.effectColor = Grape.C(0x221535, 190); dragOutline.effectDistance = new Vector2(2, -2);
             float handX = hand != null ? hand.anchoredPosition.x : 0;
 
             // ---- 3D scene ----

@@ -224,6 +224,7 @@ namespace PocketArcade
             string t, u;
             switch (id)
             {
+                case "132_SLOPE": t = u = "8FE3FF"; break;
                 case "110_UNBLOCKME": t = u = "FFFFFF"; break;
                 case "116_BLOCKBLAST": t = u = "FFC23D"; break;
                 case "152_MATCHINGNUMBERS": t = u = "FFFFFF"; break;
@@ -233,8 +234,7 @@ namespace PocketArcade
                 case "154_QUEENS": t = u = "6B2FB3"; break;
                 case "118_RINGSORT": t = u = "FFC23D"; break;
                 case "118_RINGSORT": t = "FD6184"; u = "FD6084"; break;
-                case "102_CARDPARTY": case "73_2048": t = u = "FFBF2F"; break;
-                case "132_SLOPE": t = "D646A5"; u = "D645A5"; break;
+                case "102_CARDPARTY": case "73_2048": t = u = "FFBF2F"; break;
                 case "108_FILL2": case "108_FILL": t = "B8B8BE"; u = "B7B7BF"; break;
                 case "139_TOWER": t = "24416E"; u = "23426E"; break;
                 case "99_WATERSORT": t = "E0B6F3"; u = "DFB5F3"; break;
