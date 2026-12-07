@@ -305,7 +305,8 @@ def bevel():
 
 P, U = "Assets/Resources/ReferencePosters/", "Assets/Resources/ReferenceUI/"
 ITEMS = {
-    "118_RINGSORT": (P, 624, 800, nuts), "154_QUEENS": (P, 624, 800, petdoku), "141_ARROWS": (P, 624, 800, pointers),
+    
+    "154_QUEENS": (P, 624, 800, petdoku), "141_ARROWS": (P, 624, 800, pointers),
     "125_AMAZE": (P, 624, 800, maze), "158_SHIKAKU": (P, 624, 800, shikaku), "152_MATCHINGNUMBERS": (P, 624, 800, matching),
     "116_BLOCKBLAST": (P, 624, 800, blocks), "110_UNBLOCKME": (P, 624, 800, escape), "132_SLOPE": (P, 624, 800, ballrun),
     "87_BACKGAMMON": (P, 624, 800, backgammon),
