@@ -12,22 +12,18 @@ namespace PocketArcade
     // independently (MazeSlabGraphic.cs) and no original code is used.
     public sealed partial class PocketArcadeApp
     {
-        private static readonly Color ReferenceMazePage = new Color32(254, 249, 237, 255);      // #FEF9ED
-        private static readonly Color ReferenceMazePill = new Color32(180, 171, 167, 255);      // #B4ABA7
-        private static readonly Color ReferenceMazeLevelInk = new Color32(154, 88, 121, 255);   // #9A5879
-        private static readonly Color ReferenceMazeChevron = new Color32(204, 137, 171, 255);   // #CC89AB
-        private static readonly Color ReferenceMazeHintGold = new Color32(253, 191, 46, 255);   // #FDBF2E
+        private static Color ReferenceMazePage { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0xF6F1FF); } }
+        private static readonly Color ReferenceMazePill = Grape.C(0x6E5E8A);
+        private static readonly Color ReferenceMazeLevelInk = Grape.C(0x5C4C75);
+        private static readonly Color ReferenceMazeChevron = Grape.C(0x6B2FB3);
+        private static readonly Color ReferenceMazeHintGold = Grape.C(0x8A4FD6);
         // APK AmazeController.colorSets (light mode) tileFilledColor, in order:
         // red, blue, lime, pink, cyan, coral, orange, purple. The recording's
         // Level 4 (pink) and Level 5 (cyan) are entries 4 and 5, so the set is
         // (level - 1) mod 8. Pink and cyan use the measured rendered values
         // (#FE73DE, #2CD6CF); the other six are the APK values.
-        private static readonly Color[] ReferenceMazePaints =
-        {
-            new Color32(209, 56, 77, 255), new Color32(30, 172, 255, 255), new Color32(150, 212, 27, 255),
-            new Color32(254, 115, 222, 255), new Color32(44, 214, 207, 255), new Color32(255, 103, 76, 255),
-            new Color32(255, 179, 32, 255), new Color32(173, 45, 255, 255)
-        };
+        private static readonly Color[] ReferenceMazePaints = {
+            Grape.C(0xF0436A), Grape.C(0x2FA8FF), Grape.C(0x7ED63A), Grape.C(0xF265D8), Grape.C(0x2FD6C8), Grape.C(0xFF7A4C), Grape.C(0xFFC23D), Grape.C(0x9A4FF0) };
 
         private sealed class MazeView
         {
@@ -99,6 +95,7 @@ namespace PocketArcade
             Action refresh = null, controls = null;
             Action<int> move = null;
 
+            MazeSlabGraphic.Ground = ReferenceMazePage;
             var page = ReviewPage(ReferenceMazePage, "VideoReview.MazePaint");
             view.Page = page;
             _back = () => BackToLobby(id);
@@ -185,7 +182,7 @@ namespace PocketArcade
             // ---- Header: white back circle with the pink chevron, #B4ABA7
             // difficulty pill and #9A5879 "Level N" (no restart in this game).
             ReviewCircle(page, "TopBar.Back", "chevron0", null, 20, 112, 96, Color.white, ReferenceMazeChevron, () => { if (_back != null) _back(); });
-            var levelText = ShellLevelHeader(page, SortDifficultyNames[difficulty], "Level " + level, true, ReferenceMazePill);
+            var levelText = ShellLevelHeader(page, SortDifficultyNames[difficulty], "Level " + level, !ReferenceDarkMode, ReferenceMazePill);
             levelText.color = ReferenceMazeLevelInk; levelText.fontSize = 44;
             Place(levelText.rectTransform, 160, 146, 400, 52);
 

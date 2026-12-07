@@ -285,7 +285,6 @@ namespace PocketArcade
                 Place(card, 80, 612 * f, 560, botY + botHeight + 35 * s - 612 * f);
                 ReviewPlate(card, SetupVersusCard, 40 * s); card.GetComponent<Image>().raycastTarget = false;
             }
-
             else
             {
                 // Difficulty group card; the face sits on its top edge.

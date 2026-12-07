@@ -72,7 +72,7 @@ namespace PocketArcade
                     "Classic memory game! See how long you can repeat the sequence of button presses as it grows.", "O no help");
                 d["141_ARROWS"] = new SetupScreenInfo(4, false, true, true, true, "#0F5E66",
                     "Tap the pointers to move them off the board, but make sure their path is clear. Some pointers block others, choose the right order to clear every level.", "O 4 tiers, gear");
-                d["125_AMAZE"] = new SetupScreenInfo(4, false, true, true, true, "#E12F67",
+                d["125_AMAZE"] = new SetupScreenInfo(4, false, true, true, true, "#8C1D4C",
                     "Swipe to paint all squares to complete each level!", "O 4 tiers, gear");
                 d["154_QUEENS"] = new SetupScreenInfo(5, false, true, true, true, "#6B3FA8",
                     "Solve the puzzle by working out how to place one pet per column and row, and one pet per color, without any pets touching.", "O 5 tiers, gear");

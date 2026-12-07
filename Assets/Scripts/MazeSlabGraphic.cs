@@ -81,13 +81,13 @@ namespace PocketArcade
 
     public sealed class MazeSlabGraphic : MaskableGraphic
     {
-        public static readonly Color Ground = new Color32(254, 250, 229, 255);
-        public static readonly Color TileFar = new Color32(74, 84, 101, 255);
-        public static readonly Color TileNear = new Color32(81, 91, 107, 255);
-        public static readonly Color Grout = new Color32(63, 74, 90, 255);
-        public static readonly Color NorthTop = new Color32(209, 203, 189, 255);
-        public static readonly Color NorthBottom = new Color32(200, 195, 181, 255);
-        public static readonly Color SideFace = new Color32(130, 121, 113, 255);
+        public static Color Ground = new Color32(246, 241, 255, 255);
+        public static readonly Color TileFar = new Color32(74, 62, 108, 255);
+        public static readonly Color TileNear = new Color32(82, 69, 118, 255);
+        public static readonly Color Grout = new Color32(62, 51, 92, 255);
+        public static readonly Color NorthTop = new Color32(205, 193, 234, 255);
+        public static readonly Color NorthBottom = new Color32(192, 179, 224, 255);
+        public static readonly Color SideFace = new Color32(126, 108, 168, 255);
 
         public MazeProjection Projection;
         public bool[] Floor, Painted;
