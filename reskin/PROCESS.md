@@ -1,0 +1,43 @@
+# Reskin process log
+
+## Session 1 (2026-12-07): steps 0-2, stopped at the approval gate
+
+### Scope
+UI and assets only. This stage added files under `reskin/` and created branch `reskin/ui-v1` from `ui-changes`.
+No other file was changed. Nothing pushed.
+
+### Done
+- `detect_engine.py`: unity (correct). Read the Unity section of engines.md.
+- `inventory.py` on untouched assets, through a wrapper (see bug 1). All 12 contact sheets opened.
+- Wrote app-analysis.md, screens.md, style-guide.md, style-board.png (`python reskin/style_board.py`).
+- Downloaded Bitter and Sofia Sans Semi Condensed with licences into reskin/fonts.
+
+### Not run
+- **Build of the original app: not possible.** No Unity editor found (checked `C:\Program Files\Unity`, drive C to
+  depth 4, PATH). No Unity process was running and there is no `Library/` folder.
+- **ui_check (before): skipped.** No AVD (`emulator -list-avds` is empty) and no device attached. Nothing installed.
+  No screen has been checked. A "before" baseline still has to be captured on a machine with a build.
+- check_assets.py, preview_assets.py, compare.py: belong to later steps.
+
+### Skill script problems found
+1. `common.colours_and_references` uses `[\w\-@.]+\.\w+`, which is quadratic on long unbroken tokens.
+   `Assets/Brand/AppIcon.asset` has a 2,097,152-character one; 40k characters took 18 s, so the run would take hours.
+   The first run was stopped after several minutes. Workaround: same inventory.py with tokens of 1000+ characters
+   removed from scanned text. Skill files were not edited.
+2. `colours_in` does not read C# `new Color32(r,g,b,a)` or `new Color(...f)`. #12161E, #FFB740, #202734, #25A241,
+   #FFC528 are used in code but absent from the inventory. Hex values it does list from scripts can come from comments.
+   Do not treat inventory.md's colour table as the app's palette.
+3. Inventory has no entry or warning for code-drawn art, synthesised audio, `.asset` textures, shaders or `.obj`
+   models ("0 audio" is true for files but the app has sound).
+4. Inventory scans the whole project: 14 Demo/Evidence screenshots and the Google ad placeholders are mixed in with
+   app art. Exclude them from replacement.
+5. `.gitignore` is not set up by inventory.py; `originals/` (large copy of the assets) was ignored by hand
+   (`reskin/.gitignore`). A fresh clone needs it restored from the base commit before check_assets.py.
+
+### Other findings (reported, not fixed)
+- Art, fonts, level data and strings taken from another app: see app-analysis.md "Provenance".
+- README lists 20 games; the catalogue has 60.
+- Possible safe-area issue in `ApplyScreenLayout` (unverified).
+
+### Next (only after approval)
+Needs a machine with Unity 6000.3.28f1 and an emulator or device for before/after checks.
