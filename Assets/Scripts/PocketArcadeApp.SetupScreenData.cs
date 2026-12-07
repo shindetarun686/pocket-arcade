@@ -84,7 +84,7 @@ namespace PocketArcade
                     "Draw a line from the starting square that fills all of the squares on the board in order to complete each level!", "O 4 tiers, gear");
                 d["108_FILL2"] = new SetupScreenInfo(4, false, true, true, true, "#2C3337",
                     "Draw lines from the starting squares that fill all of the squares on the board in order to complete each level!", "O 4 tiers, gear");
-                d["110_UNBLOCKME"] = new SetupScreenInfo(5, false, true, true, true, "#A95A3F",
+                d["110_UNBLOCKME"] = new SetupScreenInfo(5, false, true, true, true, "#4B3478",
                     "Slide the cars to clear a path and move the red car out of the board!", "O 5 tiers, gear, recorded text");
                 d["81_CHESSPUZZLE"] = new SetupScreenInfo(3, false, false, false, true, "#315872",
                     "Find the best move in each chess position!", "O no help, level line");

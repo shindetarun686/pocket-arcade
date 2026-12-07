@@ -22,18 +22,16 @@ namespace PocketArcade
         private EscapeRefBoard _escapeRef;
         private bool _escapeArrived;
         private const string EscapeRefSaveKey = "escape.v2";
-        private static readonly Color EscapePage = new Color32(38, 45, 38, 255);
-        private static readonly Color EscapeFrame = new Color32(126, 122, 126, 255);
-        private static readonly Color EscapeWell = new Color32(30, 33, 40, 255);
-        private static readonly Color EscapeChevron = new Color32(112, 112, 116, 255);
-        private static readonly Color EscapePill = new Color32(49, 47, 48, 255);
-        private static readonly Color EscapeIconPink = new Color32(206, 147, 171, 255);
-        private static readonly Color EscapeRed = new Color32(253, 88, 77, 255);
+        private static Color EscapePage { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0x2E2150); } }
+        private static readonly Color EscapeFrame = Grape.C(0x8F79B8);
+        private static readonly Color EscapeWell = Grape.C(0x1D1233);
+        private static readonly Color EscapeChevron = Grape.C(0x8F79B8);
+        private static readonly Color EscapePill = Grape.C(0x4B3478);
+        private static readonly Color EscapeIconPink = Grape.C(0x6B2FB3);
+        private static readonly Color EscapeRed = Grape.C(0xFF4D6D);
         private static readonly Color EscapeShadow = new Color32(24, 25, 29, 220);
         private static readonly Color[] EscapePalette = {
-            new Color32(255, 255, 255, 255), new Color32(180, 212, 232, 255), new Color32(214, 200, 174, 255),
-            new Color32(176, 156, 139, 255), new Color32(246, 206, 92, 255), new Color32(156, 208, 132, 255)
-        };
+            Grape.C(0xFFFFFF), Grape.C(0x9ED8F5), Grape.C(0xD9CFF0), Grape.C(0xB79CF2), Grape.C(0xFFD27A), Grape.C(0xA7E3B4) };
 
         private sealed class EscapeVehicleView
         {
@@ -356,7 +354,7 @@ namespace PocketArcade
                     if (arrow != null)
                     {
                         var icon = new GameObject("Escape.HintArrow", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                        icon.transform.SetParent(hintGhost, false); icon.sprite = arrow; icon.preserveAspect = true; icon.color = ShellYellow; icon.raycastTarget = false;
+                        icon.transform.SetParent(hintGhost, false); icon.sprite = arrow; icon.preserveAspect = true; icon.color = Grape.NightReward; icon.raycastTarget = false;
                         PlaceCentered(icon.rectTransform, (gw - cell * .1f) / 2 - cell * .3f, (gh - cell * .1f) / 2 - cell * .2f, cell * .6f, cell * .4f);
                         icon.rectTransform.localRotation = Quaternion.Euler(0, 0, dx > 0 ? 0 : dx < 0 ? 180 : dy > 0 ? -90 : 90);
                     }
@@ -397,11 +395,11 @@ namespace PocketArcade
         // Independent bush tile: dark base, green plate and leaf clusters.
         private void EscapeBush(RectTransform root, float cell)
         {
-            var baseRect = Panel(root, new Color32(52, 74, 40, 255)); Place(baseRect, cell * .05f, cell * .08f, cell * .9f, cell * .88f);
-            ReviewPlate(baseRect, new Color32(52, 74, 40, 255), cell * .12f); baseRect.GetComponent<Image>().raycastTarget = false;
-            var plate = Panel(root, new Color32(85, 143, 46, 255)); Place(plate, cell * .05f, cell * .04f, cell * .9f, cell * .84f);
-            ReviewPlate(plate, new Color32(85, 143, 46, 255), cell * .12f); plate.GetComponent<Image>().raycastTarget = false;
-            Color[] leaves = { new Color32(110, 172, 58, 255), new Color32(146, 200, 82, 255), new Color32(96, 156, 50, 255), new Color32(170, 214, 104, 255) };
+            var baseRect = Panel(root, Grape.C(0x1F4A55)); Place(baseRect, cell * .05f, cell * .08f, cell * .9f, cell * .88f);
+            ReviewPlate(baseRect, Grape.C(0x1F4A55), cell * .12f); baseRect.GetComponent<Image>().raycastTarget = false;
+            var plate = Panel(root, Grape.C(0x2F7A80)); Place(plate, cell * .05f, cell * .04f, cell * .9f, cell * .84f);
+            ReviewPlate(plate, Grape.C(0x2F7A80), cell * .12f); plate.GetComponent<Image>().raycastTarget = false;
+            Color[] leaves = { Grape.C(0x3F9A98), Grape.C(0x5CC0B4), Grape.C(0x358486), Grape.C(0x86D8C8) };
             float[,] spots = { { .3f, .3f, .3f }, { .68f, .3f, .3f }, { .5f, .52f, .34f }, { .28f, .66f, .28f }, { .72f, .66f, .28f }, { .5f, .28f, .22f }, { .5f, .72f, .2f } };
             for (int k = 0; k < spots.GetLength(0); k++)
             {
