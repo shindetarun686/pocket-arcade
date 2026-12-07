@@ -552,4 +552,5 @@ def main():
     sheet.save(HERE / "first10-compare.png")
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -229,10 +229,10 @@ namespace PocketArcade
                 case "110_UNBLOCKME": t = u = "FFFFFF"; break;
                 case "116_BLOCKBLAST": t = u = "FFC23D"; break;
                 case "152_MATCHINGNUMBERS": t = u = "FFFFFF"; break;
-                case "158_SHIKAKU": t = u = "4B3478"; break;
+                case "158_SHIKAKU": t = u = "FFFFFF"; break;
                 case "125_AMAZE": t = u = "FFFFFF"; break;
                 case "141_ARROWS": t = u = "FFFFFF"; break;
-                case "154_QUEENS": t = u = "6B2FB3"; break;
+                case "154_QUEENS": t = u = "FFFFFF"; break;
                 case "118_RINGSORT": t = u = "FFC23D"; break;
                 case "102_CARDPARTY": case "73_2048": t = u = "FFBF2F"; break;
                 case "108_FILL2": case "108_FILL": t = "B8B8BE"; u = "B7B7BF"; break;

@@ -123,3 +123,20 @@ on-screen wording was changed. Layout items that touch interaction:
 - Setup screen PLAY button is wider (368 to 440), so its tap area is larger. Same action.
 - The setup card and Pointers mat are decoration with input turned off.
 - Removed decorative launcher and setup scenery (hills, clouds), which had no function.
+
+---
+
+# Final posters applied (replaces the poster notes above)
+All 10 proposals in `reskin/mockups/first10-new.png` are now in `Assets/Resources/ReferencePosters` (same names,
+624 x 800). Rich 2D: Petdoku, Pointers, Shikaku, Matching Numbers. 3D: Nuts and Bolts (new single-bolt layout),
+Maze Paint, Color Blocks, Escape, Ball Run, Backgammon. Sources: `mockups/round2.py` and `mockups/first9.py`
+(SVGs copied to `reskin/svg`). `make_posters.py` now draws sprites only.
+
+Title colour changes: Petdoku and Shikaku to white. Contrast of each title colour over the two-line title area
+(median / lowest): Nuts 8.7/7.6, Petdoku 9.6/6.5, Pointers 7.4/4.7, Maze 11.2/8.9, Shikaku 5.1/3.8,
+Matching 8.6/6.4, Color Blocks 9.9/8.9, Escape 12.4/10.2, Ball Run 12.1/10.8, Backgammon 9.2/7.4.
+Shikaku is below 4.5:1 at its lightest point (the title is large text, where 3:1 is the usual floor). Measured on
+the poster images, not on a device.
+
+The posters are illustrations; their boards do not reproduce a level's grid or piece count. Nothing in the game
+changed. Setup screen band colours were left as they were and now tint these posters; check them on a device.

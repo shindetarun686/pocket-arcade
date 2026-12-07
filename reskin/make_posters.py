@@ -305,11 +305,7 @@ def bevel():
 
 P, U = "Assets/Resources/ReferencePosters/", "Assets/Resources/ReferenceUI/"
 ITEMS = {
-    
-    "154_QUEENS": (P, 624, 800, petdoku), "141_ARROWS": (P, 624, 800, pointers),
-    "125_AMAZE": (P, 624, 800, maze), "158_SHIKAKU": (P, 624, 800, shikaku), "152_MATCHINGNUMBERS": (P, 624, 800, matching),
-    "116_BLOCKBLAST": (P, 624, 800, blocks), "110_UNBLOCKME": (P, 624, 800, escape), "132_SLOPE": (P, 624, 800, ballrun),
-    "87_BACKGAMMON": (P, 624, 800, backgammon),
+    # The ten launcher posters now come from reskin/mockups (round2.py, first9.py).
     "CAR_01": (U, 256, 507, lambda: vehicle(256, 507, "car")), "CAR_02": (U, 256, 510, lambda: vehicle(256, 510, "hatch")),
     "TRUCK_04": (U, 256, 512, lambda: vehicle(256, 512, "truck")), "TRUCK_06": (U, 256, 768, lambda: vehicle(256, 768, "trailer")),
     "BUS_01": (U, 256, 767, lambda: vehicle(256, 767, "bus")), "Mano": (U, 302, 458, hand), "WatchAdIcon": (U, 358, 397, clap),

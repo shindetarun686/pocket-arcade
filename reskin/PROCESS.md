@@ -60,3 +60,6 @@ Needs a machine with Unity 6000.3.28f1 and an emulator or device for before/afte
 ## Session 4 (2026-12-07): 3D posters
 - Nuts and Bolts poster applied; nine mock-ups drawn (mockups/first9.py), awaiting approval.
 - make_posters.py no longer draws 118_RINGSORT, so re-running it keeps the 3D poster.
+
+## Session 5 (2026-12-07)
+- User approved the proposals; all 10 posters applied, two title colours changed.
