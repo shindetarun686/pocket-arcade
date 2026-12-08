@@ -54,7 +54,7 @@ namespace PocketArcade
                 float leftHalf = Mathf.Sqrt(Mathf.Max(0, radius * radius - leftDelta * leftDelta));
                 float rightHalf = Mathf.Sqrt(Mathf.Max(0, radius * radius - rightDelta * rightDelta));
                 float mid = (a + b) / 2;
-                Color tint = mid <= FillEnd ? SelectedColor : Rest(mid);
+                Color tint = mid <= FillEnd ? SelectedColor : Color.white;   // empty rail is white
                 tint.a *= color.a;
                 Quad(P(a, .5f - leftHalf / height), P(a, .5f + leftHalf / height), P(b, .5f + rightHalf / height), P(b, .5f - rightHalf / height), tint);
             }

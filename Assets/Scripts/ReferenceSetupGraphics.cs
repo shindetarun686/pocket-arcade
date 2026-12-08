@@ -300,6 +300,17 @@ namespace PocketArcade
             _portrait = gameObject.AddComponent<ReferenceDifficultyPortrait>();
         }
 
+        private int _shown = -1;
+        private float _baseScale = 1, _pop = 1;
+
+        // Small bounce when the mascot changes level.
+        private void Update()
+        {
+            if (_pop >= 1) return;
+            _pop = Mathf.Min(1, _pop + Time.unscaledDeltaTime / .25f);
+            transform.localScale = Vector3.one * (_baseScale * (1 + .12f * Mathf.Sin(_pop * Mathf.PI)));
+        }
+
         public void Show(float difficulty, Color tint, float alpha, float scale, float tilt)
         {
             difficulty = Mathf.Clamp(difficulty, 0, 4);
@@ -310,6 +321,8 @@ namespace PocketArcade
             _fallback.gameObject.SetActive(asset == null && !nativeLayers);
             _fallback.Difficulty = difficulty; _fallback.Tint = tint; _fallback.SetVerticesDirty();
             _group.alpha = Mathf.Clamp01(alpha);
+            if (_shown >= 0 && _shown != assetIndex && !UiMotion.Reduced) _pop = 0;
+            _shown = assetIndex; _baseScale = scale;
             transform.localScale = Vector3.one * scale;
             transform.localRotation = Quaternion.Euler(0, 0, tilt);
         }

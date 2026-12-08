@@ -791,21 +791,19 @@ namespace PocketArcade
             Debug.Log("Reference" + ui + " results score=" + score + " day=" + bests[0] + " week=" + bests[1] + " month=" + bests[2] + " all=" + bests[3] + " newDaily=" + newDaily);
         }
 
-        // Difficulty character: white stroke 315, black stroke 254, face 196 (+ shared face drawing), label below.
+        // Difficulty mascot (440 px image), label below.
         private void BlockRefFace(RectTransform layer, int tier, float cx, float cy, float k)
         {
             Color[] faces = { new Color32(118, 202, 62, 255), new Color32(255, 191, 47, 255), new Color32(226, 87, 255, 255), ReferenceDifficultyColors[3], ReferenceDifficultyColors[4] };
             Color[] labels = { new Color32(118, 202, 62, 255), new Color32(255, 191, 47, 255), new Color32(221, 88, 255, 255), ReferenceDifficultyColors[3], ReferenceDifficultyColors[4] };
             Color face = faces[Mathf.Clamp(tier, 0, 4)];
-            var white = NutsFxImage(layer, ReviewDisc(), Color.white, cx, cy - 15 * k, 315 * k, 315 * k);
-            var black = NutsFxImage(layer, ReviewDisc(), Color.black, cx, cy - 15 * k, 254 * k, 254 * k);
             var slot = new GameObject("Face", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup), typeof(ReferenceDifficultyFaceSlot));
             slot.transform.SetParent(layer, false); slot.GetComponent<Image>().raycastTarget = false;
-            PlaceCentered(slot.GetComponent<RectTransform>(), cx - 98 * k, cy - 15 * k - 98 * k, 196 * k, 196 * k);
+            PlaceCentered(slot.GetComponent<RectTransform>(), cx - 220 * k, cy - 15 * k - 220 * k, 440 * k, 440 * k);
             slot.GetComponent<ReferenceDifficultyFaceSlot>().Show(Mathf.Clamp(tier, 0, 4), face, 1, 1, 0);
             var text = ReviewText(layer, SortDifficultyNames[Mathf.Clamp(tier, 0, 4)], cx - 300, cy + 250 * k - 65 * k, 600, 130 * k, Mathf.RoundToInt(90 * k), labels[Mathf.Clamp(tier, 0, 4)]);
             text.alignment = TextAnchor.MiddleCenter;
-            if (!MotionInstant) { UiMotion.Pop(white, 0, .3f); UiMotion.Pop(black, .02f, .3f); }
+            if (!MotionInstant) UiMotion.Pop(slot.GetComponent<Image>(), 0, .3f);
         }
 
         // HighscoreBadge ribbon (#FF9B9B) with "Score" above and the value (#424952).

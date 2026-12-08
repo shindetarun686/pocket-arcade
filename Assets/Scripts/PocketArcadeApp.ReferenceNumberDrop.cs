@@ -708,9 +708,9 @@ namespace PocketArcade
             }
             var faceBack = Panel(layer, cream); faceBack.GetComponent<Image>().sprite = ReviewDisc(); faceBack.GetComponent<Image>().raycastTarget = false;
             Place(faceBack, 296, 790 + shift, 128, 128);
-            var face = new GameObject("DifficultyFace", typeof(RectTransform), typeof(CanvasRenderer), typeof(ReferenceDifficultyFace)).GetComponent<ReferenceDifficultyFace>();
-            face.transform.SetParent(layer, false); face.Difficulty = tier; face.Tint = ReferenceDifficultyColors[tier];
-            face.raycastTarget = false; Place(face.rectTransform, 308, 802 + shift, 104, 104);
+            var face = new GameObject("DifficultyFace", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
+            face.transform.SetParent(layer, false); face.sprite = Art.ReferenceIcon(new[] { "DifficultyEasy", "DifficultyMedium", "DifficultyHard", "DifficultyExtraHard", "DifficultyUltraHard" }[Mathf.Clamp(tier, 0, 4)]);
+            face.raycastTarget = false; Place(face.rectTransform, 250, 744 + shift, 220, 220);
             var mode = ReviewText(layer, Loc.T(SortDifficultyNames[tier]), 37, 849 + shift, 245, 74, 40, gold); mode.alignment = TextAnchor.MiddleRight;
             mode.resizeTextForBestFit = true; mode.resizeTextMinSize = 18; mode.resizeTextMaxSize = 40;
             var modeWord = ReviewText(layer, Loc.T("Mode"), 440, 849 + shift, 245, 74, 40, gold); modeWord.alignment = TextAnchor.MiddleLeft;
