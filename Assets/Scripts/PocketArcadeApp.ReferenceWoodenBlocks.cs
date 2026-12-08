@@ -24,19 +24,19 @@ namespace PocketArcade
     public sealed partial class PocketArcadeApp
     {
         private BlockRefBoard _woodBlocksRef;
-        private static readonly Color WoodPageLight = new Color32(125, 83, 95, 255);    // camera light #7D535F
-        private static readonly Color WoodPageDark = new Color32(53, 41, 44, 255);      // camera dark #35292C
-        private static readonly Color WoodFrame = new Color32(255, 172, 120, 255);      // Frame #FFAC78
-        private static readonly Color WoodBoxLight = new Color32(164, 89, 63, 255);     // Frame/Background #A4593F
-        private static readonly Color WoodBoxDark = new Color32(131, 67, 45, 255);     // BackgroundDark #83432D
-        private static readonly Color WoodBoxLine = new Color32(183, 102, 73, 255);     // BackgroundDark (7-10) #B76649
-        private static readonly Color WoodSlotDark = new Color32(120, 56, 35, 255);     // color1 #783823
-        private static readonly Color WoodSlotLight = new Color32(149, 73, 49, 255);    // color2 #954931
-        private static readonly Color WoodTile = new Color32(255, 197, 120, 255);       // occupied / Piece Tile #FFC578
+        private static readonly Color WoodPageLight = new Color32(58, 29, 54, 255);    // camera light #7D535F
+        private static readonly Color WoodPageDark = new Color32(32, 16, 32, 255);      // camera dark #35292C
+        private static readonly Color WoodFrame = new Color32(200, 122, 58, 255);      // Frame #FFAC78
+        private static readonly Color WoodBoxLight = new Color32(110, 52, 38, 255);     // Frame/Background #A4593F
+        private static readonly Color WoodBoxDark = new Color32(90, 40, 30, 255);     // BackgroundDark #83432D
+        private static readonly Color WoodBoxLine = new Color32(138, 74, 48, 255);     // BackgroundDark (7-10) #B76649
+        private static readonly Color WoodSlotDark = new Color32(74, 32, 24, 255);     // color1 #783823
+        private static readonly Color WoodSlotLight = new Color32(94, 42, 30, 255);    // color2 #954931
+        private static readonly Color WoodTile = new Color32(255, 180, 90, 255);       // occupied / Piece Tile #FFC578
         private static readonly Color WoodHighlight = new Color32(255, 172, 120, 89);   // Slot.highlightColor #FFAC7859
         private static readonly Color WoodBlocked = new Color32(53, 35, 40, 255);       // Slot.blockedColor #352328
         private static readonly Color WoodUnavailable = new Color32(176, 92, 114, 255); // Piece Tile.unavailableColor #B05C72
-        private static readonly Color WoodPill = new Color32(75, 47, 61, 255);          // GameOver panel #4B2F3D (pill: inferred)
+        private static readonly Color WoodPill = new Color32(67, 40, 122, 255);          // GameOver panel #4B2F3D (pill: inferred)
         private static readonly Color WoodStreakPill = new Color32(66, 73, 82, 255);    // PlayInfo/Background #424952
         private static readonly Color[] WoodStreakColors = {
             Color.white, Color.white, new Color32(118, 202, 62, 255), new Color32(255, 191, 47, 255),
