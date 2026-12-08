@@ -244,3 +244,43 @@ Number Drop, Number Sums, 2248, Card Party, Flow, FreeCell, Ludo, Solitaire, Sud
 
 ## Still old
 30 posters (games 31-60), their inside screens, sounds and the app icon. The repo's notes say art, levels and strings came from another app (com.JindoBlu.OfflineGames); permission is unconfirmed.
+
+# Matching the app to the mock-ups, games 1-30 (2026-12-08)
+
+The user approved the proposed screens and asked for the app to match them. Nothing has been compiled, run or viewed: every screen is unchecked, and "done" below means written in code. Not pushed.
+
+## Shared
+- Page gradients from the mock-ups on 18 screens.
+- Fix: on Ludo, Yatzy and Backgammon the per-turn page colour was drawn over the pattern and light added earlier, so they would not have shown. They now sit above it.
+- Level plate check: Chess would have had the plate over its "Current Streak" line, so Chess has no plate. Tap Match's board starts below it. Word Finder: at 720 x 1612 the tallest grid starts 8 units below it; on 16:9 screens a full-height grid already ran into the level title before the reskin (reported, not changed).
+
+## Still differs from the mock-up, per game
+| Game | Added now | Still differs |
+|---|---|---|
+| 1 Nuts and Bolts | shelf, violet bases, lifted-nut glow | Header and bottom buttons keep the app's layout (mock-up shows a white level plate and Undo / Hint / Restart in a row); nut shading and thread are the app's own; no per-bolt floor shadow beyond the existing one |
+| 2 Petdoku, 3 Pointers, 5 Shikaku, 7 Color Blocks, 8 Escape, 10 Backgammon | (earlier tray and frames) | Generic bevel instead of drawn shading |
+| 4 Maze Paint | framed board | No mock-up beyond the earlier drawing; frame follows the maze's bounding box, not its shape |
+| 6 Matching Numbers | framed paper | Cells stay flat |
+| 9 Ball Run | horizon light | The 3D scene is otherwise unchanged |
+| 11, 15 Fill games | start-dot glow | Earlier tray kept although the mock-up has none |
+| 12 Tower | gold moving slab, horizon light | Slab shading is the app's 3D lighting; stars and hill are the existing ones |
+| 13 Water Sort, 14 Domino, 16 Spades, 19 Yatzy | gradient or earlier work | Generic bevel; Yatzy page keeps its flat colour so the turn colour can show |
+| 17, 18 Spiderette, Spider | gradient, band behind top row | The band is extra to the mock-up |
+| 20 Darts | light behind the board | Board ring and meters as in the earlier batch |
+| 21 Number Drop | lane lines, gold best score | The falling beam is the app's existing lane light, narrower in the mock-up |
+| 22 Number Sums | gold octagon knob | Cell bevel is generic |
+| 23 2248 | preview box, link glow, gold best score | Glow follows straight segments only, no round ends |
+| 24 Card Party | name pills, table light | Light is one soft glow, not separate rings |
+| 25 Flow | path highlight | Highlight is a flat offset stripe |
+| 26 FreeCell, 28 Solitaire | gradient | Top band as before (FreeCell: 4 cells or fewer) |
+| 27 Ludo | tapered pawns, centre orb, die trays | Pawns are built from discs and triangles, less smooth; tray colour differs |
+| 29 Sudoku | alternate box shading, cell lip, raised selection | No gradient inside cells |
+| 30 Hearts | dotted border | Table gradient is a glow over one colour |
+
+## Developer checks to add
+Compile first. Then: Tower (the moving slab must turn into the stack colour when it lands), 2248 (preview box appears only while linking), Ludo (die moves between the four trays; taps unchanged), Nuts (shelf stays between header and buttons for every bolt count), dark mode on Maze, Matching and card games.
+
+Checks: `check_assets.py` ERROR 0, WARN 0; bracket balance of changed C# files: no mismatch. Not a compile.
+
+## Games 31-40
+Mock-ups only: `mockups/next-31-40-posters.png`, `before-after-posters-31-40.png`, `before-after-screens-31-40.png`. No Assets changed. BEFORE posters are read from commit 26c5d9f.

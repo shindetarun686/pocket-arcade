@@ -75,3 +75,7 @@ Needs a machine with Unity 6000.3.28f1 and an emulator or device for before/afte
 ## Session 8 (2026-12-08): 21-30 applied, richer style on 1-20
 - User approved 21-30 and the richer inside style for 1-20. Commits 3cce9ae, f9153d1; sheets redrawn. Not compiled, not pushed.
 - Next: developer compile and test, user confirms push, then mock-ups for games 31-40.
+
+## Session 9 (2026-12-08)
+- 31-40 mock-ups (mockups/next40.py), awaiting approval. next30.py BEFORE posters now come from 26c5d9f.
+- Games 1-30 code brought closer to the mock-ups, one commit per game; differences listed in REPORT.md. Not compiled, not pushed.
