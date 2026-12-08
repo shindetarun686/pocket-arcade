@@ -24,9 +24,9 @@ namespace PocketArcade
         private AnimalStackRefMatch _animalStackRef;
         private const string AnimalStackModeKey = "animalstack.ref.mode";
 
-        private static readonly Color StackBackground = new Color32(99, 110, 138, 255);   // Camera background #636E8A (versus) [D]
-        private static readonly Color StackGrassTop = new Color32(176, 207, 66, 255);     // Upper_Grass #B0CF42 [D]
-        private static readonly Color StackGrass = new Color32(137, 180, 32, 255);        // Lower_Grass #89B420 [D]
+        private static readonly Color StackBackground = new Color32(37, 48, 110, 255);   // Camera background #636E8A (versus) [D]
+        private static readonly Color StackGrassTop = new Color32(63, 208, 138, 255);     // Upper_Grass #B0CF42 [D]
+        private static readonly Color StackGrass = new Color32(30, 154, 106, 255);        // Lower_Grass #89B420 [D]
         private static readonly Color StackRed = new Color32(208, 90, 78, 255);           // GameRed #D05A4E [D]
         private static readonly Color StackRedLip = new Color32(192, 81, 70, 255);        // GameRed shadow #C05146 [D]
         private static readonly Color StackBlue = new Color32(9, 117, 166, 255);          // GameBlue #0975A6 [D]
@@ -35,25 +35,24 @@ namespace PocketArcade
         private static readonly Color StackOverlayBlue = new Color32(100, 173, 205, 255); // Overlay Top #64ADCD [D]
         private static readonly Color StackScoreInk = new Color(0, 37 / 255f, 159 / 255f, .27f);   // Dotted-Line #00259F @ 27 % [D]
 
-        // Main / light / dark tone per animal (AnimalStackRefMatch.Animals order), the
-        // flat palette colours of the matching original animals [D].
+        // Main / light / dark tone per animal (AnimalStackRefMatch.Animals order).
         private static readonly Color32[,] StackAnimalTones =
         {
-            { new Color32(19, 152, 226, 255), new Color32(80, 182, 238, 255), new Color32(0, 130, 203, 255) },     // Seal
-            { new Color32(130, 130, 130, 255), new Color32(170, 170, 170, 255), new Color32(105, 105, 105, 255) },  // Wolf
-            { new Color32(163, 184, 187, 255), new Color32(252, 255, 228, 255), new Color32(126, 146, 150, 255) },  // Koala
-            { new Color32(73, 152, 120, 255), new Color32(172, 225, 152, 255), new Color32(49, 106, 105, 255) },    // Turtle
-            { new Color32(186, 114, 65, 255), new Color32(197, 141, 102, 255), new Color32(87, 50, 24, 255) },      // Capybara
-            { new Color32(205, 110, 71, 255), new Color32(224, 140, 100, 255), new Color32(109, 40, 12, 255) },     // Horse
-            { new Color32(19, 152, 226, 255), new Color32(80, 182, 238, 255), new Color32(3, 103, 158, 255) },      // Dolphin
-            { new Color32(40, 55, 74, 255), new Color32(255, 255, 255, 255), new Color32(27, 38, 53, 255) },        // Orca
-            { new Color32(40, 55, 74, 255), new Color32(207, 207, 205, 255), new Color32(27, 38, 53, 255) },        // Ostrich
-            { new Color32(255, 133, 11, 255), new Color32(255, 165, 28, 255), new Color32(167, 66, 11, 255) },      // Ounce
-            { new Color32(247, 169, 0, 255), new Color32(255, 194, 58, 255), new Color32(203, 134, 57, 255) },      // Giraffe
-            { new Color32(156, 156, 156, 255), new Color32(180, 180, 180, 255), new Color32(126, 126, 126, 255) },  // Elephant
-            { new Color32(244, 240, 237, 255), new Color32(255, 255, 255, 255), new Color32(56, 42, 31, 255) },     // Cow
-            { new Color32(247, 169, 0, 255), new Color32(255, 194, 58, 255), new Color32(239, 131, 0, 255) },       // Camel
-            { new Color32(247, 249, 248, 255), new Color32(255, 255, 255, 255), new Color32(42, 58, 56, 255) }      // Panda
+            { new Color32(140, 124, 240, 255), new Color32(207, 198, 255, 255), new Color32(98, 82, 200, 255) },     // Seal
+            { new Color32(181, 138, 224, 255), new Color32(228, 204, 255, 255), new Color32(122, 82, 176, 255) },     // Wolf
+            { new Color32(169, 180, 232, 255), new Color32(244, 240, 255, 255), new Color32(110, 120, 184, 255) },     // Koala
+            { new Color32(63, 208, 138, 255), new Color32(200, 247, 168, 255), new Color32(30, 138, 106, 255) },     // Turtle
+            { new Color32(201, 138, 90, 255), new Color32(237, 188, 142, 255), new Color32(138, 74, 50, 255) },     // Capybara
+            { new Color32(255, 122, 102, 255), new Color32(255, 192, 168, 255), new Color32(184, 58, 82, 255) },     // Horse
+            { new Color32(47, 200, 245, 255), new Color32(184, 238, 255, 255), new Color32(26, 130, 192, 255) },     // Dolphin
+            { new Color32(67, 48, 126, 255), new Color32(255, 255, 255, 255), new Color32(44, 30, 88, 255) },     // Orca
+            { new Color32(240, 80, 138, 255), new Color32(255, 196, 218, 255), new Color32(154, 42, 102, 255) },     // Ostrich
+            { new Color32(255, 224, 102, 255), new Color32(255, 244, 184, 255), new Color32(216, 148, 46, 255) },     // Ounce
+            { new Color32(255, 194, 61, 255), new Color32(255, 228, 154, 255), new Color32(224, 102, 46, 255) },     // Giraffe
+            { new Color32(127, 196, 245, 255), new Color32(196, 230, 255, 255), new Color32(74, 134, 204, 255) },     // Elephant
+            { new Color32(255, 241, 228, 255), new Color32(255, 159, 192, 255), new Color32(122, 58, 138, 255) },     // Cow
+            { new Color32(255, 170, 85, 255), new Color32(255, 210, 154, 255), new Color32(216, 112, 46, 255) },     // Camel
+            { new Color32(247, 244, 255, 255), new Color32(255, 255, 255, 255), new Color32(74, 44, 134, 255) }     // Panda
         };
 
         private void SetReferenceAnimalStackMode(bool vsBot) { SaveStore.SetInt(AnimalStackModeKey, vsBot ? 1 : 0); }
@@ -63,13 +62,17 @@ namespace PocketArcade
         private sealed class AnimalStackRefPoly : MaskableGraphic
         {
             public Vector2[] Points;
+            public bool Shade;             // lighter at the top, a little darker at the bottom
             protected override void OnPopulateMesh(VertexHelper vh)
             {
                 vh.Clear();
                 if (Points == null || Points.Length < 3) return;
-                Color32 c = color;
-                vh.AddVert(Vector3.zero, c, Vector2.zero);
-                for (int i = 0; i < Points.Length; i++) vh.AddVert(Points[i], c, Vector2.zero);
+                float low = Points[0].y, high = Points[0].y;
+                for (int i = 1; i < Points.Length; i++) { low = Mathf.Min(low, Points[i].y); high = Mathf.Max(high, Points[i].y); }
+                Color top = Shade ? Color.Lerp(color, Color.white, .22f) : color, bottom = Shade ? Color.Lerp(color, Color.black, .1f) : color;
+                Func<float, Color32> at = y => Color.Lerp(bottom, top, Mathf.InverseLerp(low, high, y));
+                vh.AddVert(Vector3.zero, at(0), Vector2.zero);
+                for (int i = 0; i < Points.Length; i++) vh.AddVert(Points[i], at(Points[i].y), Vector2.zero);
                 for (int i = 0; i < Points.Length; i++) vh.AddTriangle(0, 1 + i, 1 + (i + 1) % Points.Length);
             }
         }
@@ -453,9 +456,8 @@ namespace PocketArcade
             drop();
         }
 
-        // Our own animal art in the original style: every convex part outlined in
-        // black (drawn first, slightly grown), flat tone fills, a few markings and
-        // a small black eye with a white glint.
+        // Our own animal art: every convex part outlined in violet (drawn first,
+        // slightly grown), shaded fills, belly, a few markings, big eye and cheek.
         private void StackDrawAnimal(RectTransform root, AnimalStackRefAnimal an, int kind, float k)
         {
             int ti = Mathf.Clamp(kind, 0, StackAnimalTones.GetLength(0) - 1);
@@ -467,8 +469,8 @@ namespace PocketArcade
                     int s0 = an.PS[p], n = an.PL[p];
                     var pts = new Vector2[n];
                     for (int i = 0; i < n; i++) pts[i] = new Vector2((float)an.X[s0 + i] * k, (float)an.Y[s0 + i] * k);
-                    if (pass == 0) StackPoly(root, "Outline", StackGrow(pts, ow), Color.black);
-                    else StackPoly(root, "Part" + p, pts, tone(an.Tone[p]));
+                    if (pass == 0) StackPoly(root, "Outline", StackGrow(pts, ow), Grape.C(0x2F1D52));
+                    else StackPoly(root, "Part" + p, pts, tone(an.Tone[p]), true);
                 }
             Func<float, float, float, float, Color, RectTransform> spot = (x, y, w, h, c) =>
             {
@@ -481,6 +483,7 @@ namespace PocketArcade
             for (int i = 0; i < n0; i++) { bx += (float)an.X[i]; by += (float)an.Y[i]; }
             bx /= n0; by /= n0;
             string name = an.Name;
+            spot(bx, by - .07f, .4f, .18f, tone(1));
             if (name == "Giraffe") { float[] sx = { -.25f, .05f, .3f, -.1f, .18f }, sy = { .05f, .1f, -.02f, -.1f, -.12f }; for (int i = 0; i < sx.Length; i++) spot(bx + sx[i], by + sy[i], .14f, .11f, tone(2)); }
             if (name == "Cow") { spot(bx - .25f, by + .05f, .3f, .22f, tone(2)); spot(bx + .25f, by - .05f, .22f, .18f, tone(2)); }
             if (name == "Panda") { spot((float)an.EyeX - .02f, (float)an.EyeY, .16f, .12f, tone(2)); spot(bx - .3f, by + .08f, .34f, .3f, tone(2)); }
@@ -488,10 +491,13 @@ namespace PocketArcade
             if (name == "Elephant") spot((float)an.EyeX - .16f, (float)an.EyeY - .06f, .22f, .3f, tone(2));
             if (name == "Turtle") { for (int i = 0; i < 3; i++) spot(bx - .22f + i * .22f, by + .02f, .14f, .1f, tone(2)); }
             if (name == "Capybara" || name == "Ounce" || name == "Horse") spot(bx, by - .08f, .5f, .12f, tone(1));
-            // eye
-            var eye = spot((float)an.EyeX, (float)an.EyeY, .085f, .085f, Color.black); eye.name = "Eye";
-            var glint = Panel(eye, Color.white); glint.GetComponent<Image>().sprite = ReviewDisc(); glint.GetComponent<Image>().raycastTarget = false;
-            Place(glint, .045f * k, .012f * k, .03f * k, .03f * k);
+            // eye and cheek
+            float ex = (float)an.EyeX, ey = (float)an.EyeY;
+            spot(ex, ey, .19f, .19f, Grape.C(0x2F1D52));
+            var eye = spot(ex, ey, .16f, .16f, Color.white); eye.name = "Eye";
+            spot(ex + .018f, ey - .008f, .1f, .1f, Grape.C(0x2F1D52));
+            spot(ex + .035f, ey + .02f, .04f, .04f, Color.white);
+            spot(ex + .03f, ey - .15f, .1f, .08f, Grape.C(0xFF6F9C, 140));
         }
 
         // Grows a convex outline by w (vertex offset along the averaged edge normals).
@@ -510,11 +516,11 @@ namespace PocketArcade
             return o;
         }
 
-        private static void StackPoly(RectTransform parent, string name, Vector2[] points, Color tint)
+        private static void StackPoly(RectTransform parent, string name, Vector2[] points, Color tint, bool shade = false)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(AnimalStackRefPoly));
             go.transform.SetParent(parent, false);
-            var poly = go.GetComponent<AnimalStackRefPoly>(); poly.Points = points; poly.color = tint; poly.raycastTarget = false;
+            var poly = go.GetComponent<AnimalStackRefPoly>(); poly.Points = points; poly.Shade = shade; poly.color = tint; poly.raycastTarget = false;
             var rt = poly.rectTransform; rt.anchorMin = rt.anchorMax = new Vector2(.5f, .5f); rt.pivot = new Vector2(.5f, .5f); rt.sizeDelta = Vector2.zero; rt.anchoredPosition = Vector2.zero;
             poly.SetVerticesDirty();
         }
