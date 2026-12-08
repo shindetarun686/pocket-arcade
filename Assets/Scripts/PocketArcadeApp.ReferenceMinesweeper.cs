@@ -26,19 +26,20 @@ namespace PocketArcade
         // setup shows three tiers).
         private static readonly int[,] MinesTiers = { { 8, 8, 8 }, { 9, 10, 15 }, { 9, 14, 27 }, { 10, 15, 35 }, { 11, 16, 42 } };
         private const string MinesSolvedSinceGiftKey = "minesweeper.giftcount", MinesGiftEveryKey = "minesweeper.giftevery";
-        private static readonly Color MinesPage = new Color32(65, 74, 83, 255);          // #414A53
-        private static readonly Color MinesPill = new Color32(26, 25, 31, 255);          // #1A191F
+        private static readonly Color MinesPage = new Color32(36, 28, 82, 255);          // #414A53
+        private static readonly Color MinesPill = new Color32(67, 40, 122, 255);          // #1A191F
         private static readonly Color MinesTeal = new Color32(65, 216, 183, 255);        // #41D8B7
-        private static readonly Color MinesCounter = new Color32(118, 132, 159, 255);    // #76849F
-        private static readonly Color MinesDigSelected = new Color32(120, 198, 63, 255); // #78C63F
-        private static readonly Color MinesModeIdle = new Color32(80, 89, 106, 255);     // #50596A
-        private static readonly Color MinesFrame = new Color32(40, 43, 48, 255);         // #282B30
+        private static readonly Color MinesCounter = new Color32(107, 75, 184, 255);    // #76849F
+        private static readonly Color MinesDigSelected = new Color32(47, 190, 122, 255); // #78C63F
+        private static readonly Color MinesModeIdle = new Color32(92, 74, 140, 255);     // #50596A
+        private static readonly Color MinesFrame = new Color32(57, 36, 110, 255);         // #282B30
         private static readonly Color MinesHint = new Color32(253, 192, 50, 255);        // #FDC032
         private static readonly Color MinesExploded = new Color(1f, .004f, 0f, 1f);      // TileMine tinted to ~#FD0100
         // Digits 4-8 are not in the recordings or the APK sprites; independent colours.
+        private static readonly Color MinesCover = new Color32(230, 220, 255, 255);     // lavender tint over the tile picture
         private static readonly Color[] MinesDigitColors = {
-            new Color32(122, 79, 208, 255), new Color32(176, 48, 58, 255), new Color32(16, 154, 154, 255),
-            new Color32(42, 42, 42, 255), new Color32(138, 138, 138, 255) };
+            new Color32(95, 216, 255, 255), new Color32(87, 224, 138, 255), new Color32(255, 122, 143, 255),
+            new Color32(255, 206, 92, 255), new Color32(207, 196, 234, 255) };
 
         private MinesweeperBoard MinesNewBoard(int tier)
         {
@@ -108,7 +109,7 @@ namespace PocketArcade
                 if (revealed) { cover.sprite = Art.ReferenceIcon("TileMine"); cover.color = MinesExploded; }
                 else if (board.Flags[i])
                 {
-                    cover.sprite = Art.ReferenceIcon("TileFlag");
+                    cover.sprite = Art.ReferenceIcon("TileFlag"); cover.color = MinesCover;
                     if (showMines && !mine && cover.transform.Find("WrongFlag") == null)
                     {
                         var cross = new GameObject("WrongFlag", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
@@ -116,7 +117,7 @@ namespace PocketArcade
                         cross.raycastTarget = false; cross.preserveAspect = true; Place(cross.rectTransform, tile * .2f, tile * .18f, tile * .6f, tile * .6f);
                     }
                 }
-                else cover.sprite = Art.ReferenceIcon(showMines && mine ? "TileMine" : "TileUnknown");
+                else { cover.sprite = Art.ReferenceIcon(showMines && mine ? "TileMine" : "TileUnknown"); cover.color = MinesCover; }
             };
 
             // Bottom controls (y 1377-1504 on the 1612 recording).
