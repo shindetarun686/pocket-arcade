@@ -245,7 +245,10 @@ namespace PocketArcade
                 for (int p = 0; p < 4; p++)
                 {
                     var at = seatName(p);
-                    var label = ReviewText(v.Hud, Loc.T(names[p]), at.x - 120, at.y - 26, 240, 52, 34, p == 0 ? CcUserName : CcCpuName);
+                    Color pillFill = p == 0 ? Grape.Reward : Grape.C(0x43287A);
+                    var namePill = Panel(v.Hud, pillFill); namePill.name = "Grape.NamePill." + p; namePill.GetComponent<Image>().raycastTarget = false;
+                    Place(namePill, at.x - 66, at.y - 23, 132, 46); ReviewPlate(namePill, pillFill, 23); GrapeGem(namePill, 23, 5);
+                    var label = ReviewText(v.Hud, Loc.T(names[p]), at.x - 120, at.y - 26, 240, 52, 30, p == 0 ? Grape.C(0x4A2C00) : Color.white);
                     label.name = "ColorCards.Name." + p; label.alignment = TextAnchor.MiddleCenter;
                     label.resizeTextForBestFit = true; label.resizeTextMinSize = 18; label.resizeTextMaxSize = 34;
                     // Names share the rotating arrows' radius: a thin contrasting outline keeps
@@ -681,6 +684,7 @@ namespace PocketArcade
             var tab = Panel(v.TurnPivot, CcTurnDisc); tab.name = "ColorCards.TurnTab"; tab.GetComponent<Image>().raycastTarget = false;
             tab.anchorMin = tab.anchorMax = new Vector2(.5f, .5f); tab.pivot = new Vector2(.5f, .5f); tab.anchoredPosition = new Vector2(0, 257); tab.sizeDelta = new Vector2(196, 147);
             ReviewPlate(tab, CcTurnDisc, 25);
+            GrapeGlow(table, 360 - 360, cy - 360, 720, 720, Grape.C(0xC27CFF, 120));   // light around the table
             CcBox(table, CcTurnDisc, 360, cy, 503, 503, -1).name = "ColorCards.TurnDisc";
             var field = CcBox(table, CcFieldDefault, 360, cy, 488, 488, -1); field.name = "ColorCards.SuitField";
             v.Field = field.GetComponent<Image>();
@@ -688,6 +692,7 @@ namespace PocketArcade
             var stroke = CcBox(table, CcStroke, 360, cy, 488, 488, -1); stroke.name = "ColorCards.Stroke";
             stroke.SetSiblingIndex(field.GetSiblingIndex());
             field.sizeDelta = new Vector2(473, 473);
+            var shineIn = GrapeImage(field, "Grape.FieldLight", Art.Glow, new Color(1, 1, 1, .35f)); Stretch(shineIn.rectTransform);
             // Direction arrows: four ArrowOnRing at (+-3, +-4) x 0.41 u, 70 x 54 px.
             v.ArrowsCw = CcArrows(table, cy, false); v.ArrowsCcw = CcArrows(table, cy, true);
             v.ArrowsCcw.gameObject.SetActive(false);
