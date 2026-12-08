@@ -60,8 +60,8 @@ namespace PocketArcade
         private DartsRefMatch _dartsRef;
         private DartsView _dartsView;
 
-        private static readonly Color DartsWall = new Color32(70, 48, 122, 255);          // WallMaterial (0.220, 0.384, 0.494)
-        private static readonly Color DartsFloor = new Color32(130, 62, 90, 255);         // FloorMaterial (0.667, 0.353, 0.255)
+        private static readonly Color DartsWall = new Color32(26, 74, 84, 255);          // WallMaterial (0.220, 0.384, 0.494)
+        private static readonly Color DartsFloor = new Color32(120, 66, 40, 255);         // FloorMaterial (0.667, 0.353, 0.255)
         private static readonly Color DartsBaseboard = new Color32(42, 22, 70, 255);     // BaseboardMaterial (0.443, 0.200, 0.122)
         private static readonly Color DartsBlack = new Color32(27, 16, 48, 255);
         private static readonly Color DartsCream = new Color32(253, 244, 228, 255);       // #FDF7E8
@@ -207,8 +207,7 @@ namespace PocketArcade
             // Scene layer (zoomed while a dart flies).
             view.World = VersusLayer(page, prefix + ".World");
             DartsBuildScene(view);
-            var lamp = DartsBoardCentre(view);
-            GrapeGlow(view.World, lamp.x - 340, lamp.y - 340, 680, 680, Grape.C(0xC7A8FF, 125));   // light on the wall behind the board
+            DartsBuildScenery(view);
             DartsBuildBoard(view);
             view.Effects = VersusLayer(view.World, prefix + ".Effects");
             view.Hints = VersusLayer(view.World, prefix + ".Hints");
@@ -326,6 +325,24 @@ namespace PocketArcade
             float shadowTop = cy + 76.25f * wallK;
             quads.AddQuad(new Vector2(-1200, shadowTop), new Vector2(1920, shadowTop), new Vector2(1920, junction), new Vector2(-1200, junction), new Color(0, 0, 0, .118f));
             quads.SetVerticesDirty();
+        }
+
+        // Brick wall with lamps (its floor line, at 1190 of 1612, meets the scene's) and the wooden
+        // surround behind the board. Pictures only; without them the plain scene and a light remain.
+        private void DartsBuildScenery(DartsView view)
+        {
+            float junction = view.Cy + 79.25f * DartsFocal / DartsWallDepth;
+            var wall = GrapeArtSprite("Scenery/darts_wall");
+            if (wall != null)
+            {
+                float f = Mathf.Max(1, junction / 1190f);
+                Place(GrapeImage(view.World, "Darts.WallArt", wall, Color.white).rectTransform, 360 - 360 * f, junction - 1190 * f, 720 * f, 1612 * f);
+            }
+            var c = DartsBoardCentre(view);
+            var surround = GrapeArtSprite("Scenery/darts_board_surround");
+            if (surround == null) { GrapeGlow(view.World, c.x - 340, c.y - 340, 680, 680, Grape.C(0xC7A8FF, 125)); return; }
+            float s = (float)DartsRefBoard.NumberRing * DartsBoardPx / 226.3f;
+            Place(GrapeImage(view.World, "Darts.Surround", surround, Color.white).rectTransform, c.x - 270 * s, c.y - 280 * s, 540 * s, 560 * s);
         }
 
         private void DartsBuildBoard(DartsView view)
