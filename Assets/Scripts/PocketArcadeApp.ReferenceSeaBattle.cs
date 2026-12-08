@@ -33,17 +33,17 @@ namespace PocketArcade
         private SeaBattleRefGame _seaBattleRef;
         private const string SeaBattleRefKey = "seabattle.ref.v1.";
         private static readonly Color SeaBattleCamera = new Color32(14, 42, 82, 255);          // [D] camera #404A64
-        private static readonly Color[] SeaBattlePanel = { new Color32(222, 142, 110, 255), new Color32(63, 124, 172, 255) };   // [D]
+        private static readonly Color[] SeaBattlePanel = { new Color32(90, 32, 80, 255), new Color32(18, 68, 122, 255) };   // [D]
         private static readonly Color SeaBattleCell = new Color(0, 0, 0, 114 / 255f);           // [D] _cellColor
         private static readonly Color SeaBattleHitCell = new Color(0, 0, 0, 212 / 255f);        // [D] _hitCellColor
         private static readonly Color SeaBattleMissMark = new Color(0, 0, 0, .369f);            // [D] HitMarkWater quads
-        private static readonly Color[] SeaBattleShipColor = { new Color32(255, 95, 87, 255), new Color32(0, 194, 240, 255) };   // [D]
+        private static readonly Color[] SeaBattleShipColor = { new Color32(255, 90, 134, 255), new Color32(138, 106, 224, 255) };   // [D]
         private static readonly Color SeaBattleValid = new Color32(118, 202, 62, 255);          // [D]
         private static readonly Color SeaBattleInvalid = new Color32(224, 68, 60, 255);         // [D]
         private static readonly Color SeaBattleSunk = new Color32(56, 56, 56, 255);             // [D] destroyed UI ship
         private static readonly Color SeaBattleStar = new Color32(255, 187, 0, 255);            // [D] HitStar #FFBB00
         private static readonly Color SeaBattleGreen = new Color32(68, 171, 88, 255), SeaBattleGreenLip = new Color32(55, 159, 76, 255);   // [D]
-        private static readonly Color SeaBattleBotPlacing = new Color32(50, 113, 178, 255);    // [D] BotPlacing #3271B2
+        private static readonly Color SeaBattleBotPlacing = new Color32(18, 68, 122, 255);    // [D] BotPlacing #3271B2
         private const float SeaBattlePassDelay = 1f, SeaBattleBlendDelay = .1f, SeaBattleBlend = .3f, SeaBattleFlight = 1f, SeaBattleAim = .1f,
             SeaBattleBotPlaceShip = .4f, SeaBattleBotAfterPlace = 1.5f, SeaBattleEndReveal = 1.5f, SeaBattleEndDelay = 6f,
             SeaBattleOwnOpacity = .2f, SeaBattleEndOpacity = .6f;
