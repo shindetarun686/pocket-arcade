@@ -202,6 +202,10 @@ namespace PocketArcade
             DiceKitTri(boardLayer, "Ludo.Finish.1", paint(1), cx0, cy0, cs, cs, new Vector2(0, 0), new Vector2(.5f, .5f), new Vector2(0, 1));
             DiceKitTri(boardLayer, "Ludo.Finish.2", paint(2), cx0, cy0, cs, cs, new Vector2(0, 1), new Vector2(.5f, .5f), new Vector2(1, 1));
             DiceKitTri(boardLayer, "Ludo.Finish.3", paint(3), cx0, cy0, cs, cs, new Vector2(1, 0), new Vector2(1, 1), new Vector2(.5f, .5f));
+            // Gold orb where the four triangles meet.
+            DiceKitDisc(boardLayer, "Grape.OrbShadow", new Color(0, 0, 0, .35f), cx0 + cs / 2, cy0 + cs / 2 + .12f * cell, .9f * cell);
+            DiceKitDisc(boardLayer, "Grape.Orb", Grape.Reward, cx0 + cs / 2, cy0 + cs / 2, .9f * cell);
+            DiceKitDisc(boardLayer, "Grape.OrbShine", new Color(1, 1, 1, .7f), cx0 + cs / 2 - .12f * cell, cy0 + cs / 2 - .16f * cell, .28f * cell);
 
             // Piece position for a progress value (stack index spreads shared squares).
             Func<int, int, int, Vector2> cellOf = (seat, piece, progress) =>
@@ -235,7 +239,9 @@ namespace PocketArcade
                     DiceKitPlate(holder, "Shadow", new Color(0, 0, 0, .3f), pd * .1f, pd * .8f, pd * .84f, pd * .2f, pd * .1f);
                     DiceKitPlate(holder, "Foot", DiceKitDarker(col, .68f), pd * .12f, pd * .66f, pd * .76f, pd * .26f, pd * .13f);
                     DiceKitPlate(holder, "FootTop", col, pd * .14f, pd * .63f, pd * .72f, pd * .2f, pd * .1f);
-                    DiceKitPlate(holder, "Body", DiceKitDarker(col, .9f), pd * .3f, pd * .36f, pd * .4f, pd * .38f, pd * .16f);
+                    // Tapered body: dark outline behind, then the colour.
+                    DiceKitTri(holder, "BodyRim", DiceKitDarker(col, .6f), pd * .14f, pd * .2f, pd * .72f, pd * .56f, new Vector2(0, 0), new Vector2(1, 0), new Vector2(.5f, 1));
+                    DiceKitTri(holder, "Body", DiceKitDarker(col, .92f), pd * .2f, pd * .27f, pd * .6f, pd * .46f, new Vector2(0, 0), new Vector2(1, 0), new Vector2(.5f, 1));
                     DiceKitDisc(holder, "HeadRim", DiceKitDarker(col, .68f), pd / 2, pd * .3f, pd * .5f);
                     DiceKitDisc(holder, "Head", Color.Lerp(col, Color.white, .2f), pd / 2, pd * .29f, pd * .42f);
                     DiceKitDisc(holder, "Gloss", new Color(1, 1, 1, .7f), pd * .42f, pd * .22f, pd * .12f);
@@ -293,8 +299,9 @@ namespace PocketArcade
             {
                 if (!colorActive(color)) continue;
                 Vector2 sp = slotOf(color);
-                DiceKitDisc(page, "Ludo.DieSlotRim." + color, LudoRim, sp.x, sp.y, slotD);
-                DiceKitDisc(page, "Ludo.DieSlot." + color, new Color(LudoColors[color].r, LudoColors[color].g, LudoColors[color].b, .4f), sp.x, sp.y, slotD - .2f * cell);
+                // Raised die tray with a tinted well.
+                GrapeGem(DiceKitPlate(page, "Ludo.DieSlotRim." + color, Grape.PrimaryMid, sp.x - slotD / 2, sp.y - slotD / 2, slotD, slotD, .55f * cell), .55f * cell, 8);
+                DiceKitPlate(page, "Ludo.DieSlot." + color, Color.Lerp(LudoBoard, LudoColors[color], .45f), sp.x - slotD / 2 + .1f * cell, sp.y - slotD / 2 + .1f * cell, slotD - .2f * cell, slotD - .2f * cell, .45f * cell);
             }
             Vector2 dieHome = slotOf(game.ColorOf(game.Current));
             PlaceCentered(glow.rectTransform, dieHome.x - 1.55f * cell, dieHome.y - 1.55f * cell, 3.1f * cell, 3.1f * cell);
