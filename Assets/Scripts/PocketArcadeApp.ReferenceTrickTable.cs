@@ -20,8 +20,6 @@ namespace PocketArcade
         private const float TrickUnit = 110f;
         private const float TrickHandCardW = 104f, TrickTableCardW = 84f, TrickBackCardW = 64f;
         private static readonly string[] TrickTierWords = { "EASY", "MEDIUM", "HARD" };
-        private static readonly Color[] TrickTierInk = { new Color32(98, 173, 48, 255), new Color32(243, 181, 42, 255), new Color32(255, 95, 87, 255) };
-        private static readonly Color[] TrickTierFace = { new Color32(118, 202, 62, 255), new Color32(255, 191, 47, 255), new Color32(255, 95, 87, 255) };
         private static readonly Color TrickGold = new Color32(255, 191, 47, 255);
         // Timings from the APK (HeartsShared / SpadesController / FxSettings).
         private const float TrickMoveSeconds = .4f, TrickDiscardDelay = .9f, TrickCollectBuffer = .1f, TrickBrokenSeconds = 1f;
@@ -161,22 +159,16 @@ namespace PocketArcade
 
         private static readonly string[] TrickSuitSprites = { "Cards/Solitaire_Clubs", "Cards/Solitaire_Diamonds", "Cards/Solitaire_Hearts", "Cards/Solitaire_Spades" };
 
-        // Original difficulty strip: a small coloured face and "EASY Mode" in the tier colour.
+        // Difficulty strip: the grape mascot and "EASY Mode" in the tier colour.
         private void TrickDifficultyBadge(Transform parent, int tier, float centreX, float y)
         {
             tier = Mathf.Clamp(tier, 0, 2);
-            var face = Panel(parent, TrickTierFace[tier]); face.name = "Trick.DifficultyFace";
-            face.GetComponent<Image>().sprite = ReviewDisc(); face.GetComponent<Image>().raycastTarget = false;
-            Place(face, centreX - 21, y, 42, 42);
-            var ring = Panel(face, Color.black); ring.GetComponent<Image>().sprite = ReviewDisc(); ring.GetComponent<Image>().raycastTarget = false;
-            Stretch(ring); ring.SetAsFirstSibling(); ring.offsetMin = new Vector2(-4, -4); ring.offsetMax = new Vector2(4, 4);
-            for (int e = 0; e < 2; e++)
-            {
-                var eye = Panel(face, Color.black); eye.GetComponent<Image>().sprite = ReviewDisc(); eye.GetComponent<Image>().raycastTarget = false;
-                Place(eye, 11 + e * 13, 14, 7, 9);
-            }
-            var left = TrickText(parent, Loc.T(TrickTierWords[tier]), centreX - 190, y + 2, 160, 38, 26, TrickTierInk[tier], TextAnchor.MiddleRight);
-            var right = TrickText(parent, Loc.T("Mode"), centreX + 30, y + 2, 160, 38, 26, TrickTierInk[tier], TextAnchor.MiddleLeft);
+            var face = new GameObject("Trick.DifficultyFace", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
+            face.transform.SetParent(parent, false); face.raycastTarget = false;
+            face.sprite = Art.ReferenceIcon(new[] { "DifficultyEasy", "DifficultyMedium", "DifficultyHard" }[tier]);
+            Place(face.rectTransform, centreX - 40, y - 19, 80, 80);
+            var left = TrickText(parent, Loc.T(TrickTierWords[tier]), centreX - 202, y + 2, 160, 38, 26, ReferenceDifficultyColors[tier], TextAnchor.MiddleRight);
+            var right = TrickText(parent, Loc.T("Mode"), centreX + 42, y + 2, 160, 38, 26, ReferenceDifficultyColors[tier], TextAnchor.MiddleLeft);
             left.name = "Trick.DifficultyText"; right.name = "Trick.DifficultyMode";
         }
 
