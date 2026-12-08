@@ -71,3 +71,7 @@ Needs a machine with Unity 6000.3.28f1 and an emulator or device for before/afte
 
 ## Session 7 (2026-12-08): games 21-30 mock-ups
 - mockups/next30.py: posters, before/after posters and screens. Awaiting approval; Assets untouched, files uncommitted.
+
+## Session 8 (2026-12-08): 21-30 applied, richer style on 1-20
+- User approved 21-30 and the richer inside style for 1-20. Commits 3cce9ae, f9153d1; sheets redrawn. Not compiled, not pushed.
+- Next: developer compile and test, user confirms push, then mock-ups for games 31-40.
