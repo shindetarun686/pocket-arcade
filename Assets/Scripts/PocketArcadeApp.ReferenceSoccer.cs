@@ -26,16 +26,16 @@ namespace PocketArcade
         private const string SoccerRefModeKey = "soccer.ref.v1.mode";
 
         // Pass 2 (2026-11-30): colours are the serialized SpriteRenderer / material values [D].
-        private static readonly Color SoccerRefPageColor = new Color32(0x51, 0xB1, 0x44, 255);   // field Background #51B144 (camera clear colour unknown [?])
+        private static readonly Color SoccerRefPageColor = new Color32(18, 63, 54, 255);   // field Background #51B144 (camera clear colour unknown [?])
         private static readonly Color SoccerRefBoards = Color.white;                             // Limits walls #FFFFFF
-        private static readonly Color SoccerRefGrass = new Color32(0x51, 0xB1, 0x44, 255);       // Background #51B144
-        private static readonly Color SoccerRefGrassAlt = new Color32(0x4D, 0xA7, 0x41, 255);    // Erba bands #4DA741
-        private static readonly Color SoccerRefRed = new Color32(0xFF, 0x5F, 0x57, 255);         // bottom Player Circle #FF5F57
-        private static readonly Color SoccerRefBlue = new Color32(0x00, 0xC2, 0xF0, 255);        // top Player Circle #00C2F0
-        private static readonly Color SoccerRefRedNet = new Color32(0xFE, 0x5F, 0x57, 255);      // FloorGoalBackground #FE5F57
-        private static readonly Color SoccerRefRedNetBack = new Color32(0xE2, 0x43, 0x3B, 255);  // FloorGoalDarkerBack #E2433B
-        private static readonly Color SoccerRefBlueNet = new Color32(0x04, 0xC2, 0xF0, 255);     // CeilingGoalBackground #04C2F0
-        private static readonly Color SoccerRefBlueNetBack = new Color32(0x01, 0xA9, 0xD1, 255); // Ceiling GoalRightStroke #01A9D1
+        private static readonly Color SoccerRefGrass = new Color32(53, 168, 92, 255);       // Background #51B144
+        private static readonly Color SoccerRefGrassAlt = new Color32(46, 154, 82, 255);    // Erba bands #4DA741
+        private static readonly Color SoccerRefRed = new Color32(255, 79, 120, 255);         // bottom Player Circle #FF5F57
+        private static readonly Color SoccerRefBlue = new Color32(47, 200, 245, 255);        // top Player Circle #00C2F0
+        private static readonly Color SoccerRefRedNet = new Color32(255, 79, 120, 255);      // FloorGoalBackground #FE5F57
+        private static readonly Color SoccerRefRedNetBack = new Color32(201, 47, 102, 255);  // FloorGoalDarkerBack #E2433B
+        private static readonly Color SoccerRefBlueNet = new Color32(47, 200, 245, 255);     // CeilingGoalBackground #04C2F0
+        private static readonly Color SoccerRefBlueNetBack = new Color32(28, 142, 192, 255); // Ceiling GoalRightStroke #01A9D1
         private static readonly Color SoccerRefNetLine = new Color32(255, 255, 255, 0x63);      // net Quads #FFFFFF63
         private static readonly Color SoccerRefGold = new Color32(0xFF, 0xBF, 0x2F, 255);        // swap Dots #FFBF2F
         private static readonly Color SoccerRefSwap = new Color32(0xFE, 0xC6, 0x43, 255);        // PlayerSwapEffect #FEC643
