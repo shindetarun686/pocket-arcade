@@ -73,20 +73,20 @@ namespace PocketArcade
     {
         private HangmanRefGame _hangmanRef;
         private float _hangToastAt = -10;
-        private static readonly Color HangPage = new Color32(48, 88, 114, 255);           // #305872
-        private static readonly Color HangPill = new Color32(19, 31, 43, 255);            // #131F2B
+        private static readonly Color HangPage = new Color32(29, 23, 80, 255);           // #305872
+        private static readonly Color HangPill = new Color32(67, 40, 122, 255);            // #131F2B
         private static readonly Color HangTeal = new Color32(63, 219, 185, 255);          // #3FDBB9
-        private static readonly Color HangFrame = new Color32(145, 89, 153, 255);         // #915999
-        private static readonly Color HangFrameShade = new Color32(129, 71, 129, 255);    // #814781
-        private static readonly Color HangPaper = new Color32(253, 245, 228, 255);        // #FDF5E4
-        private static readonly Color HangPaperEdge = new Color32(248, 225, 179, 255);    // #F8E1B3
-        private static readonly Color HangHill = new Color32(253, 237, 204, 255);         // #FDEDCC
-        private static readonly Color HangHillDeep = new Color32(251, 228, 190, 255);
-        private static readonly Color HangInk = new Color32(52, 38, 36, 255);             // #342624
-        private static readonly Color HangPurple = new Color32(130, 71, 128, 255);        // #824780
-        private static readonly Color HangGreen = new Color32(50, 183, 71, 255);          // #32B747
+        private static readonly Color HangFrame = new Color32(123, 70, 184, 255);         // #915999
+        private static readonly Color HangFrameShade = new Color32(78, 42, 134, 255);    // #814781
+        private static readonly Color HangPaper = new Color32(247, 242, 255, 255);        // #FDF5E4
+        private static readonly Color HangPaperEdge = new Color32(255, 206, 92, 255);    // #F8E1B3
+        private static readonly Color HangHill = new Color32(233, 222, 255, 255);         // #FDEDCC
+        private static readonly Color HangHillDeep = new Color32(220, 203, 255, 255);
+        private static readonly Color HangInk = new Color32(47, 29, 82, 255);             // #342624
+        private static readonly Color HangPurple = new Color32(123, 63, 192, 255);        // #824780
+        private static readonly Color HangGreen = new Color32(31, 154, 85, 255);          // #32B747
         private static readonly Color HangCoral = new Color32(245, 114, 92, 255);         // #F5725C
-        private static readonly Color HangKey = new Color32(66, 72, 81, 255);             // #424851
+        private static readonly Color HangKey = new Color32(58, 32, 102, 255);             // #424851
         private static readonly Color HangHintGold = new Color32(253, 191, 46, 255);      // #FDBF2E
         private static readonly Color HangGold = new Color32(252, 190, 46, 255);          // #FCBE2E
         private static readonly string[] HangRows = { "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM" };
