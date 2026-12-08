@@ -144,7 +144,7 @@ namespace PocketArcade
                 if (tab == HomeTabSearch) y = 16;
                 else
                 {
-                    HomeToolbar(top, y + 14, Loc.T(inCategory ? "Games" : heading) + " (" + games.Length + ")", list);
+                    HomeToolbar(top, y + 14, inCategory ? games.Length + " " + Loc.T("games") : Loc.T(heading) + " (" + games.Length + ")", list);
                     y += 100;
                 }
                 if (tab == HomeTabFavourites && games.Length == 0)

@@ -46,6 +46,7 @@ namespace PocketArcade
             // Volume: the mascot sings while ten bars fill up.
             var volume = HomePlate(body, 32, 16, 656, 250, Grape.C(0x8A4FD6), 12);
             HomeArt(volume, "DifficultyEasy", -19, -5, 250, 250);
+            HomeArt(volume, "VolumeNotes", 168, 2, 68, 86);
             ReviewText(volume, Loc.T("VOLUME"), 236, 24, 220, 40, 26, Grape.C(0xFFD25A));
             var percent = ReviewText(volume, Mathf.RoundToInt(_volume * 100) + "%", 420, 20, 200, 52, 44, Color.white);
             percent.alignment = TextAnchor.MiddleRight;
@@ -195,7 +196,7 @@ namespace PocketArcade
 
         private float BuildSettingsPlayAbout(RectTransform page, RectTransform body)
         {
-            var play = SettingsCard(body, 12, 313, Loc.T("Gameplay"), "more");
+            var play = SettingsCard(body, 12, 313, Loc.T("Gameplay"), "game");
             var box = SettingsBox(play, "Difficulty", 20, 75, 626, 220, SettingsInner, 20, 5);
             ReviewText(box, Loc.T("Default difficulty"), 26, 14, 500, 38, 26, SettingsText);
             ReviewText(box, Loc.T("Used for games you have not set yet"), 26, 48, 560, 30, 19, SettingsMutedText, false);
@@ -215,7 +216,7 @@ namespace PocketArcade
                 ReviewText(pick.transform, Loc.T(words[i]), 0, 98, 115, 32, 20, SettingsText).alignment = TextAnchor.MiddleCenter;
             }
 
-            var remind = SettingsCard(body, 345, 253, Loc.T("Reminder"), "more");
+            var remind = SettingsCard(body, 345, 253, Loc.T("Reminder"), "calendar");
             var rows = SettingsBox(remind, "ReminderRows", 20, 75, 626, 163, SettingsInner, 20, 5);
             ReviewText(rows, Loc.T("Daily reminder"), 26, 10, 400, 38, 26, SettingsText);
             ReviewText(rows, "\"" + Loc.T("Your grape misses you!") + "\"", 26, 46, 460, 28, 19, SettingsMutedText, false);
@@ -235,20 +236,22 @@ namespace PocketArcade
                 var label = time.GetComponentInChildren<Text>(); label.fontSize = 20; label.color = selected ? Color.white : SettingsText;
             }
 
-            var about = SettingsCard(body, 612, 257, Loc.T("About"), "gear");
+            var about = SettingsCard(body, 612, 257, Loc.T("About"), "shield");
             var list = SettingsBox(about, "AboutRows", 20, 75, 626, 172, SettingsInner, 20, 5);
             // The two links are not supplied yet: shown, but switched off.
             SettingsAboutRow(list, "Settings.Privacy", 0, "Privacy policy", PrivacyPolicyUrl);
             SettingsRowDivider(list, 57);
             SettingsAboutRow(list, "Settings.Terms", 57, "Terms of use", TermsOfUseUrl);
             SettingsRowDivider(list, 114);
+            GrapeArtImage(list, "gear", SettingsAccent, 26, 129, 30, 30);
             ReviewText(list, Loc.T("App version"), 76, 115, 300, 57, 23, SettingsText);
             var version = ReviewText(list, Application.version, 420, 115, 180, 57, 21, SettingsMutedText);
             version.alignment = TextAnchor.MiddleRight;
 
             var reset = HomeShape(body, "Settings.Reset", GrapeBevel, Grape.C(0xE0356C), 47, 899, 626, 87, () => ShowResetCheck(page));
             GrapeDrop(reset, 8);
-            ReviewText(reset.transform, Loc.T("RESET PROGRESS"), 0, 0, 626, 87, 30, Color.white).alignment = TextAnchor.MiddleCenter;
+            GrapeArtImage(reset.transform, "reset", Color.white, 153, 28, 32, 32);
+            ReviewText(reset.transform, Loc.T("RESET PROGRESS"), 24, 0, 626, 87, 30, Color.white).alignment = TextAnchor.MiddleCenter;
             return 1030;
         }
 
@@ -260,6 +263,7 @@ namespace PocketArcade
             var row = ReviewButton(list, name, "", Color.clear, () => Application.OpenURL(url), 8, y, 610, 57);
             row.interactable = url.Length > 0;
             ReviewText(row.transform, Loc.T(title), 68, 0, 400, 57, 23, url.Length > 0 ? SettingsText : SettingsMutedText);
+            GrapeArtImage(row.transform, name == "Settings.Privacy" ? "shield" : "doc", url.Length > 0 ? SettingsAccent : SettingsMutedText, 18, 14, 30, 30);
             GrapeArtImage(row.transform, "chevron", url.Length > 0 ? SettingsText : SettingsMutedText, 566, 15, 26, 26);
         }
 
