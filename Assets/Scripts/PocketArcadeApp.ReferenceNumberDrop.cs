@@ -90,7 +90,7 @@ namespace PocketArcade
             ReviewCircle(page, "NumberDrop.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
             ReviewCircle(page, "NumberDrop.Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink,
                 () => { if (!busy) Confirm("New game?", "Start a new board? Your best score is kept.", () => { fresh(); AnalyticsRestart(id); }); });
-            var pills = ShellModeHeader(page, SortDifficultyNames[tier] + " MODE", board.Score.ToString(), "ALL TIME", Mathf.Max(board.Score, bestAtStart).ToString(), DropPill);
+            var pills = ShellModeHeader(page, SortDifficultyNames[tier] + " MODE", board.Score.ToString(), "ALL TIME", Mathf.Max(board.Score, bestAtStart).ToString(), DropPill, Grape.Reward);
 
             // ---- Undo (prefab: top-centre anchor, x -320, y -318, scale 0.55, label hidden) and upcoming block (x +310, y -324) ----
             float powerSize = Mathf.Clamp(218 * .55f * k, 86, 112);
@@ -125,6 +125,8 @@ namespace PocketArcade
             {
                 var lane = Panel(area, c % 2 == 0 ? DropColumnA : DropColumnB); lane.name = "NumberDrop.ColumnBg." + c;
                 lane.GetComponent<Image>().raycastTarget = false; Place(lane, c * col, 0, col, areaH);
+                var guide = GrapeImage(lane, "Grape.LaneLine", null, new Color(1, 1, 1, .08f));
+                Place(guide.rectTransform, 4 * k, col, Mathf.Max(2, 3 * k), areaH - col - 20 * k);
             }
             // Top warning (TopWarning: red gradient #FF0000 + thin top bar), pulsing when a column is nearly full.
             var warning = new GameObject("NumberDrop.TopWarning", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
