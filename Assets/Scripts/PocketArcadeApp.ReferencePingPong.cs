@@ -116,7 +116,7 @@ namespace PocketArcade
             // ---- Table (Tavolo): frame, surface, centre line, net ----
             var floorShadow = NutsFxImage(world, ReviewDisc(), PingPongShade, 0, 0, 1.23f * k, 1.23f * k);    // OmbraPallinaSotto: Cerchio_1024 x0.12
             floorShadow.name = prefix + ".BallFloorShadow";
-            NutsFxImage(world, null, Color.black, 360, H / 2, 12.27f * k, 22.05f * k).name = prefix + ".TableFrame";   // Campo_Bordo 8.18 x 14.7 x1.5
+            NutsFxImage(world, null, Grape.C(0x1D1048), 360, H / 2, 12.27f * k, 22.05f * k).name = prefix + ".TableFrame";   // Campo_Bordo 8.18 x 14.7 x1.5
             GrapeTray(world, 360 - 5.4845f * k, H / 2 - 10.378f * k, 10.969f * k, 20.756f * k, PingPongTableGreen, Grape.C(0x6B46B8), 14, 30);
             NutsFxImage(world, null, PingPongTableGreen, 360, H / 2, 10.969f * k, 20.756f * k).name = prefix + ".Table";
             NutsFxImage(world, null, Color.white, 360, H / 2, .64f * k, 20.756f * k).name = prefix + ".CentreLine";   // LineaBianca 4 x 129.7 Quad
