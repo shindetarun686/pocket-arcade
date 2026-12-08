@@ -26,10 +26,10 @@ namespace PocketArcade
         private const string ArcheryRefModeKey = "archery.ref.v1.mode";
 
         // Pass 2 (2026-12-01): colours are serialized SpriteRenderer / material / UI values [D].
-        private static readonly Color ArcheryRefSky = new Color32(0xD8, 0xFD, 0xFD, 255);        // camera clear colour, SkyMaterial
-        private static readonly Color ArcheryRefFloor = new Color32(0x76, 0xCA, 0x3E, 255);      // FloorMaterial
-        private static readonly Color ArcheryRefRed = new Color32(0xFF, 0x5F, 0x57, 255);        // crosshair bars, player colour
-        private static readonly Color ArcheryRefBlue = new Color32(0x00, 0xC2, 0xF0, 255);       // bot's turn banner, rival colour
+        private static readonly Color ArcheryRefSky = new Color32(42, 22, 96, 255);        // camera clear colour, SkyMaterial
+        private static readonly Color ArcheryRefFloor = new Color32(46, 122, 88, 255);      // FloorMaterial
+        private static readonly Color ArcheryRefRed = new Color32(255, 79, 120, 255);        // crosshair bars, player colour
+        private static readonly Color ArcheryRefBlue = new Color32(47, 200, 245, 255);       // bot's turn banner, rival colour
         private static readonly Color ArcheryRefGold = new Color32(0xFF, 0xBF, 0x2F, 255);       // HitParticle2x
         private static readonly Color ArcheryRefTimer = new Color32(0xFB, 0x59, 0x51, 255);      // Aim/Circle/Circle
         private static readonly Color ArcheryRefMissInk = new Color32(0x80, 0x80, 0x80, 255);    // _missTextColor
