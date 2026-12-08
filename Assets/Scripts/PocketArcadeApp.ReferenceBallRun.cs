@@ -183,6 +183,7 @@ namespace PocketArcade
             var view = new GameObject("BallRun.View", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RawImage>();
             view.transform.SetParent(page, false); view.raycastTarget = false; view.color = Color.white; Place(view.rectTransform, 0, 0, 720, H);
             world.View = view;
+            GrapeGlow(page, -120, H * .16f, 960, H * .3f, Grape.C(0x8A5CFF, 80));   // light on the horizon
             var touch = Panel(page, new Color(0, 0, 0, 0)); touch.name = "BallRun.Touch"; Place(touch, 0, 0, 720, H);
             var input = UiMotion.Ensure<BallRunInput>(touch.gameObject);
             Func<bool> alive = () => session == _screenSession && page != null && world != null && world.Root != null;
