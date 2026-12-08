@@ -23,9 +23,9 @@ namespace PocketArcade
         private static readonly Color ReversiNeutral = new Color32(18, 66, 63, 255);
         private static readonly Color ReversiTurnBot = new Color32(97, 172, 212, 255);
         private static readonly Color ReversiTurnPlayer = new Color32(244, 151, 120, 255);
-        private static readonly Color ReversiCellGreen = new Color32(47, 183, 72, 255);
-        private static readonly Color ReversiHintGreen = new Color32(55, 140, 73, 255);
-        private static readonly Color ReversiGridSlate = new Color32(65, 75, 84, 255);
+        private static readonly Color ReversiCellGreen = new Color32(31, 154, 110, 255);
+        private static readonly Color ReversiHintGreen = new Color32(127, 214, 180, 255);
+        private static readonly Color ReversiGridSlate = new Color32(20, 102, 76, 255);
         // New save track (the v1 board had the player on black). Scoped per
         // difficulty by SaveStore because it starts with "duel.Reversi.".
         private const string ReversiSaveKey = "duel.Reversi.v2";
@@ -92,8 +92,9 @@ namespace PocketArcade
             const float frameSize = 656, inner = 614, border = 21;
             const float cell = inner / 8f;
             float top = ReviewHeight / 2 - 328;
-            var frame = Panel(page, Color.black); frame.name = "Reversi.Board";
-            Place(frame, 32, top, frameSize, frameSize); ReviewPlate(frame, Color.black, 14); frame.GetComponent<Image>().raycastTarget = false;
+            var frame = Panel(page, Grape.C(0x6B46B8)); frame.name = "Reversi.Board";
+            Place(frame, 32, top, frameSize, frameSize); ReviewPlate(frame, Grape.C(0x6B46B8), 30); frame.GetComponent<Image>().raycastTarget = false;
+            GrapeGem(frame, 30, 10); GrapeTrim(frame, 30, 9);
             var field = Panel(frame, ReversiCellGreen); field.name = "Reversi.Field";
             Place(field, border, border, inner, inner); ReviewPlate(field, ReversiCellGreen, 6); field.GetComponent<Image>().raycastTarget = false;
 
@@ -127,9 +128,9 @@ namespace PocketArcade
             Action<int, int> paint = (i, player) =>
             {
                 bool black = player == ReversiBotSide;
-                if (rims[i] != null) rims[i].color = black ? (Color)new Color32(8, 8, 8, 255) : (Color)new Color32(65, 72, 82, 255);
-                if (faces[i] != null) faces[i].color = black ? (Color)new Color32(45, 45, 45, 255) : (Color)new Color32(252, 252, 252, 255);
-                if (rings[i] != null) rings[i].color = black ? (Color)new Color32(62, 62, 62, 255) : (Color)new Color32(226, 228, 231, 255);
+                if (rims[i] != null) rims[i].color = black ? Grape.C(0x12081F) : Grape.C(0xB9A8E0);
+                if (faces[i] != null) faces[i].color = black ? Grape.C(0x33224F) : Grape.C(0xFBF8FF);
+                if (rings[i] != null) rings[i].color = black ? Grape.C(0x4D3874) : Grape.C(0xE3C77A);
             };
             Func<int, int, RectTransform> makeDisc = (i, player) =>
             {
