@@ -702,7 +702,7 @@ namespace PocketArcade.Editor
                         Require(shelf != null, "Launcher navigation is missing.");
                         var launcherScroll = shelf.GetComponent<ScrollRect>();
                         Require(launcherScroll.content.childCount == AdditionalGames.GetLength(0) + 4, "Launcher game count changed.");
-                        int expectedColumns = launcherScroll.viewport.rect.height < launcherScroll.viewport.rect.width * .65f ? 4 : 2;
+                        int expectedColumns = launcherScroll.viewport.rect.height < launcherScroll.viewport.rect.width * .65f ? 4 : 3;
                         Require(launcherScroll.content.GetComponent<GridLayoutGroup>().constraintCount == expectedColumns, "Menu columns do not match available viewport.");
                         shelf.Page(-1);
                         Require(launcherScroll.verticalNormalizedPosition < .99f, "Menu paging did not scroll.");

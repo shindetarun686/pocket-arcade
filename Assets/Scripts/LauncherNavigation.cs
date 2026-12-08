@@ -23,6 +23,8 @@ namespace PocketArcade
         // When > 0, each card's fixed-size "Banner" child is scaled to the cell
         // width, like the original GridLayoutMinColumnsScaler (scaleChildren=1).
         public float BannerWidth;
+        // Cards per row on a portrait screen (landscape shows four, or one for lists).
+        public int Columns = 2;
         private ScrollRect _scroll;
         private GridLayoutGroup _grid;
         private float _width = -1;
@@ -40,7 +42,7 @@ namespace PocketArcade
         {
             if (_scroll == null) return;
             _width = _scroll.viewport.rect.width;
-            int columns = _scroll.viewport.rect.height < _width * .65f ? 4 : 2;
+            int columns = Columns > 1 && _scroll.viewport.rect.height < _width * .65f ? 4 : Columns;
             _grid.constraintCount = columns;
             float width = Mathf.Max(120, (_width - _grid.padding.horizontal - (columns - 1) * _grid.spacing.x) / columns);
             _grid.cellSize = new Vector2(width, width * CellAspect);

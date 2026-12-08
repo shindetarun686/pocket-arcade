@@ -48,6 +48,7 @@ namespace PocketArcade
             // Yatzy's solo setting turns PLAY VS. BOT into a one-player game.
             if (game.Id == "71_YAZY" && mode == AnalyticsModes.VsBot && SaveStore.GetInt(YatzySettingSolo, 0) != 0) mode = AnalyticsModes.Single;
             Analytics.StartGame(game.Id, AnalyticsDifficulties.ForTier(ReferenceDifficultyFor(game.Id)), mode, AnalyticsLevelFor(game.Id));
+            HomeRememberPlay(game.Id);
             game.Open();
             if (Analytics.IsActive(game.Id)) Analytics.StartLevel(AnalyticsLevelFor(game.Id));
         }
