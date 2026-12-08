@@ -33,14 +33,14 @@ namespace PocketArcade
         private MancalaRefGame _mancalaRef;
         private const string MancalaRefKey = "mancala.v2";
         private static readonly Color MancalaNeutral = new Color32(43, 23, 88, 255);
-        private static readonly Color MancalaRim = new Color32(241, 173, 85, 255);
-        private static readonly Color MancalaFace = new Color32(255, 196, 119, 255);
-        private static readonly Color MancalaCount = new Color32(190, 98, 39, 255);
+        private static readonly Color MancalaRim = new Color32(154, 90, 42, 255);
+        private static readonly Color MancalaFace = new Color32(224, 164, 94, 255);
+        private static readonly Color MancalaCount = new Color32(90, 42, 6, 255);
         private static readonly Color MancalaBall = new Color32(255, 233, 189, 255);
         private static readonly Color MancalaPitFlash = new Color32(52, 56, 60, 255);
-        private static readonly Color[] MancalaBowl = { new Color32(241, 73, 65, 255), new Color32(11, 175, 214, 255) };
+        private static readonly Color[] MancalaBowl = { new Color32(154, 42, 80, 255), new Color32(28, 110, 154, 255) };
         private static readonly Color[] MancalaBowlLight = { new Color32(255, 95, 87, 255), new Color32(0, 194, 240, 255) };
-        private static readonly Color[] MancalaStoreFill = { new Color32(241, 71, 65, 255), new Color32(10, 175, 214, 255) };
+        private static readonly Color[] MancalaStoreFill = { new Color32(154, 42, 80, 255), new Color32(28, 110, 154, 255) };
         private static readonly Color[] MancalaStoreFlash = { new Color32(214, 92, 86, 255), new Color32(1, 144, 178, 255) };
 
         // For the lead: PLAY VS. BOT / PLAY VS. FRIEND on the setup screen.
