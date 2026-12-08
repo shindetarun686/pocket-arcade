@@ -56,7 +56,7 @@ namespace PocketArcade
             ReviewCircle(page, "NumberConnect.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
             ReviewCircle(page, "NumberConnect.Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink,
                 () => { if (!busy) Confirm("New game?", "Start a new board? Your best score is kept.", () => { fresh(); AnalyticsRestart(id); }); });
-            var pills = ShellModeHeader(page, SortDifficultyNames[tier] + " MODE", board.Score.ToString(), "ALL TIME", Mathf.Max(board.Score, bestAtStart).ToString(), ConnectPill);
+            var pills = ShellModeHeader(page, SortDifficultyNames[tier] + " MODE", board.Score.ToString(), "ALL TIME", Mathf.Max(board.Score, bestAtStart).ToString(), ConnectPill, Grape.Reward);
 
             // ---- Undo (Powes: anchor bottom-right, x -126.6, y +124, scale 0.56, label "Undo") ----
             float powerSize = Mathf.Clamp(218 * .56f * k, 90, 112);
@@ -101,11 +101,27 @@ namespace PocketArcade
 
             // Selection: white border on chained blocks (Block.border), gold line, preview block of the merge result.
             var lineParts = new List<GameObject>();
+            // Sunken box behind the merge preview; shown only while the preview is.
+            var previewBox = Panel(page, Grape.C(0x0C1D3C)); previewBox.name = "Grape.PreviewBox"; previewBox.GetComponent<Image>().raycastTarget = false;
+            Place(previewBox, 360 - tileSize * .65f, previewCy - tileSize * .55f, tileSize * 1.3f, tileSize * 1.1f);
+            ReviewPlate(previewBox, Grape.C(0x0C1D3C), tileSize * .2f); GrapeTrim(previewBox, tileSize * .2f, 2);
+            previewBox.gameObject.SetActive(false);
             Action drawPath = () =>
             {
                 foreach (var g in lineParts) if (g != null) Destroy(g);
                 lineParts.Clear();
                 float thick = Mathf.Max(18 * k, cell * .15f);
+                // Soft glow under the whole link, drawn first so the line stays on top.
+                Color glowTint = ConnectLine; glowTint.a = .3f;
+                for (int n = 1; n < board.Path.Count; n++)
+                {
+                    Vector2 a = cellPos(board.Path[n]), b = cellPos(board.Path[n - 1]);
+                    var halo = NumbersImage(lineLayer, null, glowTint); halo.name = "NumberConnect.Glow";
+                    var hr = halo.rectTransform; hr.anchorMin = hr.anchorMax = new Vector2(0, 1); hr.pivot = new Vector2(.5f, .5f);
+                    hr.anchoredPosition = (a + b) / 2; hr.sizeDelta = new Vector2((a - b).magnitude, thick * 2.1f);
+                    hr.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(a.y - b.y, a.x - b.x) * Mathf.Rad2Deg);
+                    lineParts.Add(halo.gameObject);
+                }
                 for (int n = 0; n < board.Path.Count; n++)
                 {
                     Vector2 a = cellPos(board.Path[n]);
@@ -136,6 +152,7 @@ namespace PocketArcade
                 }
                 if (previewTile != null) { Destroy(previewTile.gameObject); previewTile = null; }
                 int preview = board.PreviewPower;
+                previewBox.gameObject.SetActive(preview > 0);
                 if (preview > 0)
                 {
                     previewTile = NumbersTile(page, preview, tileSize * .8f, ConnectTileColor(preview), ConnectTextColor(preview), false, ConnectLipColor(preview));
@@ -213,6 +230,7 @@ namespace PocketArcade
                 foreach (var g in lineParts) if (g != null) Destroy(g);
                 lineParts.Clear();
                 if (previewTile != null) { Destroy(previewTile.gameObject); previewTile = null; }
+                previewBox.gameObject.SetActive(false);
                 StartCoroutine(NumberConnectPlay(alive, result, tiles, tileLayer, fx, makeTile, tilePos, cellPos, cell, tileSize, page, afterMove));
             };
 
