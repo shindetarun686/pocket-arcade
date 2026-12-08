@@ -121,6 +121,9 @@ namespace PocketArcade
             var paths = new FillLineGraphic[board.Pairs];
             for (int c = 0; c < board.Pairs; c++) paths[c] = FillLine(lineLayer, "ColorConnect.Path." + c, side, side, 40 * k, dotColor(c));
             for (int c = 0; c < board.Pairs; c++) GrapeDrop(paths[c], 7 * k);
+            var stripes = new FillLineGraphic[board.Pairs];   // highlight along each path
+            for (int c = 0; c < board.Pairs; c++) stripes[c] = FillLine(lineLayer, "ColorConnect.Stripe." + c, side, side, 10 * k, new Color(1, 1, 1, 1));
+            for (int c = 0; c < board.Pairs; c++) stripes[c].color = Color.Lerp(dotColor(c), Color.white, .5f);
             var dotLayer = layer("ColorConnect.Dots");
             var rings = new RectTransform[board.Pairs * 2];
             var dots = new RectTransform[board.Pairs * 2];
@@ -160,6 +163,9 @@ namespace PocketArcade
                     var points = new List<Vector2>();
                     foreach (int cell in board.Path(c)) points.Add(centre(cell));
                     paths[c].SetPoints(points);
+                    var raised = new List<Vector2>();
+                    foreach (var point in points) raised.Add(point - new Vector2(7 * k, 7 * k));
+                    stripes[c].SetPoints(raised);
                     bool connected = board.IsConnected(c) && !(c == active && down);
                     rings[c * 2].gameObject.SetActive(connected); rings[c * 2 + 1].gameObject.SetActive(connected);
                 }
