@@ -135,11 +135,13 @@ namespace PocketArcade
             box(unit * .07f, -unit * .08f, w, h, new Color(0, 0, 0, .16f), r);            // [D] shadow #0000001B offset (0.09, -0.1)
             box(0, 0, w, h, new Color32(20, 18, 22, 255), r);                              // outline
             box(0, 0, w - edge * 2, h - edge * 2, DominoTileLow, r * .85f);
-            box(-unit * .025f, unit * .025f, w - edge * 2 - unit * .05f, h - edge * 2 - unit * .05f, DominoTileHi, r * .8f);
+            var ivory = box(-unit * .025f, unit * .025f, w - edge * 2 - unit * .05f, h - edge * 2 - unit * .05f, DominoTileHi, r * .8f);
+            if (faceUp) GrapeGloss(ivory, r * .8f);
+            GrapeDrop(root.GetChild(1).GetComponent<Image>(), Mathf.Max(2, unit * .08f));
             if (!faceUp)
             {
                 // Violet back with a gold diamond (decoration only).
-                box(0, 0, w - edge * 2, h - edge * 2, Grape.C(0x7C4AC8), r * .85f);
+                GrapeGloss(box(0, 0, w - edge * 2, h - edge * 2, Grape.C(0x7C4AC8), r * .85f), r * .85f);
                 box(0, 0, unit * .34f, unit * .34f, Grape.Reward, 0).localRotation = Quaternion.Euler(0, 0, 45);
                 return root;
             }

@@ -207,6 +207,24 @@ namespace PocketArcade
             GrapeGloss(host, radius);
         }
 
+        // Framed plate behind a "Level N" title, for screens that build their own header.
+        private void GrapeLevelPlate(RectTransform page)
+        {
+            var plate = Panel(page, Grape.C(0x43287A)); plate.name = "Grape.LevelPlate";
+            Place(plate, 206, 120, 308, 86); ReviewPlate(plate, Grape.C(0x43287A), 24);
+            plate.GetComponent<Image>().raycastTarget = false;
+            GrapeGem(plate, 24, 8);
+        }
+
+        // Thin gold line just inside a panel.
+        private static void GrapeTrim(Transform host, float radius, float inset)
+        {
+            var line = GrapeImage(host, "Grape.Trim", GrapeRing, Grape.C(0xFFD66B, 170));
+            line.type = Image.Type.Sliced; line.pixelsPerUnitMultiplier = 40f / Mathf.Max(1, radius);
+            Stretch(line.rectTransform);
+            line.rectTransform.offsetMin = new Vector2(inset, inset); line.rectTransform.offsetMax = new Vector2(-inset, -inset);
+        }
+
         // Shaded strip behind a row of card slots.
         private void GrapeTopBand(Transform parent, float x, float y, float w, float h)
         {

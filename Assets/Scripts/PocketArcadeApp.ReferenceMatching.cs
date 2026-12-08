@@ -90,7 +90,7 @@ namespace PocketArcade
             });
             foreach (var glyph in reset.GetComponentsInChildren<GameplayGlyph>()) glyph.Weight = 8;
 
-            var modePill = Panel(page, MatchPill); Place(modePill, 161, 124, 183, 79); ReviewPlate(modePill, MatchPill, 12);
+            var modePill = Panel(page, MatchPill); Place(modePill, 161, 124, 183, 79); ReviewPlate(modePill, MatchPill, 12); GrapeGem(modePill, 18, 7);
             modePill.GetComponent<Image>().raycastTarget = false; modePill.name = "Matching.ModePill";
             var modeLabel = ReviewText(modePill, SortDifficultyNames[difficulty] + " MODE", 7, 5, 169, 30, 22, Color.white);
             modeLabel.alignment = TextAnchor.MiddleCenter; modeLabel.resizeTextForBestFit = true; modeLabel.resizeTextMinSize = 12; modeLabel.resizeTextMaxSize = 22;
@@ -104,7 +104,7 @@ namespace PocketArcade
             {
                 var bar = Panel(page, MatchPill); Place(bar, barX, 111, 43, 8); ReviewPlate(bar, MatchPill, 4); bar.GetComponent<Image>().raycastTarget = false;
             }
-            var bestPill = Panel(page, MatchPill); Place(bestPill, 376, 124, 183, 79); ReviewPlate(bestPill, MatchPill, 12);
+            var bestPill = Panel(page, MatchPill); Place(bestPill, 376, 124, 183, 79); ReviewPlate(bestPill, MatchPill, 12); GrapeGem(bestPill, 18, 7);
             bestPill.GetComponent<Image>().raycastTarget = false; bestPill.name = "Matching.BestPill";
             var bestLabel = ReviewText(bestPill, "ALL TIME", 0, 5, 183, 30, 25, MatchTeal); bestLabel.alignment = TextAnchor.MiddleCenter;
             var bestText = ReviewText(bestPill, best.ToString(), 0, 31, 183, 44, 42, MatchTeal);

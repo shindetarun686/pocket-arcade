@@ -51,11 +51,12 @@ namespace PocketArcade
             ReviewCircle(page, "Pointers.Restart", "restart", null, 604, 112, 96, Color.white, ReviewPink,
                 () => Confirm("Restart level?", "Put every pointer back?", () => { retry(); AnalyticsRestart(id); }));
             // Recording frame t06.0: pill #9DA3A1, "Level N" #9A577A.
+            GrapeLevelPlate(page);
             var pill = Panel(page, Grape.C(0x6E5E8A)); Place(pill, 272, 118, 176, 30); ReviewPlate(pill, Grape.C(0x6E5E8A), 15);
             pill.GetComponent<Image>().raycastTarget = false;
             var tier = ReviewText(page, SortDifficultyNames[Mathf.Clamp(difficulty, 0, SortDifficultyNames.Length - 1)].ToUpperInvariant(), 272, 117, 176, 32, 19, Color.white);
             tier.alignment = TextAnchor.MiddleCenter;
-            var levelText = ReviewText(page, "Level " + Level(id), 160, 145, 400, 62, 44, (ReferenceDarkMode ? Grape.C(0xF3EEFC) : Grape.C(0x5C4C75)));
+            var levelText = ReviewText(page, "Level " + Level(id), 160, 145, 400, 62, 44, Color.white);
             levelText.alignment = TextAnchor.MiddleCenter;
 
             var hearts = new PointerHeartGraphic[3];
@@ -97,6 +98,7 @@ namespace PocketArcade
             var mat = Panel(page, (ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xFFFFFF))); mat.name = "Pointers.Mat";
             Place(mat, area.anchoredPosition.x - 4, -area.anchoredPosition.y - 10, boardW + 8, boardH + 20); ReviewPlate(mat, (ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xFFFFFF)), 28); mat.GetComponent<Image>().raycastTarget = false;
             mat.SetSiblingIndex(area.GetSiblingIndex());
+            GrapeDrop(mat, 12); GrapeTrim(mat, 28, 3);
             var dots = new GameObject("Pointers.Dots", typeof(RectTransform), typeof(CanvasRenderer), typeof(PointerDotsGraphic)).GetComponent<PointerDotsGraphic>();
             dots.transform.SetParent(area, false); TopLeft(dots.rectTransform, boardW, boardH);
             dots.Columns = board.Columns; dots.Rows = board.Rows; dots.Cell = cell; dots.color = (ReferenceDarkMode ? Grape.C(0x4A3D66) : Grape.C(0xC9BCE6)); dots.raycastTarget = false;

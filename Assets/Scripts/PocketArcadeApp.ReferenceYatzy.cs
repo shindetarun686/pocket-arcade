@@ -126,7 +126,7 @@ namespace PocketArcade
             Func<int, int, Vector2> cellAt = (seat, c) => { Vector2 r = comboAt(c); return new Vector2(wx(r.x + (seat == 0 ? -.01f : 2.28f)), wy(r.y)); };
             float cellW = 1.98f * u;
             DiceKitPlate(page, "Yatzy.SheetShadow", new Color(0, 0, 0, .2f), wx(-7.95f) + 3, wy(12.59f) + 8, 15.9f * u, 19.1f * u, .9f * u);
-            DiceKitPlate(page, "Yatzy.Sheet", YatzyRim, wx(-7.95f), wy(12.59f), 15.9f * u, 19.1f * u, .9f * u);
+            GrapeGem(DiceKitPlate(page, "Yatzy.Sheet", YatzyRim, wx(-7.95f), wy(12.59f), 15.9f * u, 19.1f * u, .9f * u), .9f * u, 10);
             DiceKitPlate(page, "Yatzy.SheetFace", YatzySheet, wx(-7.7f), wy(12.36f), 15.4f * u, 18.65f * u, .7f * u);
             DiceKitPlate(page, "Yatzy.SheetInner", YatzyInner, wx(-7.57f), wy(12.28f), 15.14f * u, 18.46f * u, .62f * u);
             for (int r = 1; r < 6; r += 2)
@@ -161,7 +161,7 @@ namespace PocketArcade
                 }
                 else
                 {
-                    DiceKitPlate(page, "Yatzy.RowTile." + c, Grape.PrimaryMid, ix - .9f * u, iy - .85f * u, 1.8f * u, 1.7f * u, .4f * u);
+                    GrapeGem(DiceKitPlate(page, "Yatzy.RowTile." + c, Grape.PrimaryMid, ix - .9f * u, iy - .85f * u, 1.8f * u, 1.7f * u, .4f * u), .4f * u, 4);
                     int tagSize = Mathf.RoundToInt(.62f * u);
                     var tag = ReviewText(page, Loc.T(YatzyRowTags[c]), ix - .85f * u, iy - .8f * u, 1.7f * u, 1.6f * u, tagSize, Color.white);
                     tag.alignment = TextAnchor.MiddleCenter; tag.raycastTarget = false; tag.resizeTextForBestFit = true; tag.resizeTextMinSize = 11; tag.resizeTextMaxSize = tagSize;

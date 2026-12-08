@@ -97,6 +97,7 @@ namespace PocketArcade
 
                 // Header: white chevron back, tier pill, "Level N", restart.
                 ReviewCircle(page, "water-sort-back", "chevron0", null, 19, 111, 97, Color.white, WaterIconPink, back);
+                GrapeLevelPlate(page);
                 var pill = Panel(page, WaterPill); Place(pill, 271, 118, 178, 28); ReviewPlate(pill, WaterPill, 14);
                 pill.GetComponent<Image>().raycastTarget = false;
                 var mode = ReviewText(pill, board.Level > 0 ? SortDifficultyNames[difficulty].ToUpperInvariant() : "CLASSIC", 0, -1, 178, 30, 19, Color.white);
@@ -143,6 +144,7 @@ namespace PocketArcade
                     // Stand under the bottle (decoration only; added first so it stays behind).
                     var stand = Panel(page, Grape.C(0x4A3770)); stand.name = prefix + "-stand-" + tube;
                     Place(stand, cx - 68 * k, rim + 312 * k, 136 * k, 18 * k); ReviewPlate(stand, Grape.C(0x4A3770), 9 * k);
+                    GrapeGem(stand, 9 * k, 6 * k);
                     stand.GetComponent<Image>().raycastTarget = false;
                     var button = ReviewButton(page, prefix + "-container-" + tube, "", Color.clear, () =>
                     {

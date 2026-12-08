@@ -125,6 +125,7 @@ namespace PocketArcade
             var cellImages = new Image[n * n];
             var overlays = new Image[n * n];
             var blastViews = new BlastCellView[n * n];
+            if (!wood) GrapeTray(boardRoot, -6, -6, boardW + 12, boardW + 12, Grape.C(0x150C2A), Grape.C(0x7B52C0), 14, 28);
             if (wood)
             {
                 float frame = 14 * s;

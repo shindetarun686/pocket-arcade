@@ -132,6 +132,7 @@ namespace PocketArcade
             float boardW = cols * pitch - gap, boardH = rows * pitch - gap;
             float cy = Mathf.Clamp(766 + (ReviewHeight - 1612) * .5f, top + boardH / 2, Mathf.Max(top + boardH / 2, bottom - boardH / 2));
             float bx = (720 - boardW) / 2, by = cy - boardH / 2;
+            GrapeTray(page, bx - 10, by - 8, boardW + 20, boardH + 24, Grape.C(0x150C2A), Grape.C(0x7B52C0), 14, 32);
             var area = Panel(page, new Color(1, 1, 1, 0)); area.name = game + ".Board";
             Place(area, bx, by, boardW, boardH);
             area.GetComponent<Image>().raycastTarget = true;
@@ -159,6 +160,7 @@ namespace PocketArcade
                 var tile = Panel(tileLayer, FillEmpty); tile.name = game + ".Cell." + c;
                 Place(tile, c % cols * pitch, c / cols * pitch, tileSize, tileSize); ReviewPlate(tile, FillEmpty, 13 * k);
                 tiles[c] = tile.GetComponent<Image>(); tiles[c].raycastTarget = false;
+                GrapeGloss(tile, 13 * k);
             }
             var hintLine = FillLine(layer(game + ".HintLayer"), game + ".HintLine", boardW, boardH, 45 * k, Color.clear);
             hintLine.gameObject.SetActive(false);

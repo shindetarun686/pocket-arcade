@@ -86,11 +86,12 @@ namespace PocketArcade
             ReviewCircle(page, "Petdoku.Back", "chevron0", null, 19, 112, 97, Color.white, PetIconPink, () => BackToLobby(id));
             ReviewCircle(page, "Petdoku.Restart", "restart", null, 604, 112, 97, Color.white, PetIconPink,
                 () => { if (!finished && !modalOpen) Confirm("Restart level?", "Clear your cats and X marks? Given cats stay.", () => { retry(); AnalyticsRestart(id); }); });
+            GrapeLevelPlate(page);
             var pill = Panel(page, PetTierPill); Place(pill, 271, 119, 178, 27); ReviewPlate(pill, PetTierPill, 13.5f);
             pill.GetComponent<Image>().raycastTarget = false;
             var tierText = ReviewText(page, SortDifficultyNames[tier].ToUpperInvariant(), 271, 117, 178, 31, 19, Color.white);
             tierText.alignment = TextAnchor.MiddleCenter;
-            var levelText = ReviewText(page, "Level " + level, 160, 140, 400, 62, 44, PetTitle);
+            var levelText = ReviewText(page, "Level " + level, 160, 140, 400, 62, 44, Color.white);
             levelText.alignment = TextAnchor.MiddleCenter;
 
             // ---- Counters: pet pill and hearts pill ----
@@ -139,6 +140,7 @@ namespace PocketArcade
             float boardW = Mathf.Clamp(space - 50, 220, 648);
             float boardX = (720 - boardW) / 2, boardY = spaceTop + Mathf.Max(6, (space - boardW) * 100f / 227f);
             float gap = 8.4f * boardW / 648f, pitch = (boardW + gap) / n, tile = pitch - gap;
+            GrapeTray(page, boardX - 8, boardY - 8, boardW + 16, boardW + 16, ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xFFFFFF), Grape.C(0x8A5FD0), 12, 26);
             var area = Panel(page, new Color(1, 1, 1, 0)); area.name = "Petdoku.Board";
             Place(area, boardX, boardY, boardW, boardW);
             area.GetComponent<Image>().raycastTarget = true;
@@ -158,6 +160,7 @@ namespace PocketArcade
                 PlaceCentered(rect, c * pitch, r * pitch, tile, tile);
                 Color face = PetRegionColors[board.Region(i) % PetRegionColors.Length];
                 ReviewPlate(rect, face, tile * .08f);
+                GrapeGem(rect, tile * .12f, 4);
                 var button = go.GetComponent<Button>();
                 button.targetGraphic = go.GetComponent<Image>(); button.transition = Selectable.Transition.None;
                 var navigation = button.navigation; navigation.mode = Navigation.Mode.None; button.navigation = navigation;

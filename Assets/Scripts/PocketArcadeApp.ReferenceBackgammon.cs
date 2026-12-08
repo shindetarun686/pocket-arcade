@@ -113,7 +113,8 @@ namespace PocketArcade
 
             var boardLayer = VersusLayer(page, "Backgammon.Board");
             DiceKitPlate(boardLayer, "Backgammon.Shadow", new Color(0, 0, 0, .28f), wx(-6.6f) + 3, wy(5.96f) + 10, 13.2f * u, 11.93f * u, .5f * u);
-            DiceKitPlate(boardLayer, "Backgammon.Frame", BgFrame, wx(-6.6f), wy(5.96f), 13.2f * u, 11.93f * u, .5f * u);
+            GrapeGem(DiceKitPlate(boardLayer, "Backgammon.Frame", BgFrame, wx(-6.6f), wy(5.96f), 13.2f * u, 11.93f * u, .5f * u), .6f * u, 10);
+            DiceKitPlate(boardLayer, "Backgammon.Trim", Grape.Reward, wx(-6.39f), wy(5.725f), 12.78f * u, 11.45f * u, .34f * u);
             DiceKitPlate(boardLayer, "Backgammon.Face", BgFace, wx(-6.33f), wy(5.665f), 12.66f * u, 11.33f * u, .3f * u);
             var highlights = new Image[26];
             for (int a = 1; a <= 24; a++)

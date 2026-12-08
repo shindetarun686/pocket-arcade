@@ -121,11 +121,12 @@ namespace PocketArcade
                     board.Clear(); SaveStore.Write("shikaku.v2", board.Save()); ShowReferenceShikaku();
                     AnalyticsRestart(id);
                 }));
+            GrapeLevelPlate(page);
             var pill = Panel(page, ShikakuPill); Place(pill, 271, 119, 178, 27); ReviewPlate(pill, ShikakuPill, 13.5f);
             pill.GetComponent<Image>().raycastTarget = false;
             var tierText = ReviewText(page, SortDifficultyNames[Mathf.Clamp(tier, 0, SortDifficultyNames.Length - 1)].ToUpperInvariant(), 251, 116, 218, 33, 20, Color.white);
             tierText.alignment = TextAnchor.MiddleCenter;
-            var title = ReviewText(page, "Level " + level, 160, 142, 400, 62, 42, ShikakuTitle);
+            var title = ReviewText(page, "Level " + level, 160, 142, 400, 62, 42, Color.white);
             title.alignment = TextAnchor.MiddleCenter;
             var sizeText = ReviewText(page, board.Columns + " × " + board.Rows, 200, 215, 320, 52, 34, ShikakuSubtitle);
             sizeText.alignment = TextAnchor.MiddleCenter;
@@ -140,6 +141,7 @@ namespace PocketArcade
             float radius = 21 * k, lift = 10 * k, lipHeight = 18 * k, overshoot = 12 * k;
             int clueSize = Mathf.RoundToInt(64 * k);
 
+            GrapeTray(page, bx - 8, by - 8, boardW + 16, boardH + 16, ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xFFFFFF), Grape.C(0x8A5FD0), 12, 26);
             var boardRect = Panel(page, new Color(1, 1, 1, 0)); boardRect.name = "Shikaku.Board";
             Place(boardRect, bx, by, boardW, boardH);
             boardRect.GetComponent<Image>().raycastTarget = true;

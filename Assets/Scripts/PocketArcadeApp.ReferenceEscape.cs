@@ -89,6 +89,9 @@ namespace PocketArcade
             float gridX = outerX + 15.5f, gridY = outerY + 15.5f;
             var frame = Panel(page, EscapeFrame); frame.name = "Escape.Frame"; Place(frame, outerX, outerY, outerW, outerH);
             ReviewPlate(frame, EscapeFrame, 14); frame.GetComponent<Image>().raycastTarget = false;
+            GrapeGem(frame, 18, 12);
+            var trim = Panel(page, Grape.Reward); trim.name = "Escape.Trim"; trim.GetComponent<Image>().raycastTarget = false;
+            Place(trim, outerX + 9, outerY + 9, wellW + 6, wellH + 6); ReviewPlate(trim, Grape.Reward, 8);
             var well = Panel(page, EscapeWell); well.name = "Escape.Well"; Place(well, outerX + 12, outerY + 12, wellW, wellH);
             ReviewPlate(well, EscapeWell, 6); well.GetComponent<Image>().raycastTarget = false;
             // Exit: a one-cell gap in the right frame on the target's row with three chevrons.

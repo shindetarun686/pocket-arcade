@@ -81,6 +81,9 @@ namespace PocketArcade
             var field = Panel(stroke, SpadesField); field.name = "Spades.Table"; Stretch(field);
             field.offsetMin = new Vector2(10, 10); field.offsetMax = new Vector2(-10, -10);
             ReviewPlate(field, SpadesField, 50); field.GetComponent<Image>().raycastTarget = false;
+            GrapeGem(stroke, 60, 10);
+            var glow = GrapeImage(field, "Grape.Glow", Art.Glow, Grape.C(0x9A63F0, 110)); Stretch(glow.rectTransform);
+            GrapeTrim(field, 44, 18);
             TrickIcon(page, "Cards/Solitaire_Spades_White", Grape.C(0x9A63F0, 64), 360 - 130, cy - 130, 260, 260).name = "Spades.Logo";
 
             ReviewCircle(page, "Spades.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
@@ -170,6 +173,7 @@ namespace PocketArcade
             var g = _spadesRef;
             var bar = Panel(v.Table, Grape.NightSurfaceHi); bar.name = "Spades.ScoreBar"; Place(bar, 160, 124, 400, 84);
             ReviewPlate(bar, Grape.NightSurfaceHi, 22); bar.GetComponent<Image>().raycastTarget = false;
+            GrapeGem(bar, 22, 8);
             var modePill = Panel(v.Table, Color.white); modePill.name = "Spades.ModePill"; Place(modePill, 270, 108, 180, 30);
             ReviewPlate(modePill, Color.white, 15); modePill.GetComponent<Image>().raycastTarget = false;
             TrickText(modePill, Loc.T(TrickTierWords[g.Difficulty] + " mode"), 6, 0, 168, 30, 20, TrickTierInk[g.Difficulty]).name = "Spades.Mode";
@@ -186,6 +190,7 @@ namespace PocketArcade
             Color tint = team == 0 ? SpadesUs : SpadesThem;
             var panel = Panel(v.Table, Grape.C(0x43306A)); panel.name = team == 0 ? "Spades.OurBid" : "Spades.TheirBid";
             Place(panel, x, 228, 220, 76); ReviewPlate(panel, Grape.C(0x43306A), 20); panel.GetComponent<Image>().raycastTarget = false;
+            GrapeGem(panel, 20, 7);
             TrickText(panel, Loc.T(team == 0 ? "Our Bid" : "Their Bid"), 0, 4, 220, 28, 22, Color.white);
             int bid = g.TeamBid(team), tricks = g.TeamTricks(team);
             bool made = g.Phase != SpadesRefGame.PhaseBid && bid > 0 && tricks >= bid;
@@ -202,6 +207,7 @@ namespace PocketArcade
             Color pill = us ? Grape.C(0xB93A6A) : SpadesThemPill;
             var name = Panel(v.Table, pill); name.name = "Spades.Tab." + seat; Place(name, pos.x - w / 2, pos.y - h, w, h);
             ReviewPlate(name, pill, h / 2); name.GetComponent<Image>().raycastTarget = false;
+            GrapeGem(name, h / 2, 5);
             if (active)
             {
                 var glow = Panel(name, TrickGold); glow.GetComponent<Image>().raycastTarget = false; Stretch(glow); glow.SetAsFirstSibling();
