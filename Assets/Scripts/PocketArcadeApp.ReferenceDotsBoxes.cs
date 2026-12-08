@@ -26,11 +26,11 @@ namespace PocketArcade
         // APK DotsBoxesController colours (recording within a few units):
         // _redLineColor #FF746D, _blueLineColor #0DD1FF, _lineStaticColor
         // #434343, _redBoxColor #FF5F57, _blueBoxColor #00C2F0.
-        private static readonly Color DotsLinePlayer = new Color32(255, 116, 109, 255);
-        private static readonly Color DotsLineBot = new Color32(13, 209, 255, 255);
-        private static readonly Color DotsLineOld = new Color32(67, 67, 67, 255);
-        private static readonly Color DotsBoxPlayer = new Color32(255, 95, 87, 255);
-        private static readonly Color DotsBoxBot = new Color32(0, 194, 240, 255);
+        private static readonly Color DotsLinePlayer = new Color32(255, 79, 120, 255);
+        private static readonly Color DotsLineBot = new Color32(47, 200, 245, 255);
+        private static readonly Color DotsLineOld = new Color32(74, 44, 134, 255);
+        private static readonly Color DotsBoxPlayer = new Color32(255, 79, 120, 255);
+        private static readonly Color DotsBoxBot = new Color32(47, 200, 245, 255);
         // The APK prefab holds one static 5 x 5 board (25 BoardBox, 60 BoardLine,
         // _numberOfBoxesToEndgame=25; recorded MEDIUM 5 x 5). Difficulty only
         // changes the bot (DotsBoxesCPU): Easy / Normal / Hard.
