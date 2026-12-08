@@ -42,16 +42,16 @@ namespace PocketArcade
         // clear #7D7D7D, wood #93523D, rail #00743A, cushions #08A444 with a
         // #02BB48 face lip and #016934 shadow, felt #3D9A49, wood strip
         // #67392A, pocket rim #673829, cue tint you #F2544C / bot #0389D5.
-        private static readonly Color PoolPage = new Color32(125, 125, 125, 255);
-        private static readonly Color PoolWood = new Color32(147, 82, 61, 255);
-        private static readonly Color PoolWoodLight = new Color32(103, 57, 42, 255);
-        private static readonly Color PoolRail = new Color32(0, 116, 58, 255);
-        private static readonly Color PoolCushion = new Color32(8, 164, 68, 255);
-        private static readonly Color PoolCushionLip = new Color32(2, 187, 72, 255);
-        private static readonly Color PoolCushionShadow = new Color32(1, 105, 52, 255);
-        private static readonly Color PoolFelt = new Color32(61, 154, 73, 255);
-        private static readonly Color PoolRed = new Color32(232, 76, 70, 255);
-        private static readonly Color PoolBlue = new Color32(40, 136, 214, 255);
+        private static readonly Color PoolPage = new Color32(31, 22, 72, 255);
+        private static readonly Color PoolWood = new Color32(138, 74, 46, 255);
+        private static readonly Color PoolWoodLight = new Color32(106, 54, 30, 255);
+        private static readonly Color PoolRail = new Color32(15, 94, 80, 255);
+        private static readonly Color PoolCushion = new Color32(23, 128, 106, 255);
+        private static readonly Color PoolCushionLip = new Color32(34, 160, 138, 255);
+        private static readonly Color PoolCushionShadow = new Color32(12, 84, 70, 255);
+        private static readonly Color PoolFelt = new Color32(31, 154, 130, 255);
+        private static readonly Color PoolRed = new Color32(255, 79, 120, 255);
+        private static readonly Color PoolBlue = new Color32(47, 200, 245, 255);
         private static readonly Color PoolCueRed = new Color32(242, 84, 76, 255);
         private static readonly Color PoolCueBlue = new Color32(3, 137, 213, 255);
         private static readonly Color PoolGold = new Color32(255, 196, 64, 255);
