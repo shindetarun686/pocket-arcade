@@ -25,6 +25,21 @@ namespace PocketArcade
             { "Reference.Solitaire", GrapeMotif.Suits }, { "Reference.Sudoku", GrapeMotif.Tiles }, { "Reference.Hearts", GrapeMotif.Suits }
         };
 
+        // Page gradient (top, bottom) and the colour of the light behind the board, as in the approved mock-ups.
+        // Screens that blend their page colour per turn (Ludo, Yatzy, Backgammon) have no entry, so the blend shows.
+        private static readonly Dictionary<string, int[]> GrapeSkies = new Dictionary<string, int[]>
+        {
+            { "Reference.Nuts", new[] { 0x3E2468, 0x1C0F36, 0x6A48B0 } }, { "Reference.Escape", new[] { 0x2A1C47, 0x120A22, 0x6B2FB3 } },
+            { "Reference.ColorBlocks", new[] { 0x32206A, 0x140C2E, 0x6B4FD0 } }, { "Reference.MultiFill", new[] { 0x2A1C47, 0x120A22, 0x6B2FB3 } },
+            { "Reference.BlockFill", new[] { 0x2A1C47, 0x120A22, 0x6B2FB3 } }, { "VideoReview.WaterSort", new[] { 0x2A1C47, 0x160D28, 0x6B2FB3 } },
+            { "Reference.Spades", new[] { 0x1D1233, 0x120A22, 0x6B2FB3 } }, { "Reference.Spider", new[] { 0x25164A, 0x12092A, 0x6B2FB3 } },
+            { "Reference.Spiderette", new[] { 0x1E3560, 0x0F1B36, 0x3A74C4 } }, { "Reference.NumberDrop", new[] { 0x3A2268, 0x160A2E, 0x7B4FD0 } },
+            { "Reference.CrossSums", new[] { 0x2B2E6E, 0x12103A, 0x5A6CE0 } }, { "Reference.NumberConnect", new[] { 0x123F66, 0x0A1634, 0x2FA0D0 } },
+            { "Reference.ColorCards", new[] { 0x43206E, 0x160930, 0x9A50D8 } }, { "Reference.ColorConnect", new[] { 0x241150, 0x0C0620, 0x4A3AB0 } },
+            { "Reference.Freecell", new[] { 0x17406E, 0x0A1430, 0x3A8AD0 } }, { "Reference.Solitaire", new[] { 0x0F5A4C, 0x07221F, 0x2FB08A } },
+            { "Reference.Sudoku", new[] { 0x2C1C6A, 0x0E0A2C, 0x5B5CE0 } }, { "Reference.Hearts", new[] { 0x4A1038, 0x1A0418, 0xC03A6A } }
+        };
+
         // True while the current game page is dark and styled by this kit: captions under buttons are then white.
         private static bool _grapeDarkPage;
 
@@ -105,6 +120,21 @@ namespace PocketArcade
             }
         }
 
+        // White, opaque at the top and clear at the bottom: tinted, it turns a flat colour into a gradient.
+        private static Sprite _grapeRamp;
+        private static Sprite GrapeRamp
+        {
+            get
+            {
+                if (_grapeRamp != null) return _grapeRamp;
+                const int h = 128;
+                var pixels = new Color32[4 * h];
+                for (int y = 0; y < h; y++)
+                for (int x = 0; x < 4; x++) pixels[y * 4 + x] = new Color32(255, 255, 255, (byte)(255 * y / (h - 1)));
+                return _grapeRamp = GrapeSprite(pixels, 4, h, 0, TextureWrapMode.Clamp, "Grape ramp");
+            }
+        }
+
         private static bool GrapeInHeart(float x, float y)
         {
             float a = x * x + y * y - 1;
@@ -168,9 +198,19 @@ namespace PocketArcade
             _grapeDarkPage = !light;
             var layer = new GameObject("Grape.Backdrop", typeof(RectTransform)).GetComponent<RectTransform>();
             layer.SetParent(page, false); Place(layer, 0, -120, 720, ReviewHeight + 240);
+            int[] sky;
+            bool hasSky = GrapeSkies.TryGetValue(name, out sky);
+            if (hasSky)
+            {
+                float night = ReferenceDarkMode ? .35f : 0;
+                var floor = GrapeImage(layer, "SkyBottom", null, GrapeShade(Grape.C(sky[1]), night)); Stretch(floor.rectTransform);
+                var top = GrapeImage(layer, "SkyTop", GrapeRamp, GrapeShade(Grape.C(sky[0]), night)); Stretch(top.rectTransform);
+                color = GrapeShade(Grape.C(sky[2]), night);
+                _grapeDarkPage = true; light = false;
+            }
             var pattern = GrapeImage(layer, "Pattern", GrapePattern(motif), light ? new Color(.35f, .2f, .6f, .8f) : Color.white);
             pattern.type = Image.Type.Tiled; Stretch(pattern.rectTransform);
-            var glow = GrapeImage(layer, "Glow", Art.Glow, light ? new Color(1, 1, 1, .8f) : GrapeTint(color, .55f));
+            var glow = GrapeImage(layer, "Glow", Art.Glow, light ? new Color(1, 1, 1, .8f) : hasSky ? new Color(color.r, color.g, color.b, .55f) : GrapeTint(color, .55f));
             Place(glow.rectTransform, -300, ReviewHeight * .5f + 120 - 760, 1320, 1520);
             var fade = GrapeImage(layer, "Fade", GrapeFade, new Color(1, 1, 1, light ? .35f : 1));
             Stretch(fade.rectTransform);
@@ -223,6 +263,33 @@ namespace PocketArcade
             line.type = Image.Type.Sliced; line.pixelsPerUnitMultiplier = 40f / Mathf.Max(1, radius);
             Stretch(line.rectTransform);
             line.rectTransform.offsetMin = new Vector2(inset, inset); line.rectTransform.offsetMax = new Vector2(-inset, -inset);
+        }
+
+        // Soft light behind something, e.g. a start dot or a lifted piece.
+        private static Image GrapeGlow(Transform parent, float x, float y, float w, float h, Color tint)
+        {
+            var glow = GrapeImage(parent, "Grape.Glow", Art.Glow, tint);
+            Place(glow.rectTransform, x, y, w, h);
+            return glow;
+        }
+
+        // Dotted border just inside a panel of the given size.
+        private static void GrapeDots(Transform host, float w, float h, float inset, float size, Color tint)
+        {
+            float x1 = w - inset, y1 = h - inset, step = size * 3;
+            int across = Mathf.Max(1, Mathf.RoundToInt((x1 - inset) / step)), down = Mathf.Max(1, Mathf.RoundToInt((y1 - inset) / step));
+            for (int i = 0; i <= across; i++)
+            {
+                float x = Mathf.Lerp(inset, x1, i / (float)across) - size / 2;
+                Place(GrapeImage(host, "Grape.Dot", ReviewDisc(), tint).rectTransform, x, inset - size / 2, size, size);
+                Place(GrapeImage(host, "Grape.Dot", ReviewDisc(), tint).rectTransform, x, y1 - size / 2, size, size);
+            }
+            for (int i = 1; i < down; i++)
+            {
+                float y = Mathf.Lerp(inset, y1, i / (float)down) - size / 2;
+                Place(GrapeImage(host, "Grape.Dot", ReviewDisc(), tint).rectTransform, inset - size / 2, y, size, size);
+                Place(GrapeImage(host, "Grape.Dot", ReviewDisc(), tint).rectTransform, x1 - size / 2, y, size, size);
+            }
         }
 
         // Shaded strip behind a row of card slots.

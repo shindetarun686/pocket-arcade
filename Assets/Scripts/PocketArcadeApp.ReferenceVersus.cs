@@ -203,6 +203,9 @@ namespace PocketArcade
             var paint = Panel(page, color); paint.name = name;
             Place(paint, 0, 0, 720, ReviewHeight);
             var image = paint.GetComponent<Image>(); image.raycastTarget = false;
+            // The pattern and light of GrapeBackdrop belong on top of this flat colour, not under it.
+            var backdrop = page.Find("Grape.Backdrop");
+            if (backdrop != null) backdrop.SetSiblingIndex(paint.GetSiblingIndex());
             return image;
         }
 
