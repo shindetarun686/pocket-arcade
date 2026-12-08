@@ -224,6 +224,7 @@ namespace PocketArcade
             string t, u;
             switch (id)
             {
+                case "108_FILL2": case "139_TOWER": case "99_WATERSORT": case "107_DOMINO": case "108_FILL": case "134_SPADES": case "109_SPIDERETTE": case "109_SPIDERSOLITAIRE": case "71_YAZY": case "105_DARTS": t = u = "FFFFFF"; break;
                 case "87_BACKGAMMON": t = u = "FFE08A"; break;
                 case "132_SLOPE": t = u = "8FE3FF"; break;
                 case "110_UNBLOCKME": t = u = "FFFFFF"; break;
@@ -235,13 +236,6 @@ namespace PocketArcade
                 case "154_QUEENS": t = u = "FFFFFF"; break;
                 case "118_RINGSORT": t = u = "FFC23D"; break;
                 case "102_CARDPARTY": case "73_2048": t = u = "FFBF2F"; break;
-                case "108_FILL2": case "108_FILL": t = "B8B8BE"; u = "B7B7BF"; break;
-                case "139_TOWER": t = "24416E"; u = "23426E"; break;
-                case "99_WATERSORT": t = "E0B6F3"; u = "DFB5F3"; break;
-                case "134_SPADES": t = "0D4114"; u = "0E4114"; break;
-                case "109_SPIDERETTE": t = "BB7BE2"; u = "BB7CE3"; break;
-                case "109_SPIDERSOLITAIRE": t = u = "CA544D"; break;
-                case "105_DARTS": t = "78230C"; u = "79220D"; break;
                 case "115_NUMBERDROP": t = u = "80CD64"; break;
                 case "111_NUMBERSUMS": t = u = "075887"; break;
                 case "83_2248": t = u = "04C770"; break;
@@ -270,8 +264,6 @@ namespace PocketArcade
                 case "66_CHESS2": t = u = "FFD66B"; break;      // on #5B4FA6, 4.8:1
                 case "23_DAMA": t = u = "3D0F0A"; break;        // on #E05A47, 4.5:1
                 case "70_LUDO": t = u = "FFFFFF"; break;        // on #2E4E9A, 7.9:1
-                case "71_YAZY": t = u = "4A2208"; break;        // on #F2A93B, 6.9:1
-                case "107_DOMINO": t = u = "FFFFFF"; break;     // on #17767E, 5.3:1
                 case "3_POOL": t = u = "8EE3A8"; break;         // on #243B63, 7.3:1
                 default: t = u = "FFFFFF"; break;    // Matching Numbers, Sliding Puzzle
             }

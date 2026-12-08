@@ -185,7 +185,7 @@ namespace PocketArcade
         // cap y 164-191; "VS" white at x 338-385; tier word in the tab, y 125-137.
         private Text[] ShellVersusBar(RectTransform page, string tier, int you, int bot, string leftName = "YOU", string rightName = "BOT")
         {
-            Color fill = new Color(70 / 255f, 48 / 255f, 58 / 255f, 200 / 255f);
+            Color fill = Grape.C(0x372955, 235);
             Color youInk = new Color32(255, 95, 87, 255), botInk = new Color32(0, 194, 240, 255);
             // An older wrapper drew its own tab before calling this; keep one tab.
             var oldTab = page.Find("Versus.BarTab"); if (oldTab != null) { oldTab.gameObject.SetActive(false); Destroy(oldTab.gameObject); }
@@ -198,7 +198,7 @@ namespace PocketArcade
             // label correction in ReferenceVersus no longer applies on top.
             var bar = Panel(page, fill); bar.name = "Shell.VersusScore"; Place(bar, 161, 124, 397, 79);
             ReviewPlate(bar, fill, 16); bar.GetComponent<Image>().raycastTarget = false;
-            var tab = ReviewText(bar, Loc.T((tier ?? "").ToUpperInvariant()), 123, -6, 152, 26, 16, new Color32(206, 191, 196, 255)); tab.alignment = TextAnchor.MiddleCenter;
+            var tab = ReviewText(bar, Loc.T((tier ?? "").ToUpperInvariant()), 123, -6, 152, 26, 16, new Color32(205, 189, 240, 255)); tab.alignment = TextAnchor.MiddleCenter;
             tab.resizeTextForBestFit = true; tab.resizeTextMinSize = 10; tab.resizeTextMaxSize = 16;
             var left = ReviewText(bar, Loc.T(leftName), 21, 4, 140, 30, 22, youInk); left.alignment = TextAnchor.MiddleCenter;
             var vs = ReviewText(bar, "VS", 149, 26, 100, 44, 32, Color.white); vs.alignment = TextAnchor.MiddleCenter;

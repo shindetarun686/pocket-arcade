@@ -23,9 +23,9 @@ namespace PocketArcade
         private Func<int[], bool> _fillRefDrag;
         private Func<int, int[]> _fillRefSolution;
         private const int FillHintsPerLevel = 2;
-        private static readonly Color FillPage = new Color32(40, 50, 59, 255);        // #28323B
-        private static readonly Color FillEmpty = new Color32(94, 92, 95, 255);       // #5E5C5F
-        private static readonly Color FillWaveEdge = new Color32(141, 141, 133, 255); // #8D8D85
+        private static readonly Color FillPage = Grape.C(0x221638);        // #28323B
+        private static readonly Color FillEmpty = Grape.C(0x554278);       // #5E5C5F
+        private static readonly Color FillWaveEdge = Grape.C(0xBE9BFF); // #8D8D85
 
         private sealed class FillColors
         {
@@ -152,8 +152,12 @@ namespace PocketArcade
             for (int c = 0; c < cols * rows; c++)
             {
                 if (!board.IsTile(c)) continue;
+                // Raised look: a darker lip under each tile (decoration only).
+                var lip = Panel(tileLayer, Grape.C(0x32244E)); lip.name = game + ".Lip." + c;
+                Place(lip, c % cols * pitch, c / cols * pitch + 8 * k, tileSize, tileSize); ReviewPlate(lip, Grape.C(0x32244E), 13 * k);
+                lip.GetComponent<Image>().raycastTarget = false;
                 var tile = Panel(tileLayer, FillEmpty); tile.name = game + ".Cell." + c;
-                Place(tile, c % cols * pitch, c / cols * pitch, tileSize, tileSize); ReviewPlate(tile, FillEmpty, 7 * k);
+                Place(tile, c % cols * pitch, c / cols * pitch, tileSize, tileSize); ReviewPlate(tile, FillEmpty, 13 * k);
                 tiles[c] = tile.GetComponent<Image>(); tiles[c].raycastTarget = false;
             }
             var hintLine = FillLine(layer(game + ".HintLayer"), game + ".HintLine", boardW, boardH, 45 * k, Color.clear);
@@ -165,6 +169,7 @@ namespace PocketArcade
             for (int l = 0; l < board.Lines; l++)
             {
                 Vector2 s = centre(board.Start(l));
+                NutsFxImage(discLayer, ReviewDisc(), Color.white, s.x, s.y, 102 * k, 102 * k).name = game + ".StartRim." + l;
                 var disc = NutsFxImage(discLayer, ReviewDisc(), colors(l).Line, s.x, s.y, 94 * k, 94 * k);
                 disc.name = game + ".Start." + l;
             }
@@ -293,7 +298,7 @@ namespace PocketArcade
 
             // ---- Hint: pink power button at (628, 1407), 100 units, count badge ----
             int hintsLeft = SaveStore.GetInt(hintsKey, FillHintsPerLevel);
-            hint = ShellPower(page, game + ".Hint", "Hint", null, 628, ReviewHeight - 205, 100, ShellPink, () =>
+            hint = ShellPower(page, game + ".Hint", "Hint", null, 628, ReviewHeight - 205, 100, ShellYellow, () =>
             {
                 if (session != _screenSession || finished || active >= 0) return;
                 int left = SaveStore.GetInt(hintsKey, FillHintsPerLevel);

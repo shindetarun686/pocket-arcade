@@ -35,20 +35,20 @@ namespace PocketArcade
         private const string SpadesRefKey = "spades.v2.134_SPADES";
         private const string SpadesTargetPref = "pref.spades.pointsToWin";
 
-        private static readonly Color SpadesPageColor = new Color32(26, 29, 43, 255);
-        private static readonly Color SpadesField = new Color32(38, 43, 62, 255);
-        private static readonly Color SpadesStroke = new Color32(135, 77, 105, 255);
-        private static readonly Color SpadesUs = new Color32(255, 95, 87, 255);
-        private static readonly Color SpadesThem = new Color32(0, 194, 240, 255);
-        private static readonly Color SpadesThemPill = new Color32(0, 150, 196, 255);
-        private static readonly Color SpadesBubble = new Color32(65, 83, 115, 255);
-        private static readonly Color SpadesCream = new Color32(254, 242, 225, 255);
-        private static readonly Color SpadesCreamLip = new Color32(243, 224, 194, 255);
-        private static readonly Color SpadesBidInk = new Color32(253, 96, 87, 255);
-        private static readonly Color SpadesPopupFill = new Color32(37, 42, 61, 255);
-        private static readonly Color SpadesRowFill = new Color32(83, 58, 82, 255);
-        private static readonly Color SpadesRowLabel = new Color32(167, 143, 141, 255);
-        private static readonly Color SpadesGridFill = new Color32(192, 83, 87, 255);
+        private static readonly Color SpadesPageColor = Grape.C(0x1A1030);
+        private static readonly Color SpadesField = Grape.C(0x2C1E4C);
+        private static readonly Color SpadesStroke = Grape.C(0x8A4FD6);
+        private static readonly Color SpadesUs = Grape.C(0xFF8078);
+        private static readonly Color SpadesThem = Grape.C(0x4FD0F4);
+        private static readonly Color SpadesThemPill = Grape.C(0x2C6FA8);
+        private static readonly Color SpadesBubble = Grape.C(0x4B3478);
+        private static readonly Color SpadesCream = Grape.C(0xF1ECFA);
+        private static readonly Color SpadesCreamLip = Grape.C(0xDCCFF3);
+        private static readonly Color SpadesBidInk = Grape.C(0xB02A55);
+        private static readonly Color SpadesPopupFill = Grape.C(0x251A3A);
+        private static readonly Color SpadesRowFill = Grape.C(0x43306A);
+        private static readonly Color SpadesRowLabel = Grape.C(0xBCAED6);
+        private static readonly Color SpadesGridFill = Grape.C(0xA3315F);
 
         // For the lead: the settings gear (Points to win 250 / 500) calls this.
         private void SetReferenceSpadesPointsToWin(int points)
@@ -81,7 +81,7 @@ namespace PocketArcade
             var field = Panel(stroke, SpadesField); field.name = "Spades.Table"; Stretch(field);
             field.offsetMin = new Vector2(10, 10); field.offsetMax = new Vector2(-10, -10);
             ReviewPlate(field, SpadesField, 50); field.GetComponent<Image>().raycastTarget = false;
-            TrickIcon(page, "Cards/Solitaire_Spades_White", new Color(0, 0, 0, .12f), 360 - 130, cy - 130, 260, 260).name = "Spades.Logo";
+            TrickIcon(page, "Cards/Solitaire_Spades_White", Grape.C(0x9A63F0, 64), 360 - 130, cy - 130, 260, 260).name = "Spades.Logo";
 
             ReviewCircle(page, "Spades.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
             ReviewCircle(page, "Spades.Restart", "restart", null, 605, 112, 96, Color.white, ReviewPink,
@@ -168,8 +168,8 @@ namespace PocketArcade
         private void SpadesScoreBar(TrickView v)
         {
             var g = _spadesRef;
-            var bar = Panel(v.Table, new Color(0, 0, 0, .31f)); bar.name = "Spades.ScoreBar"; Place(bar, 160, 124, 400, 84);
-            ReviewPlate(bar, new Color(0, 0, 0, .31f), 22); bar.GetComponent<Image>().raycastTarget = false;
+            var bar = Panel(v.Table, Grape.NightSurfaceHi); bar.name = "Spades.ScoreBar"; Place(bar, 160, 124, 400, 84);
+            ReviewPlate(bar, Grape.NightSurfaceHi, 22); bar.GetComponent<Image>().raycastTarget = false;
             var modePill = Panel(v.Table, Color.white); modePill.name = "Spades.ModePill"; Place(modePill, 270, 108, 180, 30);
             ReviewPlate(modePill, Color.white, 15); modePill.GetComponent<Image>().raycastTarget = false;
             TrickText(modePill, Loc.T(TrickTierWords[g.Difficulty] + " mode"), 6, 0, 168, 30, 20, TrickTierInk[g.Difficulty]).name = "Spades.Mode";
@@ -184,8 +184,8 @@ namespace PocketArcade
             var g = _spadesRef;
             float x = team == 0 ? 30 : 470;
             Color tint = team == 0 ? SpadesUs : SpadesThem;
-            var panel = Panel(v.Table, new Color(tint.r, tint.g, tint.b, .25f)); panel.name = team == 0 ? "Spades.OurBid" : "Spades.TheirBid";
-            Place(panel, x, 228, 220, 76); ReviewPlate(panel, new Color(tint.r, tint.g, tint.b, .25f), 20); panel.GetComponent<Image>().raycastTarget = false;
+            var panel = Panel(v.Table, Grape.C(0x43306A)); panel.name = team == 0 ? "Spades.OurBid" : "Spades.TheirBid";
+            Place(panel, x, 228, 220, 76); ReviewPlate(panel, Grape.C(0x43306A), 20); panel.GetComponent<Image>().raycastTarget = false;
             TrickText(panel, Loc.T(team == 0 ? "Our Bid" : "Their Bid"), 0, 4, 220, 28, 22, Color.white);
             int bid = g.TeamBid(team), tricks = g.TeamTricks(team);
             bool made = g.Phase != SpadesRefGame.PhaseBid && bid > 0 && tricks >= bid;
@@ -199,7 +199,7 @@ namespace PocketArcade
             bool us = SpadesRefGame.Team(seat) == 0;
             bool active = (g.Phase == SpadesRefGame.PhasePlay || g.Phase == SpadesRefGame.PhaseBid) && g.Turn == seat;
             float w = 150, h = 50;
-            Color pill = us ? SpadesUs : SpadesThemPill;
+            Color pill = us ? Grape.C(0xB93A6A) : SpadesThemPill;
             var name = Panel(v.Table, pill); name.name = "Spades.Tab." + seat; Place(name, pos.x - w / 2, pos.y - h, w, h);
             ReviewPlate(name, pill, h / 2); name.GetComponent<Image>().raycastTarget = false;
             if (active)
@@ -217,8 +217,8 @@ namespace PocketArcade
                 var bubble = Panel(v.Table, SpadesCream); bubble.name = "Spades.BidBubble." + seat;
                 Place(bubble, pos.x - 60, pos.y + 4, 120, 64); ReviewPlate(bubble, SpadesCream, 18); bubble.GetComponent<Image>().raycastTarget = false;
                 string title = seat == 0 ? "Your Bid" : seat == 2 ? "Partner Bid" : "Bid";
-                TrickText(bubble, Loc.T(title), 4, 2, 112, 22, 18, SpadesRowLabel);
-                TrickText(bubble, SpadesBidText(bid), 4, 22, 112, 40, 34, us ? SpadesBidInk : SpadesThem).name = "Spades.BidValue." + seat;
+                TrickText(bubble, Loc.T(title), 4, 2, 112, 22, 18, Grape.DayMuted);
+                TrickText(bubble, SpadesBidText(bid), 4, 22, 112, 40, 34, us ? SpadesBidInk : SpadesThemPill).name = "Spades.BidValue." + seat;
                 if (!MotionInstant) UiMotion.Pop(bubble, 0, .2f);
                 return;
             }
@@ -409,7 +409,7 @@ namespace PocketArcade
             {
                 var bubble = Panel(panel, SpadesCream); bubble.name = "Spades.PartnerBid"; Place(bubble, W / 2 - 90, 238, 180, 62);
                 ReviewPlate(bubble, SpadesCream, 18); bubble.GetComponent<Image>().raycastTarget = false;
-                TrickText(bubble, Loc.T("Partner Bid"), 4, 2, 172, 22, 18, SpadesRowLabel);
+                TrickText(bubble, Loc.T("Partner Bid"), 4, 2, 172, 22, 18, Grape.DayMuted);
                 TrickText(bubble, SpadesBidText(partner), 4, 22, 172, 38, 32, SpadesBidInk);
             }
             var grid = Panel(panel, SpadesGridFill); grid.name = "Spades.BidGrid"; Place(grid, 40, 310, W - 80, 456);

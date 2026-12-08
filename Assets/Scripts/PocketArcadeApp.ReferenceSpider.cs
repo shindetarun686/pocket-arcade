@@ -22,7 +22,7 @@ namespace PocketArcade
     {
         private SpiderRefBoard _spiderRef;
         private const string SpiderRefKey = "spider.v2";
-        private static readonly Color SpiderPill = new Color32(0, 64, 31, 235);
+        private static readonly Color SpiderPill = new Color32(55, 41, 85, 235);
         private static readonly Color SpiderTeal = new Color32(120, 236, 196, 255);
 
         private void ShowReferenceSpider()
@@ -113,7 +113,7 @@ namespace PocketArcade
                     PatienceRestartStreak(id, () => { fresh(); AnalyticsRestart(id); });
                 });
                 int streak = Streak(id), best = Mathf.Max(streak, Mathf.Max(0, Best(id + ".streak")));
-                ShellModeHeader(page, "CURRENT STREAK", streak.ToString(), "ALL TIME", best.ToString(), single ? new Color32(16, 40, 58, 235) : SpiderPill, SpiderTeal);
+                ShellModeHeader(page, "CURRENT STREAK", streak.ToString(), "ALL TIME", best.ToString(), single ? new Color32(55, 41, 85, 235) : SpiderPill, SpiderTeal);
 
                 layer = PatienceLayer(page);
                 var undoSpot = PatiencePowerSpot(-97, .18f); var redoSpot = PatiencePowerSpot(-33, .18f); var addSpot = PatiencePowerSpot(97, .18f);

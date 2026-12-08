@@ -29,19 +29,19 @@ namespace PocketArcade
     {
         private TowerRefBoard _towerRef;
         private const int TowerLayer = 31;
-        private static readonly Color TowerPill = new Color(0, 0, 0, 156 / 255f); // tutorial ScoreBar backgrounds #0000009C
+        private static readonly Color TowerPill = Grape.C(0x372955, 235); // tutorial ScoreBar backgrounds #0000009C
 
         // ControllerTower.usableColors: SkyStart, SkyEnd, SkyAltStart, SkyAltEnd, StackStart, StackEnd, StackAltStart, StackAltEnd.
         private static readonly Color32[] TowerPaletteColors =
         {
-            new Color32(0xD5, 0x30, 0x8A, 255), new Color32(0x24, 0x3C, 0x6F, 255), new Color32(0x4A, 0xA3, 0xDE, 255), new Color32(0xD3, 0x2F, 0x8A, 255),
-            new Color32(0x8B, 0xEC, 0x77, 255), new Color32(0xFF, 0xEE, 0x00, 255), new Color32(0xFF, 0x71, 0x6D, 255), new Color32(0x1E, 0xFF, 0xFB, 255),
-            new Color32(0x87, 0x71, 0xC3, 255), new Color32(0x01, 0x0F, 0x3E, 255), new Color32(0x06, 0xAC, 0xD0, 255), new Color32(0x4C, 0xBA, 0x7D, 255),
-            new Color32(0xF1, 0x84, 0xA2, 255), new Color32(0xFF, 0xFA, 0x70, 255), new Color32(0xD6, 0x46, 0xC4, 255), new Color32(0x45, 0xFF, 0xDC, 255),
-            new Color32(0xBE, 0x59, 0xAC, 255), new Color32(0xFF, 0x79, 0x20, 255), new Color32(0x63, 0xAB, 0x9F, 255), new Color32(0x21, 0x4F, 0x71, 255),
-            new Color32(0x77, 0xFF, 0xE5, 255), new Color32(0xFF, 0xB4, 0x00, 255), new Color32(0x15, 0x2F, 0x40, 255), new Color32(0xD2, 0x4F, 0xF2, 255),
-            new Color32(0x3F, 0xA6, 0xBF, 255), new Color32(0x5D, 0xDD, 0x6C, 255), new Color32(0xF1, 0x84, 0xA2, 255), new Color32(0x3F, 0x19, 0x80, 255),
-            new Color32(0xFF, 0xEB, 0x3D, 255), new Color32(0xD6, 0x47, 0xC5, 255), new Color32(0x00, 0xFF, 0x8B, 255), new Color32(0x00, 0x61, 0xFF, 255)
+            new Color32(0x3B, 0x1D, 0x6E, 255), new Color32(0xD6, 0x5C, 0x93, 255), new Color32(0x1B, 0x14, 0x48, 255), new Color32(0x6B, 0x2F, 0xB3, 255),
+            new Color32(0x5B, 0x3A, 0xB0, 255), new Color32(0x95, 0x66, 0xE4, 255), new Color32(0xE6, 0x9A, 0xD8, 255), new Color32(0xFF, 0xC2, 0x3D, 255),
+            new Color32(0x14, 0x27, 0x5C, 255), new Color32(0x4A, 0x7F, 0xD0, 255), new Color32(0x2B, 0x12, 0x50, 255), new Color32(0x3A, 0x74, 0xC4, 255),
+            new Color32(0x3A, 0x5F, 0xC4, 255), new Color32(0x4F, 0xA8, 0xE8, 255), new Color32(0x7D, 0xF5, 0xD4, 255), new Color32(0xBE, 0x9B, 0xFF, 255),
+            new Color32(0x6E, 0x1F, 0x55, 255), new Color32(0xF0, 0x80, 0x7A, 255), new Color32(0x2E, 0x10, 0x50, 255), new Color32(0xC9, 0x3B, 0x68, 255),
+            new Color32(0x8A, 0x2F, 0x7A, 255), new Color32(0xD6, 0x48, 0x7E, 255), new Color32(0xFF, 0x8A, 0x6B, 255), new Color32(0xFF, 0xD2, 0x7A, 255),
+            new Color32(0x0F, 0x3F, 0x4C, 255), new Color32(0x2F, 0xA5, 0x93, 255), new Color32(0x15, 0x20, 0x4A, 255), new Color32(0x1F, 0x6E, 0x86, 255),
+            new Color32(0x1F, 0x8A, 0x80, 255), new Color32(0x46, 0xD3, 0x9A, 255), new Color32(0xB6, 0xF0, 0x9A, 255), new Color32(0x6F, 0xA8, 0xFF, 255)
         };
 
         private static Color TowerPal(int palette, int slot)
@@ -118,7 +118,7 @@ namespace PocketArcade
             earth.SetParent(decor, false); Place(earth, 0, 0, 720, H);
             NutsFxImage(earth, ReviewDisc(), new Color(1, 1, 1, 14 / 255f), 360, H * .078f + 765, 2390, 1530).name = "Tower.Earth1";
             NutsFxImage(earth, ReviewDisc(), new Color(1, 1, 1, 38 / 255f), 360, H * .096f + 620, 2090, 1240).name = "Tower.Earth2";
-            NutsFxImage(earth, ReviewDisc(), new Color(0, 214 / 255f, 1, 22 / 255f), 360, H * .096f + 715, 1780, 1430).name = "Tower.Earth3";
+            NutsFxImage(earth, ReviewDisc(), Grape.C(0x8A4FD6, 56), 360, H * .096f + 715, 1780, 1430).name = "Tower.Earth3";
             // Background Elements/Stars: faint points that brighten as the tower climbs (three twinkle groups).
             var starGroups = new CanvasGroup[3];
             var starRandom = new System.Random(1390 + board.Palette);

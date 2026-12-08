@@ -63,3 +63,8 @@ Needs a machine with Unity 6000.3.28f1 and an emulator or device for before/afte
 
 ## Session 5 (2026-12-07)
 - User approved the proposals; all 10 posters applied, two title colours changed.
+
+## Session 6 (2026-12-08): games 11-20
+- Mock-ups (mockups/next10.py) and before/after sheets; Domino, Spades, Yatzy, Darts posters redrawn larger.
+- User approved; posters and in-game colours applied, details in REPORT.md. Not compiled, not pushed.
+- Next: user confirms push, then other screens (40 posters, remaining games, sounds, app icon).

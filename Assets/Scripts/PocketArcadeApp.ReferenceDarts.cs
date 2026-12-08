@@ -60,20 +60,20 @@ namespace PocketArcade
         private DartsRefMatch _dartsRef;
         private DartsView _dartsView;
 
-        private static readonly Color DartsWall = new Color32(56, 98, 126, 255);          // WallMaterial (0.220, 0.384, 0.494)
-        private static readonly Color DartsFloor = new Color32(170, 90, 65, 255);         // FloorMaterial (0.667, 0.353, 0.255)
-        private static readonly Color DartsBaseboard = new Color32(113, 51, 31, 255);     // BaseboardMaterial (0.443, 0.200, 0.122)
-        private static readonly Color DartsBlack = new Color32(0, 0, 0, 255);
-        private static readonly Color DartsCream = new Color32(253, 247, 232, 255);       // #FDF7E8
-        private static readonly Color DartsRedRing = new Color32(235, 61, 69, 255);       // #EB3D45
-        private static readonly Color DartsGreenRing = new Color32(13, 151, 57, 255);     // #0D9739
-        private static readonly Color DartsBullseye = new Color32(231, 45, 36, 255);      // #E72D24
+        private static readonly Color DartsWall = new Color32(70, 48, 122, 255);          // WallMaterial (0.220, 0.384, 0.494)
+        private static readonly Color DartsFloor = new Color32(130, 62, 90, 255);         // FloorMaterial (0.667, 0.353, 0.255)
+        private static readonly Color DartsBaseboard = new Color32(42, 22, 70, 255);     // BaseboardMaterial (0.443, 0.200, 0.122)
+        private static readonly Color DartsBlack = new Color32(27, 16, 48, 255);
+        private static readonly Color DartsCream = new Color32(253, 244, 228, 255);       // #FDF7E8
+        private static readonly Color DartsRedRing = new Color32(232, 61, 85, 255);       // #EB3D45
+        private static readonly Color DartsGreenRing = new Color32(20, 160, 106, 255);     // #0D9739
+        private static readonly Color DartsBullseye = new Color32(232, 61, 85, 255);      // #E72D24
         private static readonly Color DartsHighlight = new Color32(255, 191, 47, 255);    // #FFBF2F
         private static readonly Color DartsInvalid = new Color32(128, 128, 128, 255);     // #808080
-        private static readonly Color DartsSliderBar = new Color32(55, 46, 55, 255);      // #372E37
+        private static readonly Color DartsSliderBar = new Color32(29, 18, 51, 255);      // #372E37
         private static readonly Color DartsAim = new Color32(68, 109, 168, 210);          // #446DA8D2
         private static readonly Color DartsHintOutline = new Color32(56, 64, 118, 255);   // #384076
-        private static readonly Color DartsRedDart = new Color32(204, 0, 3, 255);         // DartColorMaterial (0.8, 0, 0.012)
+        private static readonly Color DartsRedDart = new Color32(232, 68, 95, 255);         // DartColorMaterial (0.8, 0, 0.012)
         private static readonly Color DartsBlueDart = new Color32(0, 140, 217, 255);      // [I]
 
         // Camera geometry: page px per world unit at depth z is DartsFocal / z
@@ -333,6 +333,7 @@ namespace PocketArcade
             // Shadow: Cerchio_1024 #00000033, 3.6 % larger, 1.5 units down-right.
             float shadowOffset = 1.5f * DartsFocal / DartsBoardDepth;
             DartsNode(view.World, "Darts.BoardShadow", ReviewDisc(), new Color(0, 0, 0, .2f), c.x + shadowOffset, c.y + shadowOffset, outer * 2 * 1.0357f, outer * 2 * 1.0357f);
+            DartsNode(view.World, "Darts.BoardRim", ReviewDisc(), Grape.PrimaryMid, c.x, c.y, outer * 2 * 1.035f, outer * 2 * 1.035f);
             DartsNode(view.World, "Darts.Board", DartsBoardSprite(), Color.white, c.x, c.y, outer * 2, outer * 2);
             view.Highlight = DartsNode(view.World, "Darts.Checkout", null, new Color(1, 1, 1, 0), c.x, c.y, outer * 2, outer * 2);
             view.Highlight.gameObject.SetActive(false);
@@ -486,7 +487,7 @@ namespace PocketArcade
             float markW = 7.3f, markH = 7.38f * DartsFocal / DartsBoardDepth;
             s.Lock = DartsChild(s.Root, null, DartsBlack, 0, 0, markW, markH, 0, markW / 2); s.Lock.name = "HitPlace";
             s.Lock.gameObject.SetActive(false);
-            s.Knob = DartsChild(s.Root, null, Color.white, 0, 0, markW, markH, 0, markW / 2); s.Knob.name = "Knob";
+            s.Knob = DartsChild(s.Root, null, DartsHighlight, 0, 0, markW, markH, 0, markW / 2); s.Knob.name = "Knob";
             return s;
         }
 
@@ -503,7 +504,7 @@ namespace PocketArcade
 
         private RectTransform DartsMagnifier(RectTransform page, string name, float cx, float cy, float size, Action action)
         {
-            var button = ReviewButton(page, name, "", new Color(0, 0, 0, .41f), action, cx - size / 2, cy - size / 2, size, size);
+            var button = ReviewButton(page, name, "", Grape.PrimaryMid, action, cx - size / 2, cy - size / 2, size, size);
             button.image.sprite = ReviewDisc(); button.image.type = Image.Type.Simple;
             var ring = Art.ReferenceIcon("Ring");
             if (ring != null) DartsChild(button.transform, ring, new Color32(57, 64, 118, 255), 0, 0, size, size, 0, 0);

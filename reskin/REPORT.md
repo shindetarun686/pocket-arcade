@@ -140,3 +140,57 @@ the poster images, not on a device.
 
 The posters are illustrations; their boards do not reproduce a level's grid or piece count. Nothing in the game
 changed. Setup screen band colours were left as they were and now tint these posters; check them on a device.
+
+---
+
+# Games 11-20 (2026-12-08)
+
+**Nothing compiled, run or viewed in the app** (no Unity editor, .NET SDK or emulator here). The posters were
+rendered and looked at as images with the titles drawn over them. Game screens were only seen as hand-drawn
+mock-ups (`mockups/next10-screens.png`), which are not screenshots. "Done" means changed in code.
+
+| # | Game | Poster (title now white) | In-game change | Status |
+|---|---|---|---|---|
+| 11 | Multi-Color Fill | done, 3D | page, empty tiles, tile lip and radius, start-disc rim, hint button yellow | done in code; no glow on start discs |
+| 12 | Tower | done, 3D | 4 palette colour sets, pills, planet tint | done in code; no special colour for the moving slab |
+| 13 | Water Sort | done, 2D | page, buttons, pills, lock, stand under each bottle | done in code; glass and liquid colours unchanged |
+| 14 | Domino | done, 3D | table, tiles, face-down backs, score plates, GOAL box | done in code |
+| 15 | Block Fill | done, 2D | same code as game 11 | done in code |
+| 16 | Spades | done, 2D | table, score bar, bid panels and bubbles, popups, name pills | partly: card backs keep existing artwork |
+| 17 | Spiderette | done, 2D | table, card colours, back colours, header pill | partly: card back artwork unchanged |
+| 18 | Spider Solitaire | done, 2D | as above | partly: card back artwork unchanged |
+| 19 | Yatzy | done, 3D | page, score sheet, category tiles, PLAY button | done in code; ROLL keeps the player colour |
+| 20 | Darts | done, 2D | wall, floor, board colours and rim, knob, red dart, magnifier | partly: magnifier ring colour and geometry unchanged |
+
+The app is flatter than the mock-ups (no new gradients, glows or card-back art). Most of these screens have one look
+for day and night; the two Spider tables differ slightly. No rules, counts, grid sizes, levels, input or wording
+changed. Tower still picks palettes the same way; only the colour values differ. Added decorations (tile lips,
+bottle stands, board rim, domino back diamond) take no input.
+
+## Shared changes
+- Card kit: modern card red, black, border and back colour change in **every card game**. Classic style unchanged.
+- Versus score bar colour changes in every versus game.
+
+## Checks
+- `check_assets.py`: 0 errors, 0 warnings, 310 INFO (not reskinned yet).
+- White title over the title area of each poster, median / near-worst contrast: Multi-Color Fill 11.5/8.9,
+  Tower 5.5/3.3, Water Sort 10.8/7.7, Domino 6.9/4.8, Block Fill 5.6/3.7, Spades 11.5/4.2, Spiderette 9.4/3.2,
+  Spider Solitaire 12.6/7.0, Yatzy 7.8/1.1, Darts 14.2/2.9. The low values are sparkles or art in part of the area.
+  Water Sort was measured before its tube was moved lower. Spiderette's hanging thread passes close to the end of
+  its title, and Spider Solitaire's underline nearly reaches the top card.
+- C# checked by reading the diff and counting duplicate `case` labels (none). Not compiled.
+- Comments beside some colour constants still quote the old values.
+
+## Test steps for games 11-20
+1. Build the branch tip in Unity 6000.3.28f1 and confirm there are no compile errors.
+2. Launcher, light and dark: the ten cards, title readability, badges.
+3. Setup screen of each, then play, win and lose, day and night.
+4. Fill games: tile lips against neighbouring tiles on the largest grid; path and start discs.
+5. Tower: play several runs so all four palettes appear.
+6. Water Sort: stands on the most crowded level, locked bottle, hint arrow, spare bottle button, colorblind mode.
+7. Domino: face-down tiles (opponent hand and draw pile), scores, GOAL.
+8. Spades: bidding, bid bubbles, popups, score screen.
+9. Spider, Spiderette and **every other card game**: card faces and backs, modern and classic styles.
+10. Yatzy: category tiles in all languages, PLAY enabled and disabled.
+11. Darts: board rim alignment, slider knob, magnifier.
+12. Any versus game outside these ten: score bar text contrast.

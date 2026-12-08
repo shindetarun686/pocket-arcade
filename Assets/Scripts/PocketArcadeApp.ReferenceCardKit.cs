@@ -47,13 +47,13 @@ namespace PocketArcade
         // (SpideretteCardVariant: #8045A4 inset + navy spider).
         public enum CardKitBack { Standard, Spider, Spiderette }
 
-        public static readonly Color CardKitModernRed = new Color32(255, 95, 87, 255);
-        public static readonly Color CardKitModernBlack = new Color32(40, 57, 57, 255);
+        public static readonly Color CardKitModernRed = new Color32(214, 48, 74, 255);
+        public static readonly Color CardKitModernBlack = new Color32(43, 29, 69, 255);
         public static readonly Color CardKitClassicRed = new Color32(183, 0, 6, 255);
         public static readonly Color CardKitClassicBlack = new Color32(0, 33, 64, 255);
-        public static readonly Color CardKitModernBorder = new Color32(31, 48, 48, 255);
+        public static readonly Color CardKitModernBorder = new Color32(74, 52, 120, 255);
         public static readonly Color CardKitClassicBorder = new Color32(1, 33, 64, 255);
-        public static readonly Color CardKitBackDecal = new Color32(0, 194, 240, 255);
+        public static readonly Color CardKitBackDecal = new Color32(107, 47, 179, 255);
         public static readonly Color CardKitHighlightFace = new Color32(255, 250, 165, 255);
         public static readonly Color CardKitHighlightBorder = new Color32(255, 252, 0, 255);
         public static readonly Color CardKitTableauSlot = new Color32(0, 0, 0, 25);
@@ -117,8 +117,8 @@ namespace PocketArcade
             switch (id)
             {
                 case "93_FREECELL": return dark ? (Color)new Color32(25, 44, 55, 255) : (Color)new Color32(9, 88, 136, 255);
-                case "109_SPIDERSOLITAIRE": return dark ? (Color)new Color32(43, 21, 25, 255) : (Color)new Color32(0, 116, 58, 255);
-                case "109_SPIDERETTE": return dark ? (Color)new Color32(13, 30, 43, 255) : (Color)new Color32(36, 78, 109, 255);
+                case "109_SPIDERSOLITAIRE": return dark ? (Color)new Color32(18, 9, 42, 255) : (Color)new Color32(34, 21, 66, 255);
+                case "109_SPIDERETTE": return dark ? (Color)new Color32(15, 27, 54, 255) : (Color)new Color32(28, 47, 86, 255);
                 default: return dark ? (Color)new Color32(27, 46, 27, 255) : (Color)new Color32(8, 121, 4, 255);
             }
         }
@@ -206,7 +206,7 @@ namespace PocketArcade
             view.Back = CardKitImage(rect, "Back", null, Color.white, false); CardKitRound(view.Back, radius - edge);
             var back = view.Back.rectTransform; back.anchorMin = Vector2.zero; back.anchorMax = Vector2.one;
             back.offsetMin = new Vector2(edge, edge); back.offsetMax = new Vector2(-edge, -edge);
-            Color decalColor = backStyle == CardKitBack.Spider ? (Color)new Color32(255, 95, 87, 255) : backStyle == CardKitBack.Spiderette ? (Color)new Color32(128, 69, 164, 255) : CardKitBackDecal;
+            Color decalColor = backStyle == CardKitBack.Spider ? (Color)new Color32(185, 58, 106, 255) : backStyle == CardKitBack.Spiderette ? (Color)new Color32(107, 47, 179, 255) : CardKitBackDecal;
             float inset = (w - 2 * edge) * (backStyle == CardKitBack.Standard ? .1f : .055f);
             view.Decal = CardKitImage(back, "Decal", null, decalColor, false); CardKitRound(view.Decal, Mathf.Max(1, radius - edge - inset * .5f));
             var decal = view.Decal.rectTransform; decal.anchorMin = Vector2.zero; decal.anchorMax = Vector2.one;
@@ -214,8 +214,8 @@ namespace PocketArcade
             if (backStyle != CardKitBack.Standard)
             {
                 var spider = CardKitSprite("Spider");
-                Color body = backStyle == CardKitBack.Spider ? (Color)new Color32(125, 47, 43, 212) : (Color)new Color32(0, 33, 64, 255);
-                Color shade = backStyle == CardKitBack.Spider ? (Color)new Color32(125, 47, 43, 72) : (Color)new Color32(43, 78, 125, 72);
+                Color body = backStyle == CardKitBack.Spider ? (Color)new Color32(74, 16, 48, 212) : (Color)new Color32(30, 12, 52, 255);
+                Color shade = backStyle == CardKitBack.Spider ? (Color)new Color32(74, 16, 48, 72) : (Color)new Color32(90, 55, 150, 72);
                 float sw = (w - 2 * edge) * .62f, sh = sw * 308f / 241f, bw = w - 2 * edge, bh = h - 2 * edge;
                 var shadow = CardKitImage(view.Decal.rectTransform, "Spider.Shadow", spider, shade, true);
                 CardKitAt(shadow.rectTransform, bw / 2 - inset + w * .05f, bh / 2 - inset + w * .055f, sw, sh);

@@ -27,18 +27,18 @@ namespace PocketArcade
         private const string YatzySettingMultiple = "pref.yatzy.multiple";   // 1 = extra Yatzies score 100 + joker (default)
         private const string YatzySettingSolo = "pref.yatzy.solo";           // 1 = PLAY starts a solo game (YazySoloMode B)
 
-        private static readonly Color YatzyPage = new Color32(163, 86, 63, 255);
+        private static readonly Color YatzyPage = Grape.C(0x2D1A4C);
         // Board tones follow the APK's colour mood (dark rim, cream face, peach
         // bands and guide lines); the values are our own.
-        private static readonly Color YatzyRim = new Color32(62, 69, 79, 255);
-        private static readonly Color YatzySheet = new Color32(253, 237, 210, 255);
-        private static readonly Color YatzyInner = new Color32(248, 223, 195, 255);
-        private static readonly Color YatzyBand = new Color32(254, 231, 186, 255);
-        private static readonly Color YatzyLine = new Color32(240, 186, 148, 255);
-        private static readonly Color YatzySocket = new Color32(98, 104, 114, 255);
-        private static readonly Color YatzyUsedFace = new Color32(255, 249, 240, 255);
-        private static readonly Color YatzyUsedEdge = new Color32(226, 204, 178, 255);
-        private static readonly Color YatzyPreviewInk = new Color32(170, 160, 150, 255);
+        private static readonly Color YatzyRim = Grape.C(0x6B4BA8);
+        private static readonly Color YatzySheet = Grape.C(0xF6F1FF);
+        private static readonly Color YatzyInner = Grape.C(0xE8DEFB);
+        private static readonly Color YatzyBand = Grape.C(0xE8DEFB);
+        private static readonly Color YatzyLine = Grape.C(0xB7A3E4);
+        private static readonly Color YatzySocket = Grape.C(0x4A3478);
+        private static readonly Color YatzyUsedFace = Grape.C(0xFFFFFF);
+        private static readonly Color YatzyUsedEdge = Grape.C(0xD8CCF2);
+        private static readonly Color YatzyPreviewInk = Grape.C(0x8C7AAE);
         private static readonly Color YatzyPick = new Color32(118, 202, 62, 255);
         private static readonly Color[] YatzySeat = { new Color32(242, 99, 90, 255), new Color32(43, 179, 230, 255) };
         // Our own short tags for the lower-section icon tiles (upper rows show a die).
@@ -161,9 +161,9 @@ namespace PocketArcade
                 }
                 else
                 {
-                    DiceKitPlate(page, "Yatzy.RowTile." + c, Color.white, ix - .9f * u, iy - .85f * u, 1.8f * u, 1.7f * u, .4f * u);
+                    DiceKitPlate(page, "Yatzy.RowTile." + c, Grape.PrimaryMid, ix - .9f * u, iy - .85f * u, 1.8f * u, 1.7f * u, .4f * u);
                     int tagSize = Mathf.RoundToInt(.62f * u);
-                    var tag = ReviewText(page, Loc.T(YatzyRowTags[c]), ix - .85f * u, iy - .8f * u, 1.7f * u, 1.6f * u, tagSize, DiceKitSlate);
+                    var tag = ReviewText(page, Loc.T(YatzyRowTags[c]), ix - .85f * u, iy - .8f * u, 1.7f * u, 1.6f * u, tagSize, Color.white);
                     tag.alignment = TextAnchor.MiddleCenter; tag.raycastTarget = false; tag.resizeTextForBestFit = true; tag.resizeTextMinSize = 11; tag.resizeTextMaxSize = tagSize;
                     tag.name = "Yatzy.RowTag." + c;
                 }
@@ -228,7 +228,7 @@ namespace PocketArcade
             float rollX = Mathf.Max(friend ? 100 : 24, 360 - 137 * frame), rollW = 360 + 47 * frame - rollX;
             float playX = 360 + 56 * frame, playW = 80 * frame;
             var rollButton = DiceKitPill(page, "Yatzy.Roll", "ROLL", YatzySeat[0], rollX, buttonsY, rollW, buttonsH, null);
-            var playButton = DiceKitPill(page, "Yatzy.Play", "PLAY", DiceKitGreen, playX, buttonsY, playW, buttonsH, null);
+            var playButton = DiceKitPill(page, "Yatzy.Play", "PLAY", Grape.C(0x1D8A60), playX, buttonsY, playW, buttonsH, null);
             // Three roll "chances" in the ROLL button (APK redChances / blueChances).
             var dots = new Image[3];
             for (int k = 0; k < 3; k++) dots[k] = DiceKitDisc(rollButton.transform, "Dot." + k, Color.white, rollW - 40 - k * 24, buttonsH / 2, 15);
@@ -296,7 +296,7 @@ namespace PocketArcade
                 // APK: ROLL wears the player's colour (GameRed / GameBlue), Play is
                 // green; either turns grey while it cannot be used.
                 DiceKitState(rollButton, human && inputOpen && game.CanRoll, seatNow, !game.IsOver);
-                DiceKitState(playButton, human && inputOpen && picked >= 0, DiceKitGreen, !game.IsOver);
+                DiceKitState(playButton, human && inputOpen && picked >= 0, Grape.C(0x1D8A60), !game.IsOver);
             };
 
             Action beginTurn = null, finish = null, botStep = null;

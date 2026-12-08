@@ -31,11 +31,11 @@ namespace PocketArcade
             new Color32(39, 160, 254, 255), new Color32(90, 230, 90, 255),
             new Color32(255, 170, 70, 255), new Color32(250, 110, 232, 255), new Color32(130, 245, 235, 255)
         };
-        private static readonly Color WaterPage = new Color32(40, 31, 57, 255);          // #281F39
-        private static readonly Color WaterIconPink = new Color32(204, 137, 171, 255);   // #CC89AB
-        private static readonly Color WaterGold = new Color32(253, 191, 46, 255);        // #FDBF2E
-        private static readonly Color WaterPill = new Color32(56, 37, 55, 255);          // #382537
-        private static readonly Color WaterLockGrey = new Color32(157, 155, 165, 255);   // #9D9BA5
+        private static readonly Color WaterPage = Grape.C(0x221538);          // #281F39
+        private static readonly Color WaterIconPink = Grape.C(0x6B2FB3);   // #CC89AB
+        private static readonly Color WaterGold = Grape.C(0x8A4FD6);        // #FDBF2E
+        private static readonly Color WaterPill = Grape.C(0x43306A);          // #382537
+        private static readonly Color WaterLockGrey = Grape.C(0xFFC23D);   // #9D9BA5
         private static readonly Color WaterCongratsPink = new Color32(244, 102, 218, 255); // #F466DA
 
         // Board geometry in 720-wide review units (y grows downward).
@@ -140,6 +140,10 @@ namespace PocketArcade
                     float cx = g.CenterX(column, inRow), rim = g.RimY(row);
                     centers[t] = cx; rims[t] = rim;
                     bool locked = board.IsLocked(tube);
+                    // Stand under the bottle (decoration only; added first so it stays behind).
+                    var stand = Panel(page, Grape.C(0x4A3770)); stand.name = prefix + "-stand-" + tube;
+                    Place(stand, cx - 68 * k, rim + 312 * k, 136 * k, 18 * k); ReviewPlate(stand, Grape.C(0x4A3770), 9 * k);
+                    stand.GetComponent<Image>().raycastTarget = false;
                     var button = ReviewButton(page, prefix + "-container-" + tube, "", Color.clear, () =>
                     {
                         if (busy || board.IsSolved) return;
@@ -207,7 +211,7 @@ namespace PocketArcade
                     }
                     if (hintFrom == t || hintTo == t)
                     {
-                        var arrow = Glyph(page, "arrow3", WaterGold, cx - 20, rim - 70, 40, 42); arrow.Weight = 6; arrow.raycastTarget = false;
+                        var arrow = Glyph(page, "arrow3", Grape.Reward, cx - 20, rim - 70, 40, 42); arrow.Weight = 6; arrow.raycastTarget = false;
                         hintMarks.Add(arrow.gameObject);
                         if (!MotionInstant) UiMotion.Pulse(arrow);
                     }
