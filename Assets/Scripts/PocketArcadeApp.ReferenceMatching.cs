@@ -117,6 +117,7 @@ namespace PocketArcade
             float actionsCentre = ReviewHeight - 218;
             float boardBottom = Mathf.Max(MatchBoardTop + MatchCell * 5 + 40, actionsCentre - 104);
             float viewH = boardBottom - MatchBoardTop, boardW = MatchCell * MatchingRefBoard.Columns + MatchLine;
+            GrapeTray(page, MatchBoardX, MatchBoardTop, boardW, viewH, ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0xFFFFFF), Grape.C(0x8A5FD0), 12, 26);
             var viewport = Panel(page, (ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0xFFFFFF))); viewport.name = "Matching.Board";
             Place(viewport, MatchBoardX, MatchBoardTop, boardW, viewH);
             viewport.gameObject.AddComponent<RectMask2D>();
