@@ -120,6 +120,11 @@ namespace PocketArcade
             var projection = new MazeProjection(n, minX, maxX, minY, maxY, pitch, 360, centerY);
             view.Projection = projection;
 
+            Vector2 mazeLow = projection.Project(minX, maxY + 1), mazeHigh = projection.Project(maxX + 1, minY);
+            float mazeLeft = Mathf.Min(mazeLow.x, projection.Project(minX, minY).x), mazeRight = Mathf.Max(mazeHigh.x, projection.Project(maxX + 1, maxY + 1).x);
+            float mazeTop = projection.Project(minX, minY).y;
+            GrapeTray(page, mazeLeft - 14, mazeTop - 14, mazeRight - mazeLeft + 28, mazeLow.y - mazeTop + pitch * .35f + 24,
+                ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xFFFFFF), Grape.C(0x8A5FD0), 12, 28);
             view.Slab = ReferenceMazeLayer<MazeSlabGraphic>(page, "MazePaint.Board");
             view.Slab.Projection = projection; view.Slab.Floor = floor; view.Slab.Painted = painted;
             view.Slab.Paint = view.Paint; view.Slab.PaintGrout = ReferenceMazeGroutFor(view.Paint);
