@@ -211,6 +211,9 @@ def card(c, x, y, w, rank, s="S", back=False, back_colour="#6B2FB3"):
 
 
 # ---- in-game screens ---------------------------------------------------------------------------
+BOARD_HOOK = None    # set by before_after_screens to draw the board frame the code now has
+
+
 def fill_screen(multi):
     c = screen("#2A1C47", "#160D28", "#6B2FB3")
     nav(c, (18, 112), (605, 112), greyed=True)
@@ -227,6 +230,8 @@ def fill_screen(multi):
     k = pitch / 125.4
     x0, y0 = 360 - cols * pitch / 2, 766 - rows * pitch / 2
     cells = [(i, j) for j in range(rows) for i in range(cols) if shape[j][i] == "X"]
+    if BOARD_HOOK:
+        BOARD_HOOK(c, x0 - 4, y0 - 2, cols * pitch + 8, rows * pitch + 12)
     for i, j in cells:
         x, y = x0 + i * pitch + 5.7 * k, y0 + j * pitch + 5.7 * k
         c.plate(x, y, 114 * k, 108 * k, "#554278", c=13 * k, lip=9 * k)
@@ -272,6 +277,9 @@ def water_screen():
     return c
 
 
+TOWER_TOP = "#FFC23D"    # the code has no special colour for the moving slab
+
+
 def tower_screen():
     c = screen("#3B1D6E", "#E8719A", None)
     for i in range(42):
@@ -299,7 +307,7 @@ def tower_screen():
     sizes = [6.4, 6.4, 6.4, 6.4, 6.0, 6.0, 5.5, 5.1]
     for i, colour in enumerate(palette):
         slab(360, 1330 - i * 66, sizes[i], sizes[i], colour)
-    slab(262, 742, 5.1, 5.1, "#FFC23D")
+    slab(262, 742, 5.1, 5.1, TOWER_TOP)
     return c
 
 

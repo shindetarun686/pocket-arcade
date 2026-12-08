@@ -6,11 +6,12 @@ from fontTools.ttLib import TTFont
 
 import first9 as f9
 import next10 as n
+import next30 as kit
 from next10 import Canvas, card, suit, pips, tile, icon, TMP
 
 OLD = False          # drawing the original look
 CMAP = {}            # games 11-20: proposal colour -> original colour
-REAL = dict(light=n.light, dark=n.dark, plate=Canvas.plate, octagon=Canvas.octagon, add=Canvas.add, grad=Canvas.grad, glow=Canvas.glow, outline=n.outline)
+REAL = dict(level_header=n.level_header, screen=n.screen, light=n.light, dark=n.dark, plate=Canvas.plate, octagon=Canvas.octagon, add=Canvas.add, grad=Canvas.grad, glow=Canvas.glow, outline=n.outline)
 
 
 def m(c):
@@ -43,6 +44,10 @@ def mode(old):
         REAL["add"](self, s)
 
     Canvas.add = add
+    n.screen = REAL["screen"]
+    n.level_header = REAL["level_header"]
+    n.TOWER_TOP = "#FFC23D"
+    n.BOARD_HOOK = None
     Canvas.grad = lambda self, a, b, *k: REAL["grad"](self, m(a), m(b), *k)
     Canvas.glow = lambda self, x, y, rx, ry, colour, strength=.6: None if old else REAL["glow"](self, x, y, rx, ry, colour, strength)
 
@@ -62,13 +67,53 @@ def outline(text, cx, cy, size, face="slab", anchor="middle"):
 
 n.outline = outline
 
+# ---- what the code now adds (PocketArcadeApp.GrapeKit.cs) --------------------------------------
+GAME = ""
+MOTIF = {"Nuts and Bolts": "dots", "Petdoku": "tiles", "Pointers": "diamonds", "Maze Paint": "diamonds", "Shikaku": "tiles",
+         "Matching Numbers": "tiles", "Color Blocks": "tiles", "Escape": "diamonds", "Backgammon": "diamonds", "Multi-Color Fill": "dots",
+         "Block Fill": "dots", "Water Sort": "dots", "Domino": "diamonds", "Spades": "suits", "Spiderette": "suits",
+         "Spider Solitaire": "suits", "Yatzy": "dots"}
+GLOSSED = {"Petdoku", "Multi-Color Fill", "Block Fill", "Domino", "Spades", "Yatzy"}   # pieces and panels with bevels
+PLATED = {"Petdoku", "Pointers", "Shikaku", "Maze Paint", "Escape"}                    # games 1-10 with the new level plate
+
+
+def backdrop(c, colour):
+    if GAME not in MOTIF:
+        return
+    pale = int(colour[1:3], 16) > 180
+    ink = "#5A3399" if pale else "#FFFFFF"
+    for row in range(26):
+        for col in range(7):
+            x, y = col * 128 + (64 if row % 2 else 0), row * 64
+            if MOTIF[GAME] == "suits":
+                n.suit(c, "H" if row % 2 else "S", x, y, 18, ink + "10")
+            elif MOTIF[GAME] == "diamonds":
+                c.poly([(x, y - 28), (x + 28, y), (x, y + 28), (x - 28, y)], "none", 'stroke="%s" stroke-width="2.5" opacity=".08"' % ink)
+            elif MOTIF[GAME] == "tiles":
+                c.poly(f9.chamfered(x - 22, y - 22, 44, 44, 8), ink + "0C")
+            else:
+                c.circle(x, y, 4 if row % 2 else 7, ink + "1C")
+    REAL["glow"](c, 360, 806, 600, 700, "#FFFFFF" if pale else REAL["light"](colour, .55), .55)
+    REAL["glow"](c, 360, 1700, 700, 700, "#000000", .15 if pale else .5)
+
+
+def raised(c, x, y, w, h):
+    kit.tray(c, x, y, w, h, "#150C2A", "#7B52C0", pad=14, r=32)
+
+
+def framed(c, x, y, w, h):
+    if not OLD:
+        kit.tray(c, x, y, w, h, "#FFFFFF", "#8A5FD0", pad=12, r=26)
+
 
 # ---- shared pieces for games 1-10 ----------------------------------------------------------------
 def page(before, after):
-    c = n.screen(p(before, after), p(before, after))
+    c = REAL["screen"](p(before, after), p(before, after))
     if int(p(before, after)[1:3], 16) > 180:  # dark status bar on light pages
         c.body[-3:] = []
         c.text("9:41", 40, 38, 26, "#444444", "sans", "start")
+    if not OLD:
+        backdrop(c, after)
     return c
 
 
@@ -86,6 +131,12 @@ def navs(c, back=(18, 112), restart=(604, 112), size=97, ink="#CC89AB"):
 
 
 def header(c, tier, level, pill_before, ink_before, ink_after, pill_after="#6E5E8A", size=44):
+    if not OLD and GAME in PLATED:
+        kit.gem(c, 206, 120, 308, 78, "#43287A", r=24, lip=8)
+        c.poly(f9.chamfered(270, 106, 180, 29, 13), "#FFC23D")
+        c.text(tier, 360, 121, 18, "#4A2C00", "sans")
+        c.text(level, 360, 172, size, "#FFFFFF")
+        return
     c.plate(271, 119, 178, 27, p(pill_before, pill_after), c=10, lip=0)
     c.text(tier, 360, 133, 18, "#FFFFFF", "sans")
     c.text(level, 360, 176, size, p(ink_before, ink_after))
@@ -162,6 +213,7 @@ def petdoku():
             c.rect(x + 14 + k % 3 * 26.4, 376 + k // 3 * 26.4, 24, 24, p("#B27C60", "#8A6FC4") if k in (1, 3, 4, 5, 7) else p("#E2C2B2", "#CDBDEE"), 4)
         for i, line in enumerate(lines):
             c.text(line, x + 156, 414 + (i - (len(lines) - 1) / 2) * 27, 22, p("#7A5049", "#4A2E6B"), "sans")
+    framed(c, 34, 562, 652, 652)
     count, cols = 5, ["#709D38", "#7842B2", "#B43B8B", "#2358A8", "#A83C4C"]
     grid = ["AABBB", "AACCB", "DACCB", "DAEEB", "DDEEE"]
     board, top = 648, 564
@@ -238,6 +290,7 @@ def shikaku():
     bx, by = 360 - cols * pitch / 2, 312 + (959 - rows * pitch) / 2
     solved = {(0, 0): "#FDD0CD", (1, 0): "#FDD0CD", (2, 3): "#AED4EE", (3, 3): "#AED4EE", (2, 4): "#AED4EE", (3, 4): "#AED4EE"}
     clues = {(1, 0): "2", (3, 1): "4", (0, 2): "3", (2, 3): "4", (1, 4): "4", (2, 1): "3"}
+    framed(c, bx - 6, by - 6, cols * pitch + 4, rows * pitch + 4)
     for r in range(rows):
         for k in range(cols):
             colour = solved.get((k, r), "#FFFFFF")
@@ -286,6 +339,9 @@ def colorblocks():
     cell, x0, y0 = 82, 32, 300
     c.plate(x0 - 12, y0 - 12, 680, 680, p("#1C111F", "#120A20"), c=20, lip=0, face=p("#1C111F", "#120A20"))
 
+    if not OLD:
+        raised(c, x0 - 6, y0 - 6, 668, 668)
+
     def block(x, y, s, k):
         col = cols[k]
         c.rect(x + 1, y + 1, s - 2, s - 2, col, s * .1)
@@ -317,6 +373,8 @@ def escape():
     c.plate(ox, oy, ow, ow, p("#7E7A7E", "#8F79B8"), c=18, lip=0, face=p("#7E7A7E", "#8F79B8"))
     c.rect(ox + 12, oy + 12, ow - 24, ow - 24, p("#1E2128", "#1D1233"), 10)
     gx, gy = ox + 15.5, oy + 15.5
+    if not OLD:
+        c.rect(ox + 9, oy + 9, ow - 18, ow - 18, "none", 10, 'stroke="#FFC23D" stroke-width="5"')
     c.rect(ox + ow - 16, gy + 2 * cell, 40, cell, p("#1E2128", "#1D1233"), 8)
     c.path("M%.1f %.1fl24 26 -24 26" % (ox + ow - 14, gy + 2.5 * cell - 26), extra='stroke="%s" stroke-width="10"' % p("#707074", "#8F79B8"))
     pal = p(["#FFFFFF", "#B4D4E8", "#D6C8AE", "#B09C8B", "#F6CE5C", "#9CD084"], ["#FFFFFF", "#9ED8F5", "#D9CFF0", "#B79CF2", "#FFD27A", "#A7E3B4"])
@@ -382,7 +440,7 @@ def backgammon():
     cy = 836
     wx, wy = lambda x: 360 + x * u, lambda y: cy - y * u
     c.plate(wx(-6.6), wy(5.96), 13.2 * u, 11.93 * u, p("#8A3620", "#6E2F78"), c=24, lip=10, face=p("#8A3620", "#6E2F78"))
-    c.rect(wx(-6.33), wy(5.665), 12.66 * u, 11.33 * u, p("#FFCA98", "#E9DCFA"), 14)
+    c.rect(wx(-6.33), wy(5.665), 12.66 * u, 11.33 * u, p("#FFCA98", "#E9DCFA"), 14, "" if OLD else 'stroke="#FFC23D" stroke-width="6"')
     xs = {}
     for a in range(1, 25):
         x = 6.7 - a if a <= 6 else 6.3 - a if a <= 12 else a - 18.7 if a <= 18 else a - 18.3
@@ -466,19 +524,58 @@ def second(index):
     return "%d. %s" % (11 + index, name), run
 
 
+def after_code():
+    """Buttons, headers and (for some games) panels as the code now styles them."""
+    Canvas.octagon = lambda self, cx, cy, s, colour, lip=8: kit.gem(self, cx - s / 2, cy - s / 2, s, s - 6, colour, r=s * .29, lip=7)
+
+    def plate(self, x, y, w, h, colour, c=14, lip=7, face=None):
+        if GAME in GLOSSED and w > 20 and h > 20 and h < 700:
+            kit.gem(self, x, y, w, h, face if face and face.startswith("#") else colour, r=min(c, w / 2, h / 2), lip=max(lip, 5))
+        else:
+            REAL["plate"](self, x, y, w, h, colour, c, lip, face)
+
+    Canvas.plate = plate
+    n.BOARD_HOOK = raised
+
+    def screen(top, bottom, glow=None):
+        c = REAL["screen"](top, top if GAME in MOTIF else bottom, None)
+        c.body[1:1] = []
+        if GAME in MOTIF:
+            status = c.body[-3:]
+            del c.body[-3:]
+            backdrop(c, top)
+            c.body.extend(status)
+        return c
+
+    n.screen = screen
+    n.TOWER_TOP = "#F0AEE0"
+
+    def level_header(c, tier, level):
+        kit.gem(c, 206, 120, 308, 78, "#43287A", r=24, lip=8)
+        c.poly(f9.chamfered(270, 106, 180, 29, 13), "#FFC23D")
+        c.text(tier, 360, 121, 18, "#4A2C00", "sans")
+        c.text("Level %d" % level, 360, 172, 42, "#FFFFFF")
+
+    n.level_header = level_header
+
+
 def sheet(games, name):
     w, h = 300, 672
     out = Image.new("RGB", (5 * (2 * w + 40) + 20, 2 * (h + 90) + 20), "#222222")
     pen = ImageDraw.Draw(out)
     big, small = ImageFont.truetype("arialbd.ttf", 24), ImageFont.truetype("arial.ttf", 17)
+    global GAME
     for i, (label, draw) in enumerate(games):
+        GAME = label.split(". ", 1)[1]
         x, y = 20 + (i % 5) * (2 * w + 40), 14 + (i // 5) * (h + 90)
         pen.text((x, y), label, fill="white", font=big)
         for k, old in enumerate((True, False)):
             mode(old)
+            if not old:
+                after_code()
             im = draw().save("ba%d%d" % (i, k), w / 720).resize((w, h), Image.LANCZOS)
             out.paste(im, (x + k * (w + 8), y + 60), im)
-            pen.text((x + k * (w + 8), y + 36), "BEFORE (drawn from code)" if old else ("AFTER (drawn from code)" if name.endswith("1-10.png") else "AFTER (proposal)"),
+            pen.text((x + k * (w + 8), y + 36), "BEFORE (original)" if old else "AFTER (current code)",
                      fill="#FFC23D" if not old else "#BBBBBB", font=small)
         if i % 5 < 4:
             pen.line([(x + 2 * w + 28, y), (x + 2 * w + 28, y + h + 60)], fill="#555555", width=3)
