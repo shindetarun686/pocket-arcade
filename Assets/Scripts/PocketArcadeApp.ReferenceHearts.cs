@@ -80,9 +80,7 @@ namespace PocketArcade
             ReviewPlate(field, HeartsField, 50); field.GetComponent<Image>().raycastTarget = false;
             GrapeGem(stroke, 60, 10);
             var glow = GrapeImage(field, "Grape.Glow", Art.Glow, Grape.C(0xFF6A9A, 120)); Stretch(glow.rectTransform);
-            var line = GrapeImage(field, "Grape.Trim", GrapeRing, Grape.C(0xFFD66B, 150)); line.type = Image.Type.Sliced;
-            line.pixelsPerUnitMultiplier = .9f; Stretch(line.rectTransform);
-            line.rectTransform.offsetMin = new Vector2(18, 18); line.rectTransform.offsetMax = new Vector2(-18, -18);
+            GrapeDots(field, 668, bottom - top - 24, 24, 6, Grape.C(0xFFD66B, 170));
             var heart = TrickIcon(page, "Heart", HeartsBigHeart, 360 - 148, cy - 139, 296, 278); heart.name = "Hearts.BigHeart";
 
             ReviewCircle(page, "Hearts.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
