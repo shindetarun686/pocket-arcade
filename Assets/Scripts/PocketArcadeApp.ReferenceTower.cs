@@ -113,6 +113,7 @@ namespace PocketArcade
             sky.Set(skyTop, skyBottom);
 
             var decor = TowerSubCanvas(page, "Tower.Decor", H);
+            GrapeGlow(decor, -240, H * .5f, 1200, H * .55f, Grape.C(0xFF9AB0, 110));   // light on the horizon
             // Background Elements/Earth1-3 (Cerchio_1024 ellipses: white 5.5 %, white 15 %, #00D6FF 8.6 %), proportions from the tutorial scene.
             var earth = new GameObject("Tower.Earth", typeof(RectTransform)).GetComponent<RectTransform>();
             earth.SetParent(decor, false); Place(earth, 0, 0, 720, H);
@@ -236,7 +237,7 @@ namespace PocketArcade
                 if (movingView != null) { dropView(movingView); movingView = null; }
                 if (!board.IsOver)
                 {
-                    movingView = makeView(TowerStackColor(board.Palette, board.Stacks.Count)); movingView.Go.name = "Tower.Moving";
+                    movingView = makeView(Grape.Reward); movingView.Go.name = "Tower.Moving";
                     placeView(movingView, board.Moving, board.Stacks.Count);
                 }
             };
@@ -468,7 +469,7 @@ namespace PocketArcade
                     Vector3 from = top.Go.transform.localScale, to = new Vector3(board.Top.W, TowerRefBoard.SlabHeight, board.Top.D);
                     brighten(top, from, to);
                 }
-                movingView = makeView(TowerStackColor(board.Palette, board.Stacks.Count)); movingView.Go.name = "Tower.Moving";
+                movingView = makeView(Grape.Reward); movingView.Go.name = "Tower.Moving";
                 placeView(movingView, board.Moving, board.Stacks.Count);
                 Play(Sfx.Good);
                 updateScores(); log();
@@ -506,7 +507,7 @@ namespace PocketArcade
                 if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
                 int index = board.Stacks.Count;   // index of the slab being placed
                 var moving = board.Moving;
-                var color = movingView != null ? movingView.Color : TowerStackColor(board.Palette, index);
+                var color = TowerStackColor(board.Palette, index);   // the gold moving slab takes its stack colour on landing
                 var result = board.Place();
                 if (result == null) return;
                 Vector3 outward = result.OnX ? new Vector3(Mathf.Sign(result.Offset), 0, 0) : new Vector3(0, 0, Mathf.Sign(result.Offset));
@@ -520,6 +521,7 @@ namespace PocketArcade
                 // The moving slab becomes the placed slab.
                 var placedView = movingView ?? makeView(color);
                 movingView = null;
+                placedView.Color = color; TowerFillCube(placedView.Mesh, color, 0);
                 placedView.Go.name = "Tower.Slab." + index;
                 Vector3 previousScale = new Vector3(moving.W, TowerRefBoard.SlabHeight, moving.D);
                 placeView(placedView, result.Placed, index);
@@ -527,7 +529,7 @@ namespace PocketArcade
                 if (result.Grew) brighten(placedView, previousScale, placedView.Go.transform.localScale);
                 else brighten(placedView, placedView.Go.transform.localScale, placedView.Go.transform.localScale);
                 if (result.Lost != null) spawnFall(result.Lost, index, color, outward);
-                movingView = makeView(TowerStackColor(board.Palette, board.Stacks.Count)); movingView.Go.name = "Tower.Moving";
+                movingView = makeView(Grape.Reward); movingView.Go.name = "Tower.Moving";
                 placeView(movingView, board.Moving, board.Stacks.Count);
                 if (result.Kind == TowerRefResult.Perfect)
                 {
