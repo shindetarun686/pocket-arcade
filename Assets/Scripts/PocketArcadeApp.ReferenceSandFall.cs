@@ -22,15 +22,15 @@ namespace PocketArcade
         private SandFallRefGame _sandFallRef;
         private static Sprite _sandRefRainbowIcon;
 
-        private static readonly Color SandRefPage = new Color32(45, 47, 55, 255);        // Camera background #2D2F37 [D]
-        private static readonly Color SandRefStage = new Color32(44, 54, 93, 255);       // Stage/CanvasBack/Background #2C365D [D]
-        private static readonly Color SandRefRim = new Color32(44, 62, 115, 255);        // Stage Frame / Preview Frame #2C3E73 [D]
+        private static readonly Color SandRefPage = new Color32(29, 20, 72, 255);        // Camera background #2D2F37 [D]
+        private static readonly Color SandRefStage = new Color32(28, 21, 80, 255);       // Stage/CanvasBack/Background #2C365D [D]
+        private static readonly Color SandRefRim = new Color32(122, 95, 208, 255);        // Stage Frame / Preview Frame #2C3E73 [D]
         private static readonly Color SandRefShadow = new Color32(29, 37, 68, 34);       // InnerShadow #1D254422 [D]
-        private static readonly Color SandRefPreview = new Color32(18, 29, 70, 255);     // Preview Background #121D46 [D]
-        private static readonly Color SandRefLimitLine = new Color32(43, 62, 115, 255);  // LongLine #2B3E73 [D]
+        private static readonly Color SandRefPreview = new Color32(18, 12, 56, 255);     // Preview Background #121D46 [D]
+        private static readonly Color SandRefLimitLine = new Color32(74, 58, 154, 255);  // LongLine #2B3E73 [D]
         private static readonly Color SandRefLimitDash = new Color32(181, 244, 242, 255); // dashes #B5F4F2 [D]
-        private static readonly Color SandRefPink = new Color32(222, 102, 158, 255);     // PowerButton Pink #DE669E [D]
-        private static readonly Color SandRefPill = new Color32(30, 32, 38, 255);        // [I] shell pills on the charcoal page
+        private static readonly Color SandRefPink = new Color32(138, 79, 214, 255);     // PowerButton Pink #DE669E [D]
+        private static readonly Color SandRefPill = new Color32(67, 40, 122, 255);        // [I] shell pills on the charcoal page
         private static readonly Color SandRefDanger = new Color32(255, 95, 87, 255);     // GameOverBar #FF5F57 [D]
 
         // SandFallStageWritter.Colors [D]: Default, Alternate1, Alternate2, Border per colour
