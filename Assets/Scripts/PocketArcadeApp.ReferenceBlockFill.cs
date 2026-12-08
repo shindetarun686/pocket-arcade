@@ -171,6 +171,8 @@ namespace PocketArcade
             for (int l = 0; l < board.Lines; l++)
             {
                 Vector2 s = centre(board.Start(l));
+                Color startGlow = colors(l).Line; startGlow.a = .6f;
+                GrapeGlow(discLayer, s.x - 95 * k, s.y - 95 * k, 190 * k, 190 * k, startGlow);
                 NutsFxImage(discLayer, ReviewDisc(), Color.white, s.x, s.y, 102 * k, 102 * k).name = game + ".StartRim." + l;
                 var disc = NutsFxImage(discLayer, ReviewDisc(), colors(l).Line, s.x, s.y, 94 * k, 94 * k);
                 disc.name = game + ".Start." + l;
