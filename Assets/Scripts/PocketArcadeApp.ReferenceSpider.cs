@@ -120,6 +120,8 @@ namespace PocketArcade
                 float bottom = undoSpot.y - undoSpot.z / 2 - 18;
                 float w = columnW(), h = w * CardKitAspect;
 
+                GrapeTopBand(layer, 8, y0 - 10, 704, topW * CardKitAspect + 22);
+
                 // Completed runs (king on top of each finished pile).
                 for (int k = 0; k < board.Runs; k++)
                 {
