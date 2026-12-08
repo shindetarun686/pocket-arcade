@@ -17,18 +17,14 @@ namespace PocketArcade
         // options live behind "Additional settings" in the original's
         // Change-Privacy-Options button slot (hidden in the recording).
         private const float SettingsUnit = 1612f / 600f;
-        private static readonly Color SettingsTrack = Grape.C(0xCFC6DE);   // Slider Background #D2D2D2
-        private static readonly Color SettingsFill = Grape.PrimaryMid;    // Slider Fill #CD89AB
         private static readonly Color SettingsKnob = Grape.DayPrimary;     // Handle / On knob #935B98
         private static readonly Color SettingsOnPill = Grape.C(0xD6C2F5);  // On background #E5BFD2
         private static readonly Color SettingsOffPill = Grape.C(0xCFC6DE); // Off background #D2D2D2
         private static readonly Color SettingsOffKnob = Grape.DayMuted;    // Off knob #606060
         private static readonly Color SettingsCheck = Grape.DayPrimary;   // CheckIcon1/2 #AD71B2
         private static readonly Color SettingsCross = Grape.DayMuted;   // XIcon1/2 #848484
-        private static readonly Color SettingsButtonShadow = Grape.PrimaryLip; // ButtonBackgrounds/Purple shadow #8D5590
         // DarkModeToggler text colours: light #525963, dark #FFFFFF.
         private static Color SettingsInk { get { return ReferenceDarkMode ? Grape.NightInk : Grape.DayInk; } }
-        private static Color SettingsTitleInk { get { return ReferenceDarkMode ? Grape.NightPrimary : Grape.DayPrimary; } } // Title #B7643F
 
         private Action _referenceSettingsReturn;
         private bool _referencePreferencesApplied, _referenceSettingsClosing;
@@ -153,8 +149,7 @@ namespace PocketArcade
             return label;
         }
 
-        // Unity Slider like the original: grey 10-unit rail, pink fill up to
-        // the value, 25-unit purple knob, knob travel inset 10 units per side.
+        // Cut-corner rail, purple fill and a white octagon knob (96 px invisible touch width).
         private Slider ReferenceSettingsSlider(Transform parent, string name, Rect r, float minimum, float maximum, float current,
             bool wholeNumbers, Action<float> change)
         {
@@ -162,23 +157,26 @@ namespace PocketArcade
             Place(rect, r.x, r.y, r.width, r.height);
             var slider = rect.gameObject.AddComponent<Slider>();
             slider.minValue = minimum; slider.maxValue = maximum; slider.wholeNumbers = wholeNumbers;
-            float rail = 10 * SettingsUnit, knob = 25 * SettingsUnit, inset = 10 * SettingsUnit;
-            var track = Panel(rect, SettingsTrack); track.name = "Background";
-            Place(track, 0, (r.height - rail) / 2, r.width, rail); ReviewPlate(track, SettingsTrack, rail / 2);
+            const float rail = 16, knob = 44, inset = 20;
+            var track = Panel(rect, SettingsRail); track.name = "Background";
+            Place(track, 0, (r.height - rail) / 2, r.width, rail); ReviewPlate(track, SettingsRail, rail / 2);
             track.GetComponent<Image>().raycastTarget = false;
             var fillArea = new GameObject("Fill Area", typeof(RectTransform)).GetComponent<RectTransform>();
             fillArea.SetParent(rect, false); Place(fillArea, 0, (r.height - rail) / 2, r.width, rail);
-            var fill = Panel(fillArea, SettingsFill); fill.name = "Fill"; Stretch(fill); ReviewPlate(fill, SettingsFill, rail / 2);
+            var fill = Panel(fillArea, SettingsAccent); fill.name = "Fill"; Stretch(fill); ReviewPlate(fill, SettingsAccent, rail / 2);
             fill.GetComponent<Image>().raycastTarget = false;
             var area = new GameObject("Handle Slide Area", typeof(RectTransform)).GetComponent<RectTransform>();
             area.SetParent(rect, false); Stretch(area);
             area.offsetMin = new Vector2(inset, 0); area.offsetMax = new Vector2(-inset, 0);
-            // 50-unit invisible touch target with the visible 25-unit knob.
             var handle = Panel(area, Color.clear); handle.name = "Handle";
-            handle.anchorMin = new Vector2(0, 0); handle.anchorMax = new Vector2(0, 1); handle.sizeDelta = new Vector2(knob * 2, 0);
-            var dot = Panel(handle, SettingsKnob); dot.name = "Handle (1)";
+            handle.anchorMin = new Vector2(0, 0); handle.anchorMax = new Vector2(0, 1); handle.sizeDelta = new Vector2(96, 0);
+            var dot = Panel(handle, Color.white); dot.name = "Handle (1)";
             dot.anchorMin = dot.anchorMax = new Vector2(.5f, .5f); dot.sizeDelta = new Vector2(knob, knob); dot.anchoredPosition = Vector2.zero;
             dot.GetComponent<Image>().sprite = Grape.Octagon; dot.GetComponent<Image>().raycastTarget = false;
+            GrapeDrop(dot, 4);
+            var core = Panel(dot, SettingsAccent); core.name = "Core";
+            core.anchorMin = core.anchorMax = new Vector2(.5f, .5f); core.sizeDelta = new Vector2(24, 24); core.anchoredPosition = Vector2.zero;
+            core.GetComponent<Image>().sprite = Grape.Octagon; core.GetComponent<Image>().raycastTarget = false;
             slider.fillRect = fill; slider.handleRect = handle; slider.targetGraphic = dot.GetComponent<Image>();
             slider.SetValueWithoutNotify(current);
             slider.onValueChanged.AddListener(value => change(value));
@@ -213,9 +211,109 @@ namespace PocketArcade
             return button;
         }
 
+        // Card layout of the approved Settings design (reskin/mockups/settings_rich.py, drawn at 1.5x).
+        private static Color SettingsCardColor { get { return ReferenceDarkMode ? Grape.C(0x271A44) : Grape.C(0xF8F4FF); } }
+        private static Color SettingsInner { get { return ReferenceDarkMode ? Grape.C(0x34245A) : Grape.C(0xFFFFFF); } }
+        private static Color SettingsText { get { return ReferenceDarkMode ? Grape.C(0xF5F0FF) : Grape.C(0x1E0F4A); } }
+        private static Color SettingsMutedText { get { return ReferenceDarkMode ? Grape.C(0xBFB0E4) : Grape.C(0x53448A); } }
+        private static Color SettingsLine { get { return ReferenceDarkMode ? Grape.C(0x46346E) : Grape.C(0xE4DBF6); } }
+        private static Color SettingsRail { get { return ReferenceDarkMode ? Grape.C(0x52407E) : Grape.C(0xD3CBE8); } }
+        private static Color SettingsPillFill { get { return ReferenceDarkMode ? Grape.C(0x4A2E86) : Grape.C(0xEBDDFF); } }
+        private static Color SettingsPillInk { get { return ReferenceDarkMode ? Grape.C(0xE2D2FF) : Grape.C(0x6B1FD6); } }
+        private static Color SettingsIconInk { get { return ReferenceDarkMode ? Grape.C(0xC7A6FF) : Grape.C(0x7A2FE0); } }
+        private static readonly Color SettingsAccent = Grape.C(0x7B34E4);
+        private static Color SettingsPageTop { get { return ReferenceDarkMode ? Grape.C(0x3A1F78) : Grape.C(0x7F55D9); } }
+        private static Color SettingsPageBottom { get { return ReferenceDarkMode ? Grape.C(0x120A24) : Grape.C(0xE7DFFB); } }
+
+        private RectTransform SettingsBox(Transform parent, string name, float x, float y, float w, float h, Color fill, float radius, float depth)
+        {
+            var box = Panel(parent, fill); box.name = name; Place(box, x, y, w, h); ReviewPlate(box, fill, radius);
+            box.GetComponent<Image>().raycastTarget = false;
+            if (depth > 0) GrapeDrop(box, depth);
+            return box;
+        }
+
+        private Text SettingsWord(Transform parent, string value, float x, float y, float w, float h, int size, Color tint, TextAnchor anchor)
+        {
+            var label = ReviewText(parent, value, x, y, w, h, size, tint);
+            label.alignment = anchor; label.raycastTarget = false;
+            label.resizeTextForBestFit = true; label.resizeTextMinSize = 16; label.resizeTextMaxSize = size;
+            return label;
+        }
+
+        // Card with a badge and a heading; rows are placed inside it from y = 76.
+        private RectTransform SettingsCard(Transform body, float y, float h, string title, string icon)
+        {
+            var card = SettingsBox(body, "Settings.Card." + icon, 27, y, 666, h, SettingsCardColor, 30, 8);
+            var badge = SettingsBox(card, "Badge", 20, 14, 52, 44, SettingsAccent, 14, 4);
+            GrapeGloss(badge, 14);
+            GrapeArtImage(badge, icon, Color.white, 10, 6, 32, 32);
+            SettingsWord(card, title, 86, 12, 556, 48, 30, SettingsText, TextAnchor.MiddleLeft);
+            return card;
+        }
+
+        // Cut-corner pill with an octagon knob. Not available: visibly dimmed and never simulated.
+        private Button SettingsSwitch(Transform parent, string name, float x, float y, bool on, Action change, bool available = true)
+        {
+            var button = ReviewButton(parent, name, "", Color.clear, change ?? (() => { }), x, y, 96, 72);
+            var pill = SettingsBox(button.transform, on ? "On" : "Off", 12, 16, 72, 40, on ? SettingsAccent : SettingsRail, 16, 0);
+            var knob = Panel(pill, Color.white); knob.name = "CheckIcon"; Place(knob, on ? 36 : 3, 3, 34, 34);
+            knob.GetComponent<Image>().sprite = Grape.Octagon; knob.GetComponent<Image>().raycastTarget = false;
+            GrapeDrop(knob, 3);
+            if (!available)
+            {
+                button.interactable = false;
+                UiMotion.Ensure<CanvasGroup>(button.gameObject).alpha = .55f;
+            }
+            return button;
+        }
+
+        private Text SettingsValuePill(Transform parent, float x, float y, string value)
+        {
+            var pill = SettingsBox(parent, "Value", x, y, 100, 44, SettingsPillFill, 14, 0);
+            return SettingsWord(pill, value, 4, 0, 92, 44, 23, SettingsPillInk, TextAnchor.MiddleCenter);
+        }
+
+        private void SettingsThemeTile(Transform card, string name, string title, string icon, float x, Color fill, Color ink, Color iconInk, bool selected, int dark)
+        {
+            if (selected) SettingsBox(card, name + ".Ring", x - 5, 71, 291, 110, SettingsAccent, 24, 0);
+            var button = ReviewButton(card, name, "", fill, () =>
+            {
+                PlayerPrefs.SetInt("settings.reference.darkmode", dark); PlayerPrefs.Save(); ShowVideoSettings();
+            }, x, 76, 281, 100);
+            ReviewPlate(button.GetComponent<RectTransform>(), fill, 20);
+            GrapeArtImage(button.transform, icon, iconInk, 116, 8, 48, 48);
+            SettingsWord(button.transform, title, 10, 56, 261, 38, 25, ink, TextAnchor.MiddleCenter);
+            if (!selected) return;
+            var mark = Panel(card, SettingsAccent); mark.name = name + ".Mark"; Place(mark, x + 258, 58, 40, 40);
+            mark.GetComponent<Image>().sprite = Grape.Octagon; mark.GetComponent<Image>().raycastTarget = false;
+            GrapeArtImage(mark, "check", Color.white, 7, 7, 26, 26);
+        }
+
+        private void SettingsRowDivider(Transform box, float y)
+        {
+            SettingsBox(box, "Line", 76, y, 536, 2, SettingsLine, 1, 0);
+        }
+
         private void BuildReferenceSettingsContents(RectTransform page)
         {
             EnsureReferenceSettingsPreferences();
+            // Page gradient and header art, behind the scrolling cards.
+            var floor = GrapeImage(page, "Settings.Floor", null, SettingsPageBottom); Place(floor.rectTransform, 0, -120, 720, ReviewHeight + 240);
+            var sky = GrapeImage(page, "Settings.Sky", GrapeRamp, SettingsPageTop); Place(sky.rectTransform, 0, -120, 720, ReviewHeight + 240);
+            GrapeArtImage(page, ReferenceDarkMode ? "header_dark" : "header_light", Color.white, 0, 0, 720, 307);
+
+            var back = ReviewButton(page, "TopBar.Back", "", Color.clear, CloseReferenceSettings, 10, 107, 112, 96);
+            var plate = SettingsBox(back.transform, "Plate", 27, 12, 68, 68, Grape.C(0x5E2FC4), 20, 5);
+            GrapeGloss(plate, 20);
+            GrapeArtImage(plate, "back", Color.white, 14, 14, 40, 40);
+            GrapeGlow(page, 160, 52, 200, 200, Grape.C(0xB58CFF, 200));
+            var emblem = Panel(page, Grape.C(0x6A33D0)); emblem.name = "Settings.Emblem"; Place(emblem, 213, 106, 92, 92);
+            emblem.GetComponent<Image>().sprite = Grape.Octagon; emblem.GetComponent<Image>().raycastTarget = false;
+            GrapeOctagonGloss(emblem);
+            GrapeArtImage(emblem, "gear", Color.white, 17, 17, 58, 58);
+            SettingsWord(page, Loc.Current == "en" ? "Settings" : Loc.T("SETTINGS"), 324, 112, 376, 80, 54, Color.white, TextAnchor.MiddleLeft);
+
             var viewport = Panel(page, Color.clear); viewport.name = "Settings.Viewport";
             Place(viewport, 0, 218, 720, Mathf.Max(200, ReviewHeight - 218));
             viewport.gameObject.AddComponent<RectMask2D>();
@@ -224,80 +322,102 @@ namespace PocketArcade
             scroll.movementType = ScrollRect.MovementType.Clamped; scroll.scrollSensitivity = 70;
             var body = new GameObject("Settings.Content", typeof(RectTransform)).GetComponent<RectTransform>();
             body.SetParent(viewport, false);
-            // The original centres its rows on the screen; shorter screens scroll.
-            float pageHeight = Mathf.Max(ReviewHeight, 1612), height = pageHeight - 218, c = pageHeight / 2 - 218;
-            Place(body, 0, 0, 720, height); scroll.content = body;
-            var scenery = new GameObject("Reference.SettingsScenery", typeof(RectTransform), typeof(CanvasRenderer), typeof(ReferenceSettingsScenery)).GetComponent<ReferenceSettingsScenery>();
-            scenery.transform.SetParent(body, false); Stretch(scenery.rectTransform);
-            scenery.Dark = ReferenceDarkMode; scenery.OffsetY = (pageHeight - 1612) / 2; scenery.raycastTarget = false;
+            scroll.content = body;
 
-            SettingsLabel(body, Loc.T("Volume"), SettingsRect(c, -28.1f, 187.1f, 176.6f, 23.7f));
-            ReferenceSettingsSlider(body, "Settings.Volume", SettingsRect(c, -.6f, 167.5f, 231.5f, 36.1f), 0, 1, _volume, false, value =>
-            {
-                _volume = value; PlayerPrefs.SetFloat("settings.volume", value); PlayerPrefs.Save();
-            });
-            ReferenceSettingsToggle(body, "Settings.Music", Loc.T("Music"), c, 125.6f, 126.3f, false, null, false);
-            ReferenceSettingsToggle(body, "Settings.DarkMode", Loc.T("Dark Mode"), c, 88.7f, 88.7f, ReferenceDarkMode, () =>
-            {
-                PlayerPrefs.SetInt("settings.reference.darkmode", ReferenceDarkMode ? 0 : 1); PlayerPrefs.Save(); ShowVideoSettings();
-            });
-            ReferenceSettingsToggle(body, "Settings.Vibration", Loc.T("Vibration"), c, 50.8f, 50.2f, _haptics, () =>
+            // Sound and feedback.
+            float y = 8;
+            var sound = SettingsCard(body, y, 292, Loc.T("Sound & Feedback"), "speaker");
+            var music = SettingsBox(sound, "Music", 20, 76, 308, 96, SettingsInner, 20, 5);
+            GrapeArtImage(music, "note", SettingsIconInk, 16, 14, 36, 36);
+            SettingsWord(music, Loc.T("Music"), 62, 12, 140, 40, 25, SettingsText, TextAnchor.MiddleLeft);
+            SettingsWord(music, Loc.T("Coming soon"), 16, 56, 180, 28, 18, SettingsMutedText, TextAnchor.MiddleLeft);
+            SettingsSwitch(music, "Settings.Music", 206, 24, false, null, false);
+            var vibration = SettingsBox(sound, "Vibration", 338, 76, 308, 96, SettingsInner, 20, 5);
+            GrapeArtImage(vibration, "vibe", SettingsIconInk, 16, 30, 36, 36);
+            SettingsWord(vibration, Loc.T("Vibration"), 62, 26, 142, 44, 25, SettingsText, TextAnchor.MiddleLeft);
+            SettingsSwitch(vibration, "Settings.Vibration", 206, 12, _haptics, () =>
             {
                 _haptics = !_haptics; PlayerPrefs.SetInt("settings.haptics", _haptics ? 1 : 0); PlayerPrefs.Save(); Buzz(); ShowVideoSettings();
             });
-            // TargetedAds wrapper (8.2, 13.8): label (-35.9, -0.7), toggle (74.5, 0).
-            ReferenceSettingsToggle(body, "Settings.TargetedAds", Loc.T("Targeted Ads"), c, 13.1f, 13.8f, false, null, false);
+            var volume = SettingsBox(sound, "VolumeRow", 20, 186, 626, 86, SettingsInner, 20, 5);
+            GrapeArtImage(volume, "mute", SettingsMutedText, 18, 26, 34, 34);
+            var percent = SettingsValuePill(volume, 508, 21, Mathf.RoundToInt(_volume * 100) + "%");
+            ReferenceSettingsSlider(volume, "Settings.Volume", new Rect(70, 11, 370, 64), 0, 1, _volume, false, value =>
+            {
+                _volume = value; PlayerPrefs.SetFloat("settings.volume", value); PlayerPrefs.Save();
+                percent.text = Mathf.RoundToInt(value * 100) + "%";
+            });
+            GrapeArtImage(volume, "speaker", SettingsMutedText, 456, 26, 34, 34);
 
-            SettingsLabel(body, Loc.T("Resolution"), SettingsRect(c, -44.7f, -27.1f, 143.3f, 23.7f));
+            // Appearance: the existing dark-mode preference as two tiles.
+            y += 312;
+            var look = SettingsCard(body, y, 200, Loc.T("Appearance"), "palette");
+            SettingsThemeTile(look, "Settings.LightMode", Loc.T("Light"), "sun", 40, Grape.C(0xFFF9EC), Grape.C(0x1E0F4A), Grape.C(0xF5A300), !ReferenceDarkMode, 0);
+            SettingsThemeTile(look, "Settings.DarkMode", Loc.T("Dark"), "moon", 345, Grape.C(0x221A4E), Color.white, Grape.C(0xFFD45E), ReferenceDarkMode, 1);
+
+            // Display: resolution, frame limit and the live frame counter.
+            y += 220;
+            var display = SettingsCard(body, y, 308, Loc.T("Display"), "screen");
+            var rows = SettingsBox(display, "DisplayRows", 20, 76, 626, 216, SettingsInner, 20, 5);
+            SettingsWord(rows, Loc.T("Resolution"), 22, 14, 320, 36, 25, SettingsText, TextAnchor.MiddleLeft);
             float resolution = Mathf.Clamp(PlayerPrefs.GetFloat("settings.reference.resolution", 1), .5f, 1);
-            var resolutionSlider = ReferenceSettingsSlider(body, "Settings.Resolution", SettingsRect(c, -49, -46.2f, 134.8f, 36.1f), .5f, 1, resolution, false, value =>
+            var scale = SettingsValuePill(rows, 362, 54, Mathf.RoundToInt(resolution * 100) + "%");
+            var resolutionSlider = ReferenceSettingsSlider(rows, "Settings.Resolution", new Rect(22, 44, 322, 64), .5f, 1, resolution, false, value =>
             {
                 PlayerPrefs.SetFloat("settings.reference.resolution", value); PlayerPrefs.Save();
+                scale.text = Mathf.RoundToInt(value * 100) + "%";
                 ApplyReferenceResolution(value);
             });
 #if UNITY_EDITOR
             resolutionSlider.interactable = false;
 #endif
-            SettingsLabel(body, Loc.T("Maximum FPS"), SettingsRect(c, -44.7f, -82.8f, 143.3f, 23.7f));
+            SettingsBox(rows, "Line", 22, 108, 440, 2, SettingsLine, 1, 0);
+            SettingsWord(rows, Loc.T("Maximum FPS"), 22, 118, 320, 36, 25, SettingsText, TextAnchor.MiddleLeft);
             int cap = ReferenceFpsPreference();
-            ReferenceSettingsSlider(body, "Settings.MaximumFPS", SettingsRect(c, -49, -101.9f, 134.8f, 36.1f), 30, 120, cap, true, value =>
+            var limitText = SettingsValuePill(rows, 362, 158, cap.ToString());
+            ReferenceSettingsSlider(rows, "Settings.MaximumFPS", new Rect(22, 148, 322, 64), 30, 120, cap, true, value =>
             {
                 int limit = Mathf.RoundToInt(value); PlayerPrefs.SetInt("settings.reference.fps", limit); PlayerPrefs.Save();
+                limitText.text = limit.ToString();
                 ApplyReferenceFrameLimit(limit);
             });
-            BuildReferenceFpsCard(body, SettingsRect(c, 78.2f, -74.3f, 84.1f, 117.5f));
+            var meter = new GameObject("Settings.FPSHost", typeof(RectTransform)).GetComponent<RectTransform>();
+            meter.SetParent(rows, false); Place(meter, 480, 13, 226, 317); meter.localScale = Vector3.one * .6f;
+            BuildReferenceFpsCard(meter, new Rect(0, 0, 226, 317));
 
-            SettingsLabel(body, Loc.T("Language"), SettingsRect(c, -44.7f, -131.8f, 143.3f, 23.7f));
-            var dropdown = SettingsRect(c, -62.5f, -163.5f, 107.8f, 41.2f);
-            BuildReferenceLanguageButton(body, dropdown);
-            var additionalRect = SettingsRect(c, 62.9f, -163.5f, 107.1f, 41.2f);
-            var shadow = Panel(body, SettingsButtonShadow); shadow.name = "Settings.Additional.Shadow";
-            Place(shadow, additionalRect.x, additionalRect.y, additionalRect.width, additionalRect.height);
-            ReviewPlate(shadow, SettingsButtonShadow, 16); shadow.GetComponent<Image>().raycastTarget = false;
-            var additional = ReviewButton(body, "Settings.Additional", "", SettingsKnob,
-                () => ShowReferenceAdditionalSettings(page), additionalRect.x, additionalRect.y, additionalRect.width, additionalRect.height - 3 * SettingsUnit);
-            ReviewPlate(additional.GetComponent<RectTransform>(), SettingsKnob, 16);
-            var additionalText = ReviewText(additional.transform, "ADDITIONAL\nSETTINGS", 15, 0, additionalRect.width - 30, additionalRect.height - 3 * SettingsUnit, 28, Color.white);
-            additionalText.alignment = TextAnchor.MiddleCenter; additionalText.lineSpacing = .8f; additionalText.raycastTarget = false;
-            additionalText.resizeTextForBestFit = true; additionalText.resizeTextMinSize = 20; additionalText.resizeTextMaxSize = 30;
+            // General: language, targeted ads (not part of this build) and additional settings.
+            y += 328;
+            var general = SettingsCard(body, y, 328, Loc.T("General"), "gear");
+            var list = SettingsBox(general, "GeneralRows", 20, 76, 626, 236, SettingsInner, 20, 5);
+            GrapeArtImage(list, "globe", SettingsIconInk, 22, 23, 34, 34);
+            SettingsWord(list, Loc.T("Language"), 76, 12, 220, 56, 25, SettingsText, TextAnchor.MiddleLeft);
+            // Position of the language row inside the content, for the picker that opens above it.
+            BuildReferenceLanguageButton(body, list, new Rect(296, 6, 322, 66), new Rect(27 + 20 + 296, y + 76 + 6, 322, 66));
+            SettingsRowDivider(list, 78);
+            GrapeArtImage(list, "ads", SettingsIconInk, 22, 101, 34, 34);
+            SettingsWord(list, Loc.T("Targeted Ads"), 76, 90, 400, 56, 25, SettingsText, TextAnchor.MiddleLeft);
+            SettingsSwitch(list, "Settings.TargetedAds", 520, 82, false, null, false);
+            SettingsRowDivider(list, 156);
+            var additional = ReviewButton(list, "Settings.Additional", "", Color.clear, () => ShowReferenceAdditionalSettings(page), 8, 160, 610, 72);
+            GrapeArtImage(additional.transform, "more", SettingsIconInk, 14, 19, 34, 34);
+            SettingsWord(additional.transform, Loc.T("Additional settings"), 68, 8, 460, 56, 25, SettingsText, TextAnchor.MiddleLeft);
+            GrapeArtImage(additional.transform, "chevron", SettingsText, 566, 22, 28, 28);
 
-            // Original footer slot (0, -255.4): "Our Terms and Privacy Policy."
-            // Those are the publisher's policies, so this build states its own.
-            // 2026-12-03: Firebase usage analytics (advertising ID disabled).
-            // 2026-12-04: AdMob builds show ads (user option A), so they say so.
-            var footerRect = SettingsRect(c, 0, -255.4f, 212.5f, 19.9f);
+            // This build states its own policy line (ads and analytics disclosure).
+            y += 340;
             string disclosure = AdsEnabled ? "ads and usage analytics" : "usage analytics, no ad tracking";
-            var footer = ReviewText(body, (ReferenceDarkMode ? "<color=#BE9BFF>" : "<color=#6B2FB3>") + "Pocket Arcade</color> · plays offline · " + disclosure, footerRect.x - 60, footerRect.y,
-                footerRect.width + 120, footerRect.height, 30, SettingsInk);
-            footer.alignment = TextAnchor.MiddleCenter; footer.supportRichText = true;
-            footer.resizeTextForBestFit = true; footer.resizeTextMinSize = 22; footer.resizeTextMaxSize = 32;
+            var footer = SettingsWord(body, "Pocket Arcade · plays offline · " + disclosure, 30, y, 660, 44, 24,
+                ReferenceDarkMode ? Grape.C(0xF5F0FF) : Grape.C(0x1E0F4A), TextAnchor.MiddleCenter);
+            footer.name = "Settings.Footer";
+
+            Place(body, 0, 0, 720, Mathf.Max(y + 64, ReviewHeight - 218));
             Canvas.ForceUpdateCanvases(); scroll.verticalNormalizedPosition = 1;
             Debug.Log("ReferenceSettings language=" + Loc.Current + " setting=" + Loc.Setting + " dark=" + ReferenceDarkMode);
         }
 
         private void BuildReferenceFpsCard(RectTransform body, Rect r)
         {
-            var card = Panel(body, ReferenceDarkMode ? Grape.NightSurfaceHi : Grape.C(0xDCCFF3));
+            var card = Panel(body, SettingsPillFill);
             card.name = "Settings.LiveFPS"; Place(card, r.x, r.y, r.width, r.height); ReviewPlate(card, card.GetComponent<Image>().color, 36);
             card.GetComponent<Image>().raycastTarget = false;
             Color fpsInk = ReferenceDarkMode ? Grape.NightInk : Grape.DayPrimary;
@@ -331,20 +451,16 @@ namespace PocketArcade
             counter.transform.SetAsLastSibling(); fpsLabel.transform.SetAsLastSibling();
         }
 
-        // Original TMP_Dropdown: purple (#935B98) 107.8 x 41.2 units, flag in a
-        // #FEF2E1 frame at 5.8 units, white caption (12 -> 8 units auto size).
-        private void BuildReferenceLanguageButton(RectTransform body, Rect r)
+        // Language row: flag, chosen language and a chevron; the picker opens next to pickerAnchor.
+        private void BuildReferenceLanguageButton(RectTransform body, RectTransform row, Rect r, Rect pickerAnchor)
         {
             int index = Loc.PickerIndex;
-            var language = ReviewButton(body, "Settings.Language", "", SettingsKnob, () => ShowReferenceLanguagePicker(body, r), r.x, r.y, r.width, r.height);
-            ReviewPlate(language.GetComponent<RectTransform>(), SettingsKnob, 16);
-            var frame = Panel(language.transform, Grape.DayPage); frame.name = "FlagFrame";
-            ReviewPlate(frame, frame.GetComponent<Image>().color, 9); frame.GetComponent<Image>().raycastTarget = false;
-            Place(frame, 5.8f * SettingsUnit, (r.height - 16.8f * SettingsUnit) / 2, 23.4f * SettingsUnit, 16.8f * SettingsUnit);
-            AddFlag(language.transform, Loc.PickerFlags[index], 7.3f * SettingsUnit, (r.height - 13.7f * SettingsUnit) / 2, 20.3f * SettingsUnit, 13.7f * SettingsUnit);
-            var caption = ReviewText(language.transform, Loc.PickerNames[index], 35.15f * SettingsUnit, 7 * SettingsUnit, 67.7f * SettingsUnit, 28.2f * SettingsUnit, 32, Color.white);
-            caption.name = "Settings.Language.Caption"; caption.alignment = TextAnchor.MiddleLeft; caption.lineSpacing = .8f; caption.raycastTarget = false;
-            caption.resizeTextForBestFit = true; caption.resizeTextMinSize = 21; caption.resizeTextMaxSize = 32;
+            var language = ReviewButton(row, "Settings.Language", "", Color.clear, () => ShowReferenceLanguagePicker(body, pickerAnchor), r.x, r.y, r.width, r.height);
+            AddFlag(language.transform, Loc.PickerFlags[index], 4, (r.height - 28) / 2, 42, 28);
+            var caption = ReviewText(language.transform, Loc.PickerNames[index], 54, 0, r.width - 100, r.height, 24, SettingsMutedText);
+            caption.name = "Settings.Language.Caption"; caption.alignment = TextAnchor.MiddleRight; caption.raycastTarget = false;
+            caption.resizeTextForBestFit = true; caption.resizeTextMinSize = 18; caption.resizeTextMaxSize = 24;
+            GrapeArtImage(language.transform, "chevron", SettingsText, r.width - 36, (r.height - 28) / 2, 28, 28);
         }
 
         private static void AddFlag(Transform parent, string sprite, float x, float y, float w, float h)

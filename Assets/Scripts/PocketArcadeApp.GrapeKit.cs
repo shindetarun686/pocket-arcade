@@ -179,6 +179,29 @@ namespace PocketArcade
             return _grapePatterns[index] = GrapeSprite(pixels, size, size, 0, TextureWrapMode.Repeat, "Grape pattern " + motif);
         }
 
+        // ---- shipped pictures (Assets/Resources/Reskin) ---------------------------------------------
+        private static readonly Dictionary<string, Sprite> _grapeArt = new Dictionary<string, Sprite>();
+
+        private static Sprite GrapeArtSprite(string path)
+        {
+            Sprite sprite;
+            if (_grapeArt.TryGetValue(path, out sprite) && sprite != null) return sprite;
+            var texture = Resources.Load<Texture2D>("Reskin/" + path);
+            sprite = texture == null ? null : Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect);
+            _grapeArt[path] = sprite;
+            return sprite;
+        }
+
+        // Settings picture by file name; a missing file draws nothing instead of a white box.
+        private static Image GrapeArtImage(Transform parent, string name, Color tint, float x, float y, float w, float h)
+        {
+            var sprite = GrapeArtSprite("Settings/" + name);
+            var image = GrapeImage(parent, "Art." + name, sprite, tint);
+            image.enabled = sprite != null;
+            Place(image.rectTransform, x, y, w, h);
+            return image;
+        }
+
         // ---- pieces --------------------------------------------------------------------------------
         private static Image GrapeImage(Transform parent, string name, Sprite sprite, Color tint)
         {

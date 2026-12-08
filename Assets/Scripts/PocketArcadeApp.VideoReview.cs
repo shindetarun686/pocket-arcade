@@ -630,12 +630,6 @@ namespace PocketArcade
         {
             ++_screenSession; _back = CloseReferenceSettings; _referenceSettingsClosing = false;
             var page = ReviewPage(ReviewCream, "VideoReview.Settings");
-            // Title: TMP "Settings", upper-case style, 22 units (59 px), #B7643F.
-            ReviewHeader(page, Loc.T("SETTINGS"), CloseReferenceSettings, false, 59);
-            var heading = page.Find("Reference.Header");
-            if (heading != null)
-                foreach (var text in heading.GetComponentsInChildren<Text>())
-                    if (text.text == Loc.T("SETTINGS")) { text.color = SettingsTitleInk; text.resizeTextForBestFit = true; text.resizeTextMinSize = 30; text.resizeTextMaxSize = 59; }
             BuildReferenceSettingsContents(page);
             if (animateOpen && !MotionInstant) StartCoroutine(ReferenceSettingsTransition(page, true, null));
             Debug.Log("VideoReview screen=settings");
