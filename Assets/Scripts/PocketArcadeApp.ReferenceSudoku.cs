@@ -197,7 +197,7 @@ namespace PocketArcade
                     bool given = board.Givens[i] != 0, wrong = !given && board.IsWrong(i);
                     // APK cell states: selected > focused (same digit) > highlighted (row/column/box) > normal;
                     // wrong digits keep the white cell and get the red ink.
-                    Color fill = Color.white;
+                    Color fill = (r / 3 + c / 3) % 2 == 0 ? Grape.C(0xF1ECFC) : Color.white;   // alternate boxes
                     if (i == selected) fill = wrong ? SudokuWrongSelected : SudokuSelected;
                     else if (focusDigit != 0 && value == focusDigit) fill = wrong ? SudokuWrongSame : SudokuSame;
                     else if (selected >= 0 && SudokuBoard.IsPeer(i, selected)) fill = wrong ? SudokuWrongPeer : SudokuPeer;
@@ -207,6 +207,12 @@ namespace PocketArcade
                         selected = index; lastPlaced = -1; Play(Sfx.Tap); render();
                     }, gx + off(c), gy + off(r), cell, cell);
                     cellViews[i] = cellButton;
+                    if (i == selected) GrapeGem(cellButton, cell * .14f, 6);
+                    else
+                    {
+                        var cellLip = GrapeImage(cellButton.transform, "Grape.Lip", null, Grape.C(0x2F1D52, 30));
+                        Place(cellLip.rectTransform, 2, cell - 7, cell - 4, 5);
+                    }
                     if (value != 0)
                     {
                         var digit = ReviewText(cellButton.transform, value.ToString(), 0, 1, cell, cell, Mathf.RoundToInt(cell * .8f),
