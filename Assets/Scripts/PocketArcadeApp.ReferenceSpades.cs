@@ -176,7 +176,7 @@ namespace PocketArcade
             GrapeGem(bar, 22, 8);
             var modePill = Panel(v.Table, Color.white); modePill.name = "Spades.ModePill"; Place(modePill, 270, 108, 180, 30);
             ReviewPlate(modePill, Color.white, 15); modePill.GetComponent<Image>().raycastTarget = false;
-            TrickText(modePill, Loc.T(TrickTierWords[g.Difficulty] + " mode"), 6, 0, 168, 30, 20, TrickTierInk[g.Difficulty]).name = "Spades.Mode";
+            TrickText(modePill, Loc.T(TrickTierWords[g.Difficulty] + " mode"), 6, 0, 168, 30, 20, ReferenceDifficultyColors[g.Difficulty]).name = "Spades.Mode";
             TrickText(bar, g.TeamScore[0].ToString(), 8, 22, 140, 58, 46, SpadesUs).name = "Spades.ScoreUs";
             TrickText(bar, g.TeamScore[1].ToString(), 252, 22, 140, 58, 46, SpadesThem).name = "Spades.ScoreThem";
             TrickText(bar, Loc.T("Goal"), 140, 26, 120, 24, 20, SpadesRowLabel).name = "Spades.GoalTitle";
