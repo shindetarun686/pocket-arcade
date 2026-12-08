@@ -86,3 +86,10 @@ Needs a machine with Unity 6000.3.28f1 and an emulator or device for before/afte
 - `Pocket-Arcade-UI-proposal.pdf` (17 pages) built by `mockups/build_pdf.py`; build notes in `build-spec.md`.
 - Settings page now uses `mockups/settings_rich.py` (Proposed; NEW items need development).
 - Not compiled, not pushed.
+
+## Session 11 (2026-12-08): build of the approved designs
+- User approved the designs (relayed by the launching agent): Settings, dialogs, the 11 items in 1-30, games 31-60.
+- Applied, one commit per game; new pictures by `mockups/ship_pictures.py` and `ship_people.py`. Match status in REPORT.md.
+- Settings NEW items left out until the user confirms them as features.
+- A compiler download from nuget.org was blocked by the permission system; not worked around. Not compiled, not pushed.
+- PDF rebuilt. Next: developer compile and test; user decides on push, the missing trays/bevels, and the NEW items.

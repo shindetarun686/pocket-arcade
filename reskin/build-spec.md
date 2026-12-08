@@ -1,5 +1,8 @@
 # Build spec for the proposal (reskin/Pocket-Arcade-UI-proposal.pdf)
 
+**Status 2026-12-08: built.** The tables below describe the plan; what was actually built and what still differs is in
+`REPORT.md`, "Build of the approved designs".
+
 Nothing below has been compiled, run or seen on a device. "Built" means the change is in the code on
 `reskin/ui-v1`. UI and assets only: no rules, counts, input, controls or config change. The one exception
 is Settings, whose NEW items are new features (see below).

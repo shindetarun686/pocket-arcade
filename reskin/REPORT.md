@@ -287,3 +287,78 @@ Mock-ups only: `mockups/next-31-40-posters.png`, `before-after-posters-31-40.png
 
 ## Proposal PDF
 Design drawings only: `Pocket-Arcade-UI-proposal.pdf`, with `build-spec.md`. Games 41-60 and the new Settings design are proposed, not built. Posters 1, 4, 7, 9, 11, 21, 23, 25 and screens 4, 9, 20 differ from the app.
+
+# Build of the approved designs (2026-12-08)
+
+**Nothing has been compiled against Unity, run or viewed in the app. Every screen is unchecked.** There is no Unity
+editor, .NET SDK or emulator here. The only check was a parse comparison with the old .NET Framework `csc.exe`
+(C# 5): 256 errors before the work and 256 after, all from newer syntax it cannot read. It does not check types, and
+those errors can hide others. The C# diff was also read through by eye. Not pushed.
+
+`Tests/check-android-config.cjs` stops here on a CRLF working copy, and with line endings normalised stops at a
+missing `google-services.xml`; the Settings disclosure assertion before that point passes.
+`Tests/check-reference-assets.cjs` cannot run (external folder missing) and is expected to fail on replaced art.
+
+## Settings and dialogs
+| Screen | Match | Notes |
+|---|---|---|
+| Settings, light and dark | most | Existing options only. Not built: Sound switch, Difficulty, Daily reminder, Privacy policy, Terms, Reset progress, and so no Gameplay card. The live FPS readout and the ads/analytics footer are kept. "Sound effects" stays under Additional settings (it already existed, so the drawing's NEW tag on it is inaccurate). New words (Sound & Feedback, Appearance, Display, General, Light, Dark, Coming soon, Additional settings) have no translations and show in English |
+| Quit and restart dialogs | colours and buttons | Versus, Dots and Boxes, Sliding, Hangman and the shared confirm |
+
+## Games 1-30 (the 11 items that differed)
+| Item | Match | Notes |
+|---|---|---|
+| Posters 1, 4, 7, 9, 11, 21, 23, 25 | exact file | |
+| Screen 4 Maze Paint | close | Generic shading |
+| Screen 9 Ball Run | part | Sky placement is estimated; check it against the road |
+| Screen 20 Darts | close | Wall and surround pictures; check alignment with the board |
+
+## Games 31-60
+All 30 posters are the proposed files. "Colours" means page, backdrop and the game's own colour values only.
+
+| # | Game | Screen match | Still differs from the drawing |
+|---|---|---|---|
+| 31 | Reversi | close | |
+| 32 | Tap Match | close | 35 new tile pictures (drawn in `ship_pictures.py`, not those in the drawing) |
+| 33 | 2048 | close | |
+| 34 | 4 in a Row | close | |
+| 35 | Tic Tac Toe | close | |
+| 36 | Word Guess | close | |
+| 37 | Minesweeper | colours | No board tray |
+| 38 | Hangman | colours | Keys have no bevel |
+| 39 | Sound Memory | colours | No gold ring or bevel on pads |
+| 40 | Snake | close | |
+| 41, 42 | Chess, Chess Puzzles | part | Piece colours unchanged |
+| 43 | Checkers | part | Colours only, simple pieces |
+| 44 | Pool | colours | No tray; ball textures unchanged |
+| 45 | Memory | close | 16 new faces and back |
+| 46 | Sliding Puzzle | part | 9 new pictures and new digits; no tray or tile rim, no dot behind digits |
+| 47 | Ping Pong | close | |
+| 48 | Wooden Blocks | colours | No bevel on blocks |
+| 49 | Dots and Boxes | colours | No tray or box bevel |
+| 50 | Mancala | colours | No tray; stone colours unchanged |
+| 51 | Soccer | colours | No tray |
+| 52 | Archery | colours | No trees or new target stand |
+| 53 | Word Finder | part | Eight-sided wheel; no tray or bevel on the crossword |
+| 54 | Fruit Merge | colours | No tray |
+| 55 | Flappy Dunk | close | |
+| 56 | Sea Battle | colours | No grid tray |
+| 57 | Sand Blocks | colours | |
+| 58 | Animal Tower | close | New animal look on the same outlines |
+| 59 | Snake Arena | part | Check that the background change is visible behind the game world |
+| 60 | Guess the Person | close | 30 new portraits with the same traits (lashes and lip colour added so women/men stays readable, so they differ slightly from the poster and drawing); no bevel on cards |
+
+## New pictures
+Tap tiles, memory faces and back, sliding pictures and digits were written over the old files at the same names and
+sizes with `.meta` unchanged. Digits use the app's Lilita One font. Portraits are in `Resources/Reskin/People`;
+if one is missing the old code-drawn face is used. Counts, rules, input and physics shapes were not changed.
+`B2_TapTileShadow` is unchanged. The app still loads other original art (icons, models, bat, hearts, flags and so
+on); permission for it is unconfirmed.
+
+## Developer checks
+1. Compile first (`Tests/Compile-WithoutEditor.ps1`) and run `Assets/Editor/VerifyPocketArcade.cs`.
+2. Settings: scroll, notch and navigation bar, language picker position, additional settings, short and tall screens.
+3. Tap Match, Memory, Sliding: every picture distinct and readable at game size.
+4. Guess the Person: portraits inside the cards, every question still answerable by looking.
+5. Animal Tower: belly and eye stay inside each animal.
+6. Trays and frames on 2048, Tap Match, Tic Tac Toe, Ping Pong, Reversi, Chess, Snake: nothing covered.

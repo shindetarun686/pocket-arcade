@@ -48,7 +48,7 @@ makes = {g[0]: g[3] for g in k.GAMES + g6.GAMES}
 for num, gid, name in GAMES:
     if REUSE:
         new_posters[gid] = Image.open(POSTERS / (gid + ".png")).convert("RGBA")
-        poster_built[gid] = num <= 30 and gid not in reworked
+        poster_built[gid] = True               # every proposed poster is now in the app
         continue
     if gid in reworked:
         im, built = reworked[gid], False
@@ -65,7 +65,7 @@ assert set(reworked) <= {g[1] for g in GAMES}, set(reworked) - {g[1] for g in GA
 # ---- inside screens -----------------------------------------------------------------------------
 if not REUSE:
     subprocess.run([sys.executable, "export_built.py", str(BEFORE), str(SRC)], check=True, cwd=f9.HERE)
-screen_built = {gid: num <= 30 for num, gid, _ in GAMES}
+screen_built = {gid: True if num <= 30 else "part" for num, gid, _ in GAMES}
 draws = {g[0]: g[4] for g in k30.GAMES + k.GAMES + g6.GAMES}
 for num, gid, name in ([] if REUSE else GAMES[20:]):
     for old in (True, False):
@@ -76,7 +76,7 @@ for num, gid, name in ([] if REUSE else GAMES[20:]):
 use(SRC)
 numbers = {gid: num for num, gid, _ in GAMES}
 for gid, draw in r.SCREENS.items():
-    screen_built[gid] = False
+    screen_built[gid] = True if numbers[gid] <= 30 else "part"
     if not REUSE:
         k.OLD = False
         draw().save("screen-%02d" % numbers[gid], .5)
@@ -93,7 +93,7 @@ SHARED = [
      lambda old: s.setup(f9.original_poster("118_RINGSORT") if old else new_posters["118_RINGSORT"])),
     ("complete", "Level complete", "The praise word over the finished board.", "built", lambda old: s.complete()),
     ("failed", "Level failed", "The extra-life offer, with the same two buttons.", "built", lambda old: s.failed()),
-    ("confirm", "Are you sure?", "Restart confirmation. Colours only.", "proposed", lambda old: s.confirm()),
+    ("confirm", "Are you sure?", "Restart confirmation. Colours only.", "built", lambda old: s.confirm()),
 ]
 shared_images = {}
 for key, title, caption, state, draw in SHARED:
@@ -146,7 +146,7 @@ def put(im, art, x, y, w, h):
 
 
 def tag(d, x, y, built):
-    text, fill = ("Already built", "#2E8450") if built else ("Proposed", "#A86200")
+    text, fill = {True: ("Already built", "#2E8450"), False: ("Proposed", "#A86200"), "part": ("Built in part", "#1C5FA8")}[built]
     d.text((x, y), text, font=font(20, True), fill=fill, anchor="ra")
 
 
@@ -170,7 +170,7 @@ text = [
     "The Settings page also proposes some new options, tagged NEW.",
     "These pictures are design drawings, not screenshots of the app.",
     "\"Already built\" means the change is in the app's code but has not yet been built and tested on a phone.",
-    "\"Proposed\" means it has not been added yet. It will be built after approval.",
+    "\"Built in part\" means colours and main pictures are in the code, but not every detail of the drawing.",
 ]
 for i, line in enumerate(text):
     d.text((96, 360 + i * 52), line, font=font(30), fill=INK)
@@ -199,10 +199,10 @@ for label, art in zip(("Before", "After: light", "After: dark"), settings_images
     w = round(art.width * 960 / art.height)
     d.text((x, 108), label, font=font(24, True), fill=MUTED if label == "Before" else ACCENT)
     if label != "Before":
-        tag(d, x + w, 110, False)
+        tag(d, x + w, 110, "part")
     put(im, art, x, 144, w, 960)
     x += w + 90
-for i, line in enumerate(("Items tagged NEW are new features that need development. The screen scrolls on a phone.",
+for i, line in enumerate(("Items tagged NEW are new features: they need development and are NOT in the app. The screen scrolls on a phone.",
                           "(A sound on/off switch already exists today under Additional settings; here it moves to this page.)")):
     d.text((W / 2, 1136 + i * 38), line, font=font(26, i == 0), fill=INK, anchor="ma")
 pages.append(im)
