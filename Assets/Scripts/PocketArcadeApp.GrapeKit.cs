@@ -29,6 +29,7 @@ namespace PocketArcade
         // Screens that blend their page colour per turn (Ludo, Yatzy, Backgammon) have no entry, so the blend shows.
         private static readonly Dictionary<string, int[]> GrapeSkies = new Dictionary<string, int[]>
         {
+            { "VideoReview.MazePaint", new[] { 0x2E1760, 0x160A30, 0x6B3FB0 } },
             { "Reference.Nuts", new[] { 0x3E2468, 0x1C0F36, 0x6A48B0 } }, { "Reference.Escape", new[] { 0x2A1C47, 0x120A22, 0x6B2FB3 } },
             { "Reference.ColorBlocks", new[] { 0x32206A, 0x140C2E, 0x6B4FD0 } }, { "Reference.MultiFill", new[] { 0x2A1C47, 0x120A22, 0x6B2FB3 } },
             { "Reference.BlockFill", new[] { 0x2A1C47, 0x120A22, 0x6B2FB3 } }, { "VideoReview.WaterSort", new[] { 0x2A1C47, 0x160D28, 0x6B2FB3 } },

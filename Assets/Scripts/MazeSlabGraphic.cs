@@ -82,12 +82,12 @@ namespace PocketArcade
     public sealed class MazeSlabGraphic : MaskableGraphic
     {
         public static Color Ground = new Color32(246, 241, 255, 255);
-        public static readonly Color TileFar = new Color32(74, 62, 108, 255);
-        public static readonly Color TileNear = new Color32(82, 69, 118, 255);
-        public static readonly Color Grout = new Color32(62, 51, 92, 255);
-        public static readonly Color NorthTop = new Color32(205, 193, 234, 255);
-        public static readonly Color NorthBottom = new Color32(192, 179, 224, 255);
-        public static readonly Color SideFace = new Color32(126, 108, 168, 255);
+        public static readonly Color TileFar = new Color32(98, 76, 160, 255);
+        public static readonly Color TileNear = new Color32(108, 85, 172, 255);
+        public static readonly Color Grout = new Color32(33, 20, 72, 255);
+        public static readonly Color NorthTop = new Color32(150, 120, 220, 255);
+        public static readonly Color NorthBottom = new Color32(122, 94, 190, 255);
+        public static readonly Color SideFace = new Color32(82, 60, 150, 255);
 
         public MazeProjection Projection;
         public bool[] Floor, Painted;
@@ -162,7 +162,7 @@ namespace PocketArcade
                 int cell = y * n + x;
                 if (!Floor[cell]) continue;
                 bool painted = Painted != null && Painted[cell];
-                Color grout = MazeMesh.Alpha(painted ? PaintGrout : Grout, alpha);
+                Color grout = MazeMesh.Alpha(Grout, alpha);
                 MazeMesh.Quad(vh, P(x, y + 1), P(x, y), P(x + 1, y), P(x + 1, y + 1), grout);
                 float depthTop = Mathf.InverseLerp(minY, maxY + 1, y), depthBottom = Mathf.InverseLerp(minY, maxY + 1, y + 1);
                 Color faceTop = painted ? Paint : Color.Lerp(TileFar, TileNear, depthTop);
@@ -170,6 +170,10 @@ namespace PocketArcade
                 faceTop = MazeMesh.Alpha(faceTop, alpha); faceBottom = MazeMesh.Alpha(faceBottom, alpha);
                 MazeMesh.Quad(vh, P(x + inset, y + 1 - inset), P(x + inset, y + inset), P(x + 1 - inset, y + inset), P(x + 1 - inset, y + 1 - inset),
                     faceBottom, faceTop, faceTop, faceBottom);
+                // Gem face: a lit strip along the top edge and a darker lip along the bottom.
+                Color shine = MazeMesh.Alpha(new Color(1, 1, 1, .28f), alpha), lip = MazeMesh.Alpha(new Color(0, 0, 0, .3f), alpha);
+                MazeMesh.Quad(vh, P(x + inset, y + inset + .13f), P(x + inset, y + inset), P(x + 1 - inset, y + inset), P(x + 1 - inset, y + inset + .13f), shine);
+                MazeMesh.Quad(vh, P(x + inset, y + 1 - inset), P(x + inset, y + 1 - inset - .14f), P(x + 1 - inset, y + 1 - inset - .14f), P(x + 1 - inset, y + 1 - inset), lip);
             }
         }
     }
@@ -178,8 +182,8 @@ namespace PocketArcade
     // #96969E / #848792) with a soft contact shadow to the lower right.
     public sealed class MazeBallGraphic : MaskableGraphic
     {
-        private static readonly Color Rim = new Color32(132, 135, 146, 255);
-        private static readonly Color Core = new Color32(236, 234, 236, 255);
+        private static readonly Color Rim = new Color32(176, 108, 0, 255);
+        private static readonly Color Core = new Color32(255, 210, 61, 255);
         private static readonly Vector3 Light = new Vector3(-.5f, -.1f, .86f).normalized;
 
         private static Color Shade(float nx, float ny, float a)

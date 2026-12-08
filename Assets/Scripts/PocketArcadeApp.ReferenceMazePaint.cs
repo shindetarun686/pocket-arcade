@@ -12,7 +12,7 @@ namespace PocketArcade
     // independently (MazeSlabGraphic.cs) and no original code is used.
     public sealed partial class PocketArcadeApp
     {
-        private static Color ReferenceMazePage { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0xF6F1FF); } }
+        private static Color ReferenceMazePage { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0x241250); } }
         private static readonly Color ReferenceMazePill = Grape.C(0x6E5E8A);
         private static Color ReferenceMazeLevelInk { get { return ReferenceDarkMode ? Grape.NightInk : Grape.DayMuted; } }
         private static readonly Color ReferenceMazeChevron = Grape.C(0x6B2FB3);
@@ -95,7 +95,7 @@ namespace PocketArcade
             Action refresh = null, controls = null;
             Action<int> move = null;
 
-            MazeSlabGraphic.Ground = ReferenceMazePage;
+            MazeSlabGraphic.Ground = Color.clear;
             var page = ReviewPage(ReferenceMazePage, "VideoReview.MazePaint");
             view.Page = page;
             _back = () => BackToLobby(id);
@@ -124,7 +124,7 @@ namespace PocketArcade
             float mazeLeft = Mathf.Min(mazeLow.x, projection.Project(minX, minY).x), mazeRight = Mathf.Max(mazeHigh.x, projection.Project(maxX + 1, maxY + 1).x);
             float mazeTop = projection.Project(minX, minY).y;
             GrapeTray(page, mazeLeft - 14, mazeTop - 14, mazeRight - mazeLeft + 28, mazeLow.y - mazeTop + pitch * .35f + 24,
-                ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xFFFFFF), Grape.C(0x8A5FD0), 12, 28);
+                Grape.C(0x150A38), Grape.C(0x8A5FD0), 12, 28);
             view.Slab = ReferenceMazeLayer<MazeSlabGraphic>(page, "MazePaint.Board");
             view.Slab.Projection = projection; view.Slab.Floor = floor; view.Slab.Painted = painted;
             view.Slab.Paint = view.Paint; view.Slab.PaintGrout = ReferenceMazeGroutFor(view.Paint);
@@ -162,6 +162,9 @@ namespace PocketArcade
             var ballGraphic = new GameObject("MazePaint.Ball", typeof(RectTransform), typeof(CanvasRenderer), typeof(MazeBallGraphic)).GetComponent<MazeBallGraphic>();
             ballGraphic.transform.SetParent(page, false); ballGraphic.raycastTarget = false;
             view.Ball = ballGraphic.rectTransform;
+            var ballLight = GrapeImage(view.Ball, "MazePaint.BallLight", Art.Glow, new Color(1, .88f, .96f, .34f));
+            ballLight.rectTransform.anchorMin = new Vector2(-.6f, -.6f); ballLight.rectTransform.anchorMax = new Vector2(1.6f, 1.6f);
+            ballLight.rectTransform.offsetMin = ballLight.rectTransform.offsetMax = Vector2.zero;
             view.Ball.anchorMin = view.Ball.anchorMax = new Vector2(0, 1); view.Ball.pivot = new Vector2(.5f, .5f);
             ReferenceMazePlaceBall(view, ReferenceMazeGrid(board.Position));
             view.Fx = ReferenceMazeGroup(page, "MazePaint.Fx");
@@ -187,7 +190,7 @@ namespace PocketArcade
             // ---- Header: white back circle with the pink chevron, #B4ABA7
             // difficulty pill and #9A5879 "Level N" (no restart in this game).
             ReviewCircle(page, "TopBar.Back", "chevron0", null, 20, 112, 96, Color.white, ReferenceMazeChevron, () => { if (_back != null) _back(); });
-            var levelText = ShellLevelHeader(page, SortDifficultyNames[difficulty], "Level " + level, !ReferenceDarkMode, ReferenceMazePill);
+            var levelText = ShellLevelHeader(page, SortDifficultyNames[difficulty], "Level " + level, false, ReferenceMazePill);
             levelText.color = Color.white; levelText.fontSize = 44;
             Place(levelText.rectTransform, 160, 146, 400, 52);
 
