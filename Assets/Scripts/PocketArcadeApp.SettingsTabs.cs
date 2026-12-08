@@ -300,7 +300,8 @@ namespace PocketArcade
                 "pref.pool.guideline", "pref.pool.splitControls", "pref.pool.cueLeft", "pref.spades.pointsToWin",
                 "pref.yatzy.previews", "pref.yatzy.multiple", "pref.yatzy.solo",
                 "pref.ludo.fourToWin", "pref.ludo.autoRoll", "pref.ludo.offerRerolls", "pref.ludo.bots",
-                HomeListKey, HomeSortKey, DefaultDifficultyKey, ReminderOnKey, ReminderHourKey };
+                HomeListKey, HomeSortKey, DefaultDifficultyKey, ReminderOnKey, ReminderHourKey,
+                ProfileNameKey, ProfileGrapeKey };
             var games = PlayableGames();
             // Automated tests use their own key prefix and must never wipe real saves.
             if (SaveStore.UsesIsolatedTestStorage) return;
@@ -315,7 +316,7 @@ namespace PocketArcade
                 {
                     float f = PlayerPrefs.GetFloat(key); kept.Add(() => PlayerPrefs.SetFloat(key, f));
                 }
-                else if (key == "settings.language")
+                else if (key == "settings.language" || key == ProfileNameKey)
                 {
                     string text = PlayerPrefs.GetString(key); kept.Add(() => PlayerPrefs.SetString(key, text));
                 }

@@ -12,7 +12,7 @@ namespace PocketArcade
     // Search screens. Presentation and menu navigation only.
     public sealed partial class PocketArcadeApp
     {
-        private const int HomeTabHome = 0, HomeTabCategories = 1, HomeTabFavourites = 2, HomeTabSearch = 3, HomeTabVineyard = 4;
+        private const int HomeTabHome = 0, HomeTabCategories = 1, HomeTabFavourites = 2, HomeTabSearch = 3, HomeTabVineyard = 4, HomeTabProfile = 5;
         private const string HomeRecentKey = "home.recent", HomeListKey = "home.list", HomeSortKey = "home.sort";
 
         private int _homeTab, _homeCategory = -1, _homeFilter = -1;
@@ -92,6 +92,7 @@ namespace PocketArcade
             if (inCategory) _back = () => HomeGo(HomeTabCategories);
             else if (tab != HomeTabHome) _back = () => HomeGo(HomeTabHome);
             if (tab == HomeTabVineyard) { BuildVineyard(page, h); return; }
+            if (tab == HomeTabProfile) { BuildProfile(page, h); return; }
 
             const float headerH = 190, navH = 120;
             var viewport = Panel(page, new Color(1, 1, 1, 0)); viewport.name = "Launcher.Viewport";
@@ -164,7 +165,7 @@ namespace PocketArcade
             if (tab == HomeTabSearch) HomeSearchHeader(page, content, all, list, scroll, navigation, headerH);
             else
             {
-                string title = tab == HomeTabHome ? "Pocket Arcade" : tab == HomeTabFavourites ? "Favourites"
+                string title = tab == HomeTabFavourites ? "Favourites"
                     : inCategory ? (category >= 0 ? HomeCategoryNames[category] : "All games") : "Categories";
                 HomeHeader(page, Loc.T(title), inCategory, navigation, headerH);
             }
@@ -187,7 +188,8 @@ namespace PocketArcade
                 ReviewCircle(header, "Home.Back", "chevron0", null, 32, 90, 76, Color.white, Grape.DayPrimary, () => HomeGo(HomeTabCategories));
                 x = 132;
             }
-            ReviewText(header, title, x, 90, 500 - x, 76, 44, Color.white);
+            if (_homeTab == HomeTabHome) HomeGreeting(header);
+            else ReviewText(header, title, x, 90, 500 - x, 76, 44, Color.white);
             var search = HomeShape(header, "Home.Search", Grape.Octagon, Color.white, 608, 90, 76, 76, () => HomeGo(HomeTabSearch));
             HomeSprite(search.transform, "search", Grape.DayPrimary, 38, 38);
             GrapeDrop(search, 6);

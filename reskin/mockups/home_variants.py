@@ -86,14 +86,17 @@ def status(c, col="#FFFFFF"):
 
 
 # ---- A: Spotlight --------------------------------------------------------------------------
-def spotlight():
+def spotlight(header=None):
     c = Canvas(720, 1612)
     c.rect(0, 0, 720, 1612, c.grad("#F6F1FF", "#E8DEFA"))
     c.rect(0, 0, 720, 470, c.grad("#4A2380", "#2E1A4F"))
     status(c)
-    c.text("Pocket Arcade", 36, 96, 46, "#FFFFFF", "slab", "start")
-    c.octagon(646, 96, 78, "#FFFFFF", lip=6)
-    icon(c, "search", 646, 96, "#6B2FB3")
+    if header:
+        header(c)
+    else:
+        c.text("Pocket Arcade", 36, 96, 46, "#FFFFFF", "slab", "start")
+        c.octagon(646, 96, 78, "#FFFFFF", lip=6)
+        icon(c, "search", 646, 96, "#6B2FB3")
     # today's pick
     c.plate(32, 156, 656, 340, "#8A4FD6", c=40, lip=12)
     c.glow(520, 320, 220, 190, "#FFD25A", .55)
