@@ -174,6 +174,13 @@ namespace PocketArcade
                 var bolts = new RectTransform[count];
                 var nutViews = new RectTransform[count][];
                 var tips = new NutsBoltGraphic[count];
+                // Framed shelf behind the bolts (decoration; the bolts keep their places).
+                float shelfTop = Mathf.Max(218, g.TopY - g.NutHeight - g.Nut * .25f);
+                float shelfBottom = Mathf.Min(ReviewHeight - 214, g.TopY + (g.BottomCount > 0 ? g.RowDistance : 0) + g.BoltHeight + 24);
+                var shelf = Panel(page, new Color(1, 1, 1, .07f)); shelf.name = "Grape.Shelf"; shelf.GetComponent<Image>().raycastTarget = false;
+                Place(shelf, 28, shelfTop, 664, shelfBottom - shelfTop); ReviewPlate(shelf, new Color(1, 1, 1, .07f), 44);
+                var shelfLine = GrapeImage(shelf, "Grape.Trim", GrapeRing, Grape.C(0x9A72E8, 190)); shelfLine.type = Image.Type.Sliced;
+                shelfLine.pixelsPerUnitMultiplier = 40f / 44f; Stretch(shelfLine.rectTransform);
                 // Shaft level just under a nut's top face, measured from the base
                 // (the same offset the resting tip uses).
                 float shaftOffset = g.Nut * .2f * Mathf.Sin(NutsHexGraphic.Elevation * Mathf.Deg2Rad);
@@ -254,6 +261,7 @@ namespace PocketArcade
                         bool lifted = selected == tube && layer == board.Count(tube) - 1;
                         float home = g.NutTop(layer), placed = lifted ? g.LiftedTop(stack) : home;
                         int colorIndex = board.ColorAt(tube, layer);
+                        if (lifted) GrapeGlow(button.transform, nutX - g.Nut * .45f, placed - g.NutHeight * .55f, g.Nut * 1.9f, g.NutHeight * 2.1f, Grape.C(0xD9C4FF, 190));
                         var graphic = new GameObject("nuts-sort-color-" + tube + "-" + layer, typeof(RectTransform), typeof(CanvasRenderer), typeof(NutsHexGraphic)).GetComponent<NutsHexGraphic>();
                         graphic.transform.SetParent(button.transform, false); Place(graphic.rectTransform, nutX, placed, g.Nut, g.NutHeight);
                         graphic.color = ReferenceNutColors[colorIndex % ReferenceNutColors.Length]; graphic.raycastTarget = false;

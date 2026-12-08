@@ -67,6 +67,7 @@ namespace PocketArcade
             var r = rectTransform.rect;
             float cx = r.center.x, nut = NutWidth, alpha = color.a;
             Color metal = Locked ? Stub : Silver;
+            Color plinth = Locked ? Stub : (Color)new Color32(140, 108, 214, 255);   // violet base under a metal rod
             float baseRx = nut * .6f, baseRy = BaseRadiusY(nut), thick = BaseThickness(nut), baseTop = r.yMin + BaseTop(nut);
             float half = nut * .2f, pitch = nut * NutsHexGraphic.PitchRatio;
             float length = Locked ? pitch * .9f : Stack * pitch + TipExtra(nut);
@@ -77,11 +78,11 @@ namespace PocketArcade
                 // Soft contact shadow.
                 Ellipse(vh, cx, baseTop - thick - 1, baseRx * 1.08f, baseRy * 1.15f, new Color(0, 0, 0, .28f * alpha), new Color(0, 0, 0, 0));
                 // Base disc: side band, then the lit top.
-                Ellipse(vh, cx, baseTop - thick, baseRx, baseRy, Scale(metal, .62f, alpha), Scale(metal, .55f, alpha), 180, 360);
+                Ellipse(vh, cx, baseTop - thick, baseRx, baseRy, Scale(plinth, .62f, alpha), Scale(plinth, .55f, alpha), 180, 360);
                 Quad(vh, new Vector2(cx - baseRx, baseTop - thick), new Vector2(cx - baseRx, baseTop), new Vector2(cx + baseRx, baseTop), new Vector2(cx + baseRx, baseTop - thick),
-                    Scale(metal, .66f, alpha), Scale(metal, .74f, alpha), Scale(metal, .6f, alpha), Scale(metal, .5f, alpha));
-                Ellipse(vh, cx, baseTop, baseRx, baseRy, Scale(metal, 1.06f, alpha), Scale(metal, .82f, alpha));
-                Ellipse(vh, cx - baseRx * .12f, baseTop + baseRy * .1f, baseRx * .7f, baseRy * .62f, Scale(metal, 1.12f, alpha * .55f), Scale(metal, 1f, 0));
+                    Scale(plinth, .66f, alpha), Scale(plinth, .74f, alpha), Scale(plinth, .6f, alpha), Scale(plinth, .5f, alpha));
+                Ellipse(vh, cx, baseTop, baseRx, baseRy, Scale(plinth, 1.18f, alpha), Scale(plinth, .9f, alpha));
+                Ellipse(vh, cx - baseRx * .12f, baseTop + baseRy * .1f, baseRx * .7f, baseRy * .62f, Scale(plinth, 1.3f, alpha * .55f), Scale(plinth, 1f, 0));
             }
             const int strips = 14;
             for (int i = 0; i < strips; i++)
