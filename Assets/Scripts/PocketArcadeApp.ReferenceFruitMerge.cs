@@ -30,15 +30,15 @@ namespace PocketArcade
         private static Sprite[] _fruitRefSprites;
         private static Sprite _fruitRefRing;
 
-        private static readonly Color FruitRefPage = new Color32(192, 221, 190, 255);     // Main Camera background #C0DDBE [D]
-        private static readonly Color FruitRefPill = new Color32(124, 170, 122, 255);     // [I] shell pills, darker sage
-        private static readonly Color FruitRefArena = new Color32(255, 234, 176, 255);    // Arena #FFEAB0 [D]
-        private static readonly Color FruitRefBand = new Color32(255, 197, 120, 56);      // grid bands #FFC57838 [D]
-        private static readonly Color FruitRefWall = new Color32(202, 100, 66, 255);      // WallBottom / Bar #CA6442 [D]
-        private static readonly Color FruitRefShadow = new Color32(226, 124, 88, 60);     // Shadow #E27C583C [D]
-        private static readonly Color FruitRefDash = new Color32(227, 122, 88, 255);      // Lline #E37A58 [D]
-        private static readonly Color FruitRefSage = new Color32(175, 212, 175, 255);     // OuterRing #AFD4AF [D]
-        private static readonly Color FruitRefSageFill = new Color32(209, 231, 207, 255); // evolution Background #D1E7CF [D]
+        private static readonly Color FruitRefPage = new Color32(31, 74, 82, 255);     // Main Camera background #C0DDBE [D]
+        private static readonly Color FruitRefPill = new Color32(67, 40, 122, 255);     // [I] shell pills, darker sage
+        private static readonly Color FruitRefArena = new Color32(241, 232, 255, 255);    // Arena #FFEAB0 [D]
+        private static readonly Color FruitRefBand = new Color32(138, 99, 216, 36);      // grid bands #FFC57838 [D]
+        private static readonly Color FruitRefWall = new Color32(192, 102, 58, 255);      // WallBottom / Bar #CA6442 [D]
+        private static readonly Color FruitRefShadow = new Color32(42, 22, 80, 70);     // Shadow #E27C583C [D]
+        private static readonly Color FruitRefDash = new Color32(240, 80, 138, 255);      // Lline #E37A58 [D]
+        private static readonly Color FruitRefSage = new Color32(107, 75, 184, 255);     // OuterRing #AFD4AF [D]
+        private static readonly Color FruitRefSageFill = new Color32(138, 106, 208, 255); // evolution Background #D1E7CF [D]
         private static readonly Color FruitRefPinkButton = new Color32(222, 102, 158, 255); // PowerButton Pink #DE669E [D]
         private static readonly Color FruitRefDanger = new Color32(235, 64, 52, 255);
 
