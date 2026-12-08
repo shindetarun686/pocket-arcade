@@ -13,7 +13,7 @@ import next40 as k
 import shared
 from next10 import Canvas
 
-W, H = 1080, 2500
+W, H = 1080, 2420
 THEMES = {
     "light": dict(bg=("#7F55D9", "#E7DFFB"), card=("#FFFFFF", "#F4EEFF"), inner="#FFFFFF", ink="#1E0F4A",
                   muted="#53448A", line="#E4DBF6", track="#D3CBE8", edge="#FFFFFF", sel="#EBDDFF"),
@@ -22,7 +22,7 @@ THEMES = {
 }
 
 
-def draw(mode):
+def draw(mode, tab=None):
     t = THEMES[mode]
     c = Canvas(W, H)
     c.rect(0, 0, W, H, c.grad(*t["bg"]))
@@ -154,6 +154,18 @@ def draw(mode):
     ico("gear", 390, 106, 92, "#FFFFFF")
     c.text("Settings", 490, 108, 82, "#FFFFFF", "slab", "start")
 
+    if tab:
+        tx = 0 if tab == "basics" else 1
+        box(40, 208, 1000, 112, 56)
+        c.rect(52 + tx * 488, 220, 488, 88, P, 44)
+        for i, s_ in enumerate(("Basics", "Play & About")):
+            c.text(s_, 296 + i * 488, 264, 40, "#FFFFFF" if i == tx else t["muted"], "slab")
+        c.add('<g transform="translate(0 150)">')
+    if tab == "more":
+        more(c, t, card, box, switch, text, ico, line_style, P, mode)
+        c.add("</g>")
+        return c
+
     # sound
     card(200, 460, "Sound & Feedback", "speaker")
     for i, (label, kind, on, dim) in enumerate((("Music", "note", False, True), ("Sound", "speaker", True, False), ("Vibration", "vibe", True, False))):
@@ -162,7 +174,7 @@ def draw(mode):
         ico(kind, x + 52, 358, 54, "#7A2FE0" if mode == "light" else "#C7A6FF")
         text(label, x + 94, 358, 34)
         switch(x + 166, 430, on, dim)
-        if label == "Sound":
+        if label == "Sound" and not tab:
             new_tag(x + 26, 432)
         if dim:
             text("Coming soon", x + 26, 432, 23, t["muted"])
@@ -200,26 +212,30 @@ def draw(mode):
     slider(390, 1314, 410, .33)
     pill(836, 1314, "60")
 
-    # gameplay
-    card(1430, 300, "Gameplay", "game")
-    box(70, 1542, 940, 164, 30)
-    ico("bars", 126, 1582, 48, "#8A3CF0")
-    text("Difficulty", 172, 1582, 34)
-    new_tag(340, 1582)
-    c.rect(468, 1550, 516, 66, t["track"], 33, 'opacity=".6"')
-    c.rect(640, 1552, 172, 62, P, 31)
-    for i, s in enumerate(("Easy", "Medium", "Hard")):
-        text(s, 554 + i * 172, 1583, 31, "#FFFFFF" if i == 1 else t["ink"], "middle", "slab")
-    c.rect(108, 1626, 864, 3, t["line"])
-    ico("calendar", 126, 1668, 48, "#8A3CF0")
-    text("Daily reminder", 172, 1668, 34)
-    new_tag(440, 1668)
-    switch(864, 1668, True)
+    if not tab:
+        card(1430, 300, "Gameplay", "game")
+        box(70, 1542, 940, 164, 30)
+        ico("bars", 126, 1582, 48, "#8A3CF0")
+        text("Difficulty", 172, 1582, 34)
+        new_tag(340, 1582)
+        c.rect(468, 1550, 516, 66, t["track"], 33, 'opacity=".6"')
+        c.rect(640, 1552, 172, 62, P, 31)
+        for i, s in enumerate(("Easy", "Medium", "Hard")):
+            text(s, 554 + i * 172, 1583, 31, "#FFFFFF" if i == 1 else t["ink"], "middle", "slab")
+        c.rect(108, 1626, 864, 3, t["line"])
+        ico("calendar", 126, 1668, 48, "#8A3CF0")
+        text("Daily reminder", 172, 1668, 34)
+        new_tag(440, 1668)
+        switch(864, 1668, True)
+
 
     # general
     rows = (("Language", "globe", "English", False), ("Targeted Ads", "ads", None, False),
             ("Additional settings", "gear", "", False), ("Privacy policy", "shield", "", True),
             ("Terms of use", "doc", "", True), ("Reset progress", "reset", "", True))
+    if tab:
+        rows = rows[:3]
+        c.add('<g transform="translate(0 -330)">')
     card(1760, 100 + len(rows) * 86 + 30, "General", "gear")
     box(70, 1872, 940, len(rows) * 86, 30)
     for i, (label, kind, value, new) in enumerate(rows):
@@ -242,8 +258,66 @@ def draw(mode):
             c.path("M948 %dl18 17-18 17" % (y - 17), extra=line_style(t["ink"], 7))
         if i:
             c.rect(172, y - 43, 800, 3, t["line"])
-    c.text("Pocket Arcade · plays offline", W / 2, 2454, 28, t["ink"], "sans")
+    if tab:
+        c.add("</g></g>")
+    c.text("Pocket Arcade · plays offline", W / 2, H - 46, 28, t["ink"], "sans")
     return c
+
+
+def more(c, t, card, box, switch, text, ico, line_style, P, mode):
+    """Second tab: gameplay, reminder, about and reset."""
+    mascots = HERE.parent.parent / "Assets/Resources/ReferenceUI"
+    card(200, 470, "Gameplay", "game")
+    box(70, 312, 940, 330, 30)
+    text("Default difficulty", 108, 360, 38, face="slab")
+    text("Used for games you have not set yet", 108, 406, 28, t["muted"])
+    for i, (n, label) in enumerate((("Easy", "Easy"), ("Medium", "Medium"), ("Hard", "Hard"), ("ExtraHard", "Extra"), ("UltraHard", "Ultra"))):
+        x = 180 + i * 180
+        if i == 1:
+            c.rect(x - 86, 430, 172, 200, t["sel"], 40)
+        c.add('<image href="%s" x="%d" y="400" width="210" height="210"/>' % ((mascots / ("Difficulty%s.png" % n)).as_uri(), x - 105))
+        text(label, x, 598, 30, None, "middle", "slab")
+    card(700, 380, "Reminder", "calendar")
+    box(70, 812, 940, 244, 30)
+    text("Daily reminder", 108, 856, 38, face="slab")
+    text('"Your grape misses you!"', 108, 902, 28, t["muted"])
+    switch(864, 876, True)
+    c.rect(108, 938, 864, 3, t["line"])
+    text("Remind me at", 108, 998, 34)
+    for i, s_ in enumerate(("09:00", "18:00", "21:00")):
+        x = 540 + i * 150
+        c.rect(x, 964, 132, 68, P if i == 1 else t["sel"], 30)
+        text(s_, x + 66, 998, 30, "#FFFFFF" if i == 1 else None, "middle", "slab")
+    card(1110, 386, "About", "shield")
+    box(70, 1222, 940, 258, 30)
+    for i, (label, kind, value) in enumerate((("Privacy policy", "shield", None), ("Terms of use", "doc", None), ("App version", "gear", "1.0"))):
+        y = 1265 + i * 86
+        ico(kind, 126, y, 46, "#7A2FE0" if mode == "light" else "#C7A6FF")
+        text(label, 172, y, 34)
+        if value:
+            text(value, 970, y, 32, t["muted"], "end")
+        else:
+            c.path("M948 %dl18 17-18 17" % (y - 17), extra=line_style(t["ink"], 7))
+        if i:
+            c.rect(172, y - 43, 800, 3, t["line"])
+    c.rect(70, 1544, 940, 130, "#8E1B45", 44)
+    c.rect(70, 1532, 940, 130, c.grad("#F86A98", "#E0356C"), 44)
+    ico("reset", 322, 1597, 56, "#FFFFFF")
+    text("RESET PROGRESS", 580, 1597, 44, "#FFFFFF", "middle", "slab")
+
+
+def tabs_sheet():
+    items = [(m, tb) for m in ("light", "dark") for tb in ("basics", "more")]
+    w, gap = 500, 30
+    h = round(w * H / W)
+    sheet = Image.new("RGB", (4 * w + 5 * gap, h + 90), "#222222")
+    d = ImageDraw.Draw(sheet)
+    font = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 26)
+    for i, (m, tb) in enumerate(items):
+        x = gap + i * (w + gap)
+        d.text((x, 22), "PROPOSED - %s, tab %d" % (m, 1 if tb == "basics" else 2), fill="#FFCE5C", font=font)
+        sheet.paste(draw(m, tb).save("settings-%s-%s" % (tb, m), 1).resize((w, h)).convert("RGB"), (x, 66))
+    sheet.save(HERE / "settings-tabs.png")
 
 
 def main():
@@ -267,4 +341,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    tabs_sheet()

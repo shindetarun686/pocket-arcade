@@ -160,6 +160,7 @@ namespace PocketArcade
             string id = game.Id;
             var info = SetupInfoFor(id);
             int tiers = ReferenceTierCount(id);
+            ApplyDefaultDifficulty(id);
             bool versus = info != null && info.Versus, gearShown = info == null || info.Gear;
             bool helpShown = info == null || info.Help, levelLine = info == null || info.LevelLine;
             // A selection stored above this game's visible stops (e.g. the former
@@ -505,6 +506,15 @@ namespace PocketArcade
                 + " gear=" + gearShown + " help=" + helpShown + " level=" + (progress != null ? progress.text : "none"));
             // Original: no slide; the setup fades in from white (launcher-parity 2026-11-26).
             RevealSetupIfEntering(direction);
+        }
+
+        // Settings > Default difficulty, only for games never set or played.
+        private void ApplyDefaultDifficulty(string id)
+        {
+            int wanted = PlayerPrefs.GetInt(DefaultDifficultyKey, 0);
+            if (wanted == 0 || SaveStore.GetInt("pref.difficulty." + id, -1) >= 0 || HomePlays(id) > 0) return;
+            if (SaveStore.DefaultDifficultyFor(id) != 0 || HomeLevel(id) > 1) return;
+            SetReferenceDifficulty(id, wanted);
         }
 
         private static string ReferenceLobbyInstructions(PlayableGame game)

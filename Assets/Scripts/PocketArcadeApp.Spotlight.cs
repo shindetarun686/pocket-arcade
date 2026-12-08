@@ -12,7 +12,7 @@ namespace PocketArcade
     // Search screens. Presentation and menu navigation only.
     public sealed partial class PocketArcadeApp
     {
-        private const int HomeTabHome = 0, HomeTabCategories = 1, HomeTabFavourites = 2, HomeTabSearch = 3;
+        private const int HomeTabHome = 0, HomeTabCategories = 1, HomeTabFavourites = 2, HomeTabSearch = 3, HomeTabVineyard = 4;
         private const string HomeRecentKey = "home.recent", HomeListKey = "home.list", HomeSortKey = "home.sort";
 
         private int _homeTab, _homeCategory = -1, _homeFilter = -1;
@@ -48,6 +48,7 @@ namespace PocketArcade
             recent.Remove(id); recent.Insert(0, id);
             PlayerPrefs.SetString(HomeRecentKey, string.Join(",", recent.Take(6).ToArray()));
             PlayerPrefs.SetInt("home.plays." + id, PlayerPrefs.GetInt("home.plays." + id, 0) + 1);
+            HomeRememberDay(id);
             PlayerPrefs.Save();
         }
 
@@ -90,6 +91,7 @@ namespace PocketArcade
             _back = null;
             if (inCategory) _back = () => HomeGo(HomeTabCategories);
             else if (tab != HomeTabHome) _back = () => HomeGo(HomeTabHome);
+            if (tab == HomeTabVineyard) { BuildVineyard(page, h); return; }
 
             const float headerH = 190, navH = 120;
             var viewport = Panel(page, new Color(1, 1, 1, 0)); viewport.name = "Launcher.Viewport";
@@ -113,9 +115,9 @@ namespace PocketArcade
             var grid = content.GetComponent<GridLayoutGroup>(); grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             var navigation = viewport.gameObject.AddComponent<LauncherNavigation>();
             navigation.Columns = list ? 1 : 3;
-            navigation.BannerWidth = list ? 656 : 0;
-            navigation.CellAspect = list ? 112f / 656f : 268f / 208f;
-            grid.spacing = list ? new Vector2(0, 14) : new Vector2(16, 20);
+            navigation.BannerWidth = list ? 656 : 208;
+            navigation.CellAspect = list ? 112f / 656f : 370f / 208f;
+            grid.spacing = list ? new Vector2(0, 14) : new Vector2(16, 24);
 
             var all = PlayableGames();
             PlayableGame[] games;
@@ -185,10 +187,16 @@ namespace PocketArcade
                 ReviewCircle(header, "Home.Back", "chevron0", null, 32, 90, 76, Color.white, Grape.DayPrimary, () => HomeGo(HomeTabCategories));
                 x = 132;
             }
-            ReviewText(header, title, x, 90, 560 - x, 76, 46, Color.white);
+            ReviewText(header, title, x, 90, 500 - x, 76, 44, Color.white);
             var search = HomeShape(header, "Home.Search", Grape.Octagon, Color.white, 608, 90, 76, 76, () => HomeGo(HomeTabSearch));
             HomeSprite(search.transform, "search", Grape.DayPrimary, 38, 38);
             GrapeDrop(search, 6);
+            if (_homeTab == HomeTabHome)
+            {
+                var trophy = HomeShape(header, "Home.Trophy", Grape.Octagon, Grape.C(0xFFC23D), 516, 90, 76, 76, () => HomeGo(HomeTabVineyard));
+                HomeSprite(trophy.transform, "cup", Grape.C(0x5A3600), 38, 38);
+                GrapeDrop(trophy, 6);
+            }
         }
 
         private void HomeSearchHeader(RectTransform page, RectTransform content, PlayableGame[] all, bool list,
@@ -402,23 +410,18 @@ namespace PocketArcade
             cell.SetParent(content, false);
             var banner = new GameObject("Banner", typeof(RectTransform)).GetComponent<RectTransform>();
             banner.SetParent(cell, false);
-            if (list)
-            {
-                banner.anchorMin = banner.anchorMax = banner.pivot = new Vector2(.5f, .5f);
-                banner.sizeDelta = new Vector2(656, 112); banner.anchoredPosition = Vector2.zero;
-            }
-            else Stretch(banner);
+            banner.anchorMin = banner.anchorMax = banner.pivot = new Vector2(.5f, .5f);
+            banner.sizeDelta = list ? new Vector2(656, 112) : new Vector2(208, 370);
+            banner.anchoredPosition = Vector2.zero;
 
             Color frameColor = HomeCard;
-            if (list)
-            {
-                var frame = Panel(banner, frameColor); frame.name = "Frame"; Stretch(frame);
-                ReviewPlate(frame, frameColor, 30); frame.GetComponent<Image>().raycastTarget = false;
-            }
+            var frame = Panel(banner, frameColor); frame.name = "Frame"; Stretch(frame);
+            ReviewPlate(frame, frameColor, list ? 30 : 28); frame.GetComponent<Image>().raycastTarget = false;
+            if (!list) GrapeDrop(frame.GetComponent<Image>(), 8);
             var card = ReviewButton(banner, "Launch_" + game.Id, "", frameColor, () => HomeOpen(game, scroll), 0, 0, 1, 1);
             var cardRect = card.GetComponent<RectTransform>();
-            if (list) Place(cardRect, 12, 11, 70, 90); else Stretch(cardRect);
-            ReviewPlate(cardRect, frameColor, list ? 18 : 28);
+            if (list) Place(cardRect, 12, 11, 70, 90); else Place(cardRect, 8, 8, 192, 248);
+            ReviewPlate(cardRect, frameColor, list ? 18 : 22);
             card.gameObject.AddComponent<Mask>().showMaskGraphic = true;
             if (!AddPoster(card.transform, game.Id))
             {
@@ -436,6 +439,33 @@ namespace PocketArcade
                 int c = Array.FindIndex(HomeCategoryGames, ids => ids.Contains(game.Id));
                 if (c >= 0) ReviewText(banner, Loc.T(HomeCategoryNames[c]), 106, 64, 300, 32, 22, Grape.C(HomeCategoryColors[c]));
                 if (IsFavourite(game.Id)) HomeSprite(banner, "star", Grape.C(0xE8A600), 600, 56);
+            }
+            if (!list)
+            {
+                // The whole card opens the game, not only the poster.
+                HomeShape(banner, "Row", null, Color.clear, 0, 256, 208, 114, () => HomeOpen(game, scroll));
+                int c = Array.FindIndex(HomeCategoryGames, ids => ids.Contains(game.Id));
+                if (c >= 0)
+                {
+                    float width = 30 + HomeCategoryNames[c].Length * 13;
+                    var pill = HomePlate(banner, 16, 222, width, 36, Grape.C(HomeCategoryColors[c]), 0, 18);
+                    ReviewText(pill, Loc.T(HomeCategoryNames[c]), 0, 0, width, 36, 19, Color.white).alignment = TextAnchor.MiddleCenter;
+                }
+                var title = ReviewText(banner, Loc.T(game.Title), 8, 270, 192, 44, 27, ReviewInk);
+                title.alignment = TextAnchor.MiddleCenter;
+                title.resizeTextForBestFit = true; title.resizeTextMinSize = 16; title.resizeTextMaxSize = 27;
+                string line = HomeCardLine(game.Id);
+                if (line != null)
+                {
+                    var info = HomePlate(banner, 20, 318, 168, 38, Grape.C(ReferenceDarkMode ? 0x372955 : 0xF0EAFB), 0, 19);
+                    var cupIcon = HomeArt(info, "Home_cup", 8, 1, 36, 36); cupIcon.color = Grape.C(0xE8A600);
+                    ReviewText(info, line, 40, 0, 124, 38, 21, HomeMuted, false).alignment = TextAnchor.MiddleCenter;
+                }
+                else
+                {
+                    ReviewText(banner, Loc.T("Not played yet"), 8, 318, 192, 38, 20, Grape.C(0x9A8CB5), false).alignment = TextAnchor.MiddleCenter;
+                    HomeArt(banner, "Home_ribbon", 138, -8, 76, 48);
+                }
             }
             card.gameObject.AddComponent<LauncherCardFocus>().Initialize(navigation, index);
         }
