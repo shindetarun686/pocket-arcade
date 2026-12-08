@@ -19,6 +19,7 @@ namespace PocketArcade
     {
         private const float TrickUnit = 110f;
         private const float TrickHandCardW = 104f, TrickTableCardW = 84f, TrickBackCardW = 64f;
+        private static readonly Color[] TrickTierInk = { new Color32(98, 173, 48, 255), new Color32(243, 181, 42, 255), new Color32(255, 95, 87, 255) };
         private static readonly string[] TrickTierWords = { "EASY", "MEDIUM", "HARD" };
         private static readonly Color TrickGold = new Color32(255, 191, 47, 255);
         // Timings from the APK (HeartsShared / SpadesController / FxSettings).
