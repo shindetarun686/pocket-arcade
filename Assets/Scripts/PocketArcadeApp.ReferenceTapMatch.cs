@@ -23,16 +23,16 @@ namespace PocketArcade
         private static bool _tapMatchLevelsLoaded;
         private const string TapMatchRefKey = "tapmatch.v2";
         private static readonly Color[] TapMatchChapterColors = {
-            new Color32(111, 45, 66, 255), new Color32(38, 76, 111, 255), new Color32(111, 57, 39, 255), new Color32(34, 118, 89, 255),
-            new Color32(154, 59, 62, 255), new Color32(118, 52, 95, 255), new Color32(49, 82, 36, 255), new Color32(27, 123, 164, 255),
-            new Color32(106, 65, 125, 255), new Color32(5, 137, 95, 255), new Color32(149, 68, 90, 255), new Color32(58, 123, 122, 255),
-            new Color32(55, 50, 94, 255)
+            new Color32(61, 22, 80, 255), new Color32(30, 42, 98, 255), new Color32(74, 32, 56, 255), new Color32(16, 68, 63, 255),
+            new Color32(85, 24, 60, 255), new Color32(70, 26, 92, 255), new Color32(30, 63, 42, 255), new Color32(18, 63, 102, 255),
+            new Color32(55, 32, 106, 255), new Color32(15, 74, 72, 255), new Color32(87, 32, 78, 255), new Color32(23, 64, 90, 255),
+            new Color32(36, 27, 82, 255)
         };
         private static readonly Color TapMatchLocked = new Color32(171, 171, 171, 255);
-        private static readonly Color TapMatchTray = new Color32(0, 0, 0, 58);
-        private static readonly Color TapMatchSlot = new Color32(250, 255, 215, 40);
+        private static readonly Color TapMatchTray = new Color32(0, 0, 0, 0);
+        private static readonly Color TapMatchSlot = new Color32(255, 214, 107, 36);
         private static readonly Color TapMatchIconPink = new Color32(206, 138, 170, 255);
-        private static readonly Color TapMatchPill = new Color32(70, 48, 58, 200);
+        private static readonly Color TapMatchPill = new Color32(67, 40, 122, 235);
         private static readonly Color TapMatchBubble = new Color32(255, 225, 158, 255);
         private static readonly Color TapMatchInk = new Color32(66, 73, 82, 255);
         private const float TapMatchPitch = 78, TapMatchSlotW = 70, TapMatchSlotH = 75, TapMatchTrayW = 573, TapMatchTrayH = 115;
@@ -191,6 +191,7 @@ namespace PocketArcade
                 brighten.Clear(); fromTray.Clear(); shuffled = false;
 
                 // ---- Stack tray (APK LevelStack: #0000003A plate, #FAFFD728 slots).
+                GrapeTray(page, 360 - TapMatchTrayW / 2 + 10, trayCy - TapMatchTrayH / 2 + 8, TapMatchTrayW - 20, TapMatchTrayH - 16, Grape.C(0x1C0A30), Grape.C(0x7B52C0), 12, 40);
                 var tray = Panel(page, TapMatchTray); tray.name = "TapMatch.Tray";
                 Place(tray, 360 - TapMatchTrayW / 2, trayCy - TapMatchTrayH / 2, TapMatchTrayW, TapMatchTrayH);
                 ReviewPlate(tray, TapMatchTray, 46); tray.GetComponent<Image>().raycastTarget = false;
