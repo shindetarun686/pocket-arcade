@@ -19,10 +19,10 @@ namespace PocketArcade
     {
         private NumberConnectRefBoard _numberConnectRef;
 
-        private static readonly Color ConnectPage = new Color32(50, 88, 115, 255);    // camera #325873
+        private static readonly Color ConnectPage = Grape.C(0x123256);    // camera #325873
         private static readonly Color ConnectLine = new Color32(255, 191, 47, 255);   // UILineRenderer #FFBF2F
-        private static readonly Color ConnectInk = new Color32(66, 73, 82, 255);      // Z248 block text #424952
-        private static readonly Color ConnectPill = new Color32(35, 64, 84, 255);     // designed: header pills on the teal page
+        private static readonly Color ConnectInk = Color.white;      // Z248 block text #424952
+        private static readonly Color ConnectPill = Grape.C(0x43287A);     // designed: header pills on the teal page
         private static readonly Color ConnectBigInk = new Color32(255, 227, 140, 255); // TextColor #FFE38C from 2^21
 
         private static Color ConnectTileColor(int power) { return DropTileColor(power); } // Z248Controller._types share the Number Merge colours
@@ -74,6 +74,7 @@ namespace PocketArcade
             float gridW = cell * NumberConnectRefBoard.Columns, gridH = cell * board.Rows;
             float gridX = gvX + (gvW - gridW) / 2, gridY = gvTop + previewBand + (gridAreaH - gridH) / 2;
             float tileSize = cell * .86f; // Node scale 0.86
+            GrapeTray(page, gridX - 10, gridY - 8, gridW + 20, gridH + 22, Grape.C(0x0C1D3C), Grape.C(0x2E7CB8), 14, 32);
             var grid = Panel(page, new Color(0, 0, 0, 0)); grid.name = "NumberConnect.Board"; Place(grid, gridX, gridY, gridW, gridH);
             var lineLayer = new GameObject("NumberConnect.Line", typeof(RectTransform)).GetComponent<RectTransform>();
             lineLayer.SetParent(grid, false); Place(lineLayer, 0, 0, gridW, gridH);

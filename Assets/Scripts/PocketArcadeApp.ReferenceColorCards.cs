@@ -33,20 +33,20 @@ namespace PocketArcade
 
         // CardPartyCardSettings._suits (Red, Yellow, Green, Blue) and the
         // CardPartySuitColorField._suitColors table tints.
-        private static readonly Color[] CcSuitColor = { new Color32(255, 95, 87, 255), new Color32(255, 191, 47, 255), new Color32(50, 184, 70, 255), new Color32(16, 104, 184, 255) };
-        private static readonly Color[] CcFieldColor = { new Color32(191, 68, 74, 255), new Color32(191, 123, 51, 255), new Color32(34, 108, 57, 255), new Color32(48, 68, 126, 255) };
-        private static readonly Color CcFieldDefault = new Color32(130, 53, 74, 255);
-        private static readonly Color CcPage = new Color32(147, 74, 50, 255);        // GameInfo.gameColor
-        private static readonly Color CcTurnDisc = new Color32(169, 90, 64, 255);
-        private static readonly Color CcStroke = new Color32(116, 52, 31, 255);
-        private static readonly Color CcArrow = new Color32(61, 23, 10, 255);
+        private static readonly Color[] CcSuitColor = { new Color32(240, 68, 108, 255), new Color32(255, 181, 32, 255), new Color32(39, 181, 115, 255), new Color32(47, 123, 232, 255) };
+        private static readonly Color[] CcFieldColor = { new Color32(163, 42, 85, 255), new Color32(168, 106, 20, 255), new Color32(23, 113, 76, 255), new Color32(40, 80, 168, 255) };
+        private static readonly Color CcFieldDefault = Grape.C(0x6E35AE);
+        private static readonly Color CcPage = Grape.C(0x2E1658);        // GameInfo.gameColor
+        private static readonly Color CcTurnDisc = Grape.C(0xFFD66B);
+        private static readonly Color CcStroke = Grape.C(0x5A2C94);
+        private static readonly Color CcArrow = Grape.C(0xFFD66B);
         private static readonly Color CcOutline = new Color32(12, 10, 10, 255);
-        private static readonly Color CcBackBrown = new Color32(132, 113, 107, 255);
-        private static readonly Color CcBackText = new Color32(161, 148, 144, 255);
+        private static readonly Color CcBackBrown = Grape.C(0x4A2288);
+        private static readonly Color CcBackText = Grape.C(0xFFD66B);
         private static readonly Color CcWildNeutral = new Color32(66, 73, 82, 255);
         private static readonly Color CcCover = new Color32(34, 34, 34, 163);
         private static readonly Color CcLastCardFx = new Color32(167, 54, 92, 255);
-        private static readonly Color CcUserName = new Color32(244, 137, 101, 255);
+        private static readonly Color CcUserName = Grape.C(0xFFD66B);
         private static readonly Color CcCpuName = new Color32(48, 25, 25, 255);
         // CardPartySelectColorWidget buttons (top / lip colours).
         private static readonly Color[] CcPickTop = { new Color32(255, 95, 87, 255), new Color32(255, 191, 47, 255), new Color32(118, 202, 62, 255), new Color32(15, 104, 183, 255) };
@@ -590,6 +590,9 @@ namespace PocketArcade
             {
                 if (shadowed) white.GetComponent<Image>().color = CcBackBrown;
                 var decal = CcBox(root, CcBackBrown, cx, cy, w * .867f, h * .906f, w * .1f); decal.name = "Decal";
+                GrapeGloss(decal, w * .1f);
+                var line = GrapeImage(decal, "Grape.Trim", GrapeRing, Grape.C(0xFFD66B)); line.type = Image.Type.Sliced;
+                line.pixelsPerUnitMultiplier = 40f / Mathf.Max(1, w * .1f); Stretch(line.rectTransform);
                 var text = CcCardText(root, Loc.T(backText ?? "Color\nCards"), cx, cy, w, h * .5f, Mathf.RoundToInt(h * .14f), CcBackText, false);
                 text.lineSpacing = .8f;
                 return root;
@@ -602,7 +605,7 @@ namespace PocketArcade
                 var body = CcIcon(root, "ColorCards/WildCard", Color.white, cx, cy, w * .87f, h * .912f, 0); body.preserveAspect = false; body.name = "WildBody";
                 if (body.sprite == null) { body.color = CcWildNeutral; }
             }
-            else { var body = CcBox(root, tint, cx, cy, w * .87f, h * .912f, w * .097f); body.name = "Body"; }
+            else { var body = CcBox(root, tint, cx, cy, w * .87f, h * .912f, w * .097f); body.name = "Body"; GrapeGloss(body, w * .097f); }
             var halo = CcBox(root, new Color(1, 1, 1, .28f), cx, cy, w * .78f, h * .53f, w * .3f); halo.name = "Halo";
             var plate = CcBox(root, Color.white, cx, cy, w * .687f, h * .453f, w * .26f); plate.name = "Plate";
             string corner = rank <= 9 ? rank.ToString() : rank == ColorCardsRefGame.DrawTwo ? "+1" : rank == ColorCardsRefGame.DrawFour ? "+4" : null;

@@ -19,22 +19,22 @@ namespace PocketArcade
     {
         private bool _crossSumsConfirm;
         private const string CrossSumsHintKey = "sums.ref.hints";
-        private static readonly Color SumsPage = new Color32(225, 238, 246, 255);
-        private static readonly Color SumsTarget = new Color32(180, 215, 243, 255);
-        private static readonly Color SumsTargetDone = new Color32(212, 230, 246, 255);
-        private static readonly Color SumsGutter = new Color32(220, 230, 235, 255);
-        private static readonly Color SumsInk = new Color32(52, 53, 59, 255);
+        private static readonly Color SumsPage = Grape.C(0x232560);
+        private static readonly Color SumsTarget = Grape.C(0x7C86F0);
+        private static readonly Color SumsTargetDone = Grape.C(0x474C9C);
+        private static readonly Color SumsGutter = Grape.C(0xE9E2FA);
+        private static readonly Color SumsInk = Grape.C(0x2F1D52);
         private static readonly Color SumsInkPressed = new Color32(154, 155, 160, 255);
-        private static readonly Color SumsInkDone = new Color32(129, 160, 189, 255);
+        private static readonly Color SumsInkDone = Grape.C(0xB4BAF4);
         private static readonly Color SumsMistake = new Color32(253, 132, 121, 255);
         private static readonly Color SumsMistakeEdge = new Color32(244, 104, 94, 255);
         private static readonly Color SumsHeart = new Color32(195, 54, 36, 255);
         private static readonly Color SumsHeartPop = new Color32(255, 90, 60, 255);
         private static readonly Color SumsIconPink = new Color32(204, 137, 171, 255);
-        private static readonly Color SumsTrack = new Color32(172, 210, 233, 255);
-        private static readonly Color SumsKnobRing = new Color32(150, 196, 226, 255);
-        private static readonly Color SumsTrackIcon = new Color32(124, 176, 214, 255);
-        private static readonly Color SumsRing = new Color32(92, 158, 214, 255);
+        private static readonly Color SumsTrack = Grape.C(0x1C1444);
+        private static readonly Color SumsKnobRing = Grape.C(0xFFC23D);
+        private static readonly Color SumsTrackIcon = Grape.C(0x8E7FC0);
+        private static readonly Color SumsRing = Grape.C(0x4A2C00);
 
         private sealed class SumsCellView
         {
@@ -108,17 +108,20 @@ namespace PocketArcade
             // ---- Targets and grid (recorded: tiles 96 px at pitch 112.5, cells 104 px) ----
             var columnTiles = new Image[5]; var rowTiles = new Image[5];
             var columnLabels = new Text[5]; var rowLabels = new Text[5];
+            GrapeTray(body, 30, 410 + boardShift, 668, 680, SumsGutter, Grape.C(0x5B62C8), 14, 34);
             for (int k = 0; k < 5; k++)
             {
                 var top = Panel(body, SumsTarget); top.name = "CrossSums.ColumnTarget." + k;
                 Place(top, 143 + k * 112.5f, 417 + boardShift, 96, 95); ReviewPlate(top, SumsTarget, 10);
                 top.GetComponent<Image>().raycastTarget = false; columnTiles[k] = top.GetComponent<Image>();
-                columnLabels[k] = ReviewText(top, puzzle.ColumnTargets[k].ToString(), 0, -2, 96, 95, 54, SumsInk, false);
+                columnLabels[k] = ReviewText(top, puzzle.ColumnTargets[k].ToString(), 0, -2, 96, 95, 54, Color.white, false);
+                GrapeGem(top, 10, 7);
                 columnLabels[k].alignment = TextAnchor.MiddleCenter;
                 var side = Panel(body, SumsTarget); side.name = "CrossSums.RowTarget." + k;
                 Place(side, 30, 529 + k * 112 + boardShift, 96, 94); ReviewPlate(side, SumsTarget, 10);
                 side.GetComponent<Image>().raycastTarget = false; rowTiles[k] = side.GetComponent<Image>();
-                rowLabels[k] = ReviewText(side, puzzle.RowTargets[k].ToString(), 0, -2, 96, 94, 54, SumsInk, false);
+                rowLabels[k] = ReviewText(side, puzzle.RowTargets[k].ToString(), 0, -2, 96, 94, 54, Color.white, false);
+                GrapeGem(side, 10, 7);
                 rowLabels[k].alignment = TextAnchor.MiddleCenter;
             }
             var gutter = Panel(body, SumsGutter); gutter.name = "CrossSums.Grid";
@@ -134,7 +137,7 @@ namespace PocketArcade
                 var view = new SumsCellView();
                 view.Rect = (RectTransform)go.transform;
                 PlaceCentered(view.Rect, 191 + c * 112.5f - 52, 577 + r * 112 + boardShift - 52, 104, 104);
-                view.Face = go.GetComponent<Image>(); view.Face.color = Color.white;
+                view.Face = go.GetComponent<Image>(); ReviewPlate(view.Rect, Color.white, 16); GrapeGem(view.Face, 16, 8);
                 var button = go.GetComponent<Button>(); button.transition = Selectable.Transition.None; button.targetGraphic = view.Face;
                 var navigation = button.navigation; navigation.mode = Navigation.Mode.None; button.navigation = navigation;
                 button.onClick.AddListener(() => tap(captured));
@@ -155,7 +158,7 @@ namespace PocketArcade
             {
                 var view = cells[i]; view.Version++;
                 int mark = puzzle.Marks[i / 5, i % 5];
-                view.Face.color = Color.white;
+                view.Face.color = mark == 1 ? Grape.Reward : mark == 2 ? Grape.C(0x5C4C75, 40) : Color.white;
                 view.Digit.enabled = mark != 2; view.Digit.color = SumsInk;
                 view.Ring.gameObject.SetActive(mark == 1); view.Ring.localScale = Vector3.one;
                 foreach (Transform child in view.Rect) if (child.name == "CrossSums.Flash") Destroy(child.gameObject);
@@ -169,7 +172,7 @@ namespace PocketArcade
                     bool done = lineDone(k);
                     var tile = k < 5 ? rowTiles[k] : columnTiles[k - 5];
                     var label = k < 5 ? rowLabels[k] : columnLabels[k - 5];
-                    tile.color = done ? SumsTargetDone : SumsTarget; label.color = done ? SumsInkDone : SumsInk;
+                    tile.color = done ? SumsTargetDone : SumsTarget; label.color = done ? SumsInkDone : Color.white;
                     if (done && !doneLines[k] && animate && !MotionInstant) SumsLineFlash(fx, session, k, boardShift);
                     doneLines[k] = done;
                 }
@@ -424,6 +427,7 @@ namespace PocketArcade
         {
             var track = Panel(body, SumsTrack); track.name = "CrossSums.Track";
             Place(track, 252, cy - 49, 212, 98); ReviewPlate(track, SumsTrack, 49); track.GetComponent<Image>().raycastTarget = false;
+            GrapeGloss(track, 30);
             var eraseSprite = Art.ReferenceIcon("Erase"); var confirmSprite = Art.ReferenceIcon("PencilCircle");
             var freeIcon = new GameObject("CrossSums.FreeIcon", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             freeIcon.transform.SetParent(body, false); freeIcon.raycastTarget = false; freeIcon.preserveAspect = true; freeIcon.color = SumsTrackIcon;

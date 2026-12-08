@@ -21,13 +21,13 @@ namespace PocketArcade
         private Func<int[], bool> _colorConnectDrag;
         private Func<int, int[]> _colorConnectSolution;
         private const int ColorConnectHintsPerLevel = 2;
-        private static readonly Color ColorConnectPage = new Color32(42, 46, 57, 255);  // #2A2E39
-        private static readonly Color ColorConnectCell = new Color32(29, 32, 39, 255);  // #1D2027
+        private static readonly Color ColorConnectPage = Grape.C(0x1E1048);  // #2A2E39
+        private static readonly Color ColorConnectCell = Grape.C(0x2D1F55);  // #1D2027
         // Red, purple, yellow, green, blue, orange are measured; the last three
         // (needed from Hard upwards) are our own.
         private static readonly Color[] ColorConnectDots = {
-            new Color32(244, 77, 69, 255), new Color32(161, 74, 169, 255), new Color32(253, 248, 0, 255),
-            new Color32(0, 181, 24, 255), new Color32(30, 110, 251, 255), new Color32(253, 140, 0, 255),
+            new Color32(255, 79, 120, 255), new Color32(180, 92, 240, 255), new Color32(255, 210, 30, 255),
+            new Color32(47, 208, 122, 255), new Color32(30, 110, 251, 255), new Color32(253, 140, 0, 255),
             new Color32(0, 194, 204, 255), new Color32(240, 92, 165, 255), new Color32(160, 100, 60, 255)
         };
 
@@ -93,6 +93,7 @@ namespace PocketArcade
             float k = pitch / 118f, cellSize = 107f * k, gap = pitch - cellSize, side = n * pitch - gap;
             float cy = Mathf.Clamp(766 + (ReviewHeight - 1612) * .5f, top + side / 2, Mathf.Max(top + side / 2, bottom - side / 2));
             float bx = (720 - side) / 2, by = cy - side / 2;
+            GrapeTray(page, bx - 10, by - 10, side + 20, side + 20, Grape.C(0x120A26), Grape.C(0x5A46B0), 16, 34);
             var area = Panel(page, new Color(1, 1, 1, 0)); area.name = "ColorConnect.Board";
             Place(area, bx, by, side, side);
             area.GetComponent<Image>().raycastTarget = true;
@@ -113,12 +114,13 @@ namespace PocketArcade
             for (int c = 0; c < n * n; c++)
             {
                 var cell = Panel(cellLayer, ColorConnectCell); cell.name = "ColorConnect.Cell." + c;
-                Place(cell, c % n * pitch, c / n * pitch, cellSize, cellSize); ReviewPlate(cell, ColorConnectCell, 6 * k);
+                Place(cell, c % n * pitch, c / n * pitch, cellSize, cellSize); ReviewPlate(cell, ColorConnectCell, 16 * k); GrapeGloss(cell, 16 * k);
                 cells[c] = cell.GetComponent<Image>(); cells[c].raycastTarget = false;
             }
             var lineLayer = layer("ColorConnect.Lines");
             var paths = new FillLineGraphic[board.Pairs];
-            for (int c = 0; c < board.Pairs; c++) paths[c] = FillLine(lineLayer, "ColorConnect.Path." + c, side, side, 34 * k, dotColor(c));
+            for (int c = 0; c < board.Pairs; c++) paths[c] = FillLine(lineLayer, "ColorConnect.Path." + c, side, side, 40 * k, dotColor(c));
+            for (int c = 0; c < board.Pairs; c++) GrapeDrop(paths[c], 7 * k);
             var dotLayer = layer("ColorConnect.Dots");
             var rings = new RectTransform[board.Pairs * 2];
             var dots = new RectTransform[board.Pairs * 2];
@@ -133,6 +135,9 @@ namespace PocketArcade
                     ring.name = "ColorConnect.Ring." + c + "." + e;
                     var dot = NutsFxImage(dotLayer, ReviewDisc(), tint, at.x, at.y, 87 * k, 87 * k);
                     dot.name = "ColorConnect.Dot." + c + "." + e;
+                    GrapeDrop(dot.GetComponent<Image>(), 7 * k);
+                    var shine = GrapeImage(dot, "Shine", ReviewDisc(), new Color(1, 1, 1, .5f));
+                    Place(shine.rectTransform, 87 * k * .2f, 87 * k * .1f, 87 * k * .45f, 87 * k * .28f);
                     rings[c * 2 + e] = ring; dots[c * 2 + e] = dot;
                 }
             var halo = NutsFxImage(area, ReviewDisc(), Color.clear, 0, 0, 140 * k, 140 * k);

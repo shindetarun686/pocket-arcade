@@ -57,9 +57,9 @@ namespace PocketArcade
         public static readonly Color CardKitHighlightFace = new Color32(255, 250, 165, 255);
         public static readonly Color CardKitHighlightBorder = new Color32(255, 252, 0, 255);
         public static readonly Color CardKitTableauSlot = new Color32(0, 0, 0, 25);
-        public static readonly Color CardKitTargetSlot = new Color32(0, 0, 0, 63);
-        public static readonly Color CardKitTargetIcon = new Color32(0, 0, 0, 47);
-        public static readonly Color CardKitStockRing = new Color32(52, 126, 77, 255);
+        public static readonly Color CardKitTargetSlot = new Color32(0, 0, 0, 80);
+        public static readonly Color CardKitTargetIcon = new Color32(255, 214, 107, 110);
+        public static readonly Color CardKitStockRing = new Color32(231, 194, 90, 255);
 
         private static readonly string[] CardKitSuitNames = { "Clubs", "Diamonds", "Hearts", "Spades" };
         private static readonly string[] CardKitSuitLetters = { "C", "D", "H", "S" };
@@ -116,10 +116,10 @@ namespace PocketArcade
             bool dark = ReferenceDarkMode;
             switch (id)
             {
-                case "93_FREECELL": return dark ? (Color)new Color32(25, 44, 55, 255) : (Color)new Color32(9, 88, 136, 255);
+                case "93_FREECELL": return dark ? (Color)new Color32(13, 30, 56, 255) : (Color)new Color32(23, 64, 110, 255);
                 case "109_SPIDERSOLITAIRE": return dark ? (Color)new Color32(18, 9, 42, 255) : (Color)new Color32(34, 21, 66, 255);
                 case "109_SPIDERETTE": return dark ? (Color)new Color32(15, 27, 54, 255) : (Color)new Color32(28, 47, 86, 255);
-                default: return dark ? (Color)new Color32(27, 46, 27, 255) : (Color)new Color32(8, 121, 4, 255);
+                default: return dark ? (Color)new Color32(9, 52, 44, 255) : (Color)new Color32(15, 90, 76, 255);
             }
         }
 
@@ -178,6 +178,14 @@ namespace PocketArcade
             // Measured from the original preview card (26.3 x 36.6): rank glyph
             // 8.5 at (-5.9, +11.5), small suit 7.2 at (+7.2, +11.9), centre
             // symbol 19.2 at (0, -5.2); face head 18.3, classic picture 21.8.
+            if (!classic)
+            {
+                var trim = GrapeImage(view.Front.rectTransform, "Grape.Trim", GrapeRing, Grape.C(0xE7C25A, 170));
+                trim.type = Image.Type.Sliced; trim.pixelsPerUnitMultiplier = 40f / Mathf.Max(1, radius - edge);
+                Stretch(trim.rectTransform);
+                trim.rectTransform.offsetMin = new Vector2(edge, edge); trim.rectTransform.offsetMax = new Vector2(-edge, -edge);
+                GrapeDrop(view.Border, Mathf.Max(2, w * .05f));
+            }
             view.Number = CardKitImage(rect, "Number", CardKitSprite("Solitaire_Numbers_" + (rank + 1)), ink, true);
             CardKitAt(view.Number.rectTransform, w * .2757f, h * .1858f, w * .3232f, w * .3232f);
             string suitSprite = "Solitaire_" + CardKitSuitNames[suit] + (classic ? "" : "_Light");
@@ -221,6 +229,26 @@ namespace PocketArcade
                 CardKitAt(shadow.rectTransform, bw / 2 - inset + w * .05f, bh / 2 - inset + w * .055f, sw, sh);
                 var icon = CardKitImage(view.Decal.rectTransform, "Spider", spider, body, true);
                 CardKitAt(icon.rectTransform, bw / 2 - inset, bh / 2 - inset, sw, sh);
+            }
+
+            if (!classic)
+            {
+                GrapeGloss(view.Decal, Mathf.Max(1, radius - edge));
+                var line = GrapeImage(view.Decal.rectTransform, "Grape.Trim", GrapeRing, Grape.C(0xFFD66B));
+                line.type = Image.Type.Sliced; line.pixelsPerUnitMultiplier = 40f / Mathf.Max(1, radius - edge);
+                Stretch(line.rectTransform);
+                if (backStyle == CardKitBack.Standard)
+                {
+                    float bw = w - 2 * edge - 2 * inset, bh = h - 2 * edge - 2 * inset;
+                    Color[] rings = { Grape.C(0xFFD66B), CardKitBackDecal, Grape.C(0xFFD66B) };
+                    float[] sizes = { .42f, .28f, .13f };
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var diamond = GrapeImage(view.Decal.rectTransform, "Grape.Diamond", null, rings[i]);
+                        CardKitAt(diamond.rectTransform, bw / 2, bh / 2, w * sizes[i], w * sizes[i]);
+                        diamond.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+                    }
+                }
             }
 
             CardKitSetFaceUp(rect, faceUp);
@@ -396,6 +424,11 @@ namespace PocketArcade
             var slot = Panel(parent, kind == CardKitSlotKind.Tableau ? CardKitTableauSlot : kind == CardKitSlotKind.Stock ? new Color(0, 0, 0, 0) : CardKitTargetSlot);
             slot.name = "CardSlot." + kind; Place(slot, x, y, w, h);
             var image = slot.GetComponent<Image>(); CardKitRound(image, radius);
+            if (kind == CardKitSlotKind.Foundation || kind == CardKitSlotKind.FreeCell)
+            {
+                var line = GrapeImage(slot, "Grape.Trim", GrapeRing, Grape.C(0xFFD66B, 190)); line.type = Image.Type.Sliced;
+                line.pixelsPerUnitMultiplier = 40f / Mathf.Max(1, radius); Stretch(line.rectTransform);
+            }
             if (kind == CardKitSlotKind.Foundation && suit >= 0 && suit <= 3)
             {
                 var icon = CardKitImage(slot, "Icon", CardKitSprite("Solitaire_" + CardKitSuitNames[suit]), CardKitTargetIcon, true);

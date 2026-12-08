@@ -22,8 +22,8 @@ namespace PocketArcade
         private FreecellRefBoard _freecellRef;
         private const string FreecellRefKey = "freecell.v2";
         public const string FreecellAutoMoveKey = "freecell.automove.v2";
-        private static readonly Color FreecellPill = new Color32(4, 52, 84, 235);
-        private static readonly Color FreecellTeal = new Color32(120, 236, 196, 255);
+        private static readonly Color FreecellPill = Grape.C(0x43287A);
+        private static readonly Color FreecellTeal = Grape.C(0xFFC23D);
 
         private void ShowReferenceFreecell()
         {
@@ -110,6 +110,11 @@ namespace PocketArcade
                 int streak = Streak(id), best = Mathf.Max(streak, Mathf.Max(0, Best(id + ".streak")));
                 ShellModeHeader(page, "CURRENT STREAK", streak.ToString(), "ALL TIME", best.ToString(), FreecellPill, FreecellTeal);
 
+                if (board.Slots <= 4)
+                {
+                    GrapeTopBand(page, 8, y0 - 10, 346, h + 24);
+                    GrapeTopBand(page, 366, y0 - 10, 346, h + 24);
+                }
                 layer = PatienceLayer(page);
                 var power = PatiencePowerSpot(0, .22f);
                 float bottom = power.y - power.z / 2 - 18;
@@ -124,9 +129,9 @@ namespace PocketArcade
                     {
                         var lockIcon = Art.ReferenceIcon("LockIcon") != null ? Art.ReferenceIcon("LockIcon") : Art.ReferenceIcon("UnlockIcon");
                         var img = new GameObject("Lock", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                        img.transform.SetParent(slot, false); img.sprite = lockIcon; img.color = new Color32(6, 88, 135, 255); img.preserveAspect = true; img.raycastTarget = false;
+                        img.transform.SetParent(slot, false); img.sprite = lockIcon; img.color = Grape.Reward; img.preserveAspect = true; img.raycastTarget = false;
                         Place(img.rectTransform, w * .28f, h * .3f, w * .44f, w * .5f);
-                        var badge = Panel(slot, new Color32(0, 194, 240, 255)); badge.GetComponent<Image>().sprite = ReviewDisc(); badge.GetComponent<Image>().raycastTarget = false;
+                        var badge = Panel(slot, Grape.Reward); badge.GetComponent<Image>().sprite = ReviewDisc(); badge.GetComponent<Image>().raycastTarget = false;
                         Place(badge, w * .55f, h * .66f, w * .38f, w * .38f);
                         var clap = Art.ReferenceIcon("WatchAdIcon");
                         if (clap != null)

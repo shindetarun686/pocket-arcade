@@ -30,13 +30,13 @@ namespace PocketArcade
             public Image Circle, Icon, Frame;
             public Text Label, BadgeText;
             public RectTransform Badge;
-            public Color Fill;
+            public Color Fill, CaptionInk;
             public void SetActive(bool active)
             {
                 Button.interactable = active;
                 Circle.color = active ? Fill : ShellInactive;
                 if (Icon != null) Icon.color = active ? Color.white : ShellInactiveIcon;
-                if (Label != null) Label.color = active ? Fill : new Color32(73, 51, 54, 255);
+                if (Label != null) Label.color = active ? CaptionInk : (_grapeDarkPage ? ShellInactiveIcon : (Color)new Color32(73, 51, 54, 255));
                 // APK PowerButton/Inactive is a flat #2E333A disc drawn over the
                 // ring (recorded 2048 / Escape Undo before the first move).
                 if (Frame != null) Frame.enabled = active;
@@ -46,7 +46,7 @@ namespace PocketArcade
         private ShellPowerButton ShellPower(Transform parent, string name, string icon, string label, float cx, float cy, float size, Color fill,
             Action action, ShellBadge badge = ShellBadge.None, int count = 0)
         {
-            var view = new ShellPowerButton { Fill = fill };
+            var view = new ShellPowerButton { Fill = fill, CaptionInk = _grapeDarkPage ? Color.white : fill };
             view.Button = ReviewButton(parent, name, "", fill, action, cx - size / 2, cy - size / 2, size, size);
             view.Circle = view.Button.image; view.Circle.sprite = Grape.Octagon; view.Circle.type = Image.Type.Simple;
             var states = view.Button.colors; states.disabledColor = Color.white; states.normalColor = states.selectedColor = Color.white;
@@ -56,8 +56,10 @@ namespace PocketArcade
             {
                 var frame = new GameObject("PowerButtonFrame", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
                 frame.transform.SetParent(view.Button.transform, false); frame.sprite = ring; frame.raycastTarget = false; Stretch(frame.rectTransform);
+                frame.color = Grape.C(0xFFD66B);
                 view.Frame = frame;
             }
+            GrapeOctagonGloss(view.Button); GrapeDrop(view.Button, Mathf.Max(4, size * .07f));
             var sprite = Art.ReferenceIcon(icon);
             if (sprite != null)
             {
@@ -68,7 +70,7 @@ namespace PocketArcade
             if (label != null)
             {
                 // Label centre ~0.71 x size below the circle centre (2048 "Undo").
-                view.Label = ReviewText(view.Button.transform, Loc.T(label), -30, size * 1.21f - 17, size + 60, 34, Mathf.RoundToInt(size * .22f), fill);
+                view.Label = ReviewText(view.Button.transform, Loc.T(label), -30, size * 1.21f - 17, size + 60, 34, Mathf.RoundToInt(size * .22f), view.CaptionInk);
                 view.Label.alignment = TextAnchor.MiddleCenter; view.Label.raycastTarget = false;
                 view.Label.resizeTextForBestFit = true; view.Label.resizeTextMinSize = 12; view.Label.resizeTextMaxSize = Mathf.RoundToInt(size * .22f);
             }
@@ -122,12 +124,17 @@ namespace PocketArcade
         // Header type A: difficulty pill + "Level N" (Stage N, Puzzle N...).
         private Text ShellLevelHeader(RectTransform page, string tier, string level, bool lightPage, Color? pillColor = null)
         {
-            Color pill = pillColor ?? (lightPage ? Grape.C(0x6E5E8A) : Grape.NightSurfaceHi);
-            var box = Panel(page, pill); box.name = "Shell.Pill"; Place(box, 270, 119, 179, 27); ReviewPlate(box, pill, 13);
-            box.GetComponent<Image>().raycastTarget = false;
-            var tierText = ReviewText(box, Loc.T((tier ?? "").ToUpperInvariant()), 0, -2, 179, 31, 17, Color.white); tierText.alignment = TextAnchor.MiddleCenter;
+            if (!string.IsNullOrEmpty(level))
+            {
+                Color frameFill = pillColor ?? Grape.C(0x43287A);
+                var framed = Panel(page, frameFill); framed.name = "Shell.LevelPlate"; Place(framed, 206, 120, 308, 86); ReviewPlate(framed, frameFill, 24);
+                framed.GetComponent<Image>().raycastTarget = false; GrapeGem(framed, 24, 8);
+            }
+            var box = Panel(page, Grape.Reward); box.name = "Shell.Pill"; Place(box, 270, 107, 179, 29); ReviewPlate(box, Grape.Reward, 13);
+            box.GetComponent<Image>().raycastTarget = false; GrapeGem(box, 13, 3);
+            var tierText = ReviewText(box, Loc.T((tier ?? "").ToUpperInvariant()), 0, -2, 179, 31, 17, Grape.C(0x4A2C00)); tierText.alignment = TextAnchor.MiddleCenter;
             tierText.resizeTextForBestFit = true; tierText.resizeTextMinSize = 10; tierText.resizeTextMaxSize = 17;
-            var levelText = ReviewText(page, Loc.T(level), 160, 150, 400, 48, 40, lightPage ? Grape.DayMuted : Color.white);
+            var levelText = ReviewText(page, Loc.T(level), 160, 150, 400, 48, 40, Color.white);
             levelText.name = "Shell.Level"; levelText.alignment = TextAnchor.MiddleCenter;
             return levelText;
         }
@@ -145,6 +152,7 @@ namespace PocketArcade
             {
                 var box = Panel(page, pillFill); box.name = i == 0 ? "Shell.ModePill" : "Shell.BestPill";
                 Place(box, i == 0 ? 160 : 376, 123, 184, 81); ReviewPlate(box, pillFill, 12); box.GetComponent<Image>().raycastTarget = false;
+                GrapeGem(box, 18, 7);
                 if (i == 1 && Art.ReferenceIcon("BackgroundCrown") != null)
                 {
                     // Full crown sprite (peak + wings); its lower body hides behind the pill.
@@ -198,6 +206,7 @@ namespace PocketArcade
             // label correction in ReferenceVersus no longer applies on top.
             var bar = Panel(page, fill); bar.name = "Shell.VersusScore"; Place(bar, 161, 124, 397, 79);
             ReviewPlate(bar, fill, 16); bar.GetComponent<Image>().raycastTarget = false;
+            GrapeGem(bar, 20, 8);
             var tab = ReviewText(bar, Loc.T((tier ?? "").ToUpperInvariant()), 123, -6, 152, 26, 16, new Color32(205, 189, 240, 255)); tab.alignment = TextAnchor.MiddleCenter;
             tab.resizeTextForBestFit = true; tab.resizeTextMinSize = 10; tab.resizeTextMaxSize = 16;
             var left = ReviewText(bar, Loc.T(leftName), 21, 4, 140, 30, 22, youInk); left.alignment = TextAnchor.MiddleCenter;

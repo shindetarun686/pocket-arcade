@@ -24,21 +24,21 @@ namespace PocketArcade
     // are used.
     public sealed partial class PocketArcadeApp
     {
-        private static readonly Color SudokuPage = new Color32(29, 164, 239, 255);      // APK camera #1DA4EF
-        private static readonly Color SudokuPill = new Color32(13, 61, 94, 255);        // recorded #0D3D5E
-        private static readonly Color SudokuTeal = new Color32(63, 219, 185, 255);      // recorded ALL TIME #3FDBB9
-        private static readonly Color SudokuFrame = new Color32(65, 74, 83, 255);       // recorded #414A53
-        private static readonly Color SudokuLine = new Color32(195, 217, 231, 255);     // APK board bg #C3D9E7
-        private static readonly Color SudokuGivenInk = new Color32(66, 73, 82, 255);    // APK colorSchemes given #424952
-        private static readonly Color SudokuPlayerInk = new Color32(1, 126, 195, 255);  // APK player #017EC3
+        private static readonly Color SudokuPage = Grape.C(0x221858);      // APK camera #1DA4EF
+        private static readonly Color SudokuPill = Grape.C(0x43287A);        // recorded #0D3D5E
+        private static readonly Color SudokuTeal = Grape.C(0xFFC23D);      // recorded ALL TIME #3FDBB9
+        private static readonly Color SudokuFrame = Grape.C(0x6A50C8);       // recorded #414A53
+        private static readonly Color SudokuLine = Grape.C(0x4A3490);     // APK board bg #C3D9E7
+        private static readonly Color SudokuGivenInk = Grape.C(0x2F1D52);    // APK colorSchemes given #424952
+        private static readonly Color SudokuPlayerInk = Grape.C(0x6B2FD0);  // APK player #017EC3
         private static readonly Color SudokuWrongInk = new Color32(229, 53, 44, 255);   // APK wrong #E5352C
-        private static readonly Color SudokuHeartRed = new Color32(187, 42, 39, 255);   // recorded #BB2A27
-        private static readonly Color SudokuToolInk = new Color32(160, 240, 254, 255);  // APK labels #A0F0FE
+        private static readonly Color SudokuHeartRed = Grape.C(0xFF4F78);   // recorded #BB2A27
+        private static readonly Color SudokuToolInk = Color.white;  // APK labels #A0F0FE
         // APK SudokuNumbers.colorSchemes (normal / notes mode x available / not).
         // The unavailable pair blended over the page gives the recorded #17B0F5 / #64CDFA.
-        private static readonly Color SudokuPadTile = new Color(20 / 255f, 181 / 255f, 243 / 255f, 215 / 255f); // #14B5F3D7
-        private static readonly Color SudokuPadInk = new Color(143 / 255f, 223 / 255f, 1f, 168 / 255f);        // #8FDFFFA8
-        private static readonly Color SudokuPadActiveTile = new Color32(0, 112, 174, 255);                      // #0070AE
+        private static readonly Color SudokuPadTile = Grape.C(0x4A3490); // #14B5F3D7
+        private static readonly Color SudokuPadInk = Grape.C(0xB9A8EA);        // #8FDFFFA8
+        private static readonly Color SudokuPadActiveTile = Grape.C(0x7552D0);                      // #0070AE
         private static readonly Color SudokuPadActiveInk = new Color32(254, 254, 254, 255);                     // #FEFEFE
         private static readonly Color SudokuPadNotesTile = new Color32(65, 72, 82, 255);                        // #414852
         private static readonly Color SudokuPadNotesInk = new Color32(160, 240, 254, 255);                      // #A0F0FE
@@ -46,19 +46,19 @@ namespace PocketArcade
         private static readonly Color SudokuPadNotesIdleInk = new Color32(23, 181, 243, 255);                   // #17B5F3
         private static readonly Color SudokuNoteInk = new Color32(94, 107, 120, 255);   // independent
         // APK SudokuController.colorSchemes (light mode).
-        private static readonly Color SudokuSelected = new Color32(165, 230, 255, 255); // selected #A5E6FF
-        private static readonly Color SudokuPeer = new Color32(227, 243, 255, 255);     // highlighted #E3F3FF
-        private static readonly Color SudokuSame = new Color32(165, 230, 255, 255);     // focused #A5E6FF
+        private static readonly Color SudokuSelected = Grape.C(0xFFC23D); // selected #A5E6FF
+        private static readonly Color SudokuPeer = Grape.C(0xDCCFFB);     // highlighted #E3F3FF
+        private static readonly Color SudokuSame = Grape.C(0xFFE3A0);     // focused #A5E6FF
         private static readonly Color SudokuWrongSelected = new Color32(255, 197, 194, 255); // #FFC5C2
         private static readonly Color SudokuWrongPeer = new Color32(255, 238, 237, 255);     // #FFEEED
         private static readonly Color SudokuWrongSame = new Color32(255, 220, 218, 255);     // #FFDCDA
         // APK SudokuButtons.lightModeScheme and the Notes "Active" child.
-        private static readonly Color SudokuToolActiveDisc = new Color32(0, 112, 174, 255);             // #0070AE
-        private static readonly Color SudokuToolIdleIcon = new Color(143 / 255f, 223 / 255f, 1f, 168 / 255f); // #8FDFFFA8
+        private static readonly Color SudokuToolActiveDisc = Grape.C(0x9A63F0);             // #0070AE
+        private static readonly Color SudokuToolIdleIcon = Grape.C(0xD8CCF8); // #8FDFFFA8
         private static readonly Color SudokuNotesOnDisc = new Color32(66, 73, 82, 255);                 // #424952
         private static readonly Color SudokuNotesOnIcon = new Color32(160, 240, 255, 255);              // #A0F0FF
         private static readonly Color SudokuNotesOnLabel = new Color32(91, 107, 128, 255);              // #5B6B80
-        private static readonly Color SudokuHeartEmpty = new Color(66 / 255f, 73 / 255f, 82 / 255f, 81 / 255f); // #42495251
+        private static readonly Color SudokuHeartEmpty = new Color(1, 1, 1, .22f); // #42495251
 
         private void ShowReferenceSudoku()
         {
@@ -182,6 +182,8 @@ namespace PocketArcade
                 Func<int, float> off = k => k * cell + (k - k / 3) * thin + (k / 3) * thick;
                 var frame = Panel(page, SudokuFrame); frame.name = "Sudoku.Board"; Place(frame, gx - 12, gy - 12, side + 24, side + 24);
                 frame.GetComponent<Image>().raycastTarget = false;
+                ReviewPlate(frame, SudokuFrame, 22); GrapeGem(frame, 22, 10);
+                var trim = Panel(page, Grape.Reward); trim.GetComponent<Image>().raycastTarget = false; Place(trim, gx - 3, gy - 3, side + 6, side + 6);
                 for (int b = 0; b < 9; b++)
                 {
                     var box = Panel(page, SudokuLine); box.GetComponent<Image>().raycastTarget = false;
@@ -299,7 +301,7 @@ namespace PocketArcade
                     Color tileColor = notes ? (available ? SudokuPadNotesTile : SudokuPadNotesIdleTile) : (available ? SudokuPadActiveTile : SudokuPadTile);
                     Color inkColor = notes ? (available ? SudokuPadNotesInk : SudokuPadNotesIdleInk) : (available ? SudokuPadActiveInk : SudokuPadInk);
                     var key = ReviewButton(page, "Sudoku.Digit." + d, "", tileColor, () => place(digitValue), 5 + (d - 1) * 79.4f, padY, 74, 110);
-                    ReviewPlate(key.GetComponent<RectTransform>(), tileColor, 10);
+                    ReviewPlate(key.GetComponent<RectTransform>(), tileColor, 16); GrapeGem(key, 16, 9);
                     var text = ReviewText(key.transform, d.ToString(), 0, -2, 74, 110, 96, inkColor, false);
                     text.alignment = TextAnchor.MiddleCenter;
                     padViews[d] = key;
@@ -453,7 +455,7 @@ namespace PocketArcade
         private ShellPowerButton SudokuTool(RectTransform page, string name, string icon, string label, float cx, float cy, bool active, Action action)
         {
             var view = ShellPower(page, name, icon, label, cx, cy, 100, ShellBlue, action);
-            view.Circle.color = active ? SudokuToolActiveDisc : new Color(SudokuPage.r, SudokuPage.g, SudokuPage.b, 0);
+            view.Circle.color = active ? SudokuToolActiveDisc : Grape.C(0x5B3AA8);
             var ring = view.Button.transform.Find("PowerButtonFrame");
             if (ring != null) ring.gameObject.SetActive(false);
             if (view.Icon != null)

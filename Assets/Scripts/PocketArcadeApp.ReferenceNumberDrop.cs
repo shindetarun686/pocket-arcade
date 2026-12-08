@@ -21,19 +21,19 @@ namespace PocketArcade
     {
         private NumberDropRefBoard _numberDropRef;
 
-        private static readonly Color DropPage = new Color32(45, 47, 55, 255);       // camera/tutorial #2D2F37
-        private static readonly Color DropColumnA = new Color32(48, 52, 55, 255);    // Columns/1,3,5 #303437
-        private static readonly Color DropColumnB = new Color32(53, 57, 62, 255);    // Columns/2,4 #35393E
-        private static readonly Color DropFrame = new Color32(35, 37, 41, 255);      // Frame #232529
+        private static readonly Color DropPage = Grape.C(0x2A1A4E);       // camera/tutorial #2D2F37
+        private static readonly Color DropColumnA = Grape.C(0x2A1B4C);    // Columns/1,3,5 #303437
+        private static readonly Color DropColumnB = Grape.C(0x241643);    // Columns/2,4 #35393E
+        private static readonly Color DropFrame = Grape.C(0x7B52C0);      // Frame #232529
         private static readonly Color DropFrameFail = new Color32(144, 47, 48, 255); // cantMoveFrameColor #902F30
         private static readonly Color DropComboValue = new Color32(255, 177, 120, 255); // ComboInfo/Value #FFB178
-        private static readonly Color DropPill = new Color32(35, 37, 41, 255);       // designed: header pills on the dark page
+        private static readonly Color DropPill = Grape.C(0x43287A);       // designed: header pills on the dark page
 
         // NumberDropController._types (2 ... 2^24), all with white text.
         private static readonly Color32[] DropTypeColors =
         {
-            new Color32(255, 119, 119, 255), new Color32(169, 118, 243, 255), new Color32(255, 200, 1, 255), new Color32(130, 205, 100, 255),
-            new Color32(100, 199, 254, 255), new Color32(255, 177, 119, 255), new Color32(89, 140, 221, 255), new Color32(170, 131, 100, 255),
+            new Color32(240, 80, 138, 255), new Color32(154, 99, 240, 255), new Color32(255, 181, 32, 255), new Color32(63, 196, 126, 255),
+            new Color32(51, 168, 238, 255), new Color32(255, 138, 76, 255), new Color32(89, 140, 221, 255), new Color32(170, 131, 100, 255),
             new Color32(0, 221, 170, 255), new Color32(135, 135, 249, 255), new Color32(119, 250, 255, 255), new Color32(130, 144, 171, 255),
             new Color32(250, 124, 171, 255), new Color32(189, 255, 119, 255), new Color32(255, 140, 23, 255), new Color32(0, 200, 111, 255),
             new Color32(250, 119, 255, 255), new Color32(119, 189, 255, 255), new Color32(119, 255, 148, 255), new Color32(255, 250, 119, 255),
@@ -114,6 +114,9 @@ namespace PocketArcade
             var v = new DropView { Page = page, Col = col, Tile = col * .92f, Rows = board.Rows };
             var frame = Panel(page, DropFrame); frame.name = "NumberDrop.Frame"; Place(frame, frameX, frameTop, frameW, frameH);
             ReviewPlate(frame, DropFrame, 30 * k); frame.GetComponent<Image>().raycastTarget = false;
+            GrapeGem(frame, 30 * k, 10);
+            var trim = Panel(page, Grape.Reward); trim.name = "NumberDrop.Trim"; trim.GetComponent<Image>().raycastTarget = false;
+            Place(trim, frameX + pad - 3, frameTop + pad - 3, col * NumberDropRefBoard.Columns + 6, col * (board.Rows + 1) + 6);
             v.FrameRect = frame; v.FrameImage = frame.GetComponent<Image>();
             float areaW = col * NumberDropRefBoard.Columns, areaH = col * (board.Rows + 1);
             var area = Panel(page, new Color(0, 0, 0, 0)); area.name = "NumberDrop.Board"; Place(area, frameX + pad, frameTop + pad, areaW, areaH);
@@ -558,11 +561,13 @@ namespace PocketArcade
             }
             var plate = Panel(tile, face); plate.name = "Face"; plate.GetComponent<Image>().raycastTarget = false;
             Place(plate, 0, 0, size, size); ReviewPlate(plate, face, size * .2f);
+            GrapeGem(plate, size * .2f, size * .08f);
             string text = NumbersLabel(power);
             float scale = text.Length <= 2 ? .5f : text.Length == 3 ? .4f : text.Length == 4 ? .31f : .26f;
             var label = ReviewText(plate, text, 0, 0, size, size, Mathf.Max(10, Mathf.RoundToInt(size * scale)), ink);
             label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false; label.name = "Value";
             if (outline) NumbersOutline(label, Mathf.Max(1.5f, size * .022f));
+            else GrapeDrop(label, Mathf.Max(2, size * .035f));
             return tile;
         }
 

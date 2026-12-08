@@ -183,7 +183,7 @@ namespace PocketArcade
             // difficulty pill and #9A5879 "Level N" (no restart in this game).
             ReviewCircle(page, "TopBar.Back", "chevron0", null, 20, 112, 96, Color.white, ReferenceMazeChevron, () => { if (_back != null) _back(); });
             var levelText = ShellLevelHeader(page, SortDifficultyNames[difficulty], "Level " + level, !ReferenceDarkMode, ReferenceMazePill);
-            levelText.color = ReferenceMazeLevelInk; levelText.fontSize = 44;
+            levelText.color = Color.white; levelText.fontSize = 44;
             Place(levelText.rectTransform, 160, 146, 400, 52);
 
             // ---- Bottom: the recorded screen shows only Hint (gold, 100 px,

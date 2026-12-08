@@ -68,3 +68,6 @@ Needs a machine with Unity 6000.3.28f1 and an emulator or device for before/afte
 - Mock-ups (mockups/next10.py) and before/after sheets; Domino, Spades, Yatzy, Darts posters redrawn larger.
 - User approved; posters and in-game colours applied, details in REPORT.md. Not compiled, not pushed.
 - Next: user confirms push, then other screens (40 posters, remaining games, sounds, app icon).
+
+## Session 7 (2026-12-08): games 21-30 mock-ups
+- mockups/next30.py: posters, before/after posters and screens. Awaiting approval; Assets untouched, files uncommitted.

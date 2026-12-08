@@ -57,6 +57,7 @@ namespace PocketArcade
             page.SetParent(_root, false);
             Place(page, 0, 0, 720, ReviewHeight);
             page.localScale = Vector3.one * (ScreenW / 720f);
+            GrapeBackdrop(page, color, name);
             return page;
         }
 
@@ -116,10 +117,12 @@ namespace PocketArcade
                 frame.transform.SetParent(button.transform, false); frame.sprite = Art.ReferenceIcon("PowerButtonFrame"); frame.raycastTarget = false; Stretch(frame.rectTransform);
                 if (referenceIcon != null) referenceIcon.transform.SetAsLastSibling();
             }
+            GrapeOctagonGloss(button); GrapeDrop(button, Mathf.Max(4, size * .07f));
+            Color captionInk = _grapeDarkPage ? Color.white : fill;
             Text caption = null;
             if (label != null)
             {
-                caption = ReviewText(button.transform, label, -30, size + 4, size + 60, 36, 24, fill);
+                caption = ReviewText(button.transform, label, -30, size + 4, size + 60, 36, 24, captionInk);
                 caption.alignment = TextAnchor.MiddleCenter;
             }
             var states = button.colors;
@@ -127,7 +130,7 @@ namespace PocketArcade
             states.disabledColor = referenceIcon != null ? Color.white : new Color(.43f, .47f, .51f, .55f);
             states.highlightedColor = new Color(.96f, .93f, 1, 1); states.pressedColor = new Color(.84f, .78f, .9f, 1);
             button.colors = states;
-            if (referenceIcon != null) button.gameObject.AddComponent<ReferenceCircleState>().Initialize(button, referenceIcon, caption, fill, ink);
+            if (referenceIcon != null) button.gameObject.AddComponent<ReferenceCircleState>().Initialize(button, referenceIcon, caption, fill, ink, captionInk);
             return button;
         }
 
@@ -224,6 +227,7 @@ namespace PocketArcade
             string t, u;
             switch (id)
             {
+                case "115_NUMBERDROP": case "111_NUMBERSUMS": case "83_2248": case "102_CARDPARTY": case "92_FLOW": case "93_FREECELL": case "70_LUDO": case "58_SOLITAIRE": case "59_SUDOKU": case "98_HEARTS": t = u = "FFFFFF"; break;
                 case "108_FILL2": case "139_TOWER": case "99_WATERSORT": case "107_DOMINO": case "108_FILL": case "134_SPADES": case "109_SPIDERETTE": case "109_SPIDERSOLITAIRE": case "71_YAZY": case "105_DARTS": t = u = "FFFFFF"; break;
                 case "87_BACKGAMMON": t = u = "FFE08A"; break;
                 case "132_SLOPE": t = u = "8FE3FF"; break;
@@ -235,15 +239,7 @@ namespace PocketArcade
                 case "141_ARROWS": t = u = "FFFFFF"; break;
                 case "154_QUEENS": t = u = "FFFFFF"; break;
                 case "118_RINGSORT": t = u = "FFC23D"; break;
-                case "102_CARDPARTY": case "73_2048": t = u = "FFBF2F"; break;
-                case "115_NUMBERDROP": t = u = "80CD64"; break;
-                case "111_NUMBERSUMS": t = u = "075887"; break;
-                case "83_2248": t = u = "04C770"; break;
-                case "92_FLOW": t = u = "FFBC30"; break;
-                case "93_FREECELL": t = u = "9ECDEC"; break;
-                case "58_SOLITAIRE": t = u = "043F19"; break;
-                case "59_SUDOKU": t = u = "C9F5FF"; break;
-                case "98_HEARTS": t = "950F13"; u = "960F14"; break;
+                case "73_2048": t = u = "FFBF2F"; break;
                 case "117_REVERSI": t = "86CDFF"; u = "85CDFF"; break;
                 case "64_TAPMATCH": t = u = "712D2A"; break;
                 case "44_CONNECT4": t = "01CFFF"; u = "00C2F0"; break;
@@ -263,7 +259,6 @@ namespace PocketArcade
                 // for >= 4.5:1 contrast on LauncherArtwork.BackgroundFor [I].
                 case "66_CHESS2": t = u = "FFD66B"; break;      // on #5B4FA6, 4.8:1
                 case "23_DAMA": t = u = "3D0F0A"; break;        // on #E05A47, 4.5:1
-                case "70_LUDO": t = u = "FFFFFF"; break;        // on #2E4E9A, 7.9:1
                 case "3_POOL": t = u = "8EE3A8"; break;         // on #243B63, 7.3:1
                 default: t = u = "FFFFFF"; break;    // Matching Numbers, Sliding Puzzle
             }

@@ -21,7 +21,7 @@ namespace PocketArcade
     {
         private SolitaireRefBoard _solitaireRef;
         private const string SolitaireRefKey = "solitaire.v2";
-        private static readonly Color SolitairePill = new Color32(5, 74, 3, 230);
+        private static readonly Color SolitairePill = Grape.C(0x43287A);
 
         private void ShowReferenceSolitaire()
         {
@@ -95,6 +95,7 @@ namespace PocketArcade
                 int best = Mathf.Max(board.Score, Mathf.Max(0, Best(id + ".score." + tier)));
                 ShellModeHeader(page, SortDifficultyNames[tier] + " MODE", board.Score.ToString(), "ALL TIME", best.ToString(), SolitairePill);
 
+                GrapeTopBand(page, 8, y0 - 10, 424, h + 26);
                 layer = PatienceLayer(page);
                 var power = PatiencePowerSpot(0, .22f);
                 float bottom = power.y - power.z / 2 - 18;

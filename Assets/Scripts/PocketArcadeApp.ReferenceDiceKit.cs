@@ -182,6 +182,7 @@ namespace PocketArcade
             var button = ReviewButton(holder, name, "", fill, () => { if (action != null) action(); }, 0, 0, w, h);
             ReviewPlate(button.GetComponent<RectTransform>(), fill, h / 2);
             button.transition = Selectable.Transition.None;
+            GrapeGloss(button, h / 2);
             var text = ReviewText(button.transform, Loc.T(label), 0, 0, w, h, Mathf.RoundToInt(h * .42f), Color.white);
             text.alignment = TextAnchor.MiddleCenter; text.raycastTarget = false; text.name = "Label";
             text.resizeTextForBestFit = true; text.resizeTextMinSize = 18; text.resizeTextMaxSize = Mathf.RoundToInt(h * .42f);

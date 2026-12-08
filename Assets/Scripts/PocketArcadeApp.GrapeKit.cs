@@ -1,0 +1,256 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PocketArcade
+{
+    // "Grape" in-game styling shared by the reskinned screens: patterned backdrops, bevel and gloss on
+    // pieces and panels, drop shadows and a framed board tray. Decoration only: nothing here takes input,
+    // and every sprite is generated at runtime.
+    public sealed partial class PocketArcadeApp
+    {
+        private enum GrapeMotif { Dots, Tiles, Diamonds, Suits }
+
+        // Screens that get the backdrop. Tower, Ball Run and Darts draw their own scenery.
+        private static readonly Dictionary<string, GrapeMotif> GrapeBackdrops = new Dictionary<string, GrapeMotif>
+        {
+            { "Reference.Nuts", GrapeMotif.Dots }, { "Reference.Petdoku", GrapeMotif.Tiles }, { "Reference.Pointers", GrapeMotif.Diamonds },
+            { "VideoReview.MazePaint", GrapeMotif.Diamonds }, { "Reference.Shikaku", GrapeMotif.Tiles }, { "Reference.Matching", GrapeMotif.Tiles },
+            { "Reference.ColorBlocks", GrapeMotif.Tiles }, { "Reference.Escape", GrapeMotif.Diamonds }, { "Reference.Backgammon", GrapeMotif.Diamonds },
+            { "Reference.MultiFill", GrapeMotif.Dots }, { "Reference.BlockFill", GrapeMotif.Dots }, { "VideoReview.WaterSort", GrapeMotif.Dots },
+            { "Reference.Domino", GrapeMotif.Diamonds }, { "Reference.Spades", GrapeMotif.Suits }, { "Reference.Spider", GrapeMotif.Suits },
+            { "Reference.Spiderette", GrapeMotif.Suits }, { "Reference.Yatzy", GrapeMotif.Dots }, { "Reference.NumberDrop", GrapeMotif.Dots },
+            { "Reference.CrossSums", GrapeMotif.Tiles }, { "Reference.NumberConnect", GrapeMotif.Diamonds }, { "Reference.ColorCards", GrapeMotif.Suits },
+            { "Reference.ColorConnect", GrapeMotif.Dots }, { "Reference.Freecell", GrapeMotif.Suits }, { "Reference.Ludo", GrapeMotif.Diamonds },
+            { "Reference.Solitaire", GrapeMotif.Suits }, { "Reference.Sudoku", GrapeMotif.Tiles }, { "Reference.Hearts", GrapeMotif.Suits }
+        };
+
+        // True while the current game page is dark and styled by this kit: captions under buttons are then white.
+        private static bool _grapeDarkPage;
+
+        private static Color GrapeShade(Color c, float t) { var r = Color.Lerp(c, Color.black, t); r.a = c.a; return r; }
+        private static Color GrapeTint(Color c, float t) { var r = Color.Lerp(c, Color.white, t); r.a = c.a; return r; }
+
+        // ---- generated sprites ---------------------------------------------------------------------
+        private static Sprite _grapeBevel, _grapeBevelOct, _grapeRing, _grapeFade;
+        private static readonly Sprite[] _grapePatterns = new Sprite[4];
+
+        private static Sprite GrapeSprite(Color32[] pixels, int w, int h, float border, TextureWrapMode wrap, string name)
+        {
+            var texture = new Texture2D(w, h, TextureFormat.RGBA32, false) { name = name, wrapMode = wrap, filterMode = FilterMode.Bilinear };
+            texture.SetPixels32(pixels); texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0, 0, w, h), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect,
+                new Vector4(border, border, border, border));
+        }
+
+        // Light top, shaded bottom lip, cut corners. Laid over any fill colour. Texture rows run bottom-up.
+        private static Sprite GrapeBevelSprite(float cut, float border, string name)
+        {
+            const int size = 128;
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float up = y / (size - 1f), alpha, tone;
+                if (y < 14) { tone = 0; alpha = .38f; }                                  // lip
+                else if (y > size - 5) { tone = 1; alpha = .55f; }                       // top edge light
+                else if (up > .62f) { tone = 1; alpha = Mathf.Lerp(.06f, .30f, (up - .62f) / .38f); }
+                else { tone = 0; alpha = Mathf.Lerp(.12f, 0, up / .62f); }
+                alpha *= Grape.ChamferAlpha(x, y, size, cut);
+                byte v = (byte)(255 * tone);
+                pixels[y * size + x] = new Color32(v, v, v, (byte)(255 * alpha));
+            }
+            return GrapeSprite(pixels, size, size, border, TextureWrapMode.Clamp, name);
+        }
+
+        private static Sprite GrapeBevel { get { return _grapeBevel != null ? _grapeBevel : (_grapeBevel = GrapeBevelSprite(28, 40, "Grape bevel")); } }
+        private static Sprite GrapeBevelOct { get { return _grapeBevelOct != null ? _grapeBevelOct : (_grapeBevelOct = GrapeBevelSprite(128 * .29f, 0, "Grape octagon bevel")); } }
+
+        // Thin outline with cut corners (card faces, framed panels).
+        private static Sprite GrapeRing
+        {
+            get
+            {
+                if (_grapeRing != null) return _grapeRing;
+                const int size = 128;
+                var pixels = new Color32[size * size];
+                for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float ex = Mathf.Min(x + .5f, size - x - .5f), ey = Mathf.Min(y + .5f, size - y - .5f);
+                    float depth = Mathf.Min(Mathf.Min(ex, ey), (ex + ey - 28) * .7071f);
+                    float alpha = Mathf.Clamp01(depth + .5f) * Mathf.Clamp01(5.5f - depth);
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255 * alpha));
+                }
+                return _grapeRing = GrapeSprite(pixels, size, size, 40, TextureWrapMode.Clamp, "Grape ring");
+            }
+        }
+
+        // Page shading: a little light at the top, darkening towards the bottom.
+        private static Sprite GrapeFade
+        {
+            get
+            {
+                if (_grapeFade != null) return _grapeFade;
+                const int h = 128;
+                var pixels = new Color32[4 * h];
+                for (int y = 0; y < h; y++)
+                {
+                    float up = y / (h - 1f);
+                    byte v = (byte)(up > .55f ? 255 : 0);
+                    float alpha = up > .55f ? Mathf.Lerp(0, .12f, (up - .55f) / .45f) : Mathf.Lerp(.5f, 0, up / .55f);
+                    for (int x = 0; x < 4; x++) pixels[y * 4 + x] = new Color32(v, v, v, (byte)(255 * alpha));
+                }
+                return _grapeFade = GrapeSprite(pixels, 4, h, 0, TextureWrapMode.Clamp, "Grape fade");
+            }
+        }
+
+        private static bool GrapeInHeart(float x, float y)
+        {
+            float a = x * x + y * y - 1;
+            return a * a * a - x * x * y * y * y < 0;
+        }
+
+        private static bool GrapeInSuit(int suit, float x, float y)
+        {
+            if (suit == 0) return GrapeInHeart(x * 1.2f, y * 1.2f);
+            if (suit == 1) return Mathf.Abs(x) * 1.3f + Mathf.Abs(y) < 1;
+            bool stem = y < -.2f && y > -1 && Mathf.Abs(x) < .12f + (-.2f - y) * .25f;
+            if (suit == 2) return stem || GrapeInHeart(x * 1.2f, -y * 1.2f + .15f);
+            return stem || x * x + (y - .45f) * (y - .45f) < .17f
+                || (x - .45f) * (x - .45f) + (y + .1f) * (y + .1f) < .17f || (x + .45f) * (x + .45f) + (y + .1f) * (y + .1f) < .17f;
+        }
+
+        // One repeating 128 x 128 tile: a motif in the middle and one at each corner.
+        private static Sprite GrapePattern(GrapeMotif motif)
+        {
+            int index = (int)motif;
+            if (_grapePatterns[index] != null) return _grapePatterns[index];
+            const int size = 128;
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                // Offset from the nearest centre (tile middle or corner).
+                float cx = x + .5f - 64, cy = y + .5f - 64;
+                bool corner = Mathf.Abs(cx) + Mathf.Abs(cy) > 64;
+                if (corner) { cx = (x + 64) % size + .5f - 64; cy = (y + 64) % size + .5f - 64; }
+                float alpha = 0;
+                if (motif == GrapeMotif.Dots)
+                    alpha = Mathf.Clamp01((corner ? 3.5f : 7) - Mathf.Sqrt(cx * cx + cy * cy)) * .12f;
+                else if (motif == GrapeMotif.Tiles)
+                    alpha = Mathf.Abs(cx) < 22 && Mathf.Abs(cy) < 22 && Mathf.Abs(cx) + Mathf.Abs(cy) < 36 ? .045f : 0;
+                else if (motif == GrapeMotif.Diamonds)
+                    alpha = Mathf.Clamp01(2.2f - Mathf.Abs(Mathf.Abs(cx) + Mathf.Abs(cy) - 28)) * .09f;
+                else
+                    alpha = GrapeInSuit(corner ? 2 : 0, cx / 19, cy / 19) ? .065f : 0;
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255 * alpha));
+            }
+            return _grapePatterns[index] = GrapeSprite(pixels, size, size, 0, TextureWrapMode.Repeat, "Grape pattern " + motif);
+        }
+
+        // ---- pieces --------------------------------------------------------------------------------
+        private static Image GrapeImage(Transform parent, string name, Sprite sprite, Color tint)
+        {
+            var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            image.transform.SetParent(parent, false);
+            image.sprite = sprite; image.color = tint; image.raycastTarget = false;
+            return image;
+        }
+
+        // Called by ReviewPage: translucent layers over the page colour, behind everything else.
+        private void GrapeBackdrop(RectTransform page, Color color, string name)
+        {
+            _grapeDarkPage = false;
+            GrapeMotif motif;
+            if (!GrapeBackdrops.TryGetValue(name, out motif)) return;
+            bool light = color.r * .3f + color.g * .59f + color.b * .11f > .6f;
+            _grapeDarkPage = !light;
+            var layer = new GameObject("Grape.Backdrop", typeof(RectTransform)).GetComponent<RectTransform>();
+            layer.SetParent(page, false); Place(layer, 0, -120, 720, ReviewHeight + 240);
+            var pattern = GrapeImage(layer, "Pattern", GrapePattern(motif), light ? new Color(.35f, .2f, .6f, .8f) : Color.white);
+            pattern.type = Image.Type.Tiled; Stretch(pattern.rectTransform);
+            var glow = GrapeImage(layer, "Glow", Art.Glow, light ? new Color(1, 1, 1, .8f) : GrapeTint(color, .55f));
+            Place(glow.rectTransform, -300, ReviewHeight * .5f + 120 - 760, 1320, 1520);
+            var fade = GrapeImage(layer, "Fade", GrapeFade, new Color(1, 1, 1, light ? .35f : 1));
+            Stretch(fade.rectTransform);
+        }
+
+        // Bevel and gloss over a panel or tile; follows the host's alpha so hidden hosts stay hidden.
+        private static void GrapeGloss(Component host, float radius)
+        {
+            var image = host.GetComponent<Image>();
+            var gloss = GrapeImage(host.transform, "Grape.Gloss", GrapeBevel, Color.white);
+            gloss.type = Image.Type.Sliced; gloss.pixelsPerUnitMultiplier = 40f / Mathf.Max(1, radius);
+            Stretch(gloss.rectTransform); gloss.transform.SetAsFirstSibling();
+            if (image != null) gloss.gameObject.AddComponent<GrapeGlossFollow>().Bind(image, gloss);
+        }
+
+        private static void GrapeOctagonGloss(Component host)
+        {
+            var image = host.GetComponent<Image>();
+            var gloss = GrapeImage(host.transform, "Grape.Gloss", GrapeBevelOct, Color.white);
+            Stretch(gloss.rectTransform); gloss.transform.SetAsFirstSibling();
+            if (image != null) gloss.gameObject.AddComponent<GrapeGlossFollow>().Bind(image, gloss);
+        }
+
+        private static void GrapeDrop(Component target, float depth)
+        {
+            var shadow = target.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0, 0, 0, .35f); shadow.effectDistance = new Vector2(2, -depth); shadow.useGraphicAlpha = true;
+        }
+
+        // A piece with volume: drop shadow plus bevel.
+        private static void GrapeGem(Component host, float radius, float depth = 6)
+        {
+            GrapeDrop(host, depth);
+            GrapeGloss(host, radius);
+        }
+
+        // Shaded strip behind a row of card slots.
+        private void GrapeTopBand(Transform parent, float x, float y, float w, float h)
+        {
+            var band = Panel(parent, new Color(0, 0, 0, .25f)); band.name = "Grape.Band";
+            Place(band, x, y, w, h); ReviewPlate(band, new Color(0, 0, 0, .25f), 20);
+            band.GetComponent<Image>().raycastTarget = false;
+        }
+
+        // Raised frame with a gold line round a sunken surface. (x, y, w, h) is the playing area; the frame
+        // grows outwards by pad. Call before building the board so that it stays behind.
+        private RectTransform GrapeTray(Transform parent, float x, float y, float w, float h, Color inner, Color rim, float pad = 14, float radius = 30)
+        {
+            var tray = new GameObject("Grape.Tray", typeof(RectTransform)).GetComponent<RectTransform>();
+            tray.SetParent(parent, false); Place(tray, x - pad, y - pad, w + 2 * pad, h + 2 * pad);
+            System.Func<float, float, float, float, Color, float, RectTransform> plate = (px, py, pw, ph, tint, corner) =>
+            {
+                var panel = Panel(tray, tint); Place(panel, px, py, pw, ph); ReviewPlate(panel, tint, corner);
+                panel.GetComponent<Image>().raycastTarget = false;
+                return panel;
+            };
+            plate(0, 12, w + 2 * pad, h + 2 * pad, new Color(0, 0, 0, .35f), radius);
+            var frame = plate(0, 0, w + 2 * pad, h + 2 * pad, rim, radius);
+            GrapeGloss(frame, radius);
+            plate(pad - 3, pad - 3, w + 6, h + 6, Grape.Reward, Mathf.Max(6, radius - pad + 3));
+            plate(pad, pad, w, h, inner, Mathf.Max(4, radius - pad));
+            return tray;
+        }
+    }
+
+    // Keeps a gloss overlay white and as visible as the panel under it, even when game code recolours either.
+    public sealed class GrapeGlossFollow : MonoBehaviour
+    {
+        private Image _host, _own;
+
+        public void Bind(Image host, Image own) { _host = host; _own = own; Apply(); }
+
+        private void LateUpdate() { Apply(); }
+
+        private void Apply()
+        {
+            if (_host == null || _own == null) return;
+            var wanted = new Color(1, 1, 1, _host.color.a);
+            if (_own.color != wanted) _own.color = wanted;
+            if (_own.enabled != _host.enabled) _own.enabled = _host.enabled;
+        }
+    }
+}
