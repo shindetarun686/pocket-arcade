@@ -434,7 +434,8 @@ namespace PocketArcade
             var knob = new GameObject("CrossSums.Knob", typeof(RectTransform)).GetComponent<RectTransform>();
             knob.SetParent(body, false); PlaceCentered(knob, 305 - 60.5f, cy - 60.5f, 121, 121);
             var ring = Panel(knob, SumsKnobRing); ring.GetComponent<Image>().sprite = ReviewDisc(); ring.GetComponent<Image>().raycastTarget = false; Stretch(ring);
-            var disc = Panel(knob, Color.white); disc.GetComponent<Image>().sprite = ReviewDisc(); disc.GetComponent<Image>().raycastTarget = false; Place(disc, 7.5f, 7.5f, 106, 106);
+            var disc = Panel(knob, Grape.Reward); disc.GetComponent<Image>().sprite = Grape.Octagon; disc.GetComponent<Image>().raycastTarget = false; Place(disc, 7.5f, 7.5f, 106, 106);
+            ring.GetComponent<Image>().sprite = Grape.Octagon; GrapeDrop(ring.GetComponent<Image>(), 7); GrapeOctagonGloss(disc);
             var knobIcon = new GameObject("CrossSums.KnobIcon", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             knobIcon.transform.SetParent(knob, false); knobIcon.raycastTarget = false; knobIcon.preserveAspect = true; knobIcon.color = SumsInk;
             Place(knobIcon.rectTransform, 32, 32, 57, 57);
