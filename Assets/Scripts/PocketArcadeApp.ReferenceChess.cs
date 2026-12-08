@@ -81,7 +81,7 @@ namespace PocketArcade
             var page = ReviewPage(ChessPage, "Reference.Chess");
             _back = () => BackToLobby(id);
             ReviewCircle(page, "Chess.Back", "chevron0", null, 18, 112, 96, Color.white, ChessIconPink, () => BackToLobby(id));
-            ShellLevelHeader(page, SortDifficultyNames[tier], "Level " + level, false, ChessPill);
+            ShellLevelHeader(page, SortDifficultyNames[tier], "Level " + level, false, ChessPill, false);   // no plate: the streak line sits right below
             var streakText = ReviewText(page, "Current Streak: " + streak, 110, 190, 500, 42, 31, ChessStreak);
             streakText.name = "Chess.Streak"; streakText.alignment = TextAnchor.MiddleCenter;
             var status = new GameObject("Chess.Status", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();

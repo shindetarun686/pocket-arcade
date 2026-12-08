@@ -122,13 +122,13 @@ namespace PocketArcade
         }
 
         // Header type A: difficulty pill + "Level N" (Stage N, Puzzle N...).
-        private Text ShellLevelHeader(RectTransform page, string tier, string level, bool lightPage, Color? pillColor = null)
+        private Text ShellLevelHeader(RectTransform page, string tier, string level, bool lightPage, Color? pillColor = null, bool framed = true)
         {
-            if (!string.IsNullOrEmpty(level))
+            if (framed && !string.IsNullOrEmpty(level))
             {
                 Color frameFill = pillColor ?? Grape.C(0x43287A);
-                var framed = Panel(page, frameFill); framed.name = "Shell.LevelPlate"; Place(framed, 206, 120, 308, 86); ReviewPlate(framed, frameFill, 24);
-                framed.GetComponent<Image>().raycastTarget = false; GrapeGem(framed, 24, 8);
+                var levelPlate = Panel(page, frameFill); levelPlate.name = "Shell.LevelPlate"; Place(levelPlate, 206, 120, 308, 86); ReviewPlate(levelPlate, frameFill, 24);
+                levelPlate.GetComponent<Image>().raycastTarget = false; GrapeGem(levelPlate, 24, 8);
             }
             var box = Panel(page, Grape.Reward); box.name = "Shell.Pill"; Place(box, 270, 107, 179, 29); ReviewPlate(box, Grape.Reward, 13);
             box.GetComponent<Image>().raycastTarget = false; GrapeGem(box, 13, 3);
