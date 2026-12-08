@@ -33,17 +33,17 @@ namespace PocketArcade
     {
         private GuessPersonRefGame _guessPersonRef;
         private const string GuessPersonRefKey = "guessperson.ref.v1.";
-        private static readonly Color[] GuessPersonBoardTint = { new Color32(173, 100, 73, 255), new Color32(49, 117, 149, 255) };   // [D] #AD6449 / #317595
-        private static readonly Color[] GuessPersonContour = { new Color32(200, 120, 88, 255), new Color32(57, 140, 180, 255) };     // [D]
-        private static readonly Color[] GuessPersonInner = { new Color32(186, 109, 78, 255), new Color32(57, 126, 161, 255) };       // [D]
-        private static readonly Color[] GuessPersonToast = { new Color32(211, 106, 96, 255), new Color32(38, 126, 196, 255) };       // [D] toast bodies
-        private static readonly Color GuessPersonNameBand = new Color32(52, 56, 61, 255);     // [D] #34383D
+        private static readonly Color[] GuessPersonBoardTint = { new Color32(90, 36, 104, 255), new Color32(36, 60, 120, 255) };   // [D] #AD6449 / #317595
+        private static readonly Color[] GuessPersonContour = { new Color32(123, 58, 144, 255), new Color32(52, 84, 154, 255) };     // [D]
+        private static readonly Color[] GuessPersonInner = { new Color32(106, 44, 124, 255), new Color32(44, 72, 136, 255) };       // [D]
+        private static readonly Color[] GuessPersonToast = { new Color32(201, 59, 104, 255), new Color32(58, 116, 196, 255) };       // [D] toast bodies
+        private static readonly Color GuessPersonNameBand = new Color32(67, 40, 122, 255);     // [D] #34383D
         private static readonly Color GuessPersonYes = new Color32(68, 171, 88, 255);         // [D] YesTick #44AB58
         private static readonly Color GuessPersonNo = new Color32(254, 94, 87, 255);          // [D] NoTick #FE5E57
         private static readonly Color GuessPersonGreen = new Color32(69, 171, 88, 255), GuessPersonGreenLip = new Color32(55, 159, 76, 255);   // [D]
         private static readonly Color GuessPersonWhiteLip = new Color32(156, 156, 156, 87);   // [D] #9C9C9C57
         private static readonly Color GuessPersonSelect = new Color32(79, 157, 63, 255), GuessPersonSelectBack = new Color32(231, 255, 203, 255);   // [D]
-        private static readonly Color GuessPersonInk = new Color32(66, 73, 82, 255);
+        private static readonly Color GuessPersonInk = new Color32(47, 29, 82, 255);
         private const float GuessPersonBlend = .4f, GuessPersonResultDelay = 1f, GuessPersonEndDelay = 2f, GuessPersonFlipHalf = .12f;
 
         // For the lead: PLAY VS. BOT / PLAY VS. FRIEND on the setup screen.
@@ -593,10 +593,21 @@ namespace PocketArcade
             var front = new GameObject("Front", typeof(RectTransform)).GetComponent<RectTransform>(); front.SetParent(card, false); Place(front, 0, 0, w, h);
             var white = Panel(front, Color.white); white.GetComponent<Image>().raycastTarget = false; Place(white, 0, 0, w, h); ReviewPlate(white, Color.white, radius);
             var mask = UiMotion.Ensure<Mask>(white.gameObject); mask.showMaskGraphic = true;
-            var face = new GameObject("Face", typeof(RectTransform), typeof(CanvasRenderer), typeof(GuessPersonFaceGraphic)).GetComponent<GuessPersonFaceGraphic>();
-            face.transform.SetParent(white, false); face.raycastTarget = false; face.Person = person; face.color = Color.white;
             float band = h * .2f;
-            Place(face.rectTransform, w * .02f, h * .02f, w * .96f, h - band - h * .015f);
+            var portrait = GrapeArtSprite("People/" + person.ToString("00"));
+            if (portrait != null)
+            {
+                // square picture standing on the name band; its transparent sides may run past the card
+                float side = Mathf.Min((h - band) / .94f, w / .76f);
+                var art = GrapeImage(white, "Face", portrait, Color.white);
+                Place(art.rectTransform, (w - side) / 2, h - band - side, side, side);
+            }
+            else
+            {
+                var face = new GameObject("Face", typeof(RectTransform), typeof(CanvasRenderer), typeof(GuessPersonFaceGraphic)).GetComponent<GuessPersonFaceGraphic>();
+                face.transform.SetParent(white, false); face.raycastTarget = false; face.Person = person; face.color = Color.white;
+                Place(face.rectTransform, w * .02f, h * .02f, w * .96f, h - band - h * .015f);
+            }
             var nameBand = Panel(white, GuessPersonNameBand); nameBand.GetComponent<Image>().raycastTarget = false; Place(nameBand, 0, h - band, w, band);
             var nameText = ReviewText(white, GuessPersonRefGame.People[person].Name, 0, h - band, w, band, Mathf.RoundToInt(Mathf.Clamp(band * .62f, 12, 48)), Color.white);
             nameText.alignment = TextAnchor.MiddleCenter; nameText.raycastTarget = false;

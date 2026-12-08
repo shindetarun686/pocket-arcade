@@ -150,12 +150,16 @@ def face(c, i, x, y, s):
         O(cx, 45, 7.4, "#FFFFFF")
         O(cx, 46, 5, EYES[eyes])
         O(cx + 1.6, 44, 1.7, "#FFFFFF")
-        P("M%d 34q7-4 14 0" % (cx - 7), "none", 'stroke="%s" stroke-width="3" stroke-linecap="round"' % (dark(hair, .3) if hair else "#5A3A30"))
+        P("M%d 34q7-4 14 0" % (cx - 7), "none", 'stroke="%s" stroke-width="%s" stroke-linecap="round"' % (dark(hair, .3) if hair else "#5A3A30", 2.4 if gender == 1 else 4.2))
+        if gender == 1:                                   # lashes: the women/men question must be visible
+            side = -1 if cx < 50 else 1
+            P("M%d 42l%d-4M%d 46l%d-1" % (cx + side * 6, side * 6, cx + side * 7, side * 6), "none", 'stroke="#2F1D52" stroke-width="2.6" stroke-linecap="round"')
     for cx in (31, 69):
         O(cx, 56, 4.5, "#FF6F8A", 'opacity=".45"')
     if beard == 2:
         P("M24 50Q28 62 40 60Q50 54 60 60Q72 62 76 50Q80 90 50 90Q20 90 24 50Z", dark(hair, .1) if hair else "#4A2E26")
-    P("M42 62Q50 70 58 62Z", "#7A1E3C", 'stroke="#7A1E3C" stroke-width="2" stroke-linejoin="round"')
+    lips = "#E8336E" if gender == 1 else "#7A1E3C"
+    P("M42 62Q50 70 58 62Z", lips, 'stroke="%s" stroke-width="%s" stroke-linejoin="round"' % (lips, 4 if gender == 1 else 2))
     if beard == 1:
         P("M50 56Q40 52 33 62Q43 65 50 60Q57 65 67 62Q60 52 50 56Z", dark(hair, .15) if hair else "#4A2E26")
     if extras & 1:
@@ -163,9 +167,9 @@ def face(c, i, x, y, s):
             P("M%d 36h20v15q0 4-4 4h-12q-4 0-4-4Z" % (cx - 10), "none", 'stroke="#5B2A9E" stroke-width="3.4" stroke-linejoin="round"')
         P("M49 43h2", "none", 'stroke="#5B2A9E" stroke-width="3.4"')
     if extras & 2:                                        # knitted hat with a bobble
-        P("M22 28Q24 2 50 2Q76 2 78 28Z", top if top != "#FFAA30" else "#9A63F0")
-        P("M19 24h62v10H19Z", "#FFC23D")
-        O(50, 4, 7, "#FFFFFF")
+        P("M22 21Q24 1 50 1Q76 1 78 21Z", top if top != "#FFAA30" else "#9A63F0")
+        P("M19 18h62v9H19Z", "#FFC23D")
+        O(50, 5, 6, "#FFFFFF", 'stroke="#5B2A9E" stroke-width="%.1f"' % (1.6 * u))
     if extras & 4:
         for cx in (22, 78):
             O(cx, 57, 4.4, "#FFC23D", 'stroke="#A86200" stroke-width="%.1f"' % u)
