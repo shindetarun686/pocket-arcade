@@ -31,11 +31,11 @@ namespace PocketArcade
         private Func<bool> _pingPongRefHit;          // test hook: one assisted player contact
         private const string PingPongRefKey = "pingpong.v2";
         private const string PingPongModeKey = "pingpong.v2.mode";
-        private static readonly Color PingPongPage = new Color32(0xFB, 0xCF, 0x6E, 255);      // camera lightColor [D]
-        private static readonly Color PingPongPageDark = new Color32(0x3D, 0x37, 0x29, 255);  // camera darkColor [D]
-        private static readonly Color PingPongTableGreen = new Color32(0x76, 0xCA, 0x3E, 255); // Campo_Fill [D]
-        private static readonly Color PingPongRed = new Color32(0xFF, 0x5F, 0x57, 255);       // RacchettaROSSA sprite [D]
-        private static readonly Color PingPongBlue = new Color32(0x00, 0xD0, 0xFF, 255);      // RacchettaBLU sprite [D]
+        private static readonly Color PingPongPage = new Color32(42, 24, 96, 255);      // camera lightColor [D]
+        private static readonly Color PingPongPageDark = new Color32(21, 14, 34, 255);  // camera darkColor [D]
+        private static readonly Color PingPongTableGreen = new Color32(23, 138, 116, 255); // Campo_Fill [D]
+        private static readonly Color PingPongRed = new Color32(255, 79, 120, 255);       // RacchettaROSSA sprite [D]
+        private static readonly Color PingPongBlue = new Color32(47, 200, 245, 255);      // RacchettaBLU sprite [D]
         private static readonly Color PingPongShade = new Color(0, 0, 0, .2f);                // shadows #00000033 [D]
         private const int PingPongTrailLength = 18;                                           // TrailRenderer time 0.3 s at 60 Hz [D]
         private static Sprite _pingPongRacketSprite;
@@ -117,6 +117,7 @@ namespace PocketArcade
             var floorShadow = NutsFxImage(world, ReviewDisc(), PingPongShade, 0, 0, 1.23f * k, 1.23f * k);    // OmbraPallinaSotto: Cerchio_1024 x0.12
             floorShadow.name = prefix + ".BallFloorShadow";
             NutsFxImage(world, null, Color.black, 360, H / 2, 12.27f * k, 22.05f * k).name = prefix + ".TableFrame";   // Campo_Bordo 8.18 x 14.7 x1.5
+            GrapeTray(world, 360 - 5.4845f * k, H / 2 - 10.378f * k, 10.969f * k, 20.756f * k, PingPongTableGreen, Grape.C(0x6B46B8), 14, 30);
             NutsFxImage(world, null, PingPongTableGreen, 360, H / 2, 10.969f * k, 20.756f * k).name = prefix + ".Table";
             NutsFxImage(world, null, Color.white, 360, H / 2, .64f * k, 20.756f * k).name = prefix + ".CentreLine";   // LineaBianca 4 x 129.7 Quad
             NutsFxImage(world, null, Color.black, 360, H / 2, 10.99f * k, .805f * k).name = prefix + ".Net";          // ReteBordo 68.68 x 5.03 Quad
