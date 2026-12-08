@@ -525,6 +525,13 @@ GAMES = [("118_RINGSORT", "Nuts and Bolts", None), ("154_QUEENS", "Petdoku", pet
          ("116_BLOCKBLAST", "Color Blocks", blocks), ("110_UNBLOCKME", "Escape", escape), ("132_SLOPE", "Ball Run", ballrun),
          ("87_BACKGAMMON", "Backgammon", backgammon)]
 POSTERS = "Assets/Resources/ReferencePosters/"
+ORIGINAL_REV = "26c5d9f"    # the untouched project: every BEFORE image comes from here
+
+
+def original_poster(gid):
+    """The poster as it was before the reskin. Never read it from the working tree: "apply" overwrites that."""
+    data = subprocess.run(["git", "-C", str(ROOT), "show", ORIGINAL_REV + ":" + POSTERS + gid + ".png"], capture_output=True, check=True).stdout
+    return Image.open(io.BytesIO(data)).convert("RGBA")
 
 
 def main():

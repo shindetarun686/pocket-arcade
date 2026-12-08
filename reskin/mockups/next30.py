@@ -805,7 +805,7 @@ def poster(gid, make):
     return im
 
 
-def pairs(rows, w, h, name, note):
+def pairs(rows, w, h, name, note, first=21):
     """Five games a row, each BEFORE then AFTER."""
     block = 2 * w + 44
     out = Image.new("RGB", (5 * block + 16, 2 * (h + 70) + 40), "#222222")
@@ -813,7 +813,7 @@ def pairs(rows, w, h, name, note):
     big, small = ImageFont.truetype("arialbd.ttf", 20), ImageFont.truetype("arialbd.ttf", 18)
     for i, (game, before, after) in enumerate(rows):
         x, y = 16 + (i % 5) * block, 10 + (i // 5) * (h + 70)
-        pen.text((x, y + 4), "%d. %s" % (21 + i, game), fill="white", font=big)
+        pen.text((x, y + 4), "%d. %s" % (first + i, game), fill="white", font=big)
         for k, (im, label, ink) in enumerate(((before, "BEFORE", "#BBBBBB"), (after, "AFTER", "#FFD66B"))):
             px = x + k * (w + 10)
             pen.text((px, y + 32), label, fill=ink, font=small)
@@ -829,7 +829,7 @@ def main():
     for gid, game, _, make, screen in GAMES:
         new = poster(gid, make)
         posters.append(new)
-        old = Image.open(f9.ROOT / (f9.POSTERS + gid + ".png")).convert("RGBA")
+        old = f9.original_poster(gid)
         poster_rows.append((game, old, new))
         if "apply" in sys.argv:
             new.resize(old.size, Image.LANCZOS).save(f9.ROOT / (f9.POSTERS + gid + ".png"))
