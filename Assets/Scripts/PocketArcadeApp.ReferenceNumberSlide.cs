@@ -22,13 +22,13 @@ namespace PocketArcade
     // offline) and tapping the inactive Undo shows the APK tips.
     public sealed partial class PocketArcadeApp
     {
-        private static readonly Color SlidePage = new Color32(207, 128, 111, 255);    // recorded #CF806F
-        private static readonly Color SlideBoardFill = new Color32(133, 85, 95, 255); // recorded #85555F
-        private static readonly Color SlideWell = new Color32(157, 117, 118, 255);    // recorded #9D7576
-        private static readonly Color SlidePill = new Color32(80, 49, 46, 255);       // recorded #50312E
+        private static readonly Color SlidePage = new Color32(74, 31, 85, 255);    // recorded #CF806F
+        private static readonly Color SlideBoardFill = new Color32(43, 18, 71, 255); // recorded #85555F
+        private static readonly Color SlideWell = new Color32(67, 38, 107, 255);    // recorded #9D7576
+        private static readonly Color SlidePill = new Color32(67, 40, 122, 255);       // recorded #50312E
         private static readonly Color SlideTealValue = new Color32(54, 199, 181, 255);
         private static readonly Color SlideTealLabel = new Color32(69, 195, 177, 255);
-        private static readonly Color SlideDarkInk = new Color32(67, 73, 83, 255);     // recorded #434953
+        private static readonly Color SlideDarkInk = new Color32(58, 32, 102, 255);     // recorded #434953
         // APK winScore: easy 1024, medium 2048, hard 2048 (tiers 3-4 independent).
         private static readonly int[] SlideGoals = { 1024, 2048, 2048, 4096, 8192 };
         // APK numUndos per game: easy 2, medium 1, hard 0 (tiers 3-4 independent).
@@ -41,13 +41,13 @@ namespace PocketArcade
         {
             switch (value)
             {
-                case 2: return new Color32(255, 242, 226, 255);    // #FFF2E2
-                case 4: return new Color32(255, 233, 205, 255);    // #FFE9CD
-                case 8: return new Color32(255, 196, 119, 255);    // #FFC477
-                case 16: return new Color32(255, 167, 98, 255);    // #FFA762
-                case 32: return new Color32(255, 132, 86, 255);    // #FF8456
-                case 64: return new Color32(255, 95, 87, 255);     // #FF5F57
-                case 128: return new Color32(192, 200, 125, 255);  // #C0C87D
+                case 2: return new Color32(246, 240, 255, 255);    // #FFF2E2
+                case 4: return new Color32(228, 214, 255, 255);    // #FFE9CD
+                case 8: return new Color32(255, 194, 61, 255);    // #FFC477
+                case 16: return new Color32(255, 159, 76, 255);    // #FFA762
+                case 32: return new Color32(255, 122, 107, 255);    // #FF8456
+                case 64: return new Color32(240, 80, 138, 255);     // #FF5F57
+                case 128: return new Color32(192, 90, 224, 255);  // #C0C87D
                 case 256: return new Color32(145, 204, 144, 255);  // #91CC90
                 case 512: return new Color32(90, 204, 174, 255);   // #5ACCAE
                 case 1024: return new Color32(0, 202, 212, 255);   // #00CAD4
@@ -65,7 +65,7 @@ namespace PocketArcade
         {
             switch (value)
             {
-                case 2: case 4: case 8: case 32768: return new Color32(66, 73, 82, 255); // #424952
+                case 2: case 4: case 8: case 32768: return new Color32(58, 32, 102, 255); // #424952
                 case 256: case 512: return new Color32(50, 50, 50, 255);                  // #323232
                 case 1024: case 2048: return new Color32(220, 220, 220, 255);             // #DCDCDC
                 default: return value >= 131072 ? (Color)new Color32(244, 196, 48, 255) : Color.white; // #F4C430 / white
@@ -129,7 +129,8 @@ namespace PocketArcade
             float boardW = Mathf.Min(691, avail), s = boardW / 691f, boardH = 688 * s;
             float bx = (720 - boardW) / 2, by = top + Mathf.Max(0, avail - boardH) * .593f;
             var boardRect = Panel(page, SlideBoardFill); boardRect.name = "NumberSlide.Board";
-            Place(boardRect, bx, by, boardW, boardH); ReviewPlate(boardRect, SlideBoardFill, 14 * s);
+            Place(boardRect, bx, by, boardW, boardH); ReviewPlate(boardRect, SlideBoardFill, 32 * s);
+            GrapeTray(page, bx + 6, by + 6, boardW - 12, boardH - 12, SlideBoardFill, Grape.C(0x8A4FD6), 14, 34).SetSiblingIndex(boardRect.GetSiblingIndex());
             float pad = 24 * s, cellW = 144 * s, cellH = 143 * s, pitchX = 166.5f * s, pitchY = 165.5f * s;
             for (int i = 0; i < 16; i++)
             {
@@ -144,7 +145,8 @@ namespace PocketArcade
             {
                 Color face = SlideRefTileColor(value);
                 var tile = Panel(tileLayer, face); tile.name = "NumberSlide.Tile." + i; tile.GetComponent<Image>().raycastTarget = false;
-                PlaceCentered(tile, pad + i % 4 * pitchX, pad + i / 4 * pitchY, cellW, cellH); ReviewPlate(tile, face, 6 * s);
+                PlaceCentered(tile, pad + i % 4 * pitchX, pad + i / 4 * pitchY, cellW, cellH); ReviewPlate(tile, face, 20 * s);
+                GrapeGem(tile, 20 * s, 8);
                 string text = value.ToString();
                 int size = Mathf.RoundToInt((text.Length <= 2 ? 86 : text.Length == 3 ? 66 : text.Length == 4 ? 52 : 40) * s);
                 var digits = ReviewText(tile, text, 0, 2 * s, cellW, cellH, size, SlideRefDigitColor(value));
