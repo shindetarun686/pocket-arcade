@@ -37,7 +37,7 @@ namespace PocketArcade
         public const string SnakesRefLeftHandedKey = "snakes.ref.lefthanded";  // 0 joystick left / boost right (default, prefab layout)
         public const string SnakesRefFixedStickKey = "snakes.ref.fixedstick";  // 0 dynamic joystick (default), 1 fixed
 
-        private static readonly Color SnakesCameraBg = new Color32(45, 47, 55, 255);   // #2D2F37 [D]
+        private static readonly Color SnakesCameraBg = new Color32(26, 16, 64, 255);   // #2D2F37 [D]
         private static readonly Color SnakesPurple = new Color32(100, 2, 172, 255);    // gameColor [F]
         private static readonly Color[] SnakesFoodColors =
         {
