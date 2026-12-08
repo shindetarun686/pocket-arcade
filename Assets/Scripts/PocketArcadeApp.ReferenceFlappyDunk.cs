@@ -35,18 +35,14 @@ namespace PocketArcade
         private FlappyDunkRefRun _flappyDunkRef;
         private const string FlappyDunkRefGameId = "72_FLAPPYDUNK";
 
-        private static readonly Color FlappyDunkSky = new Color32(227, 224, 196, 255);      // Quad #E3E0C4
-        private static readonly Color FlappyDunkCloud = new Color32(241, 239, 217, 255);    // #F1EFD9
-        private static readonly Color FlappyDunkSand = new Color32(211, 202, 165, 255);     // #D3CAA5
-        private static readonly Color FlappyDunkGround = new Color32(147, 70, 46, 255);     // #93462E
+        private static readonly Color FlappyDunkSky = new Color32(39, 21, 92, 255);      // Quad #E3E0C4
+        private static readonly Color FlappyDunkCloud = new Color32(78, 58, 134, 255);    // #F1EFD9
+        private static readonly Color FlappyDunkSand = new Color32(106, 46, 102, 255);     // #D3CAA5
+        private static readonly Color FlappyDunkGround = new Color32(51, 26, 78, 255);     // #93462E
         private static readonly int[] FlappyDunkSkyScores = { 50, 100, 150, 200, 250, 300, 350 };
-        private static readonly Color[] FlappyDunkSkyColors =
-        {
-            new Color32(255, 248, 201, 255), new Color32(255, 223, 201, 255), new Color32(255, 201, 216, 255), new Color32(255, 201, 253, 255),
-            new Color32(213, 183, 253, 255), new Color32(156, 162, 255, 255), new Color32(176, 124, 255, 255)
-        };
-        private static readonly Color FlappyDunkHoopRed = new Color32(255, 95, 87, 255);    // #FF5F57
-        private static readonly Color FlappyDunkHoopCyan = new Color32(0, 194, 240, 255);   // _colorInverted #00C2F0
+        private static readonly Color[] FlappyDunkSkyColors = { new Color32(46, 26, 102, 255), new Color32(64, 30, 108, 255), new Color32(85, 32, 106, 255), new Color32(106, 36, 98, 255), new Color32(53, 32, 110, 255), new Color32(32, 32, 98, 255), new Color32(24, 14, 72, 255) };
+        private static readonly Color FlappyDunkHoopRed = new Color32(255, 79, 120, 255);    // #FF5F57
+        private static readonly Color FlappyDunkHoopCyan = new Color32(47, 200, 245, 255);   // _colorInverted #00C2F0
         private static readonly Color FlappyDunkShieldTint = new Color32(0, 255, 223, 255); // #00FFDF
         private static readonly Color FlappyDunkShieldText = new Color32(0, 255, 188, 255); // #00FFBC
         private static readonly Color FlappyDunkBallOrange = new Color32(255, 139, 54, 255); // #FF8B36
@@ -54,7 +50,7 @@ namespace PocketArcade
         private static readonly Color FlappyDunkBallNavy = new Color32(44, 78, 120, 255);    // swishBallColor2
         private static readonly Color FlappyDunkLine = new Color32(247, 152, 119, 255);      // LineRenderer #F79877
         private static readonly Color FlappyDunkFailed = new Color32(192, 55, 55, 165);      // #C03737A5
-        private static readonly Color FlappyDunkPill = new Color32(107, 46, 29, 255);        // [I] darker floor tone
+        private static readonly Color FlappyDunkPill = new Color32(67, 40, 122, 255);        // [I] darker floor tone
 
         // Backdrop pattern (one 13.4-unit period, world units, y up) [D].
         private static readonly float[] FlappyDunkDunes = { -6.70f, -5.11f, -1.49f, -5.36f, 1.88f, -6.10f, 6.70f, -5.11f }; // circles d 9.39
@@ -110,6 +106,7 @@ namespace PocketArcade
                 r.SetParent(page, false); Place(r, 0, 0, 720, H); return r;
             };
             var sky = Panel(page, FlappyDunkSky); sky.name = "FlappyDunk.Sky"; Place(sky, -10, -10, 740, H + 20); sky.GetComponent<Image>().raycastTarget = false;
+            GrapeGlow(sky, -250, H * .45f, 1240, H * .8f, Grape.C(0xF5917A, 215));   // dusk light along the horizon
             // Each layer: three copies of the 13.4-unit pattern, moved as one.
             Func<string, Action<RectTransform>, RectTransform[]> backdrop = (name, build) =>
             {
