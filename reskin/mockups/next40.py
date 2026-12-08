@@ -333,6 +333,8 @@ def tic_tac_toe():
 
 def word_guess():
     c = start("#FFECCE", "#EFE9FF", "tiles", "#424952", True)
+    if not OLD:
+        c.octagon(66, 160, 108, "#8A5FD0", lip=7)
     nav(c, restart=False)
     c.circle(654, 164 if OLD else 160, 48, "#FFFFFF", 'stroke="#C3BAB2" stroke-width="2"')
     c.rect(620, 140, 68, 40, "#21468B", 4)

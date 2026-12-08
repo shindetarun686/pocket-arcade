@@ -284,3 +284,6 @@ Checks: `check_assets.py` ERROR 0, WARN 0; bracket balance of changed C# files: 
 
 ## Games 31-40
 Mock-ups only: `mockups/next-31-40-posters.png`, `before-after-posters-31-40.png`, `before-after-screens-31-40.png`. No Assets changed. BEFORE posters are read from commit 26c5d9f.
+
+## Proposal PDF
+Design drawings only: `Pocket-Arcade-UI-proposal.pdf`, with `build-spec.md`. Games 41-60 and the new Settings design are proposed, not built. Posters 1, 4, 7, 9, 11, 21, 23, 25 and screens 4, 9, 20 differ from the app.

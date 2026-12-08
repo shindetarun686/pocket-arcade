@@ -79,3 +79,10 @@ Needs a machine with Unity 6000.3.28f1 and an emulator or device for before/afte
 ## Session 9 (2026-12-08)
 - 31-40 mock-ups (mockups/next40.py), awaiting approval. next30.py BEFORE posters now come from 26c5d9f.
 - Games 1-30 code brought closer to the mock-ups, one commit per game; differences listed in REPORT.md. Not compiled, not pushed.
+
+## Session 10 (2026-12-08): proposal for the manager (design only)
+- User: stop code and Assets changes until the manager's feedback.
+- Reworked weak 1-30 proposals, drew 41-60 and shared screens, replaced reused original art in drawings.
+- `Pocket-Arcade-UI-proposal.pdf` (17 pages) built by `mockups/build_pdf.py`; build notes in `build-spec.md`.
+- Settings page now uses `mockups/settings_rich.py` (Proposed; NEW items need development).
+- Not compiled, not pushed.
