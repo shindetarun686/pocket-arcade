@@ -20,9 +20,9 @@ namespace PocketArcade
     public sealed partial class PocketArcadeApp
     {
         private static readonly Color C4Neutral = new Color32(36, 26, 99, 255);   // #50596A
-        private static readonly Color C4Slab = new Color32(30, 39, 48, 255);       // #1E2730
-        private static readonly Color C4Hole = new Color32(84, 89, 103, 255);      // #545967
-        private static readonly Color C4Blue = new Color32(0, 191, 243, 255);      // #00BFF3
+        private static readonly Color C4Slab = new Color32(75, 50, 168, 255);       // #1E2730
+        private static readonly Color C4Hole = new Color32(22, 12, 56, 255);      // #545967
+        private static readonly Color C4Blue = new Color32(47, 200, 245, 255);      // #00BFF3
         private const float C4Pitch = 100.67f, C4RowPitch = 101.9f, C4Disc = 96;
         private static Sprite _c4Slab;
 
@@ -55,6 +55,7 @@ namespace PocketArcade
             var slab = new GameObject(prefix + ".Board", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             slab.transform.SetParent(page, false); slab.sprite = ConnectFourSlab(); slab.color = C4Slab; slab.raycastTarget = false;
             Place(slab.rectTransform, -3, top, 726, 688);
+            GrapeDrop(slab, 14);
             var lineLayer = VersusLayer(page, prefix + ".Lines");
 
             Func<int, float, float, Color, RectTransform> makeDisc = (index, x, y, color) =>
