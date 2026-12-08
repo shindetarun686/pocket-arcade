@@ -512,9 +512,9 @@ namespace PocketArcade
         // MaxCameraAspect (0.5 / 0.6). [I] On wider screens the visible width
         // grows with the aspect; the board shrinks only if the frame would run
         // under the top HUD. The side frame runs off the screen edges [D].
-        private static readonly Color BoardKitLight = new Color32(241, 220, 192, 255);   // [D] #F1DCC0
-        private static readonly Color BoardKitDark = new Color32(188, 151, 116, 255);    // [D] #BC9774
-        private static readonly Color BoardKitDot = new Color32(219, 178, 117, 154);     // [D] ValidMove / Evidenziatore #DBB2759A
+        private static readonly Color BoardKitLight = new Color32(239, 232, 255, 255);   // [D] #F1DCC0
+        private static readonly Color BoardKitDark = new Color32(154, 123, 216, 255);    // [D] #BC9774
+        private static readonly Color BoardKitDot = new Color32(107, 63, 176, 154);     // [D] ValidMove / Evidenziatore #DBB2759A
         private static readonly Color BoardKitInvalid = new Color32(217, 105, 108, 197); // [D] InvalidMove #D9696CC5
         private const float BoardKitDotSize = .826f;                                     // [D] Cerchio_128 (10.32 u) x 0.08
         private static readonly Color BoardKitGameRed = new Color32(208, 90, 78, 255), BoardKitGameRedLip = new Color32(192, 81, 70, 255);    // [D] GameRed
@@ -543,9 +543,10 @@ namespace PocketArcade
                 var s = Panel(page, shadow); s.name = prefix + ".BoardShadow"; s.GetComponent<Image>().raycastTarget = false;
                 Place(s, 360 + shadowOffset.x * cell - 4.57f * cell, H / 2 + shadowOffset.y * cell - 4.48f * cell, 9.14f * cell, 8.96f * cell);
             }
-            var frame = Panel(page, Color.black); frame.name = prefix + ".Board"; frame.GetComponent<Image>().raycastTarget = false;
+            var frame = Panel(page, Grape.C(0x6B46B8)); frame.name = prefix + ".Board"; frame.GetComponent<Image>().raycastTarget = false;
             float fx0 = Mathf.Max(0, left - rim), fx1 = Mathf.Min(720, left + 8 * cell + rim);
             Place(frame, fx0, top - rim, fx1 - fx0, 8 * cell + 2 * rim);
+            ReviewPlate(frame, Grape.C(0x6B46B8), rim); GrapeGem(frame, rim, 10); GrapeTrim(frame, rim, rim * .55f);
             var field = new GameObject(prefix + ".Field", typeof(RectTransform)).GetComponent<RectTransform>();
             field.SetParent(page, false); Place(field, left, top, cell * 8, cell * 8);
             for (int d = 0; d < 64; d++)
