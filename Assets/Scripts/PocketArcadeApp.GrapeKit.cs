@@ -31,7 +31,7 @@ namespace PocketArcade
             { "Reference.Sliding", GrapeMotif.Tiles }, { "Reference.PingPong", GrapeMotif.Dots }, { "Reference.WoodenBlocks", GrapeMotif.Tiles },
             { "Reference.DotsBoxes", GrapeMotif.Diamonds }, { "Reference.Mancala", GrapeMotif.Dots }, { "Reference.Soccer", GrapeMotif.Diamonds },
             { "Reference.WordFinder", GrapeMotif.Tiles }, { "Reference.FruitMerge", GrapeMotif.Dots }, { "Reference.SandFall", GrapeMotif.Dots },
-            { "Reference.SeaBattle", GrapeMotif.Diamonds }, { "Reference.AnimalStack", GrapeMotif.Dots }, { "Reference.GuessPerson", GrapeMotif.Tiles }
+            { "Reference.SeaBattle", GrapeMotif.Diamonds }, { "Reference.AnimalStack", GrapeMotif.Dots }, { "Reference.GuessPerson", GrapeMotif.Tiles }, { "Reference.Archery", GrapeMotif.Dots }, { "Reference.Snakes", GrapeMotif.Dots }
         };
 
         // Page gradient (top, bottom) and the colour of the light behind the board, as in the approved mock-ups.
@@ -55,6 +55,7 @@ namespace PocketArcade
             { "Reference.PingPong", new[] { 0x352468, 0x130B2B, 0x5D46A0 } }, { "Reference.WoodenBlocks", new[] { 0x442840, 0x1A0D18, 0x664986 } },
             { "Reference.Soccer", new[] { 0x1E4940, 0x081C18, 0x4E5E86 } }, { "Reference.WordFinder", new[] { 0x1B4853, 0x071C21, 0x4D5D92 } },
             { "Reference.FruitMerge", new[] { 0x2A535B, 0x0E2125, 0x566497 } }, { "Reference.SandFall", new[] { 0x282051, 0x0D0920, 0x554491 } },
+            { "Reference.Archery", new[] { 0x2A1660, 0xF08A9A, 0xFFD98A } }, { "Reference.Snakes", new[] { 0x241650, 0x0E0824, 0x5A3AB0 } },
             { "Reference.AnimalStack", new[] { 0x303A75, 0x111631, 0x5A55A8 } }
         };
 
