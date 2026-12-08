@@ -207,6 +207,8 @@ namespace PocketArcade
             // Scene layer (zoomed while a dart flies).
             view.World = VersusLayer(page, prefix + ".World");
             DartsBuildScene(view);
+            var lamp = DartsBoardCentre(view);
+            GrapeGlow(view.World, lamp.x - 340, lamp.y - 340, 680, 680, Grape.C(0xC7A8FF, 125));   // light on the wall behind the board
             DartsBuildBoard(view);
             view.Effects = VersusLayer(view.World, prefix + ".Effects");
             view.Hints = VersusLayer(view.World, prefix + ".Hints");
