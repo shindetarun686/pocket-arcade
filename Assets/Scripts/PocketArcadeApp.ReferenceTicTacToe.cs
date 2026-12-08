@@ -15,7 +15,7 @@ namespace PocketArcade
     public sealed partial class PocketArcadeApp
     {
         private static readonly Color TrisNeutral = new Color32(42, 22, 96, 255);   // #414A53
-        private static readonly Color TrisBlue = new Color32(1, 173, 245, 255);     // #01ADF5
+        private static readonly Color TrisBlue = new Color32(51, 196, 255, 255);     // #01ADF5
 
         private void ShowReferenceTicTacToe()
         {
@@ -40,9 +40,11 @@ namespace PocketArcade
             float[] cy = { top + 70, top + 231.5f, top + 392 };
             Action<float, float, float, float> bar = (x, y, w, h) =>
             {
-                var piece = Panel(page, Color.black); piece.name = prefix + ".GridBar";
+                var piece = Panel(page, Grape.C(0x9A72E8)); piece.name = prefix + ".GridBar";
                 piece.GetComponent<Image>().raycastTarget = false; Place(piece, x, y, w, h);
+                ReviewPlate(piece, Grape.C(0x9A72E8), 12); GrapeGem(piece, 12, 6);
             };
+            GrapeTray(page, 118, top - 10, 484, 484, Grape.C(0x1B0E40), Grape.C(0x7B52C0), 16, 36);
             bar(267, top, 25, 464); bar(428, top, 25, 464);
             bar(128, top + 139, 464, 25); bar(128, top + 300, 464, 25);
 
