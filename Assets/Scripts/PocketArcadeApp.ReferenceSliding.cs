@@ -275,18 +275,18 @@ namespace PocketArcade
         {
             if (session != _screenSession) return;
             var existing = _root.Find("Sliding.QuitDialog"); if (existing != null) return;
-            var overlay = Panel(_root, new Color(45 / 255f, 28 / 255f, 46 / 255f, .8f)); overlay.name = "Sliding.QuitDialog";
+            var overlay = Panel(_root, GrapeDim(228)); overlay.name = "Sliding.QuitDialog";
             Stretch(overlay); overlay.GetComponent<Image>().raycastTarget = true;
             var layer = new GameObject("Sliding.QuitDialog.Layer", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
             layer.SetParent(overlay, false); Place(layer, 0, 0, 720, ReviewHeight); layer.localScale = Vector3.one * (ScreenW / 720f);
             float shift = (ReviewHeight - 1612) * .35f;
-            var title = ReviewText(layer, "Are you sure?", 20, 392 + shift, 680, 100, 82, new Color32(252, 190, 47, 255)); title.alignment = TextAnchor.MiddleCenter;
+            var title = ReviewText(layer, "Are you sure?", 20, 392 + shift, 680, 100, 82, Grape.NightReward); title.alignment = TextAnchor.MiddleCenter;
             var body = ReviewText(layer, "If you quit this game now, then\nnext time you play you will\nstart a new game.", 30, 765 + shift, 660, 165, 38, Color.white);
             body.alignment = TextAnchor.MiddleCenter; body.lineSpacing = 1.05f;
             var previousBack = _back;
             Action close = () => { if (overlay != null) { overlay.gameObject.SetActive(false); Destroy(overlay.gameObject); } _back = previousBack; };
-            ShellLipButton(layer, "SlidingPuzzle.QuitNo", "NO", new Color32(212, 104, 96, 255), new Color32(190, 90, 84, 255), 84, 1068 + shift, 259, 121, close, 46);
-            ShellLipButton(layer, "SlidingPuzzle.QuitYes", "YES", new Color32(145, 88, 155, 255), new Color32(128, 76, 138, 255), 377, 1068 + shift, 258, 121, () => { close(); yes(); }, 46);
+            ShellLipButton(layer, "SlidingPuzzle.QuitNo", "NO", GrapeNo, GrapeNoLip, 84, 1068 + shift, 259, 121, close, 46);
+            ShellLipButton(layer, "SlidingPuzzle.QuitYes", "YES", GrapeYes, GrapeYesLip, 377, 1068 + shift, 258, 121, () => { close(); yes(); }, 46);
             _back = close;
             if (!MotionInstant) UiMotion.Fade(layer, .13f);
         }

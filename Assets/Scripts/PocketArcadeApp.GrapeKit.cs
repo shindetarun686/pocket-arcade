@@ -43,6 +43,11 @@ namespace PocketArcade
         // True while the current game page is dark and styled by this kit: captions under buttons are then white.
         private static bool _grapeDarkPage;
 
+        // Dialog colours: dim behind it, NO and YES with their lips.
+        private static Color GrapeDim(byte alpha) { return Grape.C(0x150E22, alpha); }
+        private static readonly Color GrapeNo = Grape.C(0xC93B68), GrapeNoLip = Grape.C(0x86203F);
+        private static readonly Color GrapeYes = Grape.C(0x8A4FD6), GrapeYesLip = Grape.C(0x52288F);
+
         private static Color GrapeShade(Color c, float t) { var r = Color.Lerp(c, Color.black, t); r.a = c.a; return r; }
         private static Color GrapeTint(Color c, float t) { var r = Color.Lerp(c, Color.white, t); r.a = c.a; return r; }
 

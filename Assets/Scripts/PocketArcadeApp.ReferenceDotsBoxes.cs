@@ -365,19 +365,19 @@ namespace PocketArcade
         private void DotsBoxesConfirmQuit(Action yes)
         {
             var existing = _root.Find("DotsBoxes.ConfirmQuit"); if (existing != null) Destroy(existing.gameObject);
-            var overlay = Panel(_root, new Color32(45, 28, 46, 204)); overlay.name = "DotsBoxes.ConfirmQuit";
+            var overlay = Panel(_root, GrapeDim(228)); overlay.name = "DotsBoxes.ConfirmQuit";
             Stretch(overlay); overlay.GetComponent<Image>().raycastTarget = true;
             var layer = new GameObject("DotsBoxes.ConfirmQuit.Layer", typeof(RectTransform)).GetComponent<RectTransform>();
             layer.SetParent(overlay, false); Place(layer, 0, 0, 720, ReviewHeight); layer.localScale = Vector3.one * (ScreenW / 720f);
             float shift = (ReviewHeight - 1612) * .35f;
-            var title = ReviewText(layer, "Are you sure?", 20, 386 + shift, 680, 112, 84, new Color32(252, 190, 47, 255));
+            var title = ReviewText(layer, "Are you sure?", 20, 386 + shift, 680, 112, 84, Grape.NightReward);
             title.alignment = TextAnchor.MiddleCenter;
             var body = ReviewText(layer, "If you quit this game now, then next time you play you will start a new game.", 36, 760 + shift, 648, 176, 44, Color.white);
             body.alignment = TextAnchor.MiddleCenter;
             var previousBack = _back;
             Action close = () => { if (overlay != null) { overlay.gameObject.SetActive(false); Destroy(overlay.gameObject); } _back = previousBack; };
-            ShellLipButton(layer, "DotsBoxes.QuitNo", "NO", new Color32(212, 104, 96, 255), new Color32(188, 86, 80, 255), 84, 1068 + shift, 259, 121, close, 46);
-            ShellLipButton(layer, "DotsBoxes.QuitYes", "YES", new Color32(145, 88, 155, 255), new Color32(122, 70, 132, 255), 377, 1068 + shift, 259, 121, () => { close(); yes(); }, 46);
+            ShellLipButton(layer, "DotsBoxes.QuitNo", "NO", GrapeNo, GrapeNoLip, 84, 1068 + shift, 259, 121, close, 46);
+            ShellLipButton(layer, "DotsBoxes.QuitYes", "YES", GrapeYes, GrapeYesLip, 377, 1068 + shift, 259, 121, () => { close(); yes(); }, 46);
             _back = close;
             Debug.Log("ReferenceDotsBoxes quit-confirm shown");
             if (!MotionInstant) UiMotion.Fade(overlay, .13f);

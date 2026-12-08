@@ -322,9 +322,9 @@ namespace PocketArcade
             string key = (title ?? "").ToLowerInvariant();
             bool restart = key.Contains("restart") || key.Contains("new ") || key.Contains("reset") || key.Contains("start");
             bool reward = !restart && (key.StartsWith("use ") || key.Contains("free") || key.Contains("token"));
-            Color green = ShellGreen, greenLip = new Color32(30, 146, 56, 255);
-            Color red = ShellCoral, redLip = new Color32(211, 106, 89, 255);
-            Color purple = ShellPurpleButton, purpleLip = new Color32(138, 85, 144, 255);
+            Color green = ShellGreen, greenLip = Grape.PrimaryLip;
+            Color red = GrapeNo, redLip = GrapeNoLip;
+            Color purple = ShellPurpleButton, purpleLip = Grape.InfoLip;
             Color noFill = restart ? green : red, noLip = restart ? greenLip : redLip;
             Color yesFill = restart ? red : reward ? green : purple, yesLip = restart ? redLip : reward ? greenLip : purpleLip;
             var heading = ReviewText(layer, Loc.T(title), 20, 388 + shift, 680, 110, 80, Grape.NightReward);

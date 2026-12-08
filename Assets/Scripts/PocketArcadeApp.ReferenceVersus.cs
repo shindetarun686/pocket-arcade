@@ -313,19 +313,19 @@ namespace PocketArcade
         private void VersusConfirm(string prefix, string title, string body, Action yes)
         {
             var existing = _root.Find(prefix + ".Confirm"); if (existing != null) Destroy(existing.gameObject);
-            var overlay = Panel(_root, new Color32(51, 42, 58, 242)); overlay.name = prefix + ".Confirm";
+            var overlay = Panel(_root, GrapeDim(242)); overlay.name = prefix + ".Confirm";
             Stretch(overlay); overlay.GetComponent<Image>().raycastTarget = true;
             var layer = new GameObject(prefix + ".Confirm.Layer", typeof(RectTransform)).GetComponent<RectTransform>();
             layer.SetParent(overlay, false); Place(layer, 0, 0, 720, ReviewHeight); layer.localScale = Vector3.one * (ScreenW / 720f);
             float shift = (ReviewHeight - 1612) * .35f;
-            var heading = ReviewText(layer, Loc.T(title), 20, 386 + shift, 680, 112, 84, new Color32(255, 191, 47, 255));
+            var heading = ReviewText(layer, Loc.T(title), 20, 386 + shift, 680, 112, 84, Grape.NightReward);
             heading.alignment = TextAnchor.MiddleCenter; heading.resizeTextForBestFit = true; heading.resizeTextMinSize = 40; heading.resizeTextMaxSize = 84;
             var detail = ReviewText(layer, Loc.T(body), 36, 760 + shift, 648, 176, 44, Color.white);
             detail.alignment = TextAnchor.MiddleCenter;
             var previousBack = _back;
             Action close = () => { if (overlay != null) { overlay.gameObject.SetActive(false); Destroy(overlay.gameObject); } _back = previousBack; };
-            ShellLipButton(layer, prefix + ".ConfirmNo", "NO", new Color32(212, 104, 96, 255), new Color32(188, 86, 80, 255), 84, 1068 + shift, 259, 121, close, 46);
-            ShellLipButton(layer, prefix + ".ConfirmYes", "YES", new Color32(145, 88, 155, 255), new Color32(122, 70, 132, 255), 377, 1068 + shift, 259, 121, () => { close(); yes(); }, 46);
+            ShellLipButton(layer, prefix + ".ConfirmNo", "NO", GrapeNo, GrapeNoLip, 84, 1068 + shift, 259, 121, close, 46);
+            ShellLipButton(layer, prefix + ".ConfirmYes", "YES", GrapeYes, GrapeYesLip, 377, 1068 + shift, 259, 121, () => { close(); yes(); }, 46);
             _back = close;
             Debug.Log("ReferenceVersus confirm=" + prefix + " title=" + title);
             if (!MotionInstant) UiMotion.Fade(overlay, .13f);
