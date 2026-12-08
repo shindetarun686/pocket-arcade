@@ -26,17 +26,17 @@ namespace PocketArcade
         private SnakeRefBoard _snakeRef;
 
         private static Color SnakePageColor { get { return ReferenceDarkMode ? (Color)new Color32(36, 36, 36, 255) : (Color)new Color32(0, 194, 240, 255); } }
-        private static Color SnakeArena { get { return ReferenceDarkMode ? (Color)new Color32(21, 22, 24, 255) : (Color)new Color32(255, 234, 176, 255); } }
-        private static Color SnakeStripe { get { return ReferenceDarkMode ? (Color)new Color32(70, 70, 70, 27) : (Color)new Color32(255, 197, 120, 56); } }
-        private static Color SnakeWall { get { return ReferenceDarkMode ? (Color)new Color32(14, 15, 17, 255) : (Color)new Color32(22, 50, 76, 255); } }
-        private static readonly Color SnakeSegRim = new Color32(73, 130, 81, 255);    // #498251
-        private static readonly Color SnakeSegFill = new Color32(50, 183, 68, 255);   // #32B744
-        private static readonly Color SnakeDeco = new Color32(118, 202, 62, 255);     // #76CA3E
+        private static Color SnakeArena { get { return ReferenceDarkMode ? (Color)new Color32(21, 22, 24, 255) : (Color)new Color32(239, 232, 255, 255); } }
+        private static Color SnakeStripe { get { return ReferenceDarkMode ? (Color)new Color32(70, 70, 70, 27) : (Color)new Color32(138, 99, 216, 52); } }
+        private static Color SnakeWall { get { return ReferenceDarkMode ? (Color)new Color32(14, 15, 17, 255) : (Color)new Color32(107, 70, 184, 255); } }
+        private static readonly Color SnakeSegRim = new Color32(30, 138, 92, 255);    // #498251
+        private static readonly Color SnakeSegFill = new Color32(63, 208, 138, 255);   // #32B744
+        private static readonly Color SnakeDeco = new Color32(255, 214, 107, 255);     // #76CA3E
         private static readonly Color SnakeHeadRim = new Color32(61, 153, 74, 255);   // #3D994A
         private static readonly Color SnakeEyeWhite = new Color32(247, 239, 214, 255); // poster; Frame #FFFFFF
         private static readonly Color SnakeShadow = new Color32(0, 0, 0, 45);         // #0000002D
-        private static readonly Color SnakeFoodRim = new Color32(149, 65, 61, 255);   // #95413D
-        private static readonly Color SnakeFoodFill = new Color32(255, 95, 87, 255);  // #FF5F57
+        private static readonly Color SnakeFoodRim = new Color32(158, 30, 72, 255);   // #95413D
+        private static readonly Color SnakeFoodFill = new Color32(240, 50, 106, 255);  // #FF5F57
         private static readonly string[] SnakeDirNames = { "Up", "Right", "Down", "Left" };
 
         private sealed class SnakeView
@@ -92,7 +92,8 @@ namespace PocketArcade
             var v = new SnakeView { C = c, W = W };
             v.Board = Panel(page, SnakeWall); v.Board.name = "Snake.Board";
             Place(v.Board, (720 - bw) / 2, top + (bottom - top - bh) / 2, bw, bh);
-            ReviewPlate(v.Board, SnakeWall, .3f * c); v.Board.GetComponent<Image>().raycastTarget = false;
+            ReviewPlate(v.Board, SnakeWall, .8f * c); v.Board.GetComponent<Image>().raycastTarget = false;
+            GrapeGem(v.Board, .8f * c, 10); GrapeTrim(v.Board, .8f * c, c * .7f);
             var arena = Panel(v.Board, SnakeArena); arena.name = "Snake.Arena"; Place(arena, c, c, W * c, R * c);
             arena.GetComponent<Image>().raycastTarget = false;
             for (int x = 1; x < W; x += 2) { var s = Panel(arena, SnakeStripe); s.name = "Snake.Stripe.Col." + x; s.GetComponent<Image>().raycastTarget = false; Place(s, x * c, 0, c, R * c); }
