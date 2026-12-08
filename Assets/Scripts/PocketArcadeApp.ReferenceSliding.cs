@@ -23,10 +23,10 @@ namespace PocketArcade
     {
         private SlidingRefBoard _slidingRef;
         private const string SlidingRefSaveKey = "sliding.v2";
-        private static readonly Color SlidingPage = new Color32(47, 84, 116, 255);      // recorded #2F5474
-        private static readonly Color SlidingRing = new Color32(23, 25, 22, 255);       // recorded #171916
-        private static readonly Color SlidingWell = new Color32(38, 48, 55, 255);       // recorded #263037
-        private static readonly Color SlidingNumberInk = new Color32(59, 57, 65, 255);  // recorded #3B3941
+        private static readonly Color SlidingPage = new Color32(36, 25, 90, 255);      // recorded #2F5474
+        private static readonly Color SlidingRing = new Color32(123, 82, 192, 255);       // recorded #171916
+        private static readonly Color SlidingWell = new Color32(26, 15, 58, 255);       // recorded #263037
+        private static readonly Color SlidingNumberInk = new Color32(58, 32, 102, 255);  // recorded #3B3941
         // APK EasyGameImages / MediumGameImages / HardGameImages (tiers 3-4 unused, independent).
         private static readonly string[][] SlidingTierImages = {
             new[] { "SlidingPuzzle_Image_1", "SlidingPuzzle_Image_3", "SlidingPuzzle_Image_7", "SlidingPuzzle_Image_9" },
