@@ -38,12 +38,12 @@ namespace PocketArcade
     {
         private SoundMemoryRefGame _soundRef;
         private bool _soundRecordRippled;
-        private static readonly Color SoundPage = new Color32(55, 88, 116, 255);       // #375874
-        private static readonly Color SoundPill = new Color32(18, 31, 44, 255);        // #121F2C
+        private static readonly Color SoundPage = new Color32(27, 22, 80, 255);       // #375874
+        private static readonly Color SoundPill = new Color32(67, 40, 122, 255);        // #121F2C
         private static readonly Color SoundTeal = new Color32(61, 221, 185, 255);      // #3DDDB9
         private static readonly Color SoundFlash = new Color32(252, 233, 8, 255);      // #FCE908
         // Four-pad order: top-left cyan, top-right green, bottom-left yellow, bottom-right red.
-        private static readonly Color[] SoundPads4 = { new Color32(22, 207, 252, 255), new Color32(120, 198, 63, 255), new Color32(253, 190, 46, 255), new Color32(252, 95, 88, 255) };
+        private static readonly Color[] SoundPads4 = { new Color32(47, 200, 245, 255), new Color32(63, 208, 138, 255), new Color32(255, 194, 61, 255), new Color32(255, 79, 120, 255) };
         private static readonly Color[] SoundLit4 = { new Color32(210, 243, 250, 255), new Color32(225, 243, 219, 255), new Color32(252, 242, 212, 255), new Color32(253, 218, 216, 255) };
         // Easy (APK prefab "Easy"): Blue upper-left, Green upper-right, Red bottom.
         private static readonly Color[] SoundPads3 = { SoundPads4[0], SoundPads4[1], SoundPads4[3] };
