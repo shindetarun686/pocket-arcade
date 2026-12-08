@@ -32,7 +32,7 @@ namespace PocketArcade
     {
         private MancalaRefGame _mancalaRef;
         private const string MancalaRefKey = "mancala.v2";
-        private static readonly Color MancalaNeutral = new Color32(66, 73, 82, 255);
+        private static readonly Color MancalaNeutral = new Color32(43, 23, 88, 255);
         private static readonly Color MancalaRim = new Color32(241, 173, 85, 255);
         private static readonly Color MancalaFace = new Color32(255, 196, 119, 255);
         private static readonly Color MancalaCount = new Color32(190, 98, 39, 255);

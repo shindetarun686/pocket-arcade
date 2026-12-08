@@ -19,7 +19,7 @@ namespace PocketArcade
     // DuelSave.
     public sealed partial class PocketArcadeApp
     {
-        private static readonly Color C4Neutral = new Color32(80, 89, 106, 255);   // #50596A
+        private static readonly Color C4Neutral = new Color32(36, 26, 99, 255);   // #50596A
         private static readonly Color C4Slab = new Color32(30, 39, 48, 255);       // #1E2730
         private static readonly Color C4Hole = new Color32(84, 89, 103, 255);      // #545967
         private static readonly Color C4Blue = new Color32(0, 191, 243, 255);      // #00BFF3

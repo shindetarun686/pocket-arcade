@@ -26,7 +26,7 @@ namespace PocketArcade
     public sealed partial class PocketArcadeApp
     {
         private const string MemoryModeKey = "memory.mode.friend";
-        private static readonly Color MemoryDealPage = new Color32(226, 147, 108, 255);          // #E2936C
+        private static readonly Color MemoryDealPage = new Color32(61, 22, 80, 255);          // #E2936C
         private static readonly Color MemoryTable = new Color(53 / 255f, 48 / 255f, 57 / 255f, .85f); // #353039 @ 85 %
         private static readonly Color MemoryArc = new Color32(236, 132, 93, 255);                // #EC845D
         private static readonly Color MemoryPill = new Color32(54, 76, 89, 235);                 // #364C59 on the table

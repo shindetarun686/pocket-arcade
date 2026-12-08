@@ -22,7 +22,16 @@ namespace PocketArcade
             { "Reference.Spiderette", GrapeMotif.Suits }, { "Reference.Yatzy", GrapeMotif.Dots }, { "Reference.NumberDrop", GrapeMotif.Dots },
             { "Reference.CrossSums", GrapeMotif.Tiles }, { "Reference.NumberConnect", GrapeMotif.Diamonds }, { "Reference.ColorCards", GrapeMotif.Suits },
             { "Reference.ColorConnect", GrapeMotif.Dots }, { "Reference.Freecell", GrapeMotif.Suits }, { "Reference.Ludo", GrapeMotif.Diamonds },
-            { "Reference.Solitaire", GrapeMotif.Suits }, { "Reference.Sudoku", GrapeMotif.Tiles }, { "Reference.Hearts", GrapeMotif.Suits }
+            { "Reference.Solitaire", GrapeMotif.Suits }, { "Reference.Sudoku", GrapeMotif.Tiles }, { "Reference.Hearts", GrapeMotif.Suits },
+            { "Reference.Reversi", GrapeMotif.Diamonds }, { "Reference.TapMatch", GrapeMotif.Tiles }, { "Reference.NumberSlide", GrapeMotif.Dots },
+            { "Reference.ConnectFour", GrapeMotif.Dots }, { "Reference.TicTacToe", GrapeMotif.Diamonds }, { "Reference.WordGuess", GrapeMotif.Tiles },
+            { "Reference.Minesweeper", GrapeMotif.Tiles }, { "Reference.Hangman", GrapeMotif.Dots }, { "Reference.SoundMemory", GrapeMotif.Diamonds },
+            { "Reference.Snake", GrapeMotif.Dots }, { "Reference.Chess", GrapeMotif.Diamonds }, { "Reference.Chess2", GrapeMotif.Diamonds },
+            { "Reference.Checkers", GrapeMotif.Diamonds }, { "Reference.Pool", GrapeMotif.Dots }, { "Reference.Memory", GrapeMotif.Tiles },
+            { "Reference.Sliding", GrapeMotif.Tiles }, { "Reference.PingPong", GrapeMotif.Dots }, { "Reference.WoodenBlocks", GrapeMotif.Tiles },
+            { "Reference.DotsBoxes", GrapeMotif.Diamonds }, { "Reference.Mancala", GrapeMotif.Dots }, { "Reference.Soccer", GrapeMotif.Diamonds },
+            { "Reference.WordFinder", GrapeMotif.Tiles }, { "Reference.FruitMerge", GrapeMotif.Dots }, { "Reference.SandFall", GrapeMotif.Dots },
+            { "Reference.SeaBattle", GrapeMotif.Diamonds }, { "Reference.AnimalStack", GrapeMotif.Dots }, { "Reference.GuessPerson", GrapeMotif.Tiles }
         };
 
         // Page gradient (top, bottom) and the colour of the light behind the board, as in the approved mock-ups.
@@ -38,7 +47,15 @@ namespace PocketArcade
             { "Reference.CrossSums", new[] { 0x2B2E6E, 0x12103A, 0x5A6CE0 } }, { "Reference.NumberConnect", new[] { 0x123F66, 0x0A1634, 0x2FA0D0 } },
             { "Reference.ColorCards", new[] { 0x43206E, 0x160930, 0x9A50D8 } }, { "Reference.ColorConnect", new[] { 0x241150, 0x0C0620, 0x4A3AB0 } },
             { "Reference.Freecell", new[] { 0x17406E, 0x0A1430, 0x3A8AD0 } }, { "Reference.Solitaire", new[] { 0x0F5A4C, 0x07221F, 0x2FB08A } },
-            { "Reference.Sudoku", new[] { 0x2C1C6A, 0x0E0A2C, 0x5B5CE0 } }, { "Reference.Hearts", new[] { 0x4A1038, 0x1A0418, 0xC03A6A } }
+            { "Reference.Sudoku", new[] { 0x2C1C6A, 0x0E0A2C, 0x5B5CE0 } }, { "Reference.Hearts", new[] { 0x4A1038, 0x1A0418, 0xC03A6A } },
+            { "Reference.NumberSlide", new[] { 0x532A5E, 0x210E26, 0x704B99 } }, { "Reference.Minesweeper", new[] { 0x2F275B, 0x100D25, 0x594997 } },
+            { "Reference.Hangman", new[] { 0x282359, 0x0D0A24, 0x554696 } }, { "Reference.SoundMemory", new[] { 0x262259, 0x0C0A24, 0x544596 } },
+            { "Reference.Snake", new[] { 0x362468, 0x130B2B, 0x5D46A0 } }, { "Reference.Chess", new[] { 0x2F2159, 0x100924, 0x594596 } },
+            { "Reference.Pool", new[] { 0x2A2251, 0x0E0A20, 0x564591 } }, { "Reference.Sliding", new[] { 0x2F2462, 0x100B28, 0x59479C } },
+            { "Reference.PingPong", new[] { 0x352468, 0x130B2B, 0x5D46A0 } }, { "Reference.WoodenBlocks", new[] { 0x442840, 0x1A0D18, 0x664986 } },
+            { "Reference.Soccer", new[] { 0x1E4940, 0x081C18, 0x4E5E86 } }, { "Reference.WordFinder", new[] { 0x1B4853, 0x071C21, 0x4D5D92 } },
+            { "Reference.FruitMerge", new[] { 0x2A535B, 0x0E2125, 0x566497 } }, { "Reference.SandFall", new[] { 0x282051, 0x0D0920, 0x554491 } },
+            { "Reference.AnimalStack", new[] { 0x303A75, 0x111631, 0x5A55A8 } }
         };
 
         // True while the current game page is dark and styled by this kit: captions under buttons are then white.
@@ -243,6 +260,13 @@ namespace PocketArcade
             Place(glow.rectTransform, -300, ReviewHeight * .5f + 120 - 760, 1320, 1520);
             var fade = GrapeImage(layer, "Fade", GrapeFade, new Color(1, 1, 1, light ? .35f : 1));
             Stretch(fade.rectTransform);
+        }
+
+        // The pattern and light of GrapeBackdrop belong on top of a flat page-colour panel, not under it.
+        private static void GrapeOverPaint(RectTransform page, RectTransform paint)
+        {
+            var backdrop = page.Find("Grape.Backdrop");
+            if (backdrop != null) backdrop.SetSiblingIndex(paint.GetSiblingIndex());
         }
 
         // Bevel and gloss over a panel or tile; follows the host's alpha so hidden hosts stay hidden.

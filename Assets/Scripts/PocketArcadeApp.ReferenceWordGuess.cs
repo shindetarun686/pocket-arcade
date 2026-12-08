@@ -23,7 +23,7 @@ namespace PocketArcade
     // units and otherwise independently laid out (no recording).
     public sealed partial class PocketArcadeApp
     {
-        private static readonly Color WordPage = new Color32(255, 236, 206, 255);     // APK camera #FFECCE
+        private static readonly Color WordPage = new Color32(239, 233, 255, 255);     // APK camera #FFECCE
         private static readonly Color WordPill = new Color32(79, 59, 50, 255);        // independent (dark pill on a cream page)
         private static readonly Color WordRefGreen = new Color32(50, 183, 68, 255);   // APK tutorial #32B744
         private static readonly Color WordRefYellow = new Color32(255, 191, 47, 255); // APK tutorial #FFBF2F

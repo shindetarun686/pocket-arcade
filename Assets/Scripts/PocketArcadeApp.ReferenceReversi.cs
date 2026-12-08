@@ -20,7 +20,7 @@ namespace PocketArcade
     // the inner ring uses the original Ring sprite when bundled.
     public sealed partial class PocketArcadeApp
     {
-        private static readonly Color ReversiNeutral = new Color32(65, 74, 83, 255);
+        private static readonly Color ReversiNeutral = new Color32(18, 66, 63, 255);
         private static readonly Color ReversiTurnBot = new Color32(97, 172, 212, 255);
         private static readonly Color ReversiTurnPlayer = new Color32(244, 151, 120, 255);
         private static readonly Color ReversiCellGreen = new Color32(47, 183, 72, 255);
@@ -70,6 +70,7 @@ namespace PocketArcade
             var page = ReviewPage(ReversiNeutral, "Reference.Reversi");
             var backdrop = Panel(page, ReversiNeutral); backdrop.name = "Reversi.PageColour";
             Place(backdrop, 0, 0, 720, ReviewHeight);
+            GrapeOverPaint(page, backdrop);
             var backdropImage = backdrop.GetComponent<Image>(); backdropImage.raycastTarget = false;
 
             // vs Bot: Back, the score bar with its centre tab (disc counts) and

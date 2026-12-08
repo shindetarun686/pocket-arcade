@@ -20,7 +20,7 @@ namespace PocketArcade
     // DotsAndBoxesBoard ("dotsboxes.v1").
     public sealed partial class PocketArcadeApp
     {
-        private static readonly Color DotsNeutralPage = new Color32(225, 210, 253, 255);
+        private static readonly Color DotsNeutralPage = new Color32(237, 230, 255, 255);
         private static readonly Color DotsTurnPlayer = new Color32(244, 151, 120, 255);
         private static readonly Color DotsTurnBot = new Color32(97, 172, 212, 255);
         // APK DotsBoxesController colours (recording within a few units):
@@ -76,6 +76,7 @@ namespace PocketArcade
             var page = ReviewPage(DotsNeutralPage, "Reference.DotsBoxes");
             var backdrop = Panel(page, DotsNeutralPage); backdrop.name = "DotsBoxes.PageColour";
             Place(backdrop, 0, 0, 720, ReviewHeight);
+            GrapeOverPaint(page, backdrop);
             var backdropImage = backdrop.GetComponent<Image>(); backdropImage.raycastTarget = false;
 
             Action requestBack = () =>

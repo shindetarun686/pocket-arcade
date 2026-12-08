@@ -32,7 +32,7 @@ namespace PocketArcade
     {
         private SeaBattleRefGame _seaBattleRef;
         private const string SeaBattleRefKey = "seabattle.ref.v1.";
-        private static readonly Color SeaBattleCamera = new Color32(64, 74, 100, 255);          // [D] camera #404A64
+        private static readonly Color SeaBattleCamera = new Color32(14, 42, 82, 255);          // [D] camera #404A64
         private static readonly Color[] SeaBattlePanel = { new Color32(222, 142, 110, 255), new Color32(63, 124, 172, 255) };   // [D]
         private static readonly Color SeaBattleCell = new Color(0, 0, 0, 114 / 255f);           // [D] _cellColor
         private static readonly Color SeaBattleHitCell = new Color(0, 0, 0, 212 / 255f);        // [D] _hitCellColor

@@ -14,7 +14,7 @@ namespace PocketArcade
     // Rules, AI and the duel save are the existing TicTacToeBoard / DuelSave.
     public sealed partial class PocketArcadeApp
     {
-        private static readonly Color TrisNeutral = new Color32(65, 74, 83, 255);   // #414A53
+        private static readonly Color TrisNeutral = new Color32(42, 22, 96, 255);   // #414A53
         private static readonly Color TrisBlue = new Color32(1, 173, 245, 255);     // #01ADF5
 
         private void ShowReferenceTicTacToe()

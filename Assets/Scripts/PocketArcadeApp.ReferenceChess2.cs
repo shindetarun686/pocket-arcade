@@ -34,7 +34,7 @@ namespace PocketArcade
     {
         private Chess2RefGame _chess2Ref;
         private const string Chess2RefKey = "chess2.v1";
-        private static readonly Color BoardKitNeutral = new Color32(65, 74, 83, 255);
+        private static readonly Color BoardKitNeutral = new Color32(36, 21, 80, 255);
         private static readonly Color Chess2PlayerMove = new Color32(207, 91, 65, 89);     // [D] #CF5B4159
         private static readonly Color Chess2OpponentMove = new Color32(62, 154, 202, 110); // [D] #3E9ACA6E
         private static readonly Color Chess2Selected = new Color32(255, 152, 110, 157);    // [D] #FF986E9D
