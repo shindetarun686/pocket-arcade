@@ -84,6 +84,7 @@ namespace PocketArcade
             EnsureReferenceSettingsPreferences();
             float h = ReviewHeight;
             var page = ReviewPage(ReviewCream, "VideoReview.Launcher");
+            HomeGradient(page, Grape.C(ReferenceDarkMode ? 0x150E22 : 0xF6F1FF), Grape.C(ReferenceDarkMode ? 0x150E22 : 0xE8DEFA), 0, 0, 720, h);
             int tab = _homeTab, category = _homeCategory;
             bool inCategory = tab == HomeTabCategories && category != -1;
             _back = null;
@@ -112,9 +113,9 @@ namespace PocketArcade
             var grid = content.GetComponent<GridLayoutGroup>(); grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             var navigation = viewport.gameObject.AddComponent<LauncherNavigation>();
             navigation.Columns = list ? 1 : 3;
-            navigation.BannerWidth = list ? 656 : LauncherBannerW;
-            navigation.CellAspect = list ? 112f / 656f : 160f / 126f;
-            grid.spacing = list ? new Vector2(0, 14) : new Vector2(16, 18);
+            navigation.BannerWidth = list ? 656 : 0;
+            navigation.CellAspect = list ? 112f / 656f : 268f / 208f;
+            grid.spacing = list ? new Vector2(0, 14) : new Vector2(16, 20);
 
             var all = PlayableGames();
             PlayableGame[] games;
@@ -174,8 +175,8 @@ namespace PocketArcade
 
         private void HomeHeader(RectTransform page, string title, bool back, LauncherNavigation navigation, float height)
         {
-            var header = Panel(page, Grape.C(0x4A2380)); header.name = "Reference.Header";
-            Place(header, 0, 0, 720, height);
+            var header = HomeGradient(page, Grape.C(0x4A2380), Grape.C(_homeTab == HomeTabHome ? 0x3F1F6F : 0x2E1A4F), 0, 0, 720, height);
+            header.name = "Reference.Header"; header.GetComponent<Image>().raycastTarget = true;
             var toTop = header.gameObject.AddComponent<Button>(); toTop.transition = Selectable.Transition.None;
             toTop.onClick.AddListener(navigation.ScrollToTop);
             float x = 36;
@@ -186,14 +187,15 @@ namespace PocketArcade
             }
             ReviewText(header, title, x, 90, 560 - x, 76, 46, Color.white);
             var search = HomeShape(header, "Home.Search", Grape.Octagon, Color.white, 608, 90, 76, 76, () => HomeGo(HomeTabSearch));
-            HomeIcon(search.transform, "search", Grape.DayPrimary, Color.white, 38, 38);
+            HomeSprite(search.transform, "search", Grape.DayPrimary, 38, 38);
+            GrapeDrop(search, 6);
         }
 
         private void HomeSearchHeader(RectTransform page, RectTransform content, PlayableGame[] all, bool list,
             ScrollRect scroll, LauncherNavigation navigation, float height)
         {
-            var header = Panel(page, Grape.C(0x4A2380)); header.name = "Reference.Header";
-            Place(header, 0, 0, 720, height);
+            var header = HomeGradient(page, Grape.C(0x4A2380), Grape.C(0x2E1A4F), 0, 0, 720, height);
+            header.name = "Reference.Header";
             ReviewCircle(header, "Home.Back", "chevron0", null, 32, 90, 76, Color.white, Grape.DayPrimary, () => HomeGo(HomeTabHome));
             var box = Panel(header, Color.white); box.name = "Home.SearchBox"; Place(box, 130, 90, 558, 76);
             ReviewPlate(box, Color.white, 38);
@@ -235,7 +237,7 @@ namespace PocketArcade
                 {
                     PlayerPrefs.SetInt(HomeListKey, asList ? 1 : 0); PlayerPrefs.Save(); _launcherPosition = 1; ShowLauncher();
                 });
-                HomeIcon(button.transform, asList ? "list" : "grid", ink, fill, 28, 24);
+                HomeSprite(button.transform, asList ? "list" : "grid", ink, 28, 24);
             }
             int sort = Mathf.Clamp(PlayerPrefs.GetInt(HomeSortKey, 0), 0, HomeSortNames.Length - 1);
             var sorter = ReviewButton(top, "Home.Sort", Loc.T(HomeSortNames[sort]), HomeCard, () =>
@@ -244,13 +246,15 @@ namespace PocketArcade
             }, 572, y, 120, 56);
             ReviewPlate(sorter.GetComponent<RectTransform>(), HomeCard, 18);
             var label = sorter.GetComponentInChildren<Text>();
-            label.color = ReviewInk; label.resizeTextForBestFit = true; label.resizeTextMinSize = 16; label.resizeTextMaxSize = 26;
+            label.color = ReviewInk; label.rectTransform.offsetMax = new Vector2(-30, 0);
+            HomeSprite(sorter.transform, "down", ReviewInk, 100, 28);
+            label.resizeTextForBestFit = true; label.resizeTextMinSize = 16; label.resizeTextMaxSize = 26;
         }
 
         private void HomeNav(RectTransform page, int tab, float h, float navH)
         {
             var bar = Panel(page, HomeCard); bar.name = "Home.Nav"; Place(bar, 0, h - navH, 720, navH);
-            string[] names = { "Home", "Categories", "Favourites", "Settings" }, icons = { "home", "grid", "star", "gear" };
+            string[] names = { "Home", "Categories", "Favourites", "Settings" }, icons = { "home", "cats", "star", "gear" };
             for (int i = 0; i < names.Length; i++)
             {
                 int index = i;
@@ -262,14 +266,7 @@ namespace PocketArcade
                     if (index == HomeTabHome) _homeFilter = -1;
                     HomeGo(index);
                 });
-                if (i == 2) Glyph(button.transform, "star", ink, 70, 16, 40, 40);
-                else if (i == 3)
-                {
-                    var gear = new GameObject("Home.Gear", typeof(RectTransform), typeof(CanvasRenderer), typeof(ReferenceSetupGear)).GetComponent<ReferenceSetupGear>();
-                    gear.transform.SetParent(button.transform, false); gear.color = ink; gear.raycastTarget = false;
-                    Place(gear.rectTransform, 68, 14, 44, 44);
-                }
-                else HomeIcon(button.transform, icons[i], ink, HomeCard, 90, 36);
+                HomeSprite(button.transform, icons[i], ink, 90, 34);
                 var text = ReviewText(button.transform, Loc.T(names[i]), 0, 62, 180, 40, 21, ink);
                 text.alignment = TextAnchor.MiddleCenter;
             }
@@ -279,20 +276,23 @@ namespace PocketArcade
 
         private float HomeSpotlight(RectTransform top, PlayableGame[] all, ScrollRect scroll)
         {
-            var band = Panel(top, Grape.C(0x4A2380)); Place(band, 0, 0, 720, 290); band.GetComponent<Image>().raycastTarget = false;
+            HomeGradient(top, Grape.C(0x3F1F6F), Grape.C(0x2E1A4F), 0, 0, 720, 280);
 
             // Today's pick: one game per calendar day.
             var today = DateTime.Now;
             var pick = all[(today.Year * 367 + today.DayOfYear) % all.Length];
             var card = HomeShape(top, "Home.TodaysPick", GrapeBevel, Grape.C(0x8A4FD6), 32, 6, 656, 340, () => HomeOpen(pick, scroll));
+            GrapeDrop(card, 12);
+            var glow = Panel(card.transform, Grape.C(0xFFD25A, 140)); Place(glow, 268, 4, 380, 330);
+            glow.GetComponent<Image>().sprite = HomeGlow(); glow.GetComponent<Image>().raycastTarget = false;
             ReviewText(card.transform, Loc.T("TODAY'S PICK"), 36, 26, 360, 40, 26, Grape.C(0xFFD25A));
             var name = ReviewText(card.transform, Loc.T(pick.Title), 36, 76, 360, 84, 58, Color.white);
             name.resizeTextForBestFit = true; name.resizeTextMinSize = 28; name.resizeTextMaxSize = 58;
-            var about = ReviewText(card.transform, (Loc.Current == "en" ? RewordedDescription(pick.Id) : null) ?? Loc.T(pick.Summary), 36, 164, 360, 66, 23, Grape.C(0xEADFFF), false);
+            var about = ReviewText(card.transform, (Loc.Current == "en" ? RewordedDescription(pick.Id) : null) ?? Loc.T(pick.Summary), 36, 142, 360, 62, 23, Grape.C(0xEADFFF), false);
             about.verticalOverflow = VerticalWrapMode.Truncate;
-            var play = Panel(card.transform, Grape.C(0xFFC23D)); Place(play, 36, 244, 210, 74);
+            var play = Panel(card.transform, Grape.C(0xFFC23D)); Place(play, 36, 226, 210, 76); GrapeDrop(play.GetComponent<Image>(), 8);
             var playImage = play.GetComponent<Image>(); playImage.sprite = GrapeBevel; playImage.type = Image.Type.Sliced; playImage.raycastTarget = false;
-            ReviewText(play, Loc.T("PLAY"), 0, 0, 210, 74, 38, Grape.C(0x3A1E00)).alignment = TextAnchor.MiddleCenter;
+            ReviewText(play, Loc.T("PLAY"), 0, 0, 210, 76, 38, Grape.C(0x3A1E00)).alignment = TextAnchor.MiddleCenter;
             HomeThumb(card.transform, pick.Id, 408, 34, 216, 272, 30);
 
             // Category filters (swipe sideways).
@@ -331,7 +331,8 @@ namespace PocketArcade
             var recent = HomeRecent().Select(id => all.FirstOrDefault(g => g.Id == id)).Where(g => g != null).ToList();
             if (recent.Count == 0) return y;
             var last = recent[0];
-            var resume = HomeShape(top, "Home.Continue", GrapeBevel, HomeCard, 32, y, 656, 156, () => HomeOpen(last, scroll));
+            var resume = HomeShape(top, "Home.Continue", null, HomeCard, 32, y, 656, 156, () => HomeOpen(last, scroll));
+            ReviewPlate(resume.GetComponent<RectTransform>(), HomeCard, 36);
             HomeThumb(resume.transform, last.Id, 18, 16, 108, 124, 22);
             ReviewText(resume.transform, Loc.T("CONTINUE PLAYING"), 152, 18, 380, 32, 21, HomeAccent);
             var lastName = ReviewText(resume.transform, Loc.T(last.Title), 152, 52, 380, 52, 36, ReviewInk);
@@ -341,11 +342,19 @@ namespace PocketArcade
             {
                 int tier = ReferenceDifficultyFor(last.Id);
                 string track = last.Id == "99_WATERSORT" || last.Id == "118_RINGSORT" ? SortTrack(last.Id, tier) : last.Id;
-                ReviewText(resume.transform, Loc.Numbered("Level", Level(track)), 152, 104, 380, 36, 23, HomeMuted);
+                int level = Level(track);
+                // The bar shows progress through the current set of ten levels.
+                Color rail = Grape.C(ReferenceDarkMode ? 0x463663 : 0xE4DBF6);
+                var empty = Panel(resume.transform, rail); Place(empty, 152, 114, 300, 16); ReviewPlate(empty, rail, 8);
+                var filled = Panel(resume.transform, Grape.C(0x3FB46A)); Place(filled, 152, 114, 30 * ((level - 1) % 10 + 1), 16);
+                ReviewPlate(filled, Grape.C(0x3FB46A), 8);
+                empty.GetComponent<Image>().raycastTarget = filled.GetComponent<Image>().raycastTarget = false;
+                ReviewText(resume.transform, Loc.Numbered("Level", level), 472, 104, 90, 36, 21, HomeMuted);
             }
             var go = Panel(resume.transform, Grape.C(0x3FB46A)); Place(go, 560, 42, 72, 72);
             go.GetComponent<Image>().sprite = Grape.Octagon; go.GetComponent<Image>().raycastTarget = false;
-            var arrow = ReviewText(go, ">", 4, 0, 72, 72, 40, Color.white); arrow.alignment = TextAnchor.MiddleCenter;
+            GrapeDrop(go.GetComponent<Image>(), 6);
+            HomeSprite(go, "play", Color.white, 37, 36);
             y += 180;
 
             ReviewText(top, Loc.T("Recently played"), 36, y, 500, 44, 32, ReviewInk);
@@ -368,6 +377,7 @@ namespace PocketArcade
                 Color fill = everything ? Grape.DayPrimary : Grape.C(HomeCategoryColors[i]);
                 // -2 means "all games" inside the Categories tab.
                 var card = HomeShape(top, "Home.Category." + i, GrapeBevel, fill, x, y, 320, 286, () => HomeGo(HomeTabCategories, index));
+                GrapeDrop(card, 10);
                 if (everything)
                 {
                     ReviewText(card.transform, all.Length.ToString(), 0, 50, 320, 120, 96, Grape.C(0xFFC23D)).alignment = TextAnchor.MiddleCenter;
@@ -392,19 +402,23 @@ namespace PocketArcade
             cell.SetParent(content, false);
             var banner = new GameObject("Banner", typeof(RectTransform)).GetComponent<RectTransform>();
             banner.SetParent(cell, false);
-            banner.anchorMin = banner.anchorMax = banner.pivot = new Vector2(.5f, .5f);
-            banner.sizeDelta = list ? new Vector2(656, 112) : new Vector2(LauncherBannerW, LauncherBannerH);
-            banner.anchoredPosition = Vector2.zero;
+            if (list)
+            {
+                banner.anchorMin = banner.anchorMax = banner.pivot = new Vector2(.5f, .5f);
+                banner.sizeDelta = new Vector2(656, 112); banner.anchoredPosition = Vector2.zero;
+            }
+            else Stretch(banner);
 
             Color frameColor = HomeCard;
-            var frame = Panel(banner, frameColor); frame.name = "Frame"; Stretch(frame);
-            ReviewPlate(frame, frameColor, list ? 30 : 43); frame.GetComponent<Image>().raycastTarget = false;
-
+            if (list)
+            {
+                var frame = Panel(banner, frameColor); frame.name = "Frame"; Stretch(frame);
+                ReviewPlate(frame, frameColor, 30); frame.GetComponent<Image>().raycastTarget = false;
+            }
             var card = ReviewButton(banner, "Launch_" + game.Id, "", frameColor, () => HomeOpen(game, scroll), 0, 0, 1, 1);
             var cardRect = card.GetComponent<RectTransform>();
-            if (list) Place(cardRect, 12, 11, 70, 90);
-            else { Stretch(cardRect); cardRect.offsetMin = new Vector2(10.35f, 11f); cardRect.offsetMax = new Vector2(-10.35f, -11f); }
-            ReviewPlate(cardRect, frameColor, list ? 18 : 38);
+            if (list) Place(cardRect, 12, 11, 70, 90); else Stretch(cardRect);
+            ReviewPlate(cardRect, frameColor, list ? 18 : 28);
             card.gameObject.AddComponent<Mask>().showMaskGraphic = true;
             if (!AddPoster(card.transform, game.Id))
             {
@@ -416,31 +430,12 @@ namespace PocketArcade
             if (list)
             {
                 // The whole row opens the game.
-                var row = HomeShape(banner, "Row", null, Color.clear, 0, 0, 656, 112, () => HomeOpen(game, scroll));
-                row.transform.SetAsLastSibling();
+                HomeShape(banner, "Row", null, Color.clear, 0, 0, 656, 112, () => HomeOpen(game, scroll));
                 var name = ReviewText(banner, Loc.T(game.Title), 106, 14, 450, 48, 31, ReviewInk);
                 name.resizeTextForBestFit = true; name.resizeTextMinSize = 20; name.resizeTextMaxSize = 31;
                 int c = Array.FindIndex(HomeCategoryGames, ids => ids.Contains(game.Id));
                 if (c >= 0) ReviewText(banner, Loc.T(HomeCategoryNames[c]), 106, 64, 300, 32, 22, Grape.C(HomeCategoryColors[c]));
-                if (IsFavourite(game.Id)) Glyph(banner, "star", Grape.C(0xE8A600), 580, 36, 40, 40);
-            }
-            else
-            {
-                card.transition = Selectable.Transition.None;
-                var shrink = card.GetComponent<PressScale>(); if (shrink != null) Destroy(shrink);
-                card.gameObject.AddComponent<LauncherBannerPress>().Frame = frame;
-                if (game.Id == "118_RINGSORT" || game.Id == "152_MATCHINGNUMBERS") LauncherBannerBadge(banner, true);
-                else if (game.Id == "158_SHIKAKU") LauncherBannerBadge(banner, false);
-                if (IsFavourite(game.Id))
-                {
-                    var favourite = new GameObject("Favourite", typeof(RectTransform)).GetComponent<RectTransform>();
-                    favourite.SetParent(banner, false); Place(favourite, 0, 0, LauncherBannerW, LauncherBannerH);
-                    LauncherImage(favourite, "Badge", Grape.Octagon, Color.white, 317.3f, 16.6f, 56.4f, 56.4f, false);
-                    Glyph(favourite, "star", Grape.C(0xE8A600), 297, -4, 40, 40);
-                }
-                Color titleColor, underlineColor;
-                LauncherBannerInk(game.Id, out titleColor, out underlineColor);
-                LauncherBannerTitle(banner, game, titleColor, underlineColor);
+                if (IsFavourite(game.Id)) HomeSprite(banner, "star", Grape.C(0xE8A600), 600, 56);
             }
             card.gameObject.AddComponent<LauncherCardFocus>().Initialize(navigation, index);
         }
@@ -472,35 +467,44 @@ namespace PocketArcade
             image.uvRect = have > want ? new Rect((1 - want / have) / 2, 0, want / have, 1) : new Rect(0, (1 - have / want) / 2, 1, have / want);
         }
 
-        // search / home / grid / list icons from plain shapes, centred on (cx, cy).
-        private static void HomeIcon(Transform parent, string kind, Color ink, Color hole, float cx, float cy)
+        // Icons rendered from the approved drawings (Resources/ReferenceUI/Home_*).
+        private void HomeSprite(Transform parent, string kind, Color ink, float cx, float cy)
         {
-            Func<float, float, float, float, Color, Image> box = (x, y, w, h, color) =>
+            var image = new GameObject("Icon." + kind, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            image.transform.SetParent(parent, false); image.sprite = Art.ReferenceIcon("Home_" + kind);
+            image.color = ink; image.raycastTarget = false;
+            Place(image.rectTransform, cx - 32, cy - 32, 64, 64);
+        }
+
+        private static readonly Dictionary<string, Sprite> HomeSprites = new Dictionary<string, Sprite>();
+
+        private static RectTransform HomeGradient(Transform parent, Color from, Color to, float x, float y, float w, float h)
+        {
+            string key = ColorUtility.ToHtmlStringRGB(from) + ColorUtility.ToHtmlStringRGB(to);
+            Sprite sprite;
+            if (!HomeSprites.TryGetValue(key, out sprite) || sprite == null)
             {
-                var rect = Panel(parent, color); PlaceCentered(rect, cx + x - w / 2, cy + y - h / 2, w, h);
-                var image = rect.GetComponent<Image>(); image.raycastTarget = false;
-                return image;
-            };
-            if (kind == "search")
-            {
-                box(-4, -4, 32, 32, ink).sprite = ReviewDisc();
-                box(-4, -4, 21, 21, hole).sprite = ReviewDisc();
-                box(12, 12, 20, 7, ink).rectTransform.localRotation = Quaternion.Euler(0, 0, -45);
+                var texture = new Texture2D(1, 64, TextureFormat.RGBA32, false);
+                texture.wrapMode = TextureWrapMode.Clamp;
+                for (int i = 0; i < 64; i++) texture.SetPixel(0, i, Color.Lerp(to, from, i / 63f));
+                texture.Apply();
+                HomeSprites[key] = sprite = Sprite.Create(texture, new Rect(0, 0, 1, 64), new Vector2(.5f, .5f), 100);
             }
-            else if (kind == "home")
-            {
-                box(0, -5, 27, 27, ink).rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
-                box(0, 8, 32, 22, ink);
-                box(0, 13, 9, 13, hole);
-            }
-            else if (kind == "grid")
-            {
-                for (int i = 0; i < 4; i++) box((i % 2) * 16 - 8, (i / 2) * 16 - 8, 12, 12, ink);
-            }
-            else
-            {
-                for (int i = 0; i < 3; i++) box(0, i * 10 - 10, 28, 5, ink);
-            }
+            var rect = Panel(parent, Color.white); Place(rect, x, y, w, h);
+            var image = rect.GetComponent<Image>(); image.sprite = sprite; image.raycastTarget = false;
+            return rect;
+        }
+
+        private static Sprite HomeGlow()
+        {
+            Sprite sprite;
+            if (HomeSprites.TryGetValue("glow", out sprite) && sprite != null) return sprite;
+            var texture = new Texture2D(64, 64, TextureFormat.RGBA32, false);
+            texture.wrapMode = TextureWrapMode.Clamp;
+            for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
+                texture.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(1 - new Vector2(x - 31.5f, y - 31.5f).magnitude / 32f)));
+            texture.Apply();
+            return HomeSprites["glow"] = Sprite.Create(texture, new Rect(0, 0, 64, 64), new Vector2(.5f, .5f), 100);
         }
     }
 
