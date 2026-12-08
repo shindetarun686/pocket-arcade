@@ -24,21 +24,21 @@ namespace PocketArcade
     public sealed partial class PocketArcadeApp
     {
         private static readonly Color WordPage = new Color32(239, 233, 255, 255);     // APK camera #FFECCE
-        private static readonly Color WordPill = new Color32(79, 59, 50, 255);        // independent (dark pill on a cream page)
-        private static readonly Color WordRefGreen = new Color32(50, 183, 68, 255);   // APK tutorial #32B744
-        private static readonly Color WordRefYellow = new Color32(255, 191, 47, 255); // APK tutorial #FFBF2F
-        private static readonly Color WordRefGray = new Color32(86, 87, 88, 255);     // APK tutorial #565758
-        private static readonly Color WordKeyInk = new Color32(66, 73, 82, 255);      // APK key text #424952
+        private static readonly Color WordPill = new Color32(107, 63, 176, 255);        // independent (dark pill on a cream page)
+        private static readonly Color WordRefGreen = new Color32(47, 190, 122, 255);   // APK tutorial #32B744
+        private static readonly Color WordRefYellow = new Color32(245, 178, 46, 255); // APK tutorial #FFBF2F
+        private static readonly Color WordRefGray = new Color32(106, 90, 140, 255);     // APK tutorial #565758
+        private static readonly Color WordKeyInk = new Color32(58, 32, 102, 255);      // APK key text #424952
         private static readonly Color WordInvalid = new Color32(229, 53, 55, 255);    // APK #E53537
-        private static readonly Color WordTileOutline = new Color32(248, 232, 209, 255); // APK emptyState outline #F8E8D1
-        private static readonly Color WordTyped = new Color32(241, 215, 183, 255);     // APK occupiedState fill #F1D7B7
-        private static readonly Color WordTypedOutline = new Color32(86, 87, 88, 255); // APK occupiedState outline #565758
-        private static readonly Color WordKeyFill = new Color32(241, 215, 185, 255);   // APK key image / emptyState #F1D7B9
-        private static readonly Color WordAbsentKeyInk = new Color32(169, 174, 180, 255); // APK incorrectState keyboard text #A9AEB4
+        private static readonly Color WordTileOutline = new Color32(201, 184, 240, 255); // APK emptyState outline #F8E8D1
+        private static readonly Color WordTyped = new Color32(230, 220, 255, 255);     // APK occupiedState fill #F1D7B7
+        private static readonly Color WordTypedOutline = new Color32(106, 90, 140, 255); // APK occupiedState outline #565758
+        private static readonly Color WordKeyFill = new Color32(255, 255, 255, 255);   // APK key image / emptyState #F1D7B9
+        private static readonly Color WordAbsentKeyInk = new Color32(207, 196, 234, 255); // APK incorrectState keyboard text #A9AEB4
         private static readonly Color WordTeal = new Color32(54, 199, 181, 255);
         // APK SubmitButton lightModeScheme.
-        private static readonly Color WordSubmitReady = new Color32(118, 202, 62, 255);  // #76CA3E
-        private static readonly Color WordSubmitWait = new Color32(174, 180, 188, 255);  // #AEB4BC
+        private static readonly Color WordSubmitReady = new Color32(47, 190, 122, 255);  // #76CA3E
+        private static readonly Color WordSubmitWait = new Color32(185, 172, 220, 255);  // #AEB4BC
         private static readonly Color WordSubmitWaitInk = new Color32(238, 238, 238, 255); // #EEEEEE
         private static readonly Color WordSubmitInvalid = new Color32(255, 95, 87, 255); // #FF5F57
         // APK Wordle settings: startHints per tier (tiers 3-4 independent).
@@ -135,6 +135,7 @@ namespace PocketArcade
                         PlaceCentered(cell, col * (tile + 10), row * (tile + 10), tile, tile); ReviewPlate(cell, edge, tile * .12f);
                         var face = Panel(cell, fill); face.GetComponent<Image>().raycastTarget = false;
                         Place(face, 3, 3, tile - 6, tile - 6); ReviewPlate(face, fill, tile * .12f - 3);
+                        GrapeGem(cell, tile * .12f, 5);
                         string shown = col < word.Length ? word[col].ToString() : hinted ? game.Target[col].ToString() : "";
                         if (shown.Length > 0)
                         {
@@ -182,6 +183,7 @@ namespace PocketArcade
                         Color fill = s == 2 ? WordRefGreen : s == 1 ? WordRefYellow : s == 0 ? WordRefGray : WordKeyFill;
                         var key = ReviewButton(page, "WordKey_" + letter, "", fill, () => type(letter), x + k * (keyW + 7), y, keyW, keyH);
                         ReviewPlate(key.GetComponent<RectTransform>(), fill, 12);
+                        GrapeDrop(key, 5);
                         var text = ReviewText(key.transform, letter.ToString(), 0, 1, keyW, keyH, 40, s == 0 ? WordAbsentKeyInk : s > 0 ? Color.white : WordKeyInk);
                         text.alignment = TextAnchor.MiddleCenter;
                     }
