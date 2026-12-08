@@ -3,6 +3,7 @@
     "com.google.external-dependency-manager": "file:GoogleUnityPackages/com.google.external-dependency-manager-1.2.190.tgz",
     "com.google.firebase.analytics": "file:GoogleUnityPackages/com.google.firebase.analytics-14.2.0.tgz",
     "com.google.firebase.app": "file:GoogleUnityPackages/com.google.firebase.app-14.2.0.tgz",
+    "com.unity.mobile.notifications": "2.4.2",
     "com.unity.modules.androidjni": "1.0.0",
     "com.unity.modules.audio": "1.0.0",
     "com.unity.modules.jsonserialize": "1.0.0",
