@@ -21,15 +21,15 @@ namespace PocketArcade
     // BallRunRefRun (ballrun.v2 holds the per-tier best scores).
     public sealed partial class PocketArcadeApp
     {
-        private static readonly Color BallRunFloorFace = Grape.C(0x150F3D);
-        private static readonly Color BallRunFloorLine = Grape.C(0x8268F5);
-        private static readonly Color BallRunDeathFace = Grape.C(0xA81F5A);
+        private static readonly Color BallRunFloorFace = Grape.C(0x2A1470);
+        private static readonly Color BallRunFloorLine = Grape.C(0x8E7BFF);
+        private static readonly Color BallRunDeathFace = Grape.C(0xE0206A);
         private static readonly Color BallRunDeathLine = Grape.C(0xFF93B4);
         private static readonly Color BallRunTowerFace = Grape.C(0x0B0720);
         private static readonly Color BallRunTowerLine = Grape.C(0x5A48C8);
         private static readonly Color BallRunTunnelFace = Grape.C(0x0F0A26);
         private static readonly Color BallRunRimFace = Grape.C(0x4D1A8F);
-        private static readonly Color BallRunRimLine = Grape.C(0xBE9BFF);
+        private static readonly Color BallRunRimLine = Grape.C(0x7FEBFF);
         private static readonly Color BallRunArrow = Grape.C(0x8FE3FF);
         private static readonly Color BallRunBallUp = Grape.C(0xFFC23D);
         private static readonly Color BallRunBallDown = Grape.C(0x7A4A00);
@@ -180,6 +180,9 @@ namespace PocketArcade
             var page = ReviewPage(new Color(0, 0, 0, 0), "Reference.BallRun");
             _back = () => BackToLobby(id);
             var world = page.gameObject.AddComponent<BallRunWorld>();
+            // Sunset sky behind the 3D view; the camera clears to transparent so it shows.
+            var sky = GrapeArtSprite("Scenery/ballrun_sky");
+            if (sky != null) Place(GrapeImage(page, "BallRun.Sky", sky, Color.white).rectTransform, 0, -.1f * H, 720, 1.12f * H);
             var view = new GameObject("BallRun.View", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RawImage>();
             view.transform.SetParent(page, false); view.raycastTarget = false; view.color = Color.white; Place(view.rectTransform, 0, 0, 720, H);
             world.View = view;
@@ -390,7 +393,7 @@ namespace PocketArcade
             var camObject = new GameObject("BallRun.Camera"); camObject.layer = BallRunLayer;
             camObject.transform.SetParent(w.Root.transform, false);
             var cam = camObject.AddComponent<Camera>();
-            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black;   // GameCamera clear #000000
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = GrapeArtSprite("Scenery/ballrun_sky") != null ? new Color(0, 0, 0, 0) : Color.black;
             cam.fieldOfView = BallRunCameraFov; cam.nearClipPlane = .3f; cam.farClipPlane = BallRunFarClip;
             cam.allowHDR = false; cam.allowMSAA = true; cam.useOcclusionCulling = false; cam.depth = -40; cam.cullingMask = 1 << BallRunLayer;
             // Headless runs (-nographics Unity tests) have a null graphics device; off-screen rendering there crashes.
@@ -447,6 +450,7 @@ namespace PocketArcade
             {
                 m = new Material(grid);
                 m.SetColor("_FaceColor", face); m.SetColor("_LineColor", line); m.SetFloat("_LineWidth", lineWidth);
+                m.SetColor("_FogColor", Grape.C(0x2A0F5A));   // far track fades into the dusk, not black
                 m.SetFloat("_FogStart", 70); m.SetFloat("_FogEnd", BallRunFarClip - 2);
             }
             else
