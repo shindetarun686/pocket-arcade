@@ -26,17 +26,17 @@ namespace PocketArcade
     {
         private WordFinderRefGame _wordFinderRef;
         private const string WordFinderRefKey = "wordfinder.ref.v1.";
-        private static readonly Color WordFinderPage = new Color32(147, 91, 152, 255);        // camera light colour #935B98 [D DarkModeToggler]
-        private static readonly Color WordFinderCircle = new Color32(206, 138, 170, 255);     // CircleImage #CE8AAA [D]
-        private static readonly Color WordFinderCircleRim = new Color32(206, 138, 170, 201);  // CircleImage (1) #CE8AAAC9 [D]
-        private static readonly Color WordFinderPower = new Color32(222, 102, 158, 255);      // power button Pink #DE669E [D]
-        private static readonly Color WordFinderPlum = new Color32(147, 91, 151, 255);        // GameInfo gameColor #935B97 [F]
-        private static readonly Color WordFinderInk = new Color32(67, 58, 77, 255);           // lightScheme text #433A4D [D]
-        private static readonly Color WordFinderGold = new Color32(255, 191, 47, 255);        // highlighted fill #FFBF2F [D]
+        private static readonly Color WordFinderPage = new Color32(15, 62, 74, 255);        // camera light colour #935B98 [D DarkModeToggler]
+        private static readonly Color WordFinderCircle = new Color32(10, 42, 54, 255);     // CircleImage #CE8AAA [D]
+        private static readonly Color WordFinderCircleRim = new Color32(47, 166, 160, 255);  // CircleImage (1) #CE8AAAC9 [D]
+        private static readonly Color WordFinderPower = new Color32(47, 166, 160, 255);      // power button Pink #DE669E [D]
+        private static readonly Color WordFinderPlum = new Color32(20, 108, 112, 255);        // GameInfo gameColor #935B97 [F]
+        private static readonly Color WordFinderInk = new Color32(16, 52, 60, 255);           // lightScheme text #433A4D [D]
+        private static readonly Color WordFinderGold = new Color32(255, 122, 89, 255);        // highlighted fill #FFBF2F [D]
         private static readonly Color WordFinderGreen = new Color32(118, 202, 62, 255);       // filledState #76CA3E [D]
         private static readonly Color WordFinderDark = new Color32(66, 73, 82, 255);          // #424952 [D]
         private static readonly Color WordFinderHintInk = new Color32(255, 95, 87, 255);      // notFilledState text #FF5F57 [D]
-        private static readonly Color WordFinderEmptyTile = new Color32(255, 255, 255, 255);
+        private static readonly Color WordFinderEmptyTile = new Color32(234, 251, 248, 255);
         // Canvas 915 x 1931, Expand: canvas units -> page units.
         private float WordFinderUnit { get { return Mathf.Min(720f / 915f, ReviewHeight / 1931f); } }
         private const float WordFinderBulge = .15f, WordFinderBulgePause = .03f, WordFinderShakeDist = 12 * 720f / 915f,
@@ -134,10 +134,10 @@ namespace PocketArcade
             // ---- letter circle ----
             var wheel = new GameObject("WordFinder.Wheel", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
             wheel.SetParent(page, false); PlaceCentered(wheel, 360 - wheelR, wheelCY - wheelR, wheelR * 2, wheelR * 2);
-            var wheelImage = wheel.GetComponent<Image>(); wheelImage.sprite = ReviewDisc(); wheelImage.color = new Color(0, 0, 0, 0);
-            var rim = Panel(wheel, WordFinderCircleRim); rim.GetComponent<Image>().sprite = ReviewDisc(); rim.GetComponent<Image>().raycastTarget = false;
+            var wheelImage = wheel.GetComponent<Image>(); wheelImage.sprite = Grape.Octagon; wheelImage.color = new Color(0, 0, 0, 0);
+            var rim = Panel(wheel, WordFinderCircleRim); rim.GetComponent<Image>().sprite = Grape.Octagon; rim.GetComponent<Image>().raycastTarget = false;
             PlaceCentered(rim, wheelR - rimR, wheelR - rimR, rimR * 2, rimR * 2);
-            var inner = Panel(wheel, WordFinderCircle); inner.GetComponent<Image>().sprite = ReviewDisc(); inner.GetComponent<Image>().raycastTarget = false;
+            var inner = Panel(wheel, WordFinderCircle); inner.GetComponent<Image>().sprite = Grape.Octagon; inner.GetComponent<Image>().raycastTarget = false;
             PlaceCentered(inner, 0, 0, wheelR * 2, wheelR * 2);
             var lineLayer = new GameObject("WordFinder.Lines", typeof(RectTransform)).GetComponent<RectTransform>();
             lineLayer.SetParent(wheel, false); Stretch(lineLayer);
@@ -155,7 +155,7 @@ namespace PocketArcade
             {
                 int at = slot;
                 var b = ReviewButton(wheel, "WordFinder.Key." + slot, "", new Color(1, 1, 1, 0), () => { if (tapKey != null) tapKey(at); }, 0, 0, keySize, keySize);
-                b.transition = Selectable.Transition.None; b.image.raycastTarget = false; b.image.sprite = ReviewDisc(); b.image.type = Image.Type.Simple;
+                b.transition = Selectable.Transition.None; b.image.raycastTarget = false; b.image.sprite = Grape.Octagon; b.image.type = Image.Type.Simple;
                 var r = b.GetComponent<RectTransform>(); r.anchorMin = r.anchorMax = r.pivot = new Vector2(.5f, .5f);
                 r.anchoredPosition = slotLocal(slot); r.sizeDelta = new Vector2(keySize, keySize);
                 var label = b.GetComponentInChildren<Text>(); label.fontSize = Mathf.RoundToInt(80 * u); label.color = WordFinderInk;   // [D] key letter 80 u
