@@ -35,7 +35,7 @@ namespace PocketArcade
         private const string CheckersRefKey = "checkers.v1";
         // Settings popup toggle ("compulsory capture"), 1 = on (APK default true).
         private const string CheckersForcedKey = "pref.checkers.forcedCapture";
-        private static readonly Color[] CheckersFace = { Color.white, new Color32(66, 73, 82, 255) };   // [D] coloreRosso / coloreBlu
+        private static readonly Color[] CheckersFace = { Color.white, new Color32(62, 36, 100, 255) };   // [D] coloreRosso / coloreBlu
         private const float CheckersSlide = .4f, CheckersChainGap = .8f, CheckersTurnDelay = 1f;
         private const float CheckersTargetWidth = 8.5f, CheckersMaxAspect = .6f;   // [D] GameScaler
         private const float CheckersPiece = .768f, CheckersSelector = 1.062f;      // [D] sprite size x scale, in squares
