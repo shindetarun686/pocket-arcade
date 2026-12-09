@@ -29,13 +29,13 @@ namespace PocketArcade
         // Header: back arrow (left), stat plate with the figures (centre), restart (right). Returns the figure texts:
         // [0] left, [1] right, [2] middle (null when midLabel is null). restart may be null (no button drawn).
         private Text[] BoardPaperBar(RectTransform page, string prefix, Action back, Action restart,
-            string leftLabel, string leftValue, string midLabel, string midValue, string rightLabel, string rightValue)
+            string leftLabel, string leftValue, string midLabel, string midValue, string rightLabel, string rightValue, float top = 104)
         {
-            PaperGameIconButton(page, prefix + ".Back", "PaperBack", 14, 106, 84, 40, PaperText, back);
-            if (restart != null) PaperGameIconButton(page, prefix + ".Restart", "PaperReset", 622, 106, 84, 40, PaperText, restart);
+            PaperGameIconButton(page, prefix + ".Back", "PaperBack", 14, top + 2, 84, 40, PaperText, back);
+            if (restart != null) PaperGameIconButton(page, prefix + ".Restart", "PaperReset", 622, top + 2, 84, 40, PaperText, restart);
             bool three = midLabel != null;
             float col = three ? 138 : 150, w = col * (three ? 3 : 2) + 24, x = (720 - w) / 2;
-            var plate = PaperGameStatPlate(page, x, 104, w, 88);
+            var plate = PaperGameStatPlate(page, x, top, w, 88);
             var result = new Text[3];
             Func<string, string, float, bool, Text> figure = (label, value, cx, quiet) =>
             {

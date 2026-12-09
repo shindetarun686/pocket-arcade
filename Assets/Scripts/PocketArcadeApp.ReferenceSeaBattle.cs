@@ -474,7 +474,8 @@ namespace PocketArcade
             {
                 scores = BoardPaperBar(page, "SeaBattle",
                     () => VersusConfirm("SeaBattle", "Leave the battle?", "Your battle is saved for later.", leave), null,
-                    Loc.T("YOU"), save.youWins.ToString(), null, null, Loc.T("BOT"), save.botWins.ToString());
+                    Loc.T("YOU"), save.youWins.ToString(), null, null, Loc.T("BOT"), save.botWins.ToString(),
+                    Mathf.Max(8f, ReviewHeight / 2 - 5.07f * SeaBattleUnit - 100f));
             }
             else scores = VersusFriendHud(page, "SeaBattle", 1, 1, save.redWins, save.blueWins,
                 () => VersusConfirm("SeaBattle", "Leave the battle?", "Your battle is saved for later.", leave));

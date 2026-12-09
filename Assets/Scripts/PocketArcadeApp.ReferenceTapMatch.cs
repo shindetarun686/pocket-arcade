@@ -126,7 +126,7 @@ namespace PocketArcade
                 var restartIcon = restart.transform.Find("Paper.Icon.PaperReset");
                 if (restartIcon != null && !restart.interactable) { var faded = PaperText2; faded.a = .4f; restartIcon.GetComponent<Image>().color = faded; }
                 BlockPaperTierLabel(page, tier, "");
-                BlockPaperFigures(page, new[] { PaperT("Level", "LEVEL") }, new[] { level.ToString() }, 150);
+                BlockPaperFigures(page, new[] { PaperT("Level", "LEVEL") }, new[] { level.ToString() }, 150)[0].name = "Shell.Level";
 
                 // ---- Geometry: APK canvas 1473 wide -> 720 (x .4888). Stack tray
                 // 1172 x 235 with seven 160 x 170 slots (scale .9); powers 218.
