@@ -151,6 +151,9 @@ namespace PocketArcade
             SaveStore.Flush();
         }
 
+        // Tier names under the slider (paper design): the five stops of the mock-ups.
+        private static readonly string[] PaperLobbyTierNames = { "Easy", "Medium", "Hard", "Extra", "Ultra" };
+
         private void ShowReferenceLobby(PlayableGame game)
         {
             ++_screenSession;
@@ -167,78 +170,28 @@ namespace PocketArcade
             // fifth tier) is clamped to the highest stop; its save stays on disk.
             if (RawReferenceDifficulty(id) > tiers - 1) SetReferenceDifficulty(id, tiers - 1);
 
-            var page = ReviewPage(ReferenceDarkMode ? Grape.NightPage : Grape.DayPage, "Lobby");
+            var page = ReviewPage(PaperPage, "Lobby");
             _back = LeaveSetupToLauncher;
-            // f maps recorded y positions to this page height; s scales sizes.
-            float h = ReviewHeight, f = h / 1612f, s = Mathf.Clamp(f, .72f, 1.12f), upper = 595 * f;
 
-            // Original scenic lower panel, when recovered. Geometry fallback is
-            // decorative, never a fake gameplay board or an input interceptor.
-            var scenic = Art.ReferenceIcon("SetupBackground");
-            if (!versus) { }   // the single-player layout has a plain page, as drawn
-            else if (scenic != null)
-            {
-                var background = new GameObject("Lobby.ReferenceScenery", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                background.transform.SetParent(page, false); background.sprite = scenic; background.raycastTarget = false;
-                Place(background.rectTransform, 0, upper, 720, h - upper);
-            }
-            else
-            {
-                var background = new GameObject("Lobby.SceneryFallback", typeof(RectTransform), typeof(CanvasRenderer), typeof(ReferenceSetupScenery)).GetComponent<ReferenceSetupScenery>();
-                background.transform.SetParent(page, false); background.raycastTarget = false;
-                background.color = ReferenceDarkMode ? Grape.NightSurface : Grape.C(0xDDD2F2);
-                Place(background.rectTransform, 0, upper, 720, h - upper);
-            }
-            var crownSprite = Art.ReferenceIcon("BackgroundCrown");
-            if (crownSprite != null)
-            {
-                for (int i = 0; i < 8; i++)
-                {
-                    var crown = new GameObject("Original.BackgroundCrown." + i, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                    crown.transform.SetParent(page, false); crown.sprite = crownSprite; crown.raycastTarget = false;
-                    crown.sprite = Grape.Octagon; crown.color = ReferenceDarkMode ? Grape.NightSurfaceHi : Grape.C(0xC9B8EC);
-                    Place(crown.rectTransform, 52 + i * 94, h - (h - upper) * .078f - 25, 38, 26);
-                }
-            }
+            // Header: back arrow, game title in the slab font, favourite star, game-settings gear.
+            PaperGameIconButton(page, "Lobby.Back", "PaperBack", 16, 16, 80, 44, PaperText2, LeaveSetupToLauncher);
+            string title = Loc.T(id == "118_RINGSORT" ? "Nuts and Bolts" : game.Title);
+            var heading = ReviewText(page, title, 112, 16, gearShown ? 408 : 520, 80, 40, PaperText);
+            heading.name = "Lobby.Title"; heading.alignment = TextAnchor.MiddleLeft; heading.raycastTarget = false;
+            heading.horizontalOverflow = HorizontalWrapMode.Wrap; heading.verticalOverflow = VerticalWrapMode.Truncate;
+            heading.resizeTextForBestFit = true; heading.resizeTextMinSize = 26; heading.resizeTextMaxSize = 40;
 
-            // Header band: poster (720 x 923, centred at y 283) under the game
-            // colour at 70 % and a 23.5 % black cover (GrayCover_Default). The
-            // 70 % is fitted to the recordings (poster weight ~0.23-0.30, colour
-            // weight ~0.54); geometry from GameGraphicMask/GameGraphicIcon.
-            Color band = info != null ? info.Band : (Color)ReviewPlum;
-            var panel = Panel(page, band); panel.name = "Lobby.ReferenceArtwork";
-            Place(panel, 0, 0, 720, upper); panel.GetComponent<Image>().raycastTarget = false;
-            panel.gameObject.AddComponent<RectMask2D>();
-            var poster = Art.ReferencePoster(id);
-            if (poster != null)
+            bool favourite = IsFavourite(id);
+            PaperGameIconButton(page, "Lobby.Favourite", favourite ? "PaperStarFill" : "PaperStar", 528, 16, 80, 44,
+                favourite ? PaperAccent : PaperText2, () =>
             {
-                var art = new GameObject("Original poster", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
-                art.transform.SetParent(panel, false); art.texture = poster; art.raycastTarget = false;
-                Place(art.rectTransform, 0, 283 * f - 461.5f, 720, 923);
-                if (!MotionInstant) UiMotion.Fade(art, .7f);   // JTransition opacity 0.7 s [D]
-            }
-            else
-            {
-                // The 17 later reconstructed games have no distributable poster
-                // bitmap. Their existing code-native launcher illustration is a
-                // closer fallback than the former flat colour and keeps every
-                // setup recognisably tied to its game without copying APK pixels.
-                var art = new GameObject("Lobby.CodeNativeArtwork", typeof(RectTransform), typeof(CanvasRenderer), typeof(LauncherArtwork)).GetComponent<LauncherArtwork>();
-                art.transform.SetParent(panel, false); art.SetGame(id); art.raycastTarget = false;
-                Place(art.rectTransform, 0, -upper * .42f, 720, upper * 1.84f);
-                if (!MotionInstant) UiMotion.Fade(art, .7f);
-            }
-            var tintLayer = Panel(panel, new Color(band.r, band.g, band.b, .70f)); tintLayer.name = "Lobby.BandTint";
-            Stretch(tintLayer); tintLayer.GetComponent<Image>().raycastTarget = false;
-            var cover = Panel(panel, new Color(0, 0, 0, ReferenceDarkMode ? .55f : .235f)); cover.name = "Lobby.BandCover";
-            Stretch(cover); cover.GetComponent<Image>().raycastTarget = false;
-
-            // Back (centre 66,160) and optional mini-game gear (centre 654.5,159.5), 96 px.
-            float circle = 96 * s, headerCentre = 160 * f;
-            ReviewCircle(page, "Lobby.Back", "chevron0", null, 66 - circle / 2, headerCentre - circle / 2, circle, Color.white, ReviewPink, LeaveSetupToLauncher);
+                SaveStore.SetInt("fav." + id, IsFavourite(id) ? 0 : 1); SaveStore.Flush();
+                Play(Sfx.Pop); ShowLobby(game);
+                Toast(IsFavourite(id) ? "Added to favourites" : "Removed from favourites", ReferenceDarkMode ? Grape.C(0x3A2D3C) : PaperText);
+            });
             if (gearShown)
             {
-                var settings = ReviewCircle(page, "Lobby.Settings", "gear", null, 654.5f - circle / 2, headerCentre - circle / 2, circle, Color.white, ReviewPink, () =>
+                PaperGameIconButton(page, "Lobby.Settings", "PaperGear", 616, 16, 80, 44, PaperText2, () =>
                 {
                     if (id == "145_GUESS_THE_PERSON") SaveStore.SetInt("setup.gearhint.guessperson", 1);
                     // Original: the gear opens the game's own SettingsMiniGame popup.
@@ -246,61 +199,32 @@ namespace PocketArcade
                     _referenceSettingsReturn = () => ShowLobby(game);
                     ShowSettings();
                 });
-                var gear = new GameObject("Lobby.SettingsGear", typeof(RectTransform), typeof(CanvasRenderer), typeof(ReferenceSetupGear)).GetComponent<ReferenceSetupGear>();
-                gear.transform.SetParent(settings.transform, false); gear.color = ReviewPink; gear.raycastTarget = false;
-                Place(gear.rectTransform, circle * .18f, circle * .18f, circle * .64f, circle * .64f);
             }
 
-            // Title: caps centred at y 164, box x 130-590 (GameTitle, autosize).
-            string title = Loc.T(id == "118_RINGSORT" ? "Nuts and Bolts" : game.Title).ToUpperInvariant();
-            int titleSize = Mathf.RoundToInt(61 * s);
-            var heading = SetupCapText(page, title, 130, 164 * f, 460, titleSize, Color.white, TextAnchor.MiddleCenter);
-            heading.name = "Lobby.Title"; heading.horizontalOverflow = HorizontalWrapMode.Wrap; heading.verticalOverflow = VerticalWrapMode.Truncate;
-            heading.resizeTextForBestFit = true; heading.resizeTextMinSize = Mathf.RoundToInt(31 * s); heading.resizeTextMaxSize = titleSize;
-
-            // Description: original GameInfo text, first cap line at y 249, line
-            // pitch 43 px, box x 27-693 (GameDescription: autosize 12.84 -> 10.1 units).
+            // Description in muted text, as tall as it needs; everything below follows it.
             string original = info != null ? info.Description : ReferenceLobbyInstructions(game);
             // English gets the reworded text; other languages keep their translations.
             string instructions = Loc.Current == "en" ? RewordedDescription(id) ?? original : Loc.T(original);
-            int bodySize = Mathf.RoundToInt(40 * s);
-            var rules = ReviewText(page, instructions, 27, 233 * f, 666, 255 * s, bodySize, Color.white);
-            rules.name = "Lobby.Instructions"; rules.alignment = TextAnchor.UpperCenter; rules.lineSpacing = .757f;
-            rules.resizeTextForBestFit = true; rules.resizeTextMinSize = Mathf.RoundToInt(31 * s); rules.resizeTextMaxSize = bodySize;
-            rules.verticalOverflow = VerticalWrapMode.Truncate; rules.raycastTarget = false;
+            var rules = ReviewText(page, instructions, 32, 112, 656, 40, 28, PaperText2, false);
+            rules.name = "Lobby.Instructions"; rules.alignment = TextAnchor.UpperLeft; rules.lineSpacing = 1.1f;
+            rules.horizontalOverflow = HorizontalWrapMode.Wrap; rules.verticalOverflow = VerticalWrapMode.Overflow; rules.raycastTarget = false;
+            float descH = Mathf.Clamp(rules.preferredHeight, 40, 200);
+            rules.rectTransform.sizeDelta = new Vector2(656, descH);
 
-            // Favourite star: 92 px circle centred at (654.5, 525.5).
-            float starSize = 92 * s;
-            ReviewCircle(page, "Lobby.Favourite", "star", null, 654.5f - starSize / 2, 525.5f * f - starSize / 2, starSize, Color.white,
-                IsFavourite(id) ? ReviewGold : new Color32(205, 205, 205, 255), () =>
-            {
-                SaveStore.SetInt("fav." + id, IsFavourite(id) ? 0 : 1); SaveStore.Flush();
-                Play(Sfx.Pop); ShowLobby(game);
-            });
+            // Game picture: rounded square, 240 px.
+            float picY = 112 + descH + 24;
+            var picture = PaperCard(page, 240, picY, 240, 240, 40);
+            picture.name = "Lobby.ReferenceArtwork";
+            picture.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            PaperGamePicture(picture, id, 240);
 
             Action help = () => ShowHelp("How to play", HelpFor(id) ?? game.Summary, id);
             int selected = ReferenceDifficultyFor(id);
 
-            // Versus card (#FCDDCA, x 80-639, y 612 to below PLAY VS. BOT, radius 40).
-            float botY = 1180 * f, botHeight = 142 * s;
-            if (versus)
-            {
-                var card = Panel(page, SetupVersusCard); card.name = "Lobby.VersusCard";
-                Place(card, 80, 612 * f, 560, botY + botHeight + 35 * s - 612 * f);
-                ReviewPlate(card, SetupVersusCard, 40 * s); card.GetComponent<Image>().raycastTarget = false;
-            }
-            Image accent = null;
-            if (!versus)
-            {
-                // Line under the header in the selected difficulty colour.
-                var line = Panel(page, Color.white); line.name = "Lobby.DifficultyAccent";
-                Place(line, 0, upper, 720, 12 * s); accent = line.GetComponent<Image>(); accent.raycastTarget = false;
-            }
-
-            // Grape mascot: 480 px image (body 256 px) centred at y 690 (versus 606.5, smaller).
-            float faceSize = (versus ? 330 : 480) * s, faceCentre = (versus ? 606.5f : 690f) * f;
+            // Grape mascot: 168 px, centred; the face swaps at every step.
+            float faceY = picY + 240 + 32, faceSize = 168;
             var faceHost = new GameObject("Lobby.DifficultyFace", typeof(RectTransform)).GetComponent<RectTransform>();
-            faceHost.SetParent(page, false); Place(faceHost, (720 - faceSize) / 2, faceCentre - faceSize / 2, faceSize, faceSize);
+            faceHost.SetParent(page, false); Place(faceHost, (720 - faceSize) / 2, faceY, faceSize, faceSize);
             var faceSlots = new ReferenceDifficultyFaceSlot[2];
             for (int i = 0; i < faceSlots.Length; i++)
             {
@@ -310,75 +234,57 @@ namespace PocketArcade
                 faceSlots[i].Tiers = tiers;   // 3 / 4 / 5 stops use the matching original face rig
             }
 
-            if (helpShown)
-            {
-                // Single: x 600-706, y 1264-1364. Versus: on the card, x 543-650, y 600-702.
-                var helpButton = versus
-                    ? ReviewButton(page, "Lobby.Help", "?", SetupCardHelpPurple, help, 543, 600 * f, 107, 102 * s)
-                    : ReviewButton(page, "Lobby.Help", "?", SetupHelpPurple, help, 600, 1264 * f, 107, 101 * s);
-                ReviewPlate(helpButton.GetComponent<RectTransform>(), versus ? SetupCardHelpPurple : SetupHelpPurple, 16 * s);
-                var helpLabel = helpButton.GetComponentInChildren<Text>(); helpLabel.font = Art.ReferenceMenuFont ?? helpLabel.font;
-                helpLabel.fontSize = Mathf.RoundToInt(72 * s); helpLabel.color = Color.white;
-            }
-
-            // Difficulty word: caps centred at y 862 (versus 830.5); 86 px (versus 77).
-            // Labels sit on a drum: the outgoing word rises and flattens while
-            // the next one rises from below (recorded anim_2.844-4.217s).
-            int labelSize = Mathf.RoundToInt((versus ? 77 : 86) * s);
-            float labelCap = (versus ? 830.5f : 912f) * f, viewportHeight = 160 * s;
+            // Difficulty name under the face (56 px slab). Labels sit on a drum: the outgoing word
+            // rises and flattens while the next one rises from below.
+            float nameY = faceY + faceSize + 8;
+            int labelSize = 56;
+            float viewportHeight = 96;
             var labelViewport = Panel(page, Color.clear); labelViewport.name = "Lobby.DifficultyLabel";
-            Place(labelViewport, 30, labelCap - viewportHeight / 2, 660, viewportHeight); labelViewport.gameObject.AddComponent<RectMask2D>();
+            Place(labelViewport, 30, nameY + 32 - viewportHeight / 2, 660, viewportHeight); labelViewport.gameObject.AddComponent<RectMask2D>();
             labelViewport.GetComponent<Image>().raycastTarget = false;
             var difficultyLabels = new Text[tiers]; var difficultyGroups = new CanvasGroup[tiers];
             float labelCentre = viewportHeight / 2 - .06f * labelSize;
             for (int i = 0; i < tiers; i++)
             {
-                difficultyLabels[i] = ReviewText(labelViewport, Loc.T(SortDifficultyNames[i]), 0, 0, 660, labelSize * 1.4f, labelSize, ReferenceDarkMode ? Color.Lerp(ReferenceDifficultyColors[i], Color.white, .35f) : i == 1 ? Grape.C(0x9A6200) : ReferenceDifficultyColors[i]);
+                difficultyLabels[i] = ReviewText(labelViewport, PaperT(PaperLobbyTierNames[Mathf.Min(i, PaperLobbyTierNames.Length - 1)], SortDifficultyNames[Mathf.Min(i, SortDifficultyNames.Length - 1)]), 0, 0, 660, labelSize * 1.4f, labelSize, PaperText);
                 difficultyLabels[i].name = "Lobby.DifficultyLabel." + i; difficultyLabels[i].alignment = TextAnchor.MiddleCenter;
                 difficultyLabels[i].horizontalOverflow = HorizontalWrapMode.Overflow; difficultyLabels[i].raycastTarget = false;
                 SetupCentre(difficultyLabels[i].rectTransform, 330, labelCentre, 660, labelSize * 1.4f);
                 difficultyGroups[i] = difficultyLabels[i].gameObject.AddComponent<CanvasGroup>();
             }
 
-            // Slider: white pill 104 px high centred at y 1009.5 (versus 1001.5);
-            // widths 426 / 520 / 612 for 3 / 4 / 5 stops; knob 123 px white
-            // ring with a 66 px darker centre; knob stops measured per length.
-            float sliderCentre = (versus ? 1001.5f : 1048f) * f, sliderHeight = 124 * s;
-            float frameWidth = tiers >= 5 ? 612 : tiers == 4 ? 520 : 426;
-            float knobStart = tiers >= 5 ? 90 : tiers == 4 ? 118.8f : 173.5f;
-            float knobStep = tiers >= 5 ? 135 : tiers == 4 ? 160.8f : 186.5f;
-            float frameLeft = 360 - frameWidth / 2;
+            // Slider: thin line, accent fill up to the ring handle, one dot per stop (x 64 to 656).
+            float sliderTop = nameY + 64 + 24, sliderHeight = 96, sliderCentre = sliderTop + 24;
+            float railLeft = 64, railWidth = 592;
+            float knobStart = railLeft, knobStep = railWidth / Mathf.Max(1, tiers - 1);
             var sliderRect = Panel(page, Color.clear); sliderRect.name = "Lobby.DifficultySlider";
             Place(sliderRect, 0, sliderCentre - sliderHeight / 2, 720, sliderHeight);
             var slider = sliderRect.gameObject.AddComponent<Slider>();
             slider.minValue = 0; slider.maxValue = tiers - 1; slider.wholeNumbers = false; slider.direction = Slider.Direction.LeftToRight;
-            var railFill = Color.white;
-            var rail = Panel(sliderRect, railFill); rail.name = "Difficulty.WhiteFrame";
-            Place(rail, frameLeft, sliderHeight / 2 - 52 * s, frameWidth, 104 * s); ReviewPlate(rail, railFill, 52 * s); rail.GetComponent<Image>().raycastTarget = false;
-            var track = new GameObject("Difficulty.ColourTrack", typeof(RectTransform), typeof(CanvasRenderer), typeof(ReferenceSetupTrack)).GetComponent<ReferenceSetupTrack>();
-            track.transform.SetParent(rail, false); track.Tiers = tiers; track.raycastTarget = false;
-            Place(track.rectTransform, 17, 16 * s, frameWidth - 34, 72 * s);
+            var rail = Panel(sliderRect, PaperHair2); rail.name = "Difficulty.Rail";
+            Place(rail, railLeft, sliderHeight / 2 - 2, railWidth, 4); ReviewPlate(rail, PaperHair2, 2); rail.GetComponent<Image>().raycastTarget = false;
+            var fill = Panel(sliderRect, PaperAccent); fill.name = "Difficulty.Fill";
+            Place(fill, railLeft, sliderHeight / 2 - 4, 8, 8); ReviewPlate(fill, PaperAccent, 4); fill.GetComponent<Image>().raycastTarget = false;
             var dots = new Image[tiers];
             for (int i = 0; i < tiers; i++)
             {
-                var dot = Panel(sliderRect, Color.white); dot.name = "Difficulty.Dot." + i;
-                Place(dot, knobStart + i * knobStep - 10 * s, sliderHeight / 2 - 10 * s, 20 * s, 20 * s);
-                dots[i] = dot.GetComponent<Image>(); dots[i].sprite = ReviewDisc(); dots[i].raycastTarget = false;
+                var dot = PaperDisc(sliderRect, knobStart + i * knobStep - 6, sliderHeight / 2 - 6, 12, PaperHair2); dot.name = "Difficulty.Dot." + i;
+                dots[i] = dot.GetComponent<Image>();
             }
             var area = new GameObject("Difficulty.HandleArea", typeof(RectTransform)).GetComponent<RectTransform>();
             area.SetParent(sliderRect, false); Place(area, knobStart, 0, knobStep * (tiers - 1), sliderHeight);
             // Unity's Slider stretches its handle rect to the full slider height,
-            // so the round knob lives inside an unstretched holder (keeps it 123 x 123).
+            // so the round knob lives inside an unstretched holder.
             var holder = new GameObject("Difficulty.HandleHolder", typeof(RectTransform)).GetComponent<RectTransform>();
             holder.SetParent(area, false); holder.anchorMin = new Vector2(0, 0); holder.anchorMax = new Vector2(0, 1);
-            holder.pivot = new Vector2(.5f, .5f); holder.sizeDelta = new Vector2(123 * s, 0); holder.anchoredPosition = Vector2.zero;
-            var knob = Panel(holder, Color.white); knob.name = "Difficulty.SelectedHandle";
+            holder.pivot = new Vector2(.5f, .5f); holder.sizeDelta = new Vector2(48, 0); holder.anchoredPosition = Vector2.zero;
+            var knob = Panel(holder, PaperAccent); knob.name = "Difficulty.SelectedHandle";
             knob.anchorMin = knob.anchorMax = new Vector2(.5f, .5f); knob.pivot = new Vector2(.5f, .5f);
-            knob.sizeDelta = new Vector2(123 * s, 123 * s); knob.anchoredPosition = Vector2.zero;
-            knob.GetComponent<Image>().sprite = Grape.Octagon; knob.GetComponent<Image>().raycastTarget = false;
-            var center = Panel(knob, ReferenceDifficultyColors[selected] * .8f); center.name = "Difficulty.HandleCentre";
-            center.GetComponent<Image>().sprite = Grape.Octagon; center.GetComponent<Image>().raycastTarget = false;
-            Stretch(center); center.offsetMin = new Vector2(28.5f * s, 28.5f * s); center.offsetMax = new Vector2(-28.5f * s, -28.5f * s);
+            knob.sizeDelta = new Vector2(48, 48); knob.anchoredPosition = Vector2.zero;
+            knob.GetComponent<Image>().sprite = ReviewDisc(); knob.GetComponent<Image>().raycastTarget = false;
+            var center = Panel(knob, PaperSurface); center.name = "Difficulty.HandleCentre";
+            center.GetComponent<Image>().sprite = ReviewDisc(); center.GetComponent<Image>().raycastTarget = false;
+            Stretch(center); center.offsetMin = new Vector2(4, 4); center.offsetMax = new Vector2(-4, -4);
             slider.handleRect = holder; slider.targetGraphic = knob.GetComponent<Image>();
             // Original Slider: m_Transition 0 (none) - the knob never greys on press [D].
             slider.transition = Selectable.Transition.None;
@@ -387,44 +293,57 @@ namespace PocketArcade
             var knobPulse = UiMotion.Ensure<ReferenceKnobPulse>(knob.gameObject);
             knobPulse.enabled = !MotionInstant;
 
-            if (!versus)
+            // Step names under the slider: first and last at the line ends, the others under their dots.
+            float tickY = sliderTop + 48 + 8;
+            var tickLabels = new Text[tiers];
+            for (int i = 0; i < tiers; i++)
             {
-                var swipe = ReviewText(page, Loc.T("Swipe to change difficulty"), 30, 1124 * f, 660, 44 * s, Mathf.RoundToInt(27 * s), ReferenceDarkMode ? Grape.C(0xBCAED6) : Grape.C(0x5C4C75));
-                swipe.name = "Lobby.DifficultyHint"; swipe.alignment = TextAnchor.MiddleCenter; swipe.raycastTarget = false;
+                float cx = knobStart + i * knobStep;
+                float tx = i == 0 ? railLeft : i == tiers - 1 ? railLeft + railWidth - 140 : cx - 70;
+                tickLabels[i] = ReviewText(page, PaperT(PaperLobbyTierNames[Mathf.Min(i, PaperLobbyTierNames.Length - 1)], SortDifficultyNames[Mathf.Min(i, SortDifficultyNames.Length - 1)]), tx, tickY, 140, 30, 22, PaperText3, false);
+                tickLabels[i].name = "Lobby.Tick." + i; tickLabels[i].raycastTarget = false;
+                tickLabels[i].alignment = i == 0 ? TextAnchor.MiddleLeft : i == tiers - 1 ? TextAnchor.MiddleRight : TextAnchor.MiddleCenter;
+                tickLabels[i].horizontalOverflow = HorizontalWrapMode.Overflow;
             }
 
-            // Primary action: PLAY (x 177-544, y 1247-1382, "Level N" on level games)
-            // or, in the versus layout, PLAY VS. BOT (x 128-592, y 1180-1322) and
-            // PLAY VS. FRIEND (x 128-592, y 1382-1522).
-            Button primary;
+            // Primary action: Play with "Level N" under it and the square help button, or in the
+            // two-player layout the outlined Play vs Bot and the filled Play vs Friend (no Play button).
+            float buttonsY = tickY + 30 + 56;
             Text progress = null;
             if (versus)
             {
-                primary = ReviewButton(page, "Lobby.PlayBot", "", ReferenceDifficultyColors[selected], () => { SetupVersusMode(id, true); AnalyticsChooseMode(AnalyticsModes.VsBot); OpenGameFromSetup(game); }, 128, botY, 465, botHeight);
-                ReviewPlate(primary.GetComponent<RectTransform>(), ReferenceDifficultyColors[selected], 22 * s);
-                SetupIcon(primary.transform, "Lobby.PlayBot.Icon", "Setup_IconaCPU", 85, 71 * s, 79 * s, 102 * s, Color.white);
-                SetupCapText(primary.transform, Loc.T("PLAY VS."), 172, 31.5f * s, 285, Mathf.RoundToInt(30 * s), new Color(1, 1, 1, .8f), TextAnchor.MiddleLeft);
-                SetupCapText(primary.transform, Loc.T("BOT"), 172, 94.5f * s, 285, Mathf.RoundToInt(72 * s), Color.white, TextAnchor.MiddleLeft);
-
-                var friend = ReviewButton(page, "Lobby.PlayFriend", "", SetupFriendPurple, () =>
+                float bw = 316;
+                var bot = PaperSecondaryButton(page, "Lobby.PlayBot", "", 32, buttonsY, bw, 88, PaperPage,
+                    () => { SetupVersusMode(id, true); AnalyticsChooseMode(AnalyticsModes.VsBot); OpenGameFromSetup(game); }, 32, 20);
+                PaperGameButtonContent(bot.transform, bw - 4, 84, "PaperBot", PaperT("Play vs Bot", "Play vs. Bot"), 32, PaperText);
+                var friend = PaperPrimaryButton(page, "Lobby.PlayFriend", "", 372, buttonsY, bw, 88, () =>
                 {
                     SetupVersusMode(id, false); AnalyticsChooseMode(AnalyticsModes.VsFriend); OpenGameFromSetup(game);
-                }, 128, 1382 * f, 465, 140 * s);
-                ReviewPlate(friend.GetComponent<RectTransform>(), SetupFriendPurple, 22 * s);
-                SetupIcon(friend.transform, "Lobby.PlayFriend.IconBack", "Setup_IconaPersona", 101.5f, 67 * s, 59 * s, 88 * s, new Color(1, 1, 1, .55f));
-                SetupIcon(friend.transform, "Lobby.PlayFriend.Icon", "Setup_IconaPersona", 80.5f, 71 * s, 61 * s, 90 * s, Color.white);
-                SetupCapText(friend.transform, Loc.T("PLAY VS."), 173, 30 * s, 285, Mathf.RoundToInt(30 * s), SetupFriendCaption, TextAnchor.MiddleLeft);
-                SetupCapText(friend.transform, Loc.T("FRIEND"), 172, 88 * s, 285, Mathf.RoundToInt(72 * s), Color.white, TextAnchor.MiddleLeft);
+                }, 32, 20);
+                PaperGameButtonContent(friend.transform, bw, 88, "PaperUser", PaperT("Play vs Friend", "Play vs. Friend"), 32, PaperOnAccent);
+                if (helpShown)
+                {
+                    var helpButton = PaperSecondaryButton(page, "Lobby.Help", "", 316, buttonsY + 88 + 32, 88, 88, PaperPage, help, 32, 20);
+                    PaperIcon(helpButton.transform, "PaperHelp", 22, 20, 40, PaperText);
+                }
             }
             else
             {
-                primary = ReviewButton(page, "Lobby.Play", "", ReferenceDifficultyColors[selected], () => OpenGameFromSetup(game), 140, 1247 * f, 440, 136 * s);
-                ReviewPlate(primary.GetComponent<RectTransform>(), ReferenceDifficultyColors[selected], 22 * s);
-                SetupCapText(primary.transform, Loc.T("PLAY"), 0, (levelLine ? 48.5f : 65.5f) * s, 440, Mathf.RoundToInt(69 * s), Color.white, TextAnchor.MiddleCenter);
+                float playWidth = helpShown ? 528 : 656;
+                var primary = PaperPrimaryButton(page, "Lobby.Play", "", 32, buttonsY, playWidth, 104, () => OpenGameFromSetup(game), 32, 20);
+                var playLabel = ReviewText(primary.transform, Loc.T("Play"), 8, levelLine ? 10 : 0, playWidth - 16, levelLine ? 48 : 104, 36, PaperOnAccent);
+                playLabel.alignment = TextAnchor.MiddleCenter; playLabel.raycastTarget = false;
+                playLabel.resizeTextForBestFit = true; playLabel.resizeTextMinSize = 20; playLabel.resizeTextMaxSize = 36;
                 if (levelLine)
                 {
-                    progress = SetupCapText(primary.transform, "", 0, 105 * s, 440, Mathf.RoundToInt(32 * s), Color.white, TextAnchor.MiddleCenter);
-                    progress.name = "Lobby.Progress";
+                    var onAccent = PaperOnAccent; onAccent.a = .85f;
+                    progress = ReviewText(primary.transform, "", 8, 58, playWidth - 16, 32, 24, onAccent, false);
+                    progress.name = "Lobby.Progress"; progress.alignment = TextAnchor.MiddleCenter; progress.raycastTarget = false;
+                }
+                if (helpShown)
+                {
+                    var helpButton = PaperSecondaryButton(page, "Lobby.Help", "", 584, buttonsY, 104, 104, PaperPage, help, 32, 20);
+                    PaperIcon(helpButton.transform, "PaperHelp", 28, 28, 44, PaperText);
                 }
             }
 
@@ -434,8 +353,7 @@ namespace PocketArcade
                 if (UiMotion.Reduced) value = Mathf.Round(value);
                 int lower = Mathf.FloorToInt(value), upperTier = Mathf.CeilToInt(value);
                 // Tint easing measured on the drag in Screen_Recording_20261122_123528
-                // (face fill and knob centre vs knob position): fraction u gives
-                // colour weight ~u^2 in both directions, e.g. u .50 -> .27, .66 -> .48, .87 -> .81 [O].
+                // (face fill vs knob position): fraction u gives colour weight ~u^2 in both directions [O].
                 float blend = value - lower; blend = blend * blend;
                 Color tint = Color.Lerp(ReferenceDifficultyColors[lower], ReferenceDifficultyColors[upperTier], blend);
                 // The original face only scrubs its clip: no bounce or tilt [O].
@@ -445,16 +363,14 @@ namespace PocketArcade
                 {
                     float distance = Mathf.Clamp(i - value, -1, 1), away = Mathf.Abs(distance);
                     var rect = difficultyLabels[i].rectTransform;
-                    rect.anchoredPosition = new Vector2(330, -(labelCentre + Mathf.Sin(distance * Mathf.PI / 2) * 62 * s));
+                    rect.anchoredPosition = new Vector2(330, -(labelCentre + Mathf.Sin(distance * Mathf.PI / 2) * 40));
                     rect.localScale = new Vector3(1, Mathf.Max(.05f, Mathf.Cos(distance * Mathf.PI / 2)), 1);
                     difficultyGroups[i].alpha = 1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01(away / .8f));
                 }
-                center.GetComponent<Image>().color = tint;
-                for (int i = 0; i < dots.Length; i++) dots[i].color = i < value ? Color.white : Grape.C(0xBCAED6);
-                float knobX = knobStart + value * knobStep - frameLeft - 17;
-                track.FillEnd = Mathf.Clamp01(knobX / (frameWidth - 34)); track.SelectedColor = tint; track.SetVerticesDirty();
-                primary.image.color = tint;
-                if (accent != null) accent.color = tint;
+                int active = Mathf.RoundToInt(value);
+                for (int i = 0; i < dots.Length; i++) dots[i].color = i <= value + .001f ? PaperAccent : PaperHair2;
+                for (int i = 0; i < tickLabels.Length; i++) tickLabels[i].color = i == active ? PaperText : PaperText3;
+                fill.sizeDelta = new Vector2(Mathf.Max(8, value * knobStep), 8);
             };
             var settle = UiMotion.Ensure<ReferenceSetupSettle>(sliderRect.gameObject);
             settle.Slider = slider; settle.Apply = value => updateVisual(value);
@@ -483,7 +399,7 @@ namespace PocketArcade
                 var option = ReviewButton(sliderRect, "Lobby.Option." + i, "", Color.clear, () => select(index, true), left, 0, right - left, sliderHeight);
                 var forward = option.gameObject.AddComponent<ReferenceDifficultyHitArea>(); forward.Slider = slider;
                 forward.Released = commit; forward.Pulse = knobPulse;
-                var focus = Panel(option.transform, new Color(1, 1, 1, .22f)); Stretch(focus); ReviewPlate(focus, focus.GetComponent<Image>().color, 18); focus.GetComponent<Image>().raycastTarget = false;
+                var focus = Panel(option.transform, PaperHair); Stretch(focus); ReviewPlate(focus, PaperHair, 18); focus.GetComponent<Image>().raycastTarget = false;
                 forward.Focus = focus.GetComponent<Image>(); forward.Focus.enabled = false;
             }
 
@@ -492,15 +408,16 @@ namespace PocketArcade
             // runtime. It disappears after the settings gear is opened.
             if (id == "145_GUESS_THE_PERSON" && gearShown && SaveStore.GetInt("setup.gearhint.guessperson", 0) == 0)
             {
-                var pointer = Panel(page, Color.white); pointer.name = "Lobby.SettingsHint.Pointer";
-                Place(pointer, 628, 126 * f, 34, 34); pointer.localRotation = Quaternion.Euler(0, 0, 45);
+                var hintFill = ReferenceDarkMode ? Grape.C(0x3A2D3C) : PaperText;
+                var pointer = Panel(page, hintFill); pointer.name = "Lobby.SettingsHint.Pointer";
+                Place(pointer, 640, 92, 28, 28); pointer.localRotation = Quaternion.Euler(0, 0, 45);
                 pointer.GetComponent<Image>().raycastTarget = false;
-                var hint = Panel(page, Color.white); hint.name = "Lobby.SettingsHint";
-                Place(hint, 260, 174 * f, 441, 178 * s); ReviewPlate(hint, Color.white, 18 * s);
+                var hint = Panel(page, hintFill); hint.name = "Lobby.SettingsHint";
+                Place(hint, 300, 104, 388, 112); ReviewPlate(hint, hintFill, 20);
                 hint.GetComponent<Image>().raycastTarget = false;
-                var hintText = ReviewText(hint, Loc.T("Tap here to change the\ngame settings!"), 18, 16 * s, 405, 146 * s, Mathf.RoundToInt(39 * s), Color.black);
-                hintText.alignment = TextAnchor.MiddleCenter; hintText.lineSpacing = .9f; hintText.raycastTarget = false;
-                hintText.resizeTextForBestFit = true; hintText.resizeTextMinSize = Mathf.RoundToInt(24 * s); hintText.resizeTextMaxSize = Mathf.RoundToInt(39 * s);
+                var hintText = ReviewText(hint, PaperT("Tap here to change the\ngame settings", "Tap here to change the\ngame settings!"), 18, 8, 352, 96, 30, PaperPage, false);
+                hintText.alignment = TextAnchor.MiddleCenter; hintText.raycastTarget = false;
+                hintText.resizeTextForBestFit = true; hintText.resizeTextMinSize = 20; hintText.resizeTextMaxSize = 30;
             }
             Debug.Log("ReferenceLobby id=" + id + " layout=" + (versus ? "versus" : "single") + " tiers=" + tiers + " selected=" + selected
                 + " gear=" + gearShown + " help=" + helpShown + " level=" + (progress != null ? progress.text : "none"));

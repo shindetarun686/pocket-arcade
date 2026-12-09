@@ -84,18 +84,17 @@ namespace PocketArcade
             {
                 if (session != _screenSession) return;
                 page = ReviewPage(CardKitTableColor(id), "Reference.Solitaire");
+                CardKitTable(page, CardKitTableGlow(id));
                 float H = ReviewHeight;
                 _back = () => BackToLobby(id);
-                ReviewCircle(page, "Solitaire.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-                ReviewCircle(page, "Solitaire.Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink, () =>
+                CardKitBackRestart(page, "Solitaire.Back", "Solitaire.Restart", () => BackToLobby(id), () =>
                 {
                     if (finished) return;
                     Confirm("Restart game?", "Deal a new game?", () => { fresh(); AnalyticsRestart(id); });
                 });
                 int best = Mathf.Max(board.Score, Mathf.Max(0, Best(id + ".score." + tier)));
-                ShellModeHeader(page, SortDifficultyNames[tier] + " MODE", board.Score.ToString(), "ALL TIME", best.ToString(), SolitairePill);
+                CardKitStatHeader(page, SortDifficultyNames[tier] + " MODE", board.Score.ToString(), "ALL TIME", best.ToString());
 
-                GrapeTopBand(page, 8, y0 - 10, 424, h + 26);
                 layer = PatienceLayer(page);
                 var power = PatiencePowerSpot(0, .22f);
                 float bottom = power.y - power.z / 2 - 18;
@@ -177,9 +176,9 @@ namespace PocketArcade
 
                 // Undo power (yellow, count badge; at 0 the video badge: a rewarded ad in
                 // AdMob builds, granted directly where there are no ads).
-                var undoView = ShellPower(page, "Solitaire.Undo", "Undo", "Undo", power.x, power.y, power.z, ShellYellow, () => undo(),
+                var undoView = CardKitTool(page, "Solitaire.Undo", "Undo", "Undo", power.x, power.y, power.z, () => undo(),
                     board.UndosLeft > 0 ? ShellBadge.Count : ShellBadge.Video, board.UndosLeft);
-                undoView.SetActive(board.CanUndo && !finished);
+                CardKitToolState(undoView, board.CanUndo && !finished);
                 undoView.Button.interactable = true;
 
                 fx.Commit();

@@ -19,15 +19,16 @@ namespace PocketArcade
     {
         private NumberConnectRefBoard _numberConnectRef;
 
-        private static readonly Color ConnectPage = Grape.C(0x123256);    // camera #325873
-        private static readonly Color ConnectLine = new Color32(255, 191, 47, 255);   // UILineRenderer #FFBF2F
-        private static readonly Color ConnectInk = Color.white;      // Z248 block text #424952
-        private static readonly Color ConnectPill = Grape.C(0x43287A);     // designed: header pills on the teal page
-        private static readonly Color ConnectBigInk = new Color32(255, 227, 140, 255); // TextColor #FFE38C from 2^21
+        private static readonly Color ConnectLine = new Color32(122, 31, 61, 255);   // burgundy link line
+        private static readonly Color ConnectGold = new Color32(255, 197, 61, 255);   // ring and joint dots
+        private static readonly Color ConnectTrayRim = Grape.C(0xC9A94B);
+        private static readonly Color ConnectTrayFill = Grape.C(0x2B4A73);
+        private static readonly Color ConnectTrayDeep = Grape.C(0x1B3354);
 
         private static Color ConnectTileColor(int power) { return DropTileColor(power); } // Z248Controller._types share the Number Merge colours
-        private static Color ConnectTextColor(int power) { return power >= 21 ? ConnectBigInk : ConnectInk; }
-        private static Color ConnectLipColor(int power) { var c = ConnectTileColor(power); return new Color(c.r * .86f, c.g * .86f, c.b * .86f, 1); }
+        // Dark ink on light blocks (cream, gold, amber ...), white on dark ones: never white on yellow / orange.
+        private static Color ConnectTextColor(int power) { return NumGameTileInk(power); }
+        private static Color ConnectLipColor(int power) { return NumGameShade(ConnectTileColor(power), .70f); }
 
         private void ShowReferenceNumberConnect()
         {
@@ -51,21 +52,23 @@ namespace PocketArcade
             float H = ReviewHeight, k = H / 1869.59f;
 
             // ---- Page and shell header ----
-            var page = ReviewPage(ConnectPage, "Reference.NumberConnect");
+            var page = NumGamePage("Reference.NumberConnect");
             _back = () => BackToLobby(id);
-            ReviewCircle(page, "NumberConnect.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-            ReviewCircle(page, "NumberConnect.Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink,
+            NumGameHeaderButtons(page, "NumberConnect.Back", () => BackToLobby(id), "NumberConnect.Restart",
                 () => { if (!busy) Confirm("New game?", "Start a new board? Your best score is kept.", () => { fresh(); AnalyticsRestart(id); }); });
-            var pills = ShellModeHeader(page, SortDifficultyNames[tier] + " MODE", board.Score.ToString(), "ALL TIME", Mathf.Max(board.Score, bestAtStart).ToString(), ConnectPill, Grape.Reward);
+            var pills = NumGameStatPlate(page, PaperT(SortDifficultyNames[tier] + " mode", SortDifficultyNames[tier] + " MODE"), board.Score.ToString(),
+                PaperT("All time", "ALL TIME"), Mathf.Max(board.Score, bestAtStart).ToString());
 
-            // ---- Undo (Powes: anchor bottom-right, x -126.6, y +124, scale 0.56, label "Undo") ----
-            float powerSize = Mathf.Clamp(218 * .56f * k, 90, 112);
-            float undoCy = H - Mathf.Max(124 * k, powerSize / 2 + 44);
+            // ---- Undo: bold paper tool, bottom centre ----
+            float powerSize = 104;
+            float undoTop = H - 190;
+            float undoCy = undoTop + powerSize / 2;
             Action undo = null;
-            var undoView = ShellPower(page, "NumberConnect.Undo", "Undo", "Undo", 720 - Mathf.Max(126.6f * k, powerSize / 2 + 24), undoCy, powerSize, ShellYellow, () => undo(), ShellBadge.Count, board.UndosLeft);
+            var undoView = NumGameTool(page, "NumberConnect.Undo", "Undo", "Undo", 308, undoTop, () => undo());
+            NumGameCountDot(undoView.Button.transform, board.UndosLeft, powerSize, out undoView.Badge, out undoView.BadgeText);
 
             // ---- GameView (aspect 0.75, fit) with preview band (118.8 units) above the grid ----
-            float containerTop = Mathf.Max(160 * k, 222), containerBottom = undoCy - powerSize / 2 - 22;
+            float containerTop = Mathf.Max(160 * k, 222), containerBottom = undoCy - powerSize / 2 - 38;
             float gvW = Mathf.Min(720, (containerBottom - containerTop) * .75f), gvH = gvW / .75f;
             float gvTop = containerTop + Mathf.Max(0, (containerBottom - containerTop - gvH) / 2), gvX = (720 - gvW) / 2;
             float previewBand = 118.8f * k;
@@ -74,7 +77,8 @@ namespace PocketArcade
             float gridW = cell * NumberConnectRefBoard.Columns, gridH = cell * board.Rows;
             float gridX = gvX + (gvW - gridW) / 2, gridY = gvTop + previewBand + (gridAreaH - gridH) / 2;
             float tileSize = cell * .86f; // Node scale 0.86
-            GrapeTray(page, gridX - 10, gridY - 8, gridW + 20, gridH + 22, Grape.C(0x0C1D3C), Grape.C(0x2E7CB8), 14, 32);
+            float trayW = Mathf.Min(720, gridW + 20);
+            NumberConnectTray(page, gridX + (gridW - trayW) / 2, gridY - 8, trayW, gridH + 22);
             var grid = Panel(page, new Color(0, 0, 0, 0)); grid.name = "NumberConnect.Board"; Place(grid, gridX, gridY, gridW, gridH);
             var lineLayer = new GameObject("NumberConnect.Line", typeof(RectTransform)).GetComponent<RectTransform>();
             lineLayer.SetParent(grid, false); Place(lineLayer, 0, 0, gridW, gridH);
@@ -102,9 +106,9 @@ namespace PocketArcade
             // Selection: white border on chained blocks (Block.border), gold line, preview block of the merge result.
             var lineParts = new List<GameObject>();
             // Sunken box behind the merge preview; shown only while the preview is.
-            var previewBox = Panel(page, Grape.C(0x0C1D3C)); previewBox.name = "Grape.PreviewBox"; previewBox.GetComponent<Image>().raycastTarget = false;
+            var previewBox = Panel(page, PaperHair); previewBox.name = "Grape.PreviewBox"; previewBox.GetComponent<Image>().raycastTarget = false;
             Place(previewBox, 360 - tileSize * .65f, previewCy - tileSize * .55f, tileSize * 1.3f, tileSize * 1.1f);
-            ReviewPlate(previewBox, Grape.C(0x0C1D3C), tileSize * .2f); GrapeTrim(previewBox, tileSize * .2f, 2);
+            ReviewPlate(previewBox, PaperHair, tileSize * .2f);
             previewBox.gameObject.SetActive(false);
             Action drawPath = () =>
             {
@@ -125,7 +129,7 @@ namespace PocketArcade
                 for (int n = 0; n < board.Path.Count; n++)
                 {
                     Vector2 a = cellPos(board.Path[n]);
-                    var dot = NumbersImage(lineLayer, ReviewDisc(), ConnectLine); dot.name = "NumberConnect.Joint";
+                    var dot = NumbersImage(lineLayer, ReviewDisc(), n == 0 ? ConnectGold : ConnectLine); dot.name = "NumberConnect.Joint";
                     var dr = dot.rectTransform; dr.anchorMin = dr.anchorMax = new Vector2(0, 1); dr.pivot = new Vector2(.5f, .5f);
                     dr.anchoredPosition = a; dr.sizeDelta = new Vector2(thick, thick); lineParts.Add(dot.gameObject);
                     if (n == 0) continue;
@@ -143,8 +147,8 @@ namespace PocketArcade
                     var border = tiles[i].Find("Border");
                     if (on && border == null)
                     {
-                        var ring = Panel(tiles[i], Color.white); ring.name = "Border"; ring.GetComponent<Image>().raycastTarget = false;
-                        Place(ring, -tileSize * .05f, -tileSize * .05f, tileSize * 1.1f, tileSize * 1.16f); ReviewPlate(ring, Color.white, tileSize * .24f);
+                        var ring = Panel(tiles[i], ConnectGold); ring.name = "Border"; ring.GetComponent<Image>().raycastTarget = false;
+                        Place(ring, -tileSize * .05f, -tileSize * .05f, tileSize * 1.1f, tileSize * 1.16f); ReviewPlate(ring, ConnectGold, tileSize * .24f);
                         ring.SetAsFirstSibling();
                         tiles[i].localScale = Vector3.one * 1.06f;
                     }
@@ -177,16 +181,16 @@ namespace PocketArcade
                 if (!sparkled && board.Score > bestAtStart && bestAtStart > 0)
                 {
                     sparkled = true;
-                    if (!MotionInstant) NumbersSparkle(page, 468, 176, new Color32(54, 199, 181, 255));
+                    if (!MotionInstant) NumbersSparkle(page, 447, 124, PaperAccent);
                 }
-                undoView.SetActive(board.CanUndo && !finished);
+                NumGameToolActive(undoView, board.CanUndo && !finished);
                 if (undoView.BadgeText != null) undoView.BadgeText.text = board.UndosLeft.ToString();
             };
             Action showGameOver = () =>
             {
                 finished = true; busy = false;
                 int score = board.Score, best = Mathf.Max(0, Best(id + ".score"));
-                undoView.SetActive(false);
+                NumGameToolActive(undoView, false);
                 Debug.Log("ReferenceNumberConnect gameover score=" + score + " best=" + best);
                 StartCoroutine(ResultAfter(session, MotionInstant ? 0 : .9f, () => NumbersGameOver("NumberConnect", tier, score, best, score > 0 && score >= best && score > bestAtStart,
                     () => { fresh(); AnalyticsNextLevel(id); }, () => { newBoard(); BackToLobby(id); })));
@@ -312,6 +316,19 @@ namespace PocketArcade
             if (!board.HasMoves) showGameOver();
         }
 
+        // Navy board with a gold rim, a soft shadow and a darker sunken surface (decoration only).
+        private void NumberConnectTray(Transform parent, float x, float y, float w, float h)
+        {
+            var root = new GameObject("NumberConnect.Tray", typeof(RectTransform)).GetComponent<RectTransform>();
+            root.SetParent(parent, false); Place(root, x - 14, y - 14, w + 28, h + 28);
+            float rw = w + 28, rh = h + 28;
+            var shadow = Panel(root, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .22f)); Place(shadow, 0, 10, rw, rh);
+            ReviewPlate(shadow, shadow.GetComponent<Image>().color, 40); shadow.GetComponent<Image>().raycastTarget = false;
+            var rim = Panel(root, ConnectTrayRim); Place(rim, 0, 0, rw, rh); ReviewPlate(rim, ConnectTrayRim, 40); rim.GetComponent<Image>().raycastTarget = false;
+            var body = Panel(root, ConnectTrayFill); Place(body, 5, 5, rw - 10, rh - 10); ReviewPlate(body, ConnectTrayFill, 36); body.GetComponent<Image>().raycastTarget = false;
+            var deep = Panel(root, ConnectTrayDeep); Place(deep, 14, 14, rw - 28, rh - 28); ReviewPlate(deep, ConnectTrayDeep, 28); deep.GetComponent<Image>().raycastTarget = false;
+        }
+
         // Chain blocks fly into the last block, which pops with the merged
         // value; then eliminations, gravity (fallTimePerSq 0.16) and new blocks.
         private IEnumerator NumberConnectPlay(Func<bool> alive, NumberConnectRefResult result, RectTransform[] tiles, RectTransform tileLayer, RectTransform fx,
@@ -336,7 +353,7 @@ namespace PocketArcade
             for (int n = 0; n < 8; n++)
             {
                 float a = n * Mathf.PI / 4 + .2f;
-                var star = NutsFxStar(fx, n % 2 == 0 ? Color.white : (Color)ConnectLine, fxAt.x + Mathf.Cos(a) * tileSize * .3f, -fxAt.y - Mathf.Sin(a) * tileSize * .3f, 10 + n % 3 * 4);
+                var star = NutsFxStar(fx, n % 2 == 0 ? ConnectGold : ConnectLine, fxAt.x + Mathf.Cos(a) * tileSize * .3f, -fxAt.y - Mathf.Sin(a) * tileSize * .3f, 10 + n % 3 * 4);
                 var p = star.gameObject.AddComponent<NutsFxParticle>();
                 p.Velocity = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * cell * 2; p.Life = .5f; p.FadeOut = .3f; p.Spin = 180;
             }
@@ -435,7 +452,7 @@ namespace PocketArcade
             const string text = "2048";
             for (int n = 0; n < text.Length; n++)
             {
-                var digit = ReviewText(layer, text[n].ToString(), 120 + n * 120, 0, 120, 220, 170, Color.white); digit.alignment = TextAnchor.MiddleCenter;
+                var digit = ReviewText(layer, text[n].ToString(), 120 + n * 120, 0, 120, 220, 170, PaperAccent); digit.alignment = TextAnchor.MiddleCenter;
                 NumbersOutline(digit, 4);
                 if (!MotionInstant) UiMotion.Pop(digit, n * .08f, .3f);
             }
@@ -443,7 +460,7 @@ namespace PocketArcade
             for (int n = 0; n < 14; n++)
             {
                 float a = n * Mathf.PI * 2 / 14;
-                var star = NutsFxStar(layer, n % 2 == 0 ? Color.white : (Color)ConnectLine, 360 + Mathf.Cos(a) * 120, 110 - Mathf.Sin(a) * 60, 16);
+                var star = NutsFxStar(layer, n % 2 == 0 ? ConnectGold : ConnectLine, 360 + Mathf.Cos(a) * 120, 110 - Mathf.Sin(a) * 60, 16);
                 var p = star.gameObject.AddComponent<NutsFxParticle>(); p.Delay = .25f;
                 p.Velocity = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 260; p.Life = .8f; p.FadeOut = .4f; p.Spin = 180;
             }

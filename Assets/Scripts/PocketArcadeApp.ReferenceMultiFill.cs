@@ -12,13 +12,14 @@ namespace PocketArcade
         // Line colours in order of use. Green, pink and orange (with the light
         // wave colours of green and pink) are measured from the recording; the
         // rest are our own.
+        // Paper mock-up colours (tile tint, line, start disc, wave): green, rose, gold, blue, maroon, plum.
         private static readonly FillColors[] MultiFillPalette = {
-            FillSet(0x95C863, 0x6DA43C, 0x253312, 0xF0F49D),
-            FillSet(0xF393C1, 0xD16FA0, 0x422335, 0xFED8F1),
-            FillSet(0xFF834D, 0xE56B3C, 0x4A2213, 0xFFE3C4),
-            FillSet(0x7DB8F2, 0x4A8FD8, 0x14304D, 0xDDEEFF),
-            FillSet(0xB792E6, 0x9068C9, 0x2E1B47, 0xEFE2FF),
-            FillSet(0xF6D04D, 0xDCAE22, 0x4A3A08, 0xFFF7C9)
+            FillSet(0xC2D6C2, 0x4F9A7A, 0x1F6048, 0xE4F1E4),
+            FillSet(0xE6BEC0, 0xB0475A, 0x8B1D35, 0xF6DCDC),
+            FillSet(0xEBD7A8, 0xC9A24A, 0x8B6914, 0xFAF0CF),
+            FillSet(0xC4D3DA, 0x4F86B8, 0x285583, 0xE2EDF5),
+            FillSet(0xD9B3BC, 0x7A1F3D, 0x4F1226, 0xF1D9DE),
+            FillSet(0xD6C3D6, 0x7B4E8C, 0x4E2C5C, 0xEBDDEF)
         };
 
         private void ShowReferenceMultiFill() { ShowReferenceFill(true); }

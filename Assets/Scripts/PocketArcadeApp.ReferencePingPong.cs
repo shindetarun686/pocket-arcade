@@ -33,9 +33,9 @@ namespace PocketArcade
         private const string PingPongModeKey = "pingpong.v2.mode";
         private static readonly Color PingPongPage = new Color32(42, 24, 96, 255);      // camera lightColor [D]
         private static readonly Color PingPongPageDark = new Color32(21, 14, 34, 255);  // camera darkColor [D]
-        private static readonly Color PingPongTableGreen = new Color32(23, 138, 116, 255); // Campo_Fill [D]
-        private static readonly Color PingPongRed = new Color32(255, 79, 120, 255);       // RacchettaROSSA sprite [D]
-        private static readonly Color PingPongBlue = new Color32(47, 200, 245, 255);      // RacchettaBLU sprite [D]
+        private static readonly Color PingPongTableGreen = new Color32(58, 104, 150, 255); // table blue (name kept), darker than the racket
+        private static readonly Color PingPongRed = new Color32(184, 58, 86, 255);       // RacchettaROSSA sprite [D]
+        private static readonly Color PingPongBlue = new Color32(112, 168, 222, 255);      // RacchettaBLU sprite [D]
         private static readonly Color PingPongShade = new Color(0, 0, 0, .2f);                // shadows #00000033 [D]
         private const int PingPongTrailLength = 18;                                           // TrailRenderer time 0.3 s at 60 Hz [D]
         private static Sprite _pingPongRacketSprite;
@@ -109,18 +109,31 @@ namespace PocketArcade
             Func<float, float> py = z => H / 2 - z * k;
             string tierName = SortDifficultyNames[tier];
 
-            var page = ReviewPage(ReferenceDarkMode ? PingPongPageDark : PingPongPage, "Reference.PingPong");
+            var page = ReviewPage(PaperPage, "Reference.PingPong");
+            ArcPaperPage(page);
             _back = () => BackToLobby(id);
             var world = VersusLayer(page, prefix + ".World");
 
             // ---- Table (Tavolo): frame, surface, centre line, net ----
+            // Brick surround behind the table (decoration only).
+            float cardH = Mathf.Min(22.05f * k + 120, 2 * (H / 2 - 204)), cardY = H / 2 - cardH / 2;
+            ArcShadow(world, 32, cardY, 656, cardH, 44);
+            var brickCard = ArcRounded(world, prefix + ".Surround", ReferenceDarkMode ? (Color)new Color32(120, 104, 80, 255) : (Color)new Color32(208, 184, 142, 255), 32, cardY, 656, cardH, 44);
+            ArcLayer(brickCard, prefix + ".Bricks", ArcBrickSprite(), new Color(1, 1, 1, .9f), 0, 0, 656, cardH, true);
             var floorShadow = NutsFxImage(world, ReviewDisc(), PingPongShade, 0, 0, 1.23f * k, 1.23f * k);    // OmbraPallinaSotto: Cerchio_1024 x0.12
             floorShadow.name = prefix + ".BallFloorShadow";
-            NutsFxImage(world, null, Grape.C(0x1D1048), 360, H / 2, 12.27f * k, 22.05f * k).name = prefix + ".TableFrame";   // Campo_Bordo 8.18 x 14.7 x1.5
-            GrapeTray(world, 360 - 5.4845f * k, H / 2 - 10.378f * k, 10.969f * k, 20.756f * k, PingPongTableGreen, Grape.C(0x6B46B8), 14, 30);
+            NutsFxImage(world, null, new Color32(36, 74, 112, 255), 360, H / 2, 12.27f * k, 22.05f * k).name = prefix + ".TableFrame";   // Campo_Bordo 8.18 x 14.7 x1.5
             NutsFxImage(world, null, PingPongTableGreen, 360, H / 2, 10.969f * k, 20.756f * k).name = prefix + ".Table";
+            var tableShade = NutsFxImage(world, ArcShadeSprite(), Color.white, 360, H / 2, 10.969f * k, 20.756f * k); tableShade.name = prefix + ".TableShade";
+            float lineIn = 1.0f * k, lineT = .16f * k, tw = 10.969f * k, th = 20.756f * k;
+            NutsFxImage(world, null, Color.white, 360, H / 2 - th / 2 + lineIn, tw - 2 * lineIn, lineT).name = prefix + ".EdgeLine.Top";
+            NutsFxImage(world, null, Color.white, 360, H / 2 + th / 2 - lineIn, tw - 2 * lineIn, lineT).name = prefix + ".EdgeLine.Bottom";
+            NutsFxImage(world, null, Color.white, 360 - tw / 2 + lineIn, H / 2, lineT, th - 2 * lineIn).name = prefix + ".EdgeLine.Left";
+            NutsFxImage(world, null, Color.white, 360 + tw / 2 - lineIn, H / 2, lineT, th - 2 * lineIn).name = prefix + ".EdgeLine.Right";
             NutsFxImage(world, null, Color.white, 360, H / 2, .64f * k, 20.756f * k).name = prefix + ".CentreLine";   // LineaBianca 4 x 129.7 Quad
-            NutsFxImage(world, null, Color.black, 360, H / 2, 10.99f * k, .805f * k).name = prefix + ".Net";          // ReteBordo 68.68 x 5.03 Quad
+            NutsFxImage(world, null, new Color32(120, 140, 166, 255), 360, H / 2, 10.99f * k, .805f * k).name = prefix + ".Net";
+            NutsFxImage(world, null, new Color32(36, 28, 40, 255), 360 - 5.7f * k, H / 2, .7f * k, 1.9f * k).name = prefix + ".NetPost.Left";
+            NutsFxImage(world, null, new Color32(36, 28, 40, 255), 360 + 5.7f * k, H / 2, .7f * k, 1.9f * k).name = prefix + ".NetPost.Right";          // ReteBordo 68.68 x 5.03 Quad
             NutsFxImage(world, null, Color.white, 360, H / 2, 10.99f * k, .199f * k).name = prefix + ".NetCore";      // ReteInterno 68.68 x 1.24 Quad
 
             // ---- Trail (TrailPallina: width 1.5 -> 0, alpha 0 -> 1 at 57 %, white) ----
@@ -170,8 +183,8 @@ namespace PocketArcade
 
             // ---- Ball (Bordo black ring 1.86, Dentro white 1.02) and rackets (drawn above the ball) ----
             float ballOuter = 1.86f * k, ballInner = 1.02f * k;
-            var ball = NutsFxImage(world, ReviewDisc(), Color.black, 0, 0, ballOuter, ballOuter); ball.name = prefix + ".Ball";
-            NutsFxImage(ball, ReviewDisc(), Color.white, ballOuter / 2, ballOuter / 2, ballInner, ballInner).name = prefix + ".BallCore";
+            var ball = NutsFxImage(world, ReviewDisc(), new Color32(196, 190, 176, 255), 0, 0, ballOuter, ballOuter); ball.name = prefix + ".Ball";
+            NutsFxImage(ball, ReviewDisc(), new Color32(250, 247, 238, 255), ballOuter / 2, ballOuter / 2, ballInner, ballInner).name = prefix + ".BallCore";
             var rackets = new RectTransform[2];
             rackets[0] = makeRacket(world, PingPongRed, prefix + ".Racket.Red");
             rackets[1] = makeRacket(world, PingPongBlue, prefix + ".Racket.Blue");
@@ -188,8 +201,8 @@ namespace PocketArcade
             Text[] scores;
             if (vsBot)
             {
-                ReviewCircle(page, prefix + ".Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-                scores = VersusScoreBar(page, tierName, board.Red, board.Blue, "YOU", "BOT");
+                ArcBack(page, prefix + ".Back", () => BackToLobby(id));
+                scores = ArcVersusBar(page, tierName, board.Red, board.Blue, "YOU", "BOT");
             }
             else scores = VersusFriendHud(page, prefix, 1, 1, board.Red, board.Blue, () => BackToLobby(id));
 

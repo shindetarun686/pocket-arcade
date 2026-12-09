@@ -24,33 +24,36 @@ namespace PocketArcade
         // badge: a rewarded ad in AdMob builds, granted directly where there
         // are no ads (audit 2026-11-25; ads 2026-12-04).
         private const int ShikakuHintsPerLevel = 1;
-        private static readonly Color ShikakuCard = Grape.C(0xF1ECFA);
-        private static readonly Color ShikakuCardTitle = Grape.C(0x6B2FB3);
-        private static readonly Color ShikakuCardBody = Grape.C(0x221535);
+        private static Color ShikakuCard { get { return PaperSurface; } }
+        private static Color ShikakuCardTitle { get { return PaperAccent; } }
+        private static Color ShikakuCardBody { get { return PaperText; } }
         private static readonly Color ShikakuHintMark = Grape.C(0xE08A00);
 
-        private static Color ShikakuPageColor { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0xEFE9FB); } }
-        private static readonly Color ShikakuEmpty = Grape.C(0xFFFFFF);
-        private static readonly Color ShikakuClue = Grape.C(0x4A3D66);
-        private static readonly Color ShikakuClueSolid = Grape.C(0x221535);
-        private static readonly Color ShikakuPill = Grape.C(0x6E5E8A);
-        private static Color ShikakuTitle { get { return ReferenceDarkMode ? Grape.C(0xF3EEFC) : Grape.C(0x221535); } }
-        private static Color ShikakuSubtitle { get { return ReferenceDarkMode ? Grape.C(0xBCAED6) : Grape.C(0x5C4C75); } }
-        private static readonly Color ShikakuIcon = Grape.C(0x6B2FB3);
+        private static Color ShikakuPageColor { get { return PaperPage; } }
+        private static Color ShikakuEmpty { get { return ReferenceDarkMode ? Grape.C(0x3A3140) : Grape.C(0xFBF8F1); } }
+        private static Color ShikakuClue { get { return PaperText; } }
+        private static readonly Color ShikakuClueSolid = Color.white;
+        // Clue digits that sit on pale tiles (wrong rectangle, drag preview) keep a fixed dark ink in both modes.
+        private static readonly Color ShikakuClueOnPale = Grape.C(0x2B2230);
+        private static Color ShikakuTitle { get { return PaperText; } }
+        private static Color ShikakuSubtitle { get { return PaperText2; } }
+        private static Color ShikakuIcon { get { return PaperAccent; } }
         private const float ShikakuPreviewAlpha = .9f;
-        // Pale colours observed for new rectangles. Solids are the pale colour
-        // un-blended ~52% from white (brown and purple are measured exactly);
-        // lips are the solid x0.72; invalid backings are measured ratios.
-        private static readonly Color[] ShikakuPale = {
-            new Color32(225, 213, 201, 255), new Color32(210, 233, 190, 255), new Color32(204, 220, 220, 255),
-            new Color32(253, 208, 205, 255), new Color32(253, 200, 215, 255), new Color32(243, 186, 195, 255),
-            new Color32(174, 212, 238, 255), new Color32(251, 231, 185, 255), new Color32(229, 202, 236, 255)
-        };
+        // Block colours (paper palette: green, gold, blue, burgundy, teal, copper, plum, slate, olive). Pale tones
+        // for previews and wrong rectangles are the solid colour washed towards paper; lips are the solid x0.72.
         private static readonly Color[] ShikakuSolid = {
-            new Color32(189, 165, 139, 255), new Color32(161, 209, 120, 255), new Color32(149, 182, 182, 255),
-            new Color32(251, 157, 151, 255), new Color32(251, 140, 172, 255), new Color32(230, 111, 130, 255),
-            new Color32(86, 165, 220, 255), new Color32(247, 205, 109, 255), new Color32(202, 137, 206, 255)
+            new Color32(0x3A, 0x84, 0x61, 255), new Color32(0xB0, 0x8A, 0x2E, 255), new Color32(0x33, 0x68, 0x9B, 255),
+            new Color32(0x8F, 0x33, 0x45, 255), new Color32(0x2F, 0x83, 0x7F, 255), new Color32(0xB0, 0x6A, 0x33, 255),
+            new Color32(0x7A, 0x4A, 0x8C, 255), new Color32(0x4F, 0x6A, 0x7A, 255), new Color32(0x6F, 0x7F, 0x34, 255)
         };
+        private static readonly Color[] ShikakuPale = BuildShikakuPale();
+
+        private static Color[] BuildShikakuPale()
+        {
+            var pale = new Color[ShikakuSolid.Length];
+            for (int i = 0; i < pale.Length; i++) pale[i] = Color.Lerp(ShikakuSolid[i], new Color(.98f, .93f, .93f, 1), .74f);
+            return pale;
+        }
 
         private static Color ShikakuLip(int color) { var c = ShikakuSolid[color]; return new Color(c.r * .72f, c.g * .72f, c.b * .72f, 1); }
         private static Color ShikakuBacking(int color) { var c = ShikakuPale[color]; return new Color(c.r * .985f, c.g * .915f, c.b * .87f, 1); }
@@ -112,24 +115,22 @@ namespace PocketArcade
 
             // ---- Header (recording f0082) ----
             var page = ReviewPage(ShikakuPageColor, "Reference.Shikaku");
+            PzClearBackdrop(page);
             _back = () => BackToLobby(id);
-            ReviewCircle(page, "Shikaku.Back", "chevron0", null, 18, 111, 98, Color.white, ShikakuIcon, _back);
-            ReviewCircle(page, "Shikaku.Restart", "restart", null, 604, 111, 98, Color.white, ShikakuIcon,
+            PzHeaderBack(page, "Shikaku.Back", _back);
+            PzHeaderRestart(page, "Shikaku.Restart",
                 () => Confirm("Restart level?", "Remove every rectangle?", () =>
                 {
                     if (session != _screenSession) return;
                     board.Clear(); SaveStore.Write("shikaku.v2", board.Save()); ShowReferenceShikaku();
                     AnalyticsRestart(id);
                 }));
-            GrapeLevelPlate(page);
-            var pill = Panel(page, ShikakuPill); Place(pill, 271, 119, 178, 27); ReviewPlate(pill, ShikakuPill, 13.5f);
-            pill.GetComponent<Image>().raycastTarget = false;
-            var tierText = ReviewText(page, SortDifficultyNames[Mathf.Clamp(tier, 0, SortDifficultyNames.Length - 1)].ToUpperInvariant(), 251, 116, 218, 33, 20, Color.white);
-            tierText.alignment = TextAnchor.MiddleCenter;
-            var title = ReviewText(page, "Level " + level, 160, 142, 400, 62, 42, Color.white);
-            title.alignment = TextAnchor.MiddleCenter;
-            var sizeText = ReviewText(page, board.Columns + " × " + board.Rows, 200, 215, 320, 52, 34, ShikakuSubtitle);
-            sizeText.alignment = TextAnchor.MiddleCenter;
+            var tierText = ReviewText(page, PzTitleCase(SortDifficultyNames[Mathf.Clamp(tier, 0, SortDifficultyNames.Length - 1)]), 160, 66, 400, 32, 26, PaperText2, false);
+            tierText.alignment = TextAnchor.MiddleCenter; tierText.raycastTarget = false;
+            var title = ReviewText(page, "Level " + level, 160, 96, 400, 62, 46, ShikakuTitle);
+            title.alignment = TextAnchor.MiddleCenter; title.raycastTarget = false;
+            var sizeText = ReviewText(page, board.Columns + " × " + board.Rows, 200, 168, 320, 52, 34, ShikakuSubtitle);
+            sizeText.alignment = TextAnchor.MiddleCenter; sizeText.raycastTarget = false;
 
             // ---- Board geometry: 161-unit pitch, 153-unit cells at Medium ----
             int cols = board.Columns, rows = board.Rows;
@@ -141,7 +142,7 @@ namespace PocketArcade
             float radius = 21 * k, lift = 10 * k, lipHeight = 18 * k, overshoot = 12 * k;
             int clueSize = Mathf.RoundToInt(64 * k);
 
-            GrapeTray(page, bx - 8, by - 8, boardW + 16, boardH + 16, ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xFFFFFF), Grape.C(0x8A5FD0), 12, 26);
+            PzFrame(page, bx - 24, by - 24, boardW + 48, boardH + 48, PzWoodRim, PzWoodRimDark, PzWoodRecess, 40, 18);
             var boardRect = Panel(page, new Color(1, 1, 1, 0)); boardRect.name = "Shikaku.Board";
             Place(boardRect, bx, by, boardW, boardH);
             boardRect.GetComponent<Image>().raycastTarget = true;
@@ -171,10 +172,31 @@ namespace PocketArcade
             previewLayer.gameObject.SetActive(false);
 
             Func<int, int, Rect> cellRect = (c, r) => new Rect(c * pitch, r * pitch, cell, cell);
+            var digits = new Dictionary<int, RectTransform>();
+            Rect? clueWash = null;
+            Action recolorClues = () =>
+            {
+                foreach (var pair in digits)
+                {
+                    if (pair.Value == null) continue;
+                    var label = pair.Value.GetComponent<Text>();
+                    if (label == null) continue;
+                    int ci = pair.Key;
+                    int owner = board.RectAt(ci % cols, ci / cols);
+                    bool pale = owner >= 0 && !board.IsValid(owner);
+                    if (!pale && clueWash.HasValue)
+                    {
+                        var cr = cellRect(ci % cols, ci / cols);
+                        pale = clueWash.Value.Overlaps(cr);
+                    }
+                    label.color = pale ? ShikakuClueOnPale : ShikakuClue;
+                }
+            };
             // Pale per-cell tiles clipped to a free-form area (board units, y down).
             Action<Rect, Color, Color, float> drawPreview = (area, pale, backing, alpha) =>
             {
                 if (previewLayer == null) return;
+                clueWash = area; recolorClues();
                 previewLayer.gameObject.SetActive(true);
                 previewGroup.alpha = alpha;
                 previewBacking.color = backing;
@@ -190,12 +212,11 @@ namespace PocketArcade
                     Place(previewTiles[i].rectTransform, x0, y0, x1 - x0, y1 - y0);
                 }
             };
-            Action hidePreview = () => { if (previewLayer != null) previewLayer.gameObject.SetActive(false); };
+            Action hidePreview = () => { clueWash = null; recolorClues(); if (previewLayer != null) previewLayer.gameObject.SetActive(false); };
 
             // ---- Rectangle views ----
             var views = new Dictionary<int, RectTransform>();
             var pending = new HashSet<int>();
-            var digits = new Dictionary<int, RectTransform>();
             Func<ShikakuRefRect, Rect> snapped = r => new Rect(r.Left * pitch, r.Top * pitch, r.Width * pitch - gap, r.Height * pitch - gap);
             Func<ShikakuRefRect, bool, RectTransform> buildView = (r, valid) =>
             {
@@ -205,7 +226,8 @@ namespace PocketArcade
                 if (valid)
                 {
                     ShikakuTile(root, "Lip", ShikakuLip(r.Color), radius);
-                    ShikakuTile(root, "Face", ShikakuSolid[r.Color], radius);
+                    var faceTile = ShikakuTile(root, "Face", ShikakuSolid[r.Color], radius);
+                    PzGloss(faceTile.transform, 5, .42f, radius * .8f, .2f);
                     var holder = new GameObject("Digits", typeof(RectTransform)).GetComponent<RectTransform>();
                     holder.SetParent(root, false);
                     for (int y = r.Top; y <= r.Bottom; y++)
@@ -225,6 +247,7 @@ namespace PocketArcade
                     for (int y = r.Top; y <= r.Bottom; y++)
                     for (int x = r.Left; x <= r.Right; x++)
                         Place(ShikakuTile(root, "Tile", ShikakuPale[r.Color], radius).rectTransform, (x - r.Left) * pitch, (y - r.Top) * pitch, cell, cell);
+                    GrapeDots(root, area.width, area.height, 2, 6, PaperAccent);
                 }
                 return root;
             };
@@ -295,6 +318,7 @@ namespace PocketArcade
                     PlaceCentered(digit.rectTransform, i % cols * pitch, i / cols * pitch, cell, cell);
                     digits[i] = digit.rectTransform;
                 }
+                recolorClues();
                 if (refreshBadge != null) refreshBadge();
                 log();
                 if (board.IsSolved && !reported && pending.Count == 0)
@@ -420,8 +444,8 @@ namespace PocketArcade
             };
 
             // ---- Bottom controls: yellow Undo and Hint circles ----
-            float controlsY = ReviewHeight - 262;
-            undoButton = ReviewCircle(page, "Shikaku.Undo", "undo", "Undo", 31, controlsY, 104, ReviewGold, Color.white, () =>
+            float controlsY = ReviewHeight - 190;
+            undoButton = PzTool(page, "Shikaku.Undo", "Undo", "Undo", 232, controlsY, () =>
             {
                 if (session != _screenSession || reported) return;
                 if (dragging) { dragging = false; hidePreview(); }
@@ -430,7 +454,7 @@ namespace PocketArcade
                 SaveStore.Write("shikaku.v2", board.Save());
                 Play(Sfx.Tap);
                 sync(-1, true);
-            });
+            }).Button;
             // Hint (APK ShikakuHintOverlayView + ShikakuLocalization2): a dimmed
             // board with the target outlined and a cream card at the bottom.
             // A wrong rectangle is reported first ("Incorrect Rectangle" ->
@@ -446,7 +470,7 @@ namespace PocketArcade
                 if (refreshBadge != null) refreshBadge();
             };
             Action openHint = null;
-            hintButton = ReviewCircle(page, "Shikaku.Hint", "bulb", "Hint", 585, controlsY, 104, ReviewGold, Color.white, () =>
+            hintButton = PzTool(page, "Shikaku.Hint", "Bulb", "Hint", 384, controlsY, () =>
             {
                 if (session != _screenSession || reported || hintOpen) return;
                 if (dragging) { dragging = false; hidePreview(); }
@@ -455,7 +479,7 @@ namespace PocketArcade
                 int hx0, hy0, hx1, hy1;
                 if (board.IncorrectRects().Length == 0 && !board.Hint(out hx0, out hy0, out hx1, out hy1)) return;
                 WithRewardedAd(SaveStore.GetInt("shikaku.hints", ShikakuHintsPerLevel) <= 0, () => openHint());
-            });
+            }).Button;
             openHint = () =>
             {
                 if (session != _screenSession || reported || hintOpen) return;
@@ -622,11 +646,11 @@ namespace PocketArcade
             holder.SetParent(button, false); TopLeft(holder, 104, 104);
             if (count > 0)
             {
-                var ring = Panel(holder, new Color32(195, 186, 178, 255)); Place(ring, 66, -10, 44, 44);
+                var ring = Panel(holder, PaperAccent); Place(ring, 66, -10, 44, 44);
                 ring.GetComponent<Image>().sprite = ReviewDisc(); ring.GetComponent<Image>().raycastTarget = false;
-                var disc = Panel(ring, Color.white); Place(disc, 2.5f, 2.5f, 39, 39);
+                var disc = Panel(ring, PaperAccent); Place(disc, 2.5f, 2.5f, 39, 39);
                 disc.GetComponent<Image>().sprite = ReviewDisc(); disc.GetComponent<Image>().raycastTarget = false;
-                var label = ReviewText(ring, count.ToString(), 0, -1, 44, 44, 28, new Color32(67, 74, 83, 255)); label.alignment = TextAnchor.MiddleCenter;
+                var label = ReviewText(ring, count.ToString(), 0, -1, 44, 44, 28, PaperOnAccent); label.alignment = TextAnchor.MiddleCenter;
                 label.name = "Shikaku.HintCount";
                 return;
             }

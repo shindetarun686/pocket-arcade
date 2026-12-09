@@ -20,25 +20,40 @@ namespace PocketArcade
         private MatchingRefBoard _matchingRef;
         private const string MatchingRefKey = "matching.v2";
         private const string MatchingRefBestKey = "matching.best";
-        private const float MatchCell = 73, MatchLine = 3, MatchBoardX = 30, MatchBoardTop = 298;
-        private static Color MatchBorder { get { return ReferenceDarkMode ? Grape.C(0x6E5E8A) : Grape.C(0xA99CC8); } }
-        private static Color MatchGridLine { get { return ReferenceDarkMode ? Grape.C(0x3D2F5C) : Grape.C(0xE4DFF0); } }
-        private static Color MatchDigit { get { return ReferenceDarkMode ? Grape.C(0xF3EEFC) : Grape.C(0x221535); } }
-        private static Color MatchGhost { get { return ReferenceDarkMode ? Grape.C(0x4A3D66) : Grape.C(0xE6E1F0); } }
-        private static Color MatchStageInk { get { return ReferenceDarkMode ? Grape.C(0xBCAED6) : Grape.C(0x6E5E8A); } }
-        private static readonly Color MatchPill = Grape.C(0x4B3478);
-        private static readonly Color MatchTeal = Grape.C(0x7DF5D4);
-        private static readonly Color MatchIcon = Grape.C(0x6B2FB3);
-        private static Color MatchSelect { get { return ReferenceDarkMode ? Grape.C(0x5A3E96) : Grape.C(0xD6C6F7); } }
-        private static Color MatchBlue { get { return ReferenceDarkMode ? Grape.C(0x8FC4FF) : Grape.C(0x3A74C4); } }
-        private static readonly Color MatchPlusFill = Grape.C(0x3A74C4);
-        private static readonly Color MatchSparkle = Grape.C(0xE3D4FF);
-        private static readonly Color MatchSparkleDeep = Grape.C(0x9A63F0);
-        private static Color MatchHintFill { get { return ReferenceDarkMode ? Grape.C(0x8A5A00) : Grape.C(0xFFD47A); } }
-        private static readonly Color MatchBannerInk = Grape.C(0x4B21A0);
-        private static readonly Color MatchBannerEdge = Grape.C(0xEEEAF8);
+        private const float MatchCell = 73, MatchLine = 3, MatchBoardX = 30, MatchBoardTop = 276;
+        // Notebook paper: fixed cream sheet with blue rules and coloured numbers in both day and night mode.
+        private static readonly Color MatchPaper = Grape.C(0xFBF6E8);
+        private static readonly Color MatchBorder = Grape.C(0x8FA9D0);
+        private static readonly Color MatchGridLine = Grape.C(0xA9C1E2);
+        private static readonly Color MatchMargin = Grape.C(0xD98A92);
+        private static readonly Color MatchBinder = Grape.C(0x4A7DB5);
+        private static readonly Color MatchDigit = Grape.C(0x1F1620);
+        private static readonly Color MatchGhost = Grape.C(0xC9C0B0);
+        private static readonly Color MatchStrike = Grape.C(0xB8455C);
+        private static Color MatchStageInk { get { return PaperText2; } }
+        private static readonly Color MatchSelect = Grape.C(0xF7D68A);
+        private static Color MatchBlue { get { return PaperAccent; } }
+        private static Color MatchPlusFill { get { return PaperAccent; } }
+        private static readonly Color MatchSparkle = Grape.C(0xFFD66B);
+        private static readonly Color MatchSparkleDeep = Grape.C(0xC99A32);
+        private static readonly Color MatchHintFill = Grape.C(0xEDB4A6);
+        private static readonly Color MatchBannerInk = Grape.C(0x7A1F3D);
+        private static readonly Color MatchBannerEdge = Grape.C(0xD9CBB0);
         private static readonly Color MatchBadgeInk = Grape.C(0x3D2F5C);
         private static readonly Color MatchVideoGreen = Grape.C(0x1D8A60);
+
+        // Number colour by value (cycle of five: blue, rose, green, ink, gold); decoration only.
+        private static Color MatchValueInk(int value)
+        {
+            switch (((value - 1) % 5 + 5) % 5)
+            {
+                case 0: return Grape.C(0x3F72A8);
+                case 1: return Grape.C(0xB8455C);
+                case 2: return Grape.C(0x3F9A6E);
+                case 3: return Grape.C(0x1F1620);
+                default: return Grape.C(0xC99A32);
+            }
+        }
 
         // Entry from the lobby: always reloads the save (it is written after
         // every change), so tier switches and old in-memory boards cannot leak.
@@ -77,48 +92,41 @@ namespace PocketArcade
                 RenderReferenceMatching(false);
             };
 
-            var page = ReviewPage((ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0xFFFFFF)), "Reference.Matching");
+            var page = NumGamePage("Reference.Matching");
             _back = () => BackToLobby(id);
 
-            // ---- Header (recorded: pink chevron/restart without circles, two grey pills, crown, "Stage N").
-            var back = ReviewCircle(page, "Matching.Back", "chevron0", null, 6, 99, 120, Color.white, MatchIcon, () => { if (_back != null) _back(); });
-            foreach (var glyph in back.GetComponentsInChildren<GameplayGlyph>()) glyph.Weight = 10;
-            var reset = ReviewCircle(page, "Matching.Reset", "restart", null, 603, 113, 92, Color.white, MatchIcon, () =>
+            // ---- Header: back and restart outside the plate, figures on the plate, "Stage N" below.
+            NumGameHeaderButtons(page, "Matching.Back", () => { if (_back != null) _back(); }, "Matching.Reset", () =>
             {
                 if (finished) return;
                 Confirm("Restart stage?", "Start Stage " + board.Stage + " again with new numbers?", () => { restartStage(); AnalyticsRestart(id); });
             });
-            foreach (var glyph in reset.GetComponentsInChildren<GameplayGlyph>()) glyph.Weight = 8;
+            var figures = NumGameStatPlate(page, PaperT(SortDifficultyNames[difficulty] + " mode", SortDifficultyNames[difficulty] + " MODE"), shownScore.ToString(),
+                PaperT("All time", "ALL TIME"), best.ToString());
+            var scoreText = figures[0]; scoreText.name = "Matching.Score";
+            var bestText = figures[1]; bestText.name = "Matching.Best";
 
-            var modePill = Panel(page, MatchPill); Place(modePill, 161, 124, 183, 79); ReviewPlate(modePill, MatchPill, 12); GrapeGem(modePill, 18, 7);
-            modePill.GetComponent<Image>().raycastTarget = false; modePill.name = "Matching.ModePill";
-            var modeLabel = ReviewText(modePill, SortDifficultyNames[difficulty] + " MODE", 7, 5, 169, 30, 22, Color.white);
-            modeLabel.alignment = TextAnchor.MiddleCenter; modeLabel.resizeTextForBestFit = true; modeLabel.resizeTextMinSize = 12; modeLabel.resizeTextMaxSize = 22;
-            var scoreText = ReviewText(modePill, shownScore.ToString(), 0, 31, 183, 44, 40, Color.white);
-            scoreText.alignment = TextAnchor.MiddleCenter; scoreText.name = "Matching.Score";
-
-            var crown = new GameObject("Matching.Crown", typeof(RectTransform), typeof(CanvasRenderer), typeof(MatchingShapeGraphic)).GetComponent<MatchingShapeGraphic>();
-            crown.transform.SetParent(page, false); crown.raycastTarget = false; crown.color = MatchPill; crown.Shape = MatchingShapeGraphic.Crown;
-            Place(crown.rectTransform, 443, 93, 48, 33);
-            foreach (float barX in new[] { 392f, 498f })
-            {
-                var bar = Panel(page, MatchPill); Place(bar, barX, 111, 43, 8); ReviewPlate(bar, MatchPill, 4); bar.GetComponent<Image>().raycastTarget = false;
-            }
-            var bestPill = Panel(page, MatchPill); Place(bestPill, 376, 124, 183, 79); ReviewPlate(bestPill, MatchPill, 12); GrapeGem(bestPill, 18, 7);
-            bestPill.GetComponent<Image>().raycastTarget = false; bestPill.name = "Matching.BestPill";
-            var bestLabel = ReviewText(bestPill, "ALL TIME", 0, 5, 183, 30, 25, MatchTeal); bestLabel.alignment = TextAnchor.MiddleCenter;
-            var bestText = ReviewText(bestPill, best.ToString(), 0, 31, 183, 44, 42, MatchTeal);
-            bestText.alignment = TextAnchor.MiddleCenter; bestText.name = "Matching.Best";
-
-            var stageText = ReviewText(page, "Stage " + board.Stage, 210, 250, 300, 44, 31, MatchStageInk);
-            stageText.alignment = TextAnchor.MiddleCenter; stageText.name = "Matching.Stage";
+            var stageText = ReviewText(page, "Stage " + board.Stage, 210, 184, 300, 50, 36, MatchStageInk);
+            stageText.alignment = TextAnchor.MiddleCenter; stageText.name = "Matching.Stage"; stageText.raycastTarget = false;
 
             // ---- Ruled-paper board (73-unit cells, 3-unit lines) in a vertical scroll view.
-            float actionsCentre = ReviewHeight - 218;
-            float boardBottom = Mathf.Max(MatchBoardTop + MatchCell * 5 + 40, actionsCentre - 104);
+            float toolTop = ReviewHeight - 190;
+            float boardBottom = Mathf.Max(MatchBoardTop + MatchCell * 5 + 40, toolTop - 40);
             float viewH = boardBottom - MatchBoardTop, boardW = MatchCell * MatchingRefBoard.Columns + MatchLine;
-            GrapeTray(page, MatchBoardX, MatchBoardTop, boardW, viewH, ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0xFFFFFF), Grape.C(0x8A5FD0), 12, 26);
-            var viewport = Panel(page, (ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0xFFFFFF))); viewport.name = "Matching.Board";
+            // Notebook: soft shadow, blue binder strip with punch holes above the sheet, cream paper.
+            var sheetShadow = Panel(page, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .20f)); sheetShadow.name = "Matching.SheetShadow";
+            Place(sheetShadow, MatchBoardX, MatchBoardTop - 32 + 10, boardW, viewH + 32); ReviewPlate(sheetShadow, sheetShadow.GetComponent<Image>().color, 22);
+            sheetShadow.GetComponent<Image>().raycastTarget = false;
+            var binder = Panel(page, MatchBinder); binder.name = "Matching.Binder";
+            Place(binder, MatchBoardX, MatchBoardTop - 32, boardW, 56); ReviewPlate(binder, MatchBinder, 18); binder.GetComponent<Image>().raycastTarget = false;
+            var binderEdge = Panel(page, NumGameShade(MatchBinder, .8f)); binderEdge.GetComponent<Image>().raycastTarget = false;
+            Place(binderEdge, MatchBoardX, MatchBoardTop - 5, boardW, 5);
+            for (int hole = 0; hole < 14; hole++)
+            {
+                var punch = Panel(page, new Color(1, 1, 1, .75f)); punch.GetComponent<Image>().sprite = ReviewDisc(); punch.GetComponent<Image>().raycastTarget = false;
+                Place(punch, MatchBoardX + 30 + hole * ((boardW - 60) / 13f) - 6, MatchBoardTop - 22, 12, 12);
+            }
+            var viewport = Panel(page, MatchPaper); viewport.name = "Matching.Board";
             Place(viewport, MatchBoardX, MatchBoardTop, boardW, viewH);
             viewport.gameObject.AddComponent<RectMask2D>();
             var scroll = viewport.gameObject.AddComponent<ScrollRect>();
@@ -133,28 +141,32 @@ namespace PocketArcade
             var boardFx = new GameObject("Matching.BoardFx", typeof(RectTransform)).GetComponent<RectTransform>();
             boardFx.SetParent(content, false); TopLeft(boardFx, boardW, viewH);
 
-            // Fixed outer border (left, right, top) and the soft strip where the paper ends.
-            foreach (var edge in new[] { new Rect(MatchBoardX, MatchBoardTop, MatchLine, viewH), new Rect(MatchBoardX + boardW - MatchLine, MatchBoardTop, MatchLine, viewH), new Rect(MatchBoardX, MatchBoardTop, boardW, MatchLine) })
+            // Fixed outer border (left, right) and the soft strip where the paper ends; red margin rule on the left.
+            foreach (var edge in new[] { new Rect(MatchBoardX, MatchBoardTop, MatchLine, viewH), new Rect(MatchBoardX + boardW - MatchLine, MatchBoardTop, MatchLine, viewH) })
             {
                 var line = Panel(page, MatchBorder); Place(line, edge.x, edge.y, edge.width, edge.height); line.GetComponent<Image>().raycastTarget = false;
             }
+            var margin = Panel(page, MatchMargin); margin.name = "Matching.Margin"; margin.GetComponent<Image>().raycastTarget = false;
+            Place(margin, MatchBoardX + 9, MatchBoardTop, 2, viewH);
             for (int band = 0; band < 10; band++)
             {
                 float k = band / 9f;
-                var edge = (ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xEBE7F5)); edge.a = Mathf.Lerp(.55f, .9f, k);
+                var edge = PaperPage; edge.a = Mathf.Lerp(.55f, .9f, k);
                 var strip = Panel(page, edge);
                 Place(strip, MatchBoardX + MatchLine, boardBottom - 40 + band * 4, boardW - MatchLine * 2, 4); strip.GetComponent<Image>().raycastTarget = false;
             }
 
             var cellButtons = new List<Button>();
             var cellTexts = new List<Text>();
+            var cellStrikes = new List<Image>();
             Action refreshCells = () =>
             {
                 for (int i = 0; i < cellButtons.Count && i < board.Count; i++)
                 {
                     bool live = board.IsLive(i);
                     cellButtons[i].image.color = !live ? Color.clear : i == selected ? MatchSelect : (i == hintA || i == hintB) ? MatchHintFill : Color.clear;
-                    cellTexts[i].color = live ? MatchDigit : MatchGhost;
+                    cellTexts[i].color = live ? MatchValueInk(board.Value(i)) : MatchGhost;
+                    if (i < cellStrikes.Count && cellStrikes[i] != null) cellStrikes[i].enabled = !live;
                 }
             };
             Func<int, Vector2> cellCentre = i => new Vector2((i % MatchingRefBoard.Columns) * MatchCell + MatchLine + 35, (i / MatchingRefBoard.Columns) * MatchCell + MatchLine + 35);
@@ -173,7 +185,7 @@ namespace PocketArcade
             Action buildCells = () =>
             {
                 for (int c = cellsLayer.childCount - 1; c >= 0; c--) { var old = cellsLayer.GetChild(c).gameObject; old.SetActive(false); Destroy(old); }
-                cellButtons.Clear(); cellTexts.Clear();
+                cellButtons.Clear(); cellTexts.Clear(); cellStrikes.Clear();
                 float contentH = Mathf.Max(viewH, (board.Rows + 2) * MatchCell + MatchLine);
                 float keep = content.anchoredPosition.y;
                 TopLeft(content, boardW, contentH);
@@ -186,17 +198,21 @@ namespace PocketArcade
                     var button = ReviewButton(cellsLayer, "Matching.Cell." + i, "", Color.clear, () => tap(captured),
                         (i % MatchingRefBoard.Columns) * MatchCell + MatchLine, (i / MatchingRefBoard.Columns) * MatchCell + MatchLine, MatchCell - MatchLine, MatchCell - MatchLine);
                     button.transition = Selectable.Transition.None;
+                    ReviewPlate(button.GetComponent<RectTransform>(), Color.clear, 16);
                     var label = button.GetComponentInChildren<Text>();
-                    label.text = board.Value(i).ToString(); label.font = _font; label.fontStyle = FontStyle.Normal; label.fontSize = 64;
+                    label.text = board.Value(i).ToString(); label.font = Art.ReferenceMenuFont != null ? Art.ReferenceMenuFont : _font; label.fontStyle = FontStyle.Normal; label.fontSize = 58;
                     label.alignment = TextAnchor.MiddleCenter; label.horizontalOverflow = HorizontalWrapMode.Overflow; label.verticalOverflow = VerticalWrapMode.Overflow;
                     Stretch(label.rectTransform); label.rectTransform.anchoredPosition = new Vector2(0, 1);
+                    // Cleared numbers are struck through (decoration, ignores input).
+                    var strike = Panel(button.transform, MatchStrike); strike.name = "Matching.Strike"; strike.GetComponent<Image>().raycastTarget = false;
+                    PlaceCentered(strike, 14, MatchCell / 2 - 3, MatchCell - 31, 4); strike.localRotation = Quaternion.Euler(0, 0, 38);
+                    cellStrikes.Add(strike.GetComponent<Image>());
                     cellButtons.Add(button); cellTexts.Add(label);
                 }
                 refreshCells();
             };
 
             // ---- Bottom controls (recorded: Hint and Add only, right-aligned, yellow with badges).
-            float actionsY = actionsCentre - 55;
             Button hintButton = null, addButton = null;
             RectTransform hintBadge = null, addBadge = null;
             Action updateBadges = () =>
@@ -334,7 +350,7 @@ namespace PocketArcade
                 else if (!board.HasMoves) StartCoroutine(ResultAfter(session, 1.3f, () => { if (addButton != null) UiMotion.Pulse(addButton); }));
             };
 
-            hintButton = ReviewCircle(page, "Matching.Hint", "bulb", "Hint", 410, actionsY, 110, ReviewGold, Color.white, () =>
+            var hintTool = NumGameTool(page, "Matching.Hint", "Bulb", "Hint", 232, toolTop, () =>
             {
                 if (session != _screenSession || finished) return;
                 var pair = board.FindHint();
@@ -357,7 +373,8 @@ namespace PocketArcade
                     else StartCoroutine(ResultAfter(session, .15f, refreshCells));
                 });
             });
-            addButton = ReviewCircle(page, "Matching.Add", "plus", "Add", 577, actionsY, 110, ReviewGold, Color.white, () =>
+            hintButton = hintTool.Button;
+            var addTool = NumGameTool(page, "Matching.Add", "Add", "Add", 384, toolTop, () =>
             {
                 if (session != _screenSession || finished) return;
                 int first = board.AddNumbers();
@@ -371,12 +388,7 @@ namespace PocketArcade
                     for (int i = first; i < cellButtons.Count; i++) UiMotion.Pop(cellTexts[i], Mathf.Min(.6f, (i - first) * .012f), .2f);
                 if (board.IsStuck) { finished = true; outOfMoves(); }
             });
-            foreach (var circle in new[] { hintButton, addButton })
-            {
-                foreach (var glyph in circle.GetComponentsInChildren<GameplayGlyph>()) if (glyph.Kind == "plus") glyph.Weight = 14;
-                foreach (var caption in circle.GetComponentsInChildren<Text>())
-                    if (caption.text == "Hint" || caption.text == "Add") { caption.fontSize = 31; caption.rectTransform.sizeDelta = new Vector2(caption.rectTransform.sizeDelta.x, 42); }
-            }
+            addButton = addTool.Button;
             updateBadges();
             pageFx.SetAsLastSibling();
 
@@ -396,30 +408,18 @@ namespace PocketArcade
         // directly where there are no ads).
         private RectTransform MatchingBadge(Transform button, int count)
         {
-            var holder = new GameObject("Matching.Badge", typeof(RectTransform)).GetComponent<RectTransform>();
-            holder.SetParent(button, false); TopLeft(holder, 110, 110);
+            RectTransform dot; Text label;
             if (count > 0)
             {
-                var ring = NutsFxImage(holder, ReviewDisc(), new Color32(150, 152, 158, 255), 89, 21, 40, 40);
-                var disc = NutsFxImage(holder, ReviewDisc(), Color.white, 89, 21, 35, 35);
-                var label = ReviewText(holder, count.ToString(), 71, 3, 36, 36, 27, MatchBadgeInk);
-                label.alignment = TextAnchor.MiddleCenter; label.name = "Matching.BadgeCount";
-                ring.name = disc.name = "Matching.BadgeDisc";
+                NumGameCountDot(button, count, 104, out dot, out label);
+                dot.name = "Matching.BadgeDisc"; label.name = "Matching.BadgeCount";
             }
             else
             {
-                NutsFxImage(holder, ReviewDisc(), Color.white, 91, 99, 46, 46);
-                NutsFxImage(holder, ReviewDisc(), MatchVideoGreen, 91, 99, 40, 40);
-                var body = NutsFxImage(holder, null, Color.white, 91, 101, 22, 15);
-                var top = NutsFxImage(holder, null, Color.white, 91, 91, 22, 4);
-                top.localRotation = Quaternion.Euler(0, 0, 8);
-                var play = new GameObject("Matching.VideoPlay", typeof(RectTransform), typeof(CanvasRenderer), typeof(MatchingShapeGraphic)).GetComponent<MatchingShapeGraphic>();
-                play.transform.SetParent(holder, false); play.raycastTarget = false; play.color = MatchVideoGreen; play.Shape = MatchingShapeGraphic.Play;
-                play.rectTransform.anchorMin = play.rectTransform.anchorMax = new Vector2(0, 1); play.rectTransform.pivot = new Vector2(.5f, .5f);
-                play.rectTransform.anchoredPosition = new Vector2(92, -101); play.rectTransform.sizeDelta = new Vector2(9, 10);
-                body.name = "Matching.VideoBadge";
+                NumGameVideoDot(button, 104, out dot);
+                dot.name = "Matching.VideoBadge";
             }
-            return holder;
+            return dot;
         }
 
         // Recorded at 3.708 s: an instant, nearly opaque purple overlay over
@@ -508,7 +508,7 @@ namespace PocketArcade
         private IEnumerator MatchingPlusOne(RectTransform pageFx, Vector2 start, Vector2 rest, int session, Action landed)
         {
             rest.y = Mathf.Max(rest.y, MatchBoardTop + 24);
-            Vector2 target = new Vector2(252, 177);
+            Vector2 target = new Vector2(273, 124);
             var pill = NutsFxImage(pageFx, null, MatchPlusFill, start.x, start.y, 85, 42);
             pill.name = "Matching.PlusOne";
             var text = Text(pill, "+1", 30, FontStyle.Bold, Color.white);

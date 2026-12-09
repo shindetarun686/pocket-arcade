@@ -91,9 +91,7 @@ namespace PocketArcade
         {
             string id = game.Id;
             int session = _screenSession;
-            const float U = SettingsUnit;
-            float h = ReviewHeight, f = h / 1612f, s = Mathf.Clamp(f, .72f, 1.12f), upper = 595 * f;
-            float top = 160 * f - 29.6f * U; // original TitleBar y 29.6 lands on the gear centre
+            float h = ReviewHeight;
 
             var overlay = new GameObject("GameSettings.Popup", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
             overlay.SetParent(page, false); Place(overlay, 0, 0, 720, h);
@@ -116,159 +114,106 @@ namespace PocketArcade
             };
             _back = close;
 
-            // Dim (a JButton in the original: tapping outside closes, [I] action).
-            var dim = ReviewButton(overlay, "GameSettings.Dim", "", GameSettingsDim, close, 0, 0, 720, h);
+            // Dim over the whole lobby (a button: tapping outside closes, [I] action).
+            var dim = ReviewButton(overlay, "GameSettings.Dim", "", PaperGameDim, close, 0, 0, 720, h);
             dim.GetComponent<PressScale>().enabled = false;
             var dimColors = dim.colors; dimColors.highlightedColor = dimColors.pressedColor = dimColors.selectedColor = Color.white; dim.colors = dimColors;
 
-            // Game band above the dim: same layers as the setup screen header.
-            var info = SetupInfoFor(id);
-            Color band = info != null ? info.Band : (Color)ReviewPlum;
-            var bar = Panel(overlay, band); bar.name = "GameSettings.Band";
-            Place(bar, 0, 0, 720, upper); bar.GetComponent<Image>().raycastTarget = true;
-            bar.gameObject.AddComponent<RectMask2D>();
-            var poster = Art.ReferencePoster(id);
-            if (poster != null)
-            {
-                var art = new GameObject("Original poster", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
-                art.transform.SetParent(bar, false); art.texture = poster; art.raycastTarget = false;
-                Place(art.rectTransform, 0, 283 * f - 461.5f, 720, 923);
-            }
-            var tint = Panel(bar, new Color(band.r, band.g, band.b, .70f)); Stretch(tint); tint.GetComponent<Image>().raycastTarget = false;
-            var cover = Panel(bar, new Color(0, 0, 0, ReferenceDarkMode ? .55f : .235f)); Stretch(cover); cover.GetComponent<Image>().raycastTarget = false;
-            string title = Loc.T(id == "118_RINGSORT" ? "Nuts and Bolts" : game.Title).ToUpperInvariant();
-            int titleSize = Mathf.RoundToInt(61 * s);
-            var heading = SetupCapText(overlay, title, 130, 164 * f, 460, titleSize, Color.white, TextAnchor.MiddleCenter);
-            heading.name = "GameSettings.GameTitle"; heading.horizontalOverflow = HorizontalWrapMode.Wrap; heading.verticalOverflow = VerticalWrapMode.Truncate;
-            heading.resizeTextForBestFit = true; heading.resizeTextMinSize = Mathf.RoundToInt(31 * s); heading.resizeTextMaxSize = titleSize;
-
-            // Close: white disc at the gear position with two #CD89AB bars.
-            float circle = 96 * s;
-            var closeButton = ReviewCircle(overlay, "GameSettings.Close", "cross", null, 654.5f - circle / 2, 160 * f - circle / 2, circle, Color.white, GameSettingsCloseInk, close);
-            var glyph = closeButton.transform.Find("Visual.cross");
-            if (glyph != null) Destroy(glyph.gameObject); // replaced by the original's two capsule bars
-            for (int i = 0; i < 2; i++)
-            {
-                var stroke = Panel(closeButton.transform, GameSettingsCloseInk); stroke.name = "GameSettings.Close.Bar" + i;
-                float length = circle * 21.3f / 36.9f, thick = circle * 3.8f / 36.9f;
-                stroke.anchorMin = stroke.anchorMax = stroke.pivot = new Vector2(.5f, .5f);
-                stroke.anchoredPosition = Vector2.zero; stroke.sizeDelta = new Vector2(length, thick);
-                stroke.localRotation = Quaternion.Euler(0, 0, i == 0 ? 45 : -45);
-                ReviewPlate(stroke, GameSettingsCloseInk, thick / 2); stroke.GetComponent<Image>().raycastTarget = false;
-            }
-
-            // Cards (heights in units) for this game.
+            // Sections for this game; heights in reference px.
             var cards = new List<Action<RectTransform, float>>();
             var heights = new List<float>();
             var state = new System.Text.StringBuilder();
-            float cardW = 239.6f * U, cardX = 360 - cardW / 2;
-            Func<RectTransform, float, float, string, RectTransform> card = (parent, y, units, cardTitle) =>
+            const float inner = 544;   // content width inside the dialog card (40 px padding)
+            // Small muted section label.
+            Func<RectTransform, float, string, Text> section = (parent, y, sectionTitle) =>
             {
-                var plate = Panel(parent, GameSettingsCardFill); plate.name = "GameSettings.Card";
-                Place(plate, cardX, y, cardW, units * U); ReviewPlate(plate, GameSettingsCardFill, 12 * U);
-                plate.GetComponent<Image>().raycastTarget = false;
-                var label = ReviewText(parent, Loc.T(cardTitle), cardX + (239.6f - 211.5f) / 2 * U, y + 5.6f * U, 211.5f * U, 30 * U, Mathf.RoundToInt(15 * U), GameSettingsCardTitle);
-                label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false;
-                label.resizeTextForBestFit = true; label.resizeTextMinSize = 26; label.resizeTextMaxSize = Mathf.RoundToInt(15 * U);
-                return plate;
+                var label = ReviewText(parent, Loc.T(sectionTitle), 40, y, inner, 32, 24, PaperText3, false);
+                label.name = "GameSettings.Section"; label.alignment = TextAnchor.MiddleLeft; label.raycastTarget = false;
+                return label;
             };
-            // One ButtonToggle row (the app Settings toggle, moved to the card layout).
-            Action<RectTransform, float, string, string, bool, int, Action> toggleRow = (parent, rowTop, option, text, on, fontUnits, change) =>
+            // One switch row: text on the left, paper switch on the right, hairline under it.
+            Action<RectTransform, float, string, string, bool, Action> toggleRow = (parent, rowTop, option, text, on, change) =>
             {
-                var button = ReferenceSettingsToggle(parent, "GameSettings." + option, Loc.T(text), rowTop + 25.1f * U, 3.9f, 0, on, () =>
+                var button = ReviewButton(parent, "GameSettings." + option, "", Color.clear, () =>
                 {
                     if (session != _screenSession) return;
                     change(); SaveStore.Flush(); rebuild();
-                });
-                var rect = button.GetComponent<RectTransform>();
-                rect.anchoredPosition += new Vector2(cardX + 202.7f * U - (360 + 90.5f * U), 0);
-                int index = rect.GetSiblingIndex() - 1;
-                var label = index >= 0 ? parent.GetChild(index).GetComponent<Text>() : null;
-                if (label != null)
-                {
-                    label.name = "GameSettings." + option + ".Label";
-                    Place(label.rectTransform, cardX + 8.1f * U, rowTop + (21.2f - 25.3f / 2) * U, 159.5f * U, 25.3f * U);
-                    int size = Mathf.RoundToInt(fontUnits * U);
-                    label.fontSize = size; label.resizeTextMaxSize = size; label.resizeTextMinSize = Mathf.Min(size, 22);
-                    label.alignment = TextAnchor.MiddleLeft; label.color = GameSettingsInk; label.lineSpacing = .85f;
-                }
+                }, 40, rowTop, inner, 112);
+                var defaultLabel = button.GetComponentInChildren<Text>();
+                if (defaultLabel != null) Destroy(defaultLabel.gameObject);
+                var label = ReviewText(button.transform, Loc.T(text), 0, 0, inner - 112, 112, 28, PaperText, false);
+                label.name = "GameSettings." + option + ".Label"; label.alignment = TextAnchor.MiddleLeft; label.raycastTarget = false; label.lineSpacing = 1.1f;
+                label.resizeTextForBestFit = true; label.resizeTextMinSize = 20; label.resizeTextMaxSize = 28;
+                PaperSwitchVisual(button.transform, inner - 88, 30, on);
+                PaperLine(button.transform, 0, 110, inner);
                 state.Append(' ').Append(option).Append('=').Append(on ? "on" : "off");
             };
-            // Two-choice tiles: "Choose your style" Modern / Classic with card previews.
+            // Selectable option card: 2 px hairline ring, or a 4 px accent ring when selected. Returns the inner
+            // button surface (children are placed inside it).
+            Func<RectTransform, string, bool, float, float, float, float, Action, RectTransform> optionCard = (parent, name, selected, x, y, w, hgt, click) =>
+            {
+                float ring = selected ? 4 : 2;
+                Color ringColor = selected ? PaperAccent : PaperHair2;
+                var edge = Panel(parent, ringColor); edge.name = name + ".Ring";
+                Place(edge, x, y, w, hgt); ReviewPlate(edge, ringColor, 24); edge.GetComponent<Image>().raycastTarget = false;
+                var button = ReviewButton(parent, name, "", PaperSurface, click, x + ring, y + ring, w - 2 * ring, hgt - 2 * ring);
+                var rect = button.GetComponent<RectTransform>();
+                ReviewPlate(rect, PaperSurface, 24 - ring);
+                var defaultLabel = button.GetComponentInChildren<Text>();
+                if (defaultLabel != null) Destroy(defaultLabel.gameObject);
+                return rect;
+            };
+            // Two-choice tiles: card style Modern / Classic with card previews.
             Action<RectTransform, float> styleCard = (parent, y) =>
             {
-                card(parent, y, 158.4f, "Choose your style");
+                section(parent, y, "Card style");
                 bool classic = CardKitClassic;
                 for (int option = 0; option < 2; option++)
                 {
                     bool chosenClassic = option == 1, selected = chosenClassic == classic;
-                    float tileW = 100.7f * U, tileH = 103.5f * U;
-                    float tx = 360 + (option == 0 ? -58.2f : 58.2f) * U - tileW / 2, ty = y + 43.75f * U;
                     string name = "GameSettings.CardStyle." + (chosenClassic ? "Classic" : "Modern");
-                    if (selected)
-                    {
-                        var outline = Panel(parent, GameSettingsSelected); outline.name = name + ".Selected";
-                        Place(outline, tx - 3.35f * U, ty - 3.35f * U, tileW + 6.7f * U, tileH + 6.7f * U);
-                        ReviewPlate(outline, GameSettingsSelected, 13.35f * U); outline.GetComponent<Image>().raycastTarget = false;
-                    }
-                    var tile = ReviewButton(parent, name, "", GameSettingsTileFill, () =>
+                    var tileRect = optionCard(parent, name, selected, 40 + option * 284, y + 48, 260, 220, () =>
                     {
                         if (session != _screenSession || CardKitClassic == chosenClassic) return;
                         CardKitClassic = chosenClassic; rebuild();
-                    }, tx, ty, tileW, tileH);
-                    ReviewPlate(tile.GetComponent<RectTransform>(), GameSettingsTileFill, 10 * U);
-                    var tileRect = tile.GetComponent<RectTransform>();
-                    // Preview: A of hearts, 9 of spades, Q of hearts (26.3 x 36.6 at scale 1.4).
+                    });
+                    float tileW = tileRect.sizeDelta.x;
+                    var previewBox = Panel(tileRect, PaperPage); previewBox.name = name + ".Preview";
+                    Place(previewBox, 18, 18, tileW - 36, 128); ReviewPlate(previewBox, PaperPage, 16); previewBox.GetComponent<Image>().raycastTarget = false;
+                    // Preview: A of hearts, 9 of spades, Q of hearts.
                     int previous = SaveStore.GetInt("cards.style.v2", 0);
                     SaveStore.SetInt("cards.style.v2", chosenClassic ? 1 : 0);
                     int[] suits = { 2, 3, 2 }, ranks = { 0, 8, 11 };
-                    float[] centres = { 24.35f, 50.35f, 75.55f };
-                    float cw = 36.8f * U, ch = cw * CardKitAspect;
+                    float cw = 52, ch = cw * CardKitAspect;
                     for (int c = 0; c < 3; c++)
                     {
-                        var preview = CardKitFace(tileRect, suits[c], ranks[c], true, centres[c] * U - cw / 2, 33.45f * U - ch / 2, cw);
+                        var preview = CardKitFace(tileRect, suits[c], ranks[c], true, tileW / 2 + (c - 1) * 62 - cw / 2, 82 - ch / 2, cw);
                         preview.name = name + ".Card" + c;
                         foreach (var graphic in preview.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
                     }
                     SaveStore.SetInt("cards.style.v2", previous);
-                    var label = ReviewText(tileRect, Loc.T(chosenClassic ? "Classic" : "Modern"), (39.8f - 32.6f) * U, (68.7f - 7.1f) * U, 65.2f * U, 14.2f * U, Mathf.RoundToInt(11.1f * U), Color.white);
-                    label.alignment = TextAnchor.MiddleLeft; label.raycastTarget = false;
-                    label.resizeTextForBestFit = true; label.resizeTextMinSize = 18; label.resizeTextMaxSize = Mathf.RoundToInt(11.1f * U);
-                    GameSettingsChoiceMark(tileRect, selected, (50.35f + 34.3f) * U, (51.75f + 35.6f) * U, 24 * U, 24.7f * U);
+                    var label = ReviewText(tileRect, Loc.T(chosenClassic ? "Classic" : "Modern"), 0, 162, tileW, 36, 26, selected ? PaperText : PaperText2, false);
+                    label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false;
                 }
                 state.Append(" style=").Append(classic ? "classic" : "modern");
             };
-            // Spades "Points to win": two pills 250 / 500.
+            // Spades "Points to win": two option cards 250 / 500.
             Action<RectTransform, float> pointsCard = (parent, y) =>
             {
-                card(parent, y, 85.9f, "Points to win");
+                section(parent, y, "Points to win");
                 int target = SpadesRefGame.ClampTarget(SaveStore.GetInt(SpadesTargetPref, 250));
                 int[] values = { 250, 500 };
-                float[] centres = { -58.2f, 57.6f }, widths = { 100.7f, 99.4f };
                 for (int option = 0; option < 2; option++)
                 {
                     int value = values[option];
                     bool selected = target == value;
-                    float pw = widths[option] * U, ph = 24.8f * U;
-                    float px = 360 + centres[option] * U - pw / 2, py = y + (41.1f + 22f) * U - ph / 2;
-                    string name = "GameSettings.PointsToWin." + value;
-                    if (selected)
-                    {
-                        var outline = Panel(parent, GameSettingsSelected); outline.name = name + ".Selected";
-                        Place(outline, px - 2 * U, py - 2 * U, pw + 4 * U, ph + 4 * U);
-                        ReviewPlate(outline, GameSettingsSelected, ph / 2 + 2 * U); outline.GetComponent<Image>().raycastTarget = false;
-                    }
-                    var pill = ReviewButton(parent, name, "", GameSettingsPillFill, () =>
+                    var pill = optionCard(parent, "GameSettings.PointsToWin." + value, selected, 40 + option * 284, y + 48, 260, 88, () =>
                     {
                         if (session != _screenSession) return;
                         SetReferenceSpadesPointsToWin(value); SaveStore.Flush(); rebuild();
-                    }, px, py, pw, ph);
-                    var pillRect = pill.GetComponent<RectTransform>();
-                    ReviewPlate(pillRect, GameSettingsPillFill, ph / 2);
-                    var label = ReviewText(pillRect, value.ToString(), (18.65f - 10.7f) * U, 1.9f * U, (widths[option] - 37.3f) * U, 21 * U, Mathf.RoundToInt(11 * U), Color.white);
-                    label.alignment = TextAnchor.MiddleLeft; label.raycastTarget = false;
-                    float markX = pw - (selected ? 14.3f : 12.3f) * U;
-                    GameSettingsChoiceMark(pillRect, selected, markX, ph / 2, 20.4f * U, 20.9f * U);
+                    });
+                    var label = ReviewText(pill, value.ToString(), 0, 0, pill.sizeDelta.x, pill.sizeDelta.y, 32, selected ? PaperText : PaperText2, false);
+                    label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false;
                 }
                 state.Append(" pointsToWin=").Append(target);
             };
@@ -276,166 +221,158 @@ namespace PocketArcade
             switch (id)
             {
                 case "58_SOLITAIRE":
-                    cards.Add(styleCard); heights.Add(158.4f);
+                    cards.Add(styleCard); heights.Add(268);
                     break;
                 case "93_FREECELL":
                     cards.Add((parent, y) =>
                     {
-                        card(parent, y, 84.9f, "Behaviour");
-                        toggleRow(parent, y + 41.1f * U, "AutoMove", "Automatically move cards to target pile",
-                            SaveStore.GetInt(FreecellAutoMoveKey, 1) != 0, 11,
+                        section(parent, y, "Behaviour");
+                        toggleRow(parent, y + 48, "AutoMove", "Automatically move cards to target pile",
+                            SaveStore.GetInt(FreecellAutoMoveKey, 1) != 0,
                             () => SaveStore.SetInt(FreecellAutoMoveKey, SaveStore.GetInt(FreecellAutoMoveKey, 1) != 0 ? 0 : 1));
                     });
-                    heights.Add(84.9f);
-                    cards.Add(styleCard); heights.Add(158.4f);
+                    heights.Add(48 + 112);
+                    cards.Add(styleCard); heights.Add(268);
                     break;
                 case "134_SPADES":
-                    cards.Add(pointsCard); heights.Add(85.9f);
+                    cards.Add(pointsCard); heights.Add(136);
                     break;
                 case "141_ARROWS":
                     cards.Add((parent, y) =>
                     {
-                        card(parent, y, 84.9f, "Visual Effects");
-                        toggleRow(parent, y + 41.1f * U, "SparkleTrail", "Sparkle trail", GameSettingOn(GameSettingPointersSparkle), 13,
+                        section(parent, y, "Visual effects");
+                        toggleRow(parent, y + 48, "SparkleTrail", "Sparkle trail", GameSettingOn(GameSettingPointersSparkle),
                             () => SaveStore.SetInt(GameSettingPointersSparkle, GameSettingOn(GameSettingPointersSparkle) ? 0 : 1));
                     });
-                    heights.Add(84.9f);
+                    heights.Add(48 + 112);
                     break;
                 case "59_SUDOKU":
                     cards.Add((parent, y) =>
                     {
-                        card(parent, y, 84.9f, "Notes settings");
-                        toggleRow(parent, y + 41.1f * U, "HelpWithNotes", "Help with notes", GameSettingOn(GameSettingSudokuNotesHelp), 13,
+                        section(parent, y, "Notes settings");
+                        toggleRow(parent, y + 48, "HelpWithNotes", "Help with notes", GameSettingOn(GameSettingSudokuNotesHelp),
                             () => SaveStore.SetInt(GameSettingSudokuNotesHelp, GameSettingOn(GameSettingSudokuNotesHelp) ? 0 : 1));
                     });
-                    heights.Add(84.9f);
+                    heights.Add(48 + 112);
                     break;
                 case "158_SHIKAKU":
                     cards.Add((parent, y) =>
                     {
-                        card(parent, y, 84.9f, "Game Assistance");
-                        toggleRow(parent, y + 41.1f * U, "DrawOver", "Draw over rectangles", GameSettingOn(GameSettingShikakuDrawOver), 13,
+                        section(parent, y, "Game assistance");
+                        toggleRow(parent, y + 48, "DrawOver", "Draw over rectangles", GameSettingOn(GameSettingShikakuDrawOver),
                             () => SaveStore.SetInt(GameSettingShikakuDrawOver, GameSettingOn(GameSettingShikakuDrawOver) ? 0 : 1));
                     });
-                    heights.Add(84.9f);
+                    heights.Add(48 + 112);
                     break;
                 case "70_LUDO":
                     cards.Add((parent, y) =>
                     {
-                        card(parent, y, 128.7f, "Rules");
-                        toggleRow(parent, y + 41.1f * U, "LudoFourToWin", "All 4 pieces must reach home", SaveStore.GetInt(LudoSettingFourToWin, 0) != 0, 11,
+                        section(parent, y, "Rules");
+                        toggleRow(parent, y + 48, "LudoFourToWin", "All 4 pieces must reach home", SaveStore.GetInt(LudoSettingFourToWin, 0) != 0,
                             () => SaveStore.SetInt(LudoSettingFourToWin, SaveStore.GetInt(LudoSettingFourToWin, 0) != 0 ? 0 : 1));
-                        toggleRow(parent, y + 84.9f * U, "LudoAutoRoll", "Roll the die automatically", SaveStore.GetInt(LudoSettingAutoRoll, 0) != 0, 11,
+                        toggleRow(parent, y + 48 + 112, "LudoAutoRoll", "Roll the die automatically", SaveStore.GetInt(LudoSettingAutoRoll, 0) != 0,
                             () => SaveStore.SetInt(LudoSettingAutoRoll, SaveStore.GetInt(LudoSettingAutoRoll, 0) != 0 ? 0 : 1));
                     });
-                    heights.Add(128.7f);
+                    heights.Add(48 + 2 * 112);
                     cards.Add((parent, y) =>
                     {
-                        card(parent, y, 84.9f, "Help");
-                        toggleRow(parent, y + 41.1f * U, "LudoRerolls", "Offer a free re-roll", SaveStore.GetInt(LudoSettingRerolls, 1) != 0, 11,
+                        section(parent, y, "Help");
+                        toggleRow(parent, y + 48, "LudoRerolls", "Offer a free re-roll", SaveStore.GetInt(LudoSettingRerolls, 1) != 0,
                             () => SaveStore.SetInt(LudoSettingRerolls, SaveStore.GetInt(LudoSettingRerolls, 1) != 0 ? 0 : 1));
                     });
-                    heights.Add(84.9f);
-                    // Number of bots (1-3): pill row like the Spades points card.
+                    heights.Add(48 + 112);
+                    // Number of bots (1-3): three option cards.
                     cards.Add((parent, y) =>
                     {
-                        card(parent, y, 85.9f, "Bots");
+                        section(parent, y, "Bots");
                         int current = Mathf.Clamp(SaveStore.GetInt(LudoSettingBots, 1), 1, 3);
                         for (int option = 0; option < 3; option++)
                         {
                             int value = option + 1; bool selected = current == value;
-                            float pw = 66 * U, ph = 24.8f * U, px = 360 + (option - 1) * 76 * U - pw / 2, py = y + (41.1f + 22f) * U - ph / 2;
-                            string name = "GameSettings.LudoBots." + value;
-                            if (selected)
-                            {
-                                var outline = Panel(parent, GameSettingsSelected); outline.name = name + ".Selected";
-                                Place(outline, px - 2 * U, py - 2 * U, pw + 4 * U, ph + 4 * U); ReviewPlate(outline, GameSettingsSelected, ph / 2 + 2 * U);
-                                outline.GetComponent<Image>().raycastTarget = false;
-                            }
-                            var pill = ReviewButton(parent, name, "", GameSettingsPillFill, () => { if (session != _screenSession) return; SaveStore.SetInt(LudoSettingBots, value); SaveStore.Flush(); rebuild(); }, px, py, pw, ph);
-                            ReviewPlate(pill.GetComponent<RectTransform>(), GameSettingsPillFill, ph / 2);
-                            var label = ReviewText(pill.transform, value.ToString(), 0, 0, pw, ph, Mathf.RoundToInt(11 * U), Color.white);
+                            var pill = optionCard(parent, "GameSettings.LudoBots." + value, selected, 40 + option * 189, y + 48, 165, 88,
+                                () => { if (session != _screenSession) return; SaveStore.SetInt(LudoSettingBots, value); SaveStore.Flush(); rebuild(); });
+                            var label = ReviewText(pill, value.ToString(), 0, 0, pill.sizeDelta.x, pill.sizeDelta.y, 32, selected ? PaperText : PaperText2, false);
                             label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false;
                         }
                         state.Append(" ludoBots=").Append(current);
                     });
-                    heights.Add(85.9f);
+                    heights.Add(136);
                     break;
                 case "71_YAZY":
                     cards.Add((parent, y) =>
                     {
-                        card(parent, y, 172.5f, "Game Assistance");
-                        toggleRow(parent, y + 41.1f * U, "YatzyPreviews", "Show score previews", SaveStore.GetInt(YatzySettingPreviews, 1) != 0, 11,
+                        section(parent, y, "Game assistance");
+                        toggleRow(parent, y + 48, "YatzyPreviews", "Show score previews", SaveStore.GetInt(YatzySettingPreviews, 1) != 0,
                             () => SaveStore.SetInt(YatzySettingPreviews, SaveStore.GetInt(YatzySettingPreviews, 1) != 0 ? 0 : 1));
-                        toggleRow(parent, y + 84.9f * U, "YatzyMultiple", "Extra Yatzies score 100", SaveStore.GetInt(YatzySettingMultiple, 1) != 0, 11,
+                        toggleRow(parent, y + 48 + 112, "YatzyMultiple", "Extra Yatzies score 100", SaveStore.GetInt(YatzySettingMultiple, 1) != 0,
                             () => SaveStore.SetInt(YatzySettingMultiple, SaveStore.GetInt(YatzySettingMultiple, 1) != 0 ? 0 : 1));
-                        toggleRow(parent, y + 128.7f * U, "YatzySolo", "Play solo (no opponent)", SaveStore.GetInt(YatzySettingSolo, 0) != 0, 11,
+                        toggleRow(parent, y + 48 + 224, "YatzySolo", "Play solo (no opponent)", SaveStore.GetInt(YatzySettingSolo, 0) != 0,
                             () => SaveStore.SetInt(YatzySettingSolo, SaveStore.GetInt(YatzySettingSolo, 0) != 0 ? 0 : 1));
                     });
-                    heights.Add(172.5f);
+                    heights.Add(48 + 3 * 112);
                     break;
                 case "136_SNAKES":
                     cards.Add((parent, y) =>
                     {
-                        card(parent, y, 172.5f, "Controls");
-                        toggleRow(parent, y + 41.1f * U, "SnakesFinger", "Point with your finger", SaveStore.GetInt(SnakesRefFingerKey, 0) != 0, 13,
+                        section(parent, y, "Controls");
+                        toggleRow(parent, y + 48, "SnakesFinger", "Point with your finger", SaveStore.GetInt(SnakesRefFingerKey, 0) != 0,
                             () => SaveStore.SetInt(SnakesRefFingerKey, SaveStore.GetInt(SnakesRefFingerKey, 0) != 0 ? 0 : 1));
-                        toggleRow(parent, y + 84.9f * U, "SnakesFixedStick", "Fixed joystick", SaveStore.GetInt(SnakesRefFixedStickKey, 0) != 0, 13,
+                        toggleRow(parent, y + 48 + 112, "SnakesFixedStick", "Fixed joystick", SaveStore.GetInt(SnakesRefFixedStickKey, 0) != 0,
                             () => SaveStore.SetInt(SnakesRefFixedStickKey, SaveStore.GetInt(SnakesRefFixedStickKey, 0) != 0 ? 0 : 1));
-                        toggleRow(parent, y + 128.7f * U, "SnakesLeftHanded", "Joystick on the right", SaveStore.GetInt(SnakesRefLeftHandedKey, 0) != 0, 13,
+                        toggleRow(parent, y + 48 + 224, "SnakesLeftHanded", "Joystick on the right", SaveStore.GetInt(SnakesRefLeftHandedKey, 0) != 0,
                             () => SaveStore.SetInt(SnakesRefLeftHandedKey, SaveStore.GetInt(SnakesRefLeftHandedKey, 0) != 0 ? 0 : 1));
                     });
-                    heights.Add(172.5f);
+                    heights.Add(48 + 3 * 112);
                     break;
                 case "23_DAMA":
                     cards.Add((parent, y) =>
                     {
-                        card(parent, y, 84.9f, "Capture rule");
-                        toggleRow(parent, y + 41.1f * U, "ForcedCapture", "Captures are compulsory", ReferenceCheckersForced(), 13,
+                        section(parent, y, "Capture rule");
+                        toggleRow(parent, y + 48, "ForcedCapture", "Captures are compulsory", ReferenceCheckersForced(),
                             () => SaveStore.SetInt(CheckersForcedKey, ReferenceCheckersForced() ? 0 : 1));
                     });
-                    heights.Add(84.9f);
+                    heights.Add(48 + 112);
                     break;
                 case "3_POOL":
                     cards.Add((parent, y) =>
                     {
-                        card(parent, y, 172.5f, "Controls");
-                        toggleRow(parent, y + 41.1f * U, "PoolGuideline", "Aim guide", SaveStore.GetInt(GameSettingPoolGuideline, 1) != 0, 13,
+                        section(parent, y, "Controls");
+                        toggleRow(parent, y + 48, "PoolGuideline", "Aim guide", SaveStore.GetInt(GameSettingPoolGuideline, 1) != 0,
                             () => SaveStore.SetInt(GameSettingPoolGuideline, SaveStore.GetInt(GameSettingPoolGuideline, 1) != 0 ? 0 : 1));
-                        toggleRow(parent, y + 84.9f * U, "PoolSplit", "Separate power bar", SaveStore.GetInt(GameSettingPoolSplit, 0) != 0, 13,
+                        toggleRow(parent, y + 48 + 112, "PoolSplit", "Separate power bar", SaveStore.GetInt(GameSettingPoolSplit, 0) != 0,
                             () => SaveStore.SetInt(GameSettingPoolSplit, SaveStore.GetInt(GameSettingPoolSplit, 0) != 0 ? 0 : 1));
-                        toggleRow(parent, y + 128.7f * U, "PoolCueLeft", "Power bar on the left", SaveStore.GetInt(GameSettingPoolCueLeft, 0) != 0, 13,
+                        toggleRow(parent, y + 48 + 224, "PoolCueLeft", "Power bar on the left", SaveStore.GetInt(GameSettingPoolCueLeft, 0) != 0,
                             () => SaveStore.SetInt(GameSettingPoolCueLeft, SaveStore.GetInt(GameSettingPoolCueLeft, 0) != 0 ? 0 : 1));
                     });
-                    heights.Add(172.5f);
+                    heights.Add(48 + 3 * 112);
                     break;
             }
 
-            // Cream panel: title, then the cards in a clamped scroll viewport.
-            float contentUnits = 17; // 1-unit placement spacer + 16-unit spacing
-            for (int i = 0; i < heights.Count; i++) contentUnits += heights[i] + (i > 0 ? 16 : 0);
-            float panelY = top + 66.1f * U, panelW = 263.4f * U;
-            float panelH = Mathf.Min((42 + contentUnits + 12) * U, h - 10 * U - panelY);
-            var panel = Panel(overlay, GameSettingsPanelFill); panel.name = "GameSettings.Panel";
-            Place(panel, 360 - panelW / 2, panelY, panelW, panelH); ReviewPlate(panel, GameSettingsPanelFill, 14 * U);
-            var settingsTitle = ReviewText(overlay, Loc.T("Settings"), 360 - 227.3f * U / 2, top + (98.1f - 19.1f) * U, 227.3f * U, 38.2f * U, Mathf.RoundToInt(19 * U), GameSettingsInk);
-            settingsTitle.name = "GameSettings.Title"; settingsTitle.alignment = TextAnchor.MiddleCenter; settingsTitle.raycastTarget = false;
+            // Paper card: "Settings" title with a close X, then the sections in a clamped scroll viewport.
+            float contentH = 8;
+            for (int i = 0; i < heights.Count; i++) contentH += heights[i] + (i > 0 ? 32 : 0);
+            float panelY = 168;
+            float panelH = Mathf.Min(112 + contentH + 40, h - panelY - 48);
+            var panel = PaperCard(overlay, 48, panelY, 624, panelH, 32); panel.name = "GameSettings.Panel";
+            var settingsTitle = ReviewText(panel, Loc.T("Settings"), 40, 32, 440, 64, 44, PaperText);
+            settingsTitle.name = "GameSettings.Title"; settingsTitle.alignment = TextAnchor.MiddleLeft; settingsTitle.raycastTarget = false;
+            PaperGameIconButton(panel, "GameSettings.Close", "PaperClose", 536, 32, 64, 40, PaperText2, close);
 
-            var viewport = Panel(overlay, Color.clear); viewport.name = "GameSettings.Viewport";
-            float viewY = panelY + 42 * U, viewH = Mathf.Max(60, panelH - 54 * U);
-            Place(viewport, 0, viewY, 720, viewH);
+            var viewport = Panel(panel, Color.clear); viewport.name = "GameSettings.Viewport";
+            float viewH = Mathf.Max(60, panelH - 112 - 32);
+            Place(viewport, 0, 112, 624, viewH);
             viewport.gameObject.AddComponent<RectMask2D>();
             var scroll = viewport.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false; scroll.viewport = viewport;
             scroll.movementType = ScrollRect.MovementType.Clamped; scroll.scrollSensitivity = 70;
             var body = new GameObject("GameSettings.Content", typeof(RectTransform)).GetComponent<RectTransform>();
             body.SetParent(viewport, false);
-            Place(body, 0, 0, 720, Mathf.Max(viewH, contentUnits * U)); scroll.content = body;
-            float cursor = 17 * U;
+            Place(body, 0, 0, 624, Mathf.Max(viewH, contentH)); scroll.content = body;
+            float cursor = 8;
             for (int i = 0; i < cards.Count; i++)
             {
                 cards[i](body, cursor);
-                cursor += (heights[i] + 16) * U;
+                cursor += heights[i] + 32;
             }
 
             if (animate)

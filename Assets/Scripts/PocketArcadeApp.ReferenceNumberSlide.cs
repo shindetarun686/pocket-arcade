@@ -22,10 +22,8 @@ namespace PocketArcade
     // offline) and tapping the inactive Undo shows the APK tips.
     public sealed partial class PocketArcadeApp
     {
-        private static readonly Color SlidePage = new Color32(74, 31, 85, 255);    // recorded #CF806F
-        private static readonly Color SlideBoardFill = new Color32(43, 18, 71, 255); // recorded #85555F
-        private static readonly Color SlideWell = new Color32(67, 38, 107, 255);    // recorded #9D7576
-        private static readonly Color SlidePill = new Color32(67, 40, 122, 255);       // recorded #50312E
+        private static readonly Color SlideBoardFill = new Color32(0x7F, 0x2D, 0x3A, 255); // leather board
+        private static readonly Color SlideWell = new Color32(0x4E, 0x1B, 0x25, 255);       // sunken tile wells
         private static readonly Color SlideTealValue = new Color32(54, 199, 181, 255);
         private static readonly Color SlideTealLabel = new Color32(69, 195, 177, 255);
         private static readonly Color SlideDarkInk = new Color32(58, 32, 102, 255);     // recorded #434953
@@ -41,22 +39,22 @@ namespace PocketArcade
         {
             switch (value)
             {
-                case 2: return new Color32(246, 240, 255, 255);    // #FFF2E2
-                case 4: return new Color32(228, 214, 255, 255);    // #FFE9CD
-                case 8: return new Color32(255, 194, 61, 255);    // #FFC477
-                case 16: return new Color32(255, 159, 76, 255);    // #FFA762
-                case 32: return new Color32(255, 122, 107, 255);    // #FF8456
-                case 64: return new Color32(240, 80, 138, 255);     // #FF5F57
-                case 128: return new Color32(192, 90, 224, 255);  // #C0C87D
-                case 256: return new Color32(145, 204, 144, 255);  // #91CC90
-                case 512: return new Color32(90, 204, 174, 255);   // #5ACCAE
-                case 1024: return new Color32(0, 202, 212, 255);   // #00CAD4
-                case 2048: return new Color32(0, 194, 240, 255);   // #00C2F0
-                case 4096: return new Color32(66, 73, 82, 255);    // #424952
-                case 8192: return new Color32(79, 91, 213, 255);   // #4F5BD5
-                case 16384: return new Color32(155, 77, 202, 255); // #9B4DCA
-                case 32768: return new Color32(244, 180, 0, 255);  // #F4B400
-                case 65536: return new Color32(107, 35, 70, 255);  // #6B2346
+                case 2: return new Color32(0xF1, 0xE6, 0xCC, 255);
+                case 4: return new Color32(0xE6, 0xC7, 0x7E, 255);
+                case 8: return new Color32(0xC8, 0x91, 0x4E, 255);
+                case 16: return new Color32(0x4E, 0x9A, 0x78, 255);
+                case 32: return new Color32(0x4A, 0x7D, 0xB0, 255);
+                case 64: return new Color32(0xC2, 0x50, 0x68, 255);
+                case 128: return new Color32(0x8A, 0x25, 0x40, 255);
+                case 256: return new Color32(0x3E, 0x85, 0x82, 255);
+                case 512: return new Color32(0x8F, 0x6B, 0x12, 255);
+                case 1024: return new Color32(0xA5, 0x5A, 0x1C, 255);
+                case 2048: return new Color32(0x7A, 0x4A, 0x8C, 255);
+                case 4096: return new Color32(66, 73, 82, 255);
+                case 8192: return new Color32(79, 91, 213, 255);
+                case 16384: return new Color32(155, 77, 202, 255);
+                case 32768: return new Color32(244, 180, 0, 255);
+                case 65536: return new Color32(107, 35, 70, 255);
                 default: return new Color32(23, 23, 28, 255);      // #17171C (131072 and above)
             }
         }
@@ -65,9 +63,7 @@ namespace PocketArcade
         {
             switch (value)
             {
-                case 2: case 4: case 8: case 32768: return new Color32(58, 32, 102, 255); // #424952
-                case 256: case 512: return new Color32(50, 50, 50, 255);                  // #323232
-                case 1024: case 2048: return new Color32(220, 220, 220, 255);             // #DCDCDC
+                case 2: case 4: case 8: case 32768: return new Color32(0x2A, 0x1E, 0x2E, 255);
                 default: return value >= 131072 ? (Color)new Color32(244, 196, 48, 255) : Color.white; // #F4C430 / white
             }
         }
@@ -103,34 +99,36 @@ namespace PocketArcade
             foreach (var v in board.Cells) { if (v >= 4) seen4 = true; if (v >= 8) seen8 = true; }
 
             // ---- Page and header (recorded boxes) ----
-            var page = ReviewPage(SlidePage, "Reference.NumberSlide");
+            var page = ReviewPage(PaperPage, "Reference.NumberSlide");
+            PzClearBackdrop(page);
             _back = () => BackToLobby(id);
-            ReviewCircle(page, "NumberSlide.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-            ReviewCircle(page, "NumberSlide.Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink,
+            PzHeaderBack(page, "NumberSlide.Back", () => BackToLobby(id));
+            PzHeaderRestart(page, "NumberSlide.Restart",
                 () => { if (!busy) Confirm("New game?", "Replace this board? Your best score is kept.", () => { fresh(); if (finished) AnalyticsNextLevel(id); else AnalyticsRestart(id); }); });
-            var pills = ShellModeHeader(page, SortDifficultyNames[tier] + " MODE", board.Score.ToString(), "ALL TIME", Mathf.Max(board.Score, bestAtStart).ToString(), SlidePill, SlideTealValue);
-            foreach (var label in pills[1].transform.parent.GetComponentsInChildren<Text>())
-                if (label.text == "ALL TIME") label.color = SlideTealLabel;
+            var pills = PzFigures(page, PaperT(PzTitleCase(SortDifficultyNames[tier]) + " mode", SortDifficultyNames[tier] + " MODE"), board.Score.ToString(),
+                PaperT("All time", "ALL TIME"), Mathf.Max(board.Score, bestAtStart).ToString(), 56);
 
             // ---- Undo power button (recorded centre (360, 1404), 126 px) ----
-            float undoCy = ReviewHeight - 208;
+            float undoCy = ReviewHeight - 150;
             Action undo = null;
             int undosLeft = Mathf.Clamp(SaveStore.GetInt(SlideUndosKey, SlideUndos[tier]), 0, 9);
             bool undidLast = false;
-            var undoView = ShellPower(page, "NumberSlide.Undo", "Undo", "Undo", 360, undoCy, 126, ShellYellow, () => undo(), ShellBadge.Count, undosLeft);
-            if (undosLeft <= 0) { AuditVideoBadge(undoView, 126, "NumberSlide.Undo"); MarkRewardedButton(undoView.Button.gameObject); }
+            var undoView = PzTool(page, "NumberSlide.Undo", "Undo", "Undo", 308, undoCy - 52, () => undo(), ShellBadge.Count, undosLeft);
+            if (undosLeft <= 0) { AuditVideoBadge(undoView, 104, "NumberSlide.Undo"); MarkRewardedButton(undoView.Button.gameObject); }
             // Inactive look until a move exists, but taps still reach the handler
             // so the APK "No undo is possible right now..." tips can show.
             Action paintUndo = () => { undoView.SetActive(board.CanUndo); undoView.Button.interactable = true; };
             paintUndo();
 
             // ---- Board (recorded x 15-706, y 463-1151; wells 144 x 143, pitch 166.5 x 165.5) ----
-            float top = 230, bottom = undoCy - 93, avail = bottom - top;
+            float top = 230, bottom = undoCy - 80, avail = bottom - top;
             float boardW = Mathf.Min(691, avail), s = boardW / 691f, boardH = 688 * s;
             float bx = (720 - boardW) / 2, by = top + Mathf.Max(0, avail - boardH) * .593f;
+            var boardShadow = Panel(page, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .24f)); boardShadow.name = "NumberSlide.BoardShadow";
+            Place(boardShadow, bx, by + 12, boardW, boardH); ReviewPlate(boardShadow, boardShadow.GetComponent<Image>().color, 40 * s); boardShadow.GetComponent<Image>().raycastTarget = false;
             var boardRect = Panel(page, SlideBoardFill); boardRect.name = "NumberSlide.Board";
-            Place(boardRect, bx, by, boardW, boardH); ReviewPlate(boardRect, SlideBoardFill, 32 * s);
-            GrapeTray(page, bx + 6, by + 6, boardW - 12, boardH - 12, SlideBoardFill, Grape.C(0x8A4FD6), 14, 34).SetSiblingIndex(boardRect.GetSiblingIndex());
+            Place(boardRect, bx, by, boardW, boardH); ReviewPlate(boardRect, SlideBoardFill, 40 * s);
+            GrapeDots(boardRect, boardW, boardH, 14, 4.5f, new Color(1, 1, 1, .5f));
             float pad = 24 * s, cellW = 144 * s, cellH = 143 * s, pitchX = 166.5f * s, pitchY = 165.5f * s;
             for (int i = 0; i < 16; i++)
             {
@@ -147,6 +145,7 @@ namespace PocketArcade
                 var tile = Panel(tileLayer, face); tile.name = "NumberSlide.Tile." + i; tile.GetComponent<Image>().raycastTarget = false;
                 PlaceCentered(tile, pad + i % 4 * pitchX, pad + i / 4 * pitchY, cellW, cellH); ReviewPlate(tile, face, 20 * s);
                 GrapeGem(tile, 20 * s, 8);
+                PzGloss(tile, 4 * s, .4f, 14 * s, .2f);
                 string text = value.ToString();
                 int size = Mathf.RoundToInt((text.Length <= 2 ? 86 : text.Length == 3 ? 66 : text.Length == 4 ? 52 : 40) * s);
                 var digits = ReviewText(tile, text, 0, 2 * s, cellW, cellH, size, SlideRefDigitColor(value));
@@ -175,7 +174,7 @@ namespace PocketArcade
                 if (!sparkled && board.Score > bestAtStart && board.Score > 0)
                 {
                     sparkled = true;
-                    if (!MotionInstant) NumberSlideSparkle(page, 468, 176);
+                    if (!MotionInstant) NumberSlideSparkle(page, 465, 112);
                 }
             };
             Action showGameOver = () =>
@@ -297,7 +296,7 @@ namespace PocketArcade
                     {
                         left--; SaveStore.SetInt(SlideUndosKey, left);
                         if (undoView.BadgeText != null) undoView.BadgeText.text = left.ToString();
-                        if (left == 0) { AuditVideoBadge(undoView, 126, "NumberSlide.Undo"); MarkRewardedButton(undoView.Button.gameObject); }
+                        if (left == 0) { AuditVideoBadge(undoView, 104, "NumberSlide.Undo"); MarkRewardedButton(undoView.Button.gameObject); }
                     }
                     undidLast = true;
                     Play(Sfx.Tap); rebuild();

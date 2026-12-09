@@ -326,42 +326,71 @@ namespace PocketArcade
         {
             var existing = _root.Find("ResultOverlay"); if (existing != null) Destroy(existing.gameObject);
             int rows = stats == null ? 0 : stats.Length;
-            RectTransform overlay;
-            var card = OverlayCard("ResultOverlay", 520 + rows * 86 + (secondaryLabel != null ? 122 : 0), out overlay);
-            float width = ScreenW - 140;
-            var badge = Panel(card, win ? Ui.Primary : Ui.SurfaceHi); badge.GetComponent<Image>().sprite = DuelDisc(); badge.GetComponent<Image>().raycastTarget = false;
-            Place(badge, width / 2 - 75, -70, 150, 150);
-            var icon = Glyph(badge, win ? "star" : "cross", win ? Ui.OnPrimary : Ui.Text, 32, 32, 86, 86); icon.Weight = 10;
-            UiMotion.Pop(badge, .15f, .35f);
-            var heading = Text(card, Loc.T(title), 62, FontStyle.Bold, Ui.Text); heading.color = Ui.Text;
-            heading.alignment = TextAnchor.MiddleCenter; Place(heading.rectTransform, 30, 100, width - 60, 84);
-            var detail = Text(card, Loc.T(subtitle ?? ""), 30, FontStyle.Normal, Ui.Muted); detail.color = Ui.Muted;
-            detail.alignment = TextAnchor.MiddleCenter; Place(detail.rectTransform, 50, 186, width - 100, 80);
-            for (int i = 0; i < rows; i++)
+            // Paper card: heading, one line of detail, stat tiles side by side, then the buttons (same actions as before).
+            var overlay = Panel(_root, PaperGameDim); overlay.name = "ResultOverlay"; Stretch(overlay);
+            var layer = new GameObject("ResultOverlay.Layer", typeof(RectTransform)).GetComponent<RectTransform>();
+            layer.SetParent(overlay, false); Place(layer, 0, 0, 720, ReviewHeight); layer.localScale = Vector3.one * (ScreenW / 720f);
+            string detailText = Loc.T(subtitle ?? "");
+            bool hasDetail = !string.IsNullOrEmpty(detailText);
+            int cols = Mathf.Min(rows, 3), tileRows = rows == 0 ? 0 : (rows + cols - 1) / cols;
+            const float tileH = 124, gap = 16;
+            float cardH = 48 + 64 + (hasDetail ? 12 + 104 : 0) + (rows > 0 ? 28 + tileRows * tileH + (tileRows - 1) * gap : 0)
+                + 36 + 88 + (secondaryLabel != null ? 16 + 88 : 0) + 8 + 72 + 24;
+            float cardY = Mathf.Max(24, (ReviewHeight - cardH) / 2 - 24);
+            var holder = new GameObject("Result.CardHolder", typeof(RectTransform)).GetComponent<RectTransform>();
+            holder.SetParent(layer, false); Place(holder, 48, cardY, 624, cardH);
+            var card = PaperCard(holder, 0, 0, 624, cardH, 32);
+            float y = 48;
+            var heading = ReviewText(card, Loc.T(title), 32, y, 560, 64, 52, PaperText);
+            heading.alignment = TextAnchor.MiddleCenter; heading.raycastTarget = false;
+            heading.resizeTextForBestFit = true; heading.resizeTextMinSize = 28; heading.resizeTextMaxSize = 52;
+            y += 64;
+            if (hasDetail)
             {
-                var row = Panel(card, new Color(1, 1, 1, .06f)); row.GetComponent<Image>().raycastTarget = false;
-                Place(row, 50, 284 + i * 86, width - 100, 74); RoundSurface(row, new Color(1, 1, 1, .06f));
-                var label = Text(row, Loc.T(stats[i].Label), 30, FontStyle.Normal, Ui.Muted); label.color = Ui.Muted; Place(label.rectTransform, 28, 0, width / 2, 74);
-                var value = Text(row, stats[i].Value + (stats[i].Best ? "  NEW BEST" : ""), 32, FontStyle.Bold, Ui.Text);
-                value.color = stats[i].Best ? Ui.Gold : Ui.Text; value.alignment = TextAnchor.MiddleRight; Place(value.rectTransform, width / 2 - 100, 0, width / 2 - 30, 74);
-                UiMotion.Slide(row, new Vector2(0, -24), .22f, .12f + i * .06f);
+                var detail = ReviewText(card, detailText, 48, y + 12, 528, 104, 26, PaperText2, false);
+                detail.alignment = TextAnchor.UpperCenter; detail.raycastTarget = false;
+                detail.horizontalOverflow = HorizontalWrapMode.Wrap; detail.verticalOverflow = VerticalWrapMode.Overflow;
+                y += 12 + 104;
             }
-            float y = 300 + rows * 86;
-            var go = Button(card, Loc.T(primaryLabel), Grape.PrimaryMid, () => { CloseOverlay(overlay); primary(); });
-            RoundSurface(go.GetComponent<RectTransform>(), Grape.PrimaryMid);
-            go.name = "Result.Primary"; Place(go.GetComponent<RectTransform>(), 50, y, width - 100, 106);
+            if (rows > 0)
+            {
+                y += 28;
+                float tileW = (528 - gap * (cols - 1)) / cols;
+                for (int i = 0; i < rows; i++)
+                {
+                    float tx = 48 + (i % cols) * (tileW + gap), ty = y + (i / cols) * (tileH + gap);
+                    bool best = stats[i].Best;
+                    var edge = Panel(card, best ? PaperAccent : PaperHair2); edge.GetComponent<Image>().raycastTarget = false;
+                    Place(edge, tx, ty, tileW, tileH); ReviewPlate(edge, best ? PaperAccent : PaperHair2, 22);
+                    var tile = Panel(card, PaperPage); tile.GetComponent<Image>().raycastTarget = false;
+                    Place(tile, tx + (best ? 3 : 2), ty + (best ? 3 : 2), tileW - (best ? 6 : 4), tileH - (best ? 6 : 4)); ReviewPlate(tile, PaperPage, best ? 19 : 20);
+                    var label = ReviewText(card, Loc.T(stats[i].Label), tx + 8, ty + 14, tileW - 16, 32, 24, PaperText3, false);
+                    label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false;
+                    label.resizeTextForBestFit = true; label.resizeTextMinSize = 14; label.resizeTextMaxSize = 24;
+                    var value = ReviewText(card, stats[i].Value, tx + 8, ty + 50, tileW - 16, 60, 44, best ? PaperAccent : PaperText);
+                    value.alignment = TextAnchor.MiddleCenter; value.raycastTarget = false;
+                    value.resizeTextForBestFit = true; value.resizeTextMinSize = 20; value.resizeTextMaxSize = 44;
+                }
+                y += tileRows * tileH + (tileRows - 1) * gap;
+            }
+            y += 36;
+            var go = PaperPrimaryButton(card, "Result.Primary", PaperMeSentence(Loc.T(primaryLabel)), 48, y, 528, 88, () => { CloseOverlay(overlay); primary(); }, 32, 24);
+            y += 88;
             if (secondaryLabel != null)
             {
-                var other = Button(card, Loc.T(secondaryLabel), Grape.InfoMid, () => { CloseOverlay(overlay); if (secondary != null) secondary(); });
-                RoundSurface(other.GetComponent<RectTransform>(), Grape.InfoMid);
-                other.name = "Result.Secondary"; Place(other.GetComponent<RectTransform>(), 50, y + 122, width - 100, 100);
+                y += 16;
+                PaperSecondaryButton(card, "Result.Secondary", PaperMeSentence(Loc.T(secondaryLabel)), 48, y, 528, 88, PaperSurface, () => { CloseOverlay(overlay); if (secondary != null) secondary(); }, 32, 24);
+                y += 88;
             }
-            var menu = Button(card, "MENU", new Color(0, 0, 0, 0), () => { CloseOverlay(overlay); ShowLauncher(); });
-            menu.name = "Result.Menu"; Place(menu.GetComponent<RectTransform>(), width / 2 - 140, y + (secondaryLabel != null ? 236 : 120), 280, 76);
-            menu.GetComponentInChildren<Text>().color = Ui.Muted;
+            y += 8;
+            var menu = ReviewButton(card, "Result.Menu", "", new Color(0, 0, 0, 0), () => { CloseOverlay(overlay); ShowLauncher(); }, 184, y, 256, 72);
+            var menuText = menu.GetComponentInChildren<Text>(); if (menuText != null) UnityEngine.Object.Destroy(menuText.gameObject);
+            var menuCaption = ReviewText(menu.transform, PaperT("Home", "MENU"), 0, 0, 256, 72, 28, PaperText2, false);
+            menuCaption.alignment = TextAnchor.MiddleCenter; menuCaption.raycastTarget = false;
             _back = () => { CloseOverlay(overlay); ShowLauncher(); };
             Play(win ? Sfx.Win : Sfx.Lose);
             if (win) Confetti(overlay);
+            if (!MotionInstant) { UiMotion.Fade(overlay, .18f); UiMotion.Pop(holder, .03f, .26f); }
         }
 
         private void CloseOverlay(RectTransform overlay)

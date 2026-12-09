@@ -20,9 +20,10 @@ namespace PocketArcade
     public sealed partial class PocketArcadeApp
     {
         private static readonly Color C4Neutral = new Color32(36, 26, 99, 255);   // #50596A
-        private static readonly Color C4Slab = new Color32(75, 50, 168, 255);       // #1E2730
-        private static readonly Color C4Hole = new Color32(22, 12, 56, 255);      // #545967
-        private static readonly Color C4Blue = new Color32(47, 200, 245, 255);      // #00BFF3
+        // Paper look: blue plastic board, sand-coloured holes, crimson and gold discs.
+        private static readonly Color C4Slab = new Color32(66, 120, 172, 255);
+        private static readonly Color C4Hole = new Color32(206, 194, 168, 255);
+        private static readonly Color C4Blue = new Color32(236, 194, 70, 255);
         private const float C4Pitch = 100.67f, C4RowPitch = 101.9f, C4Disc = 96;
         private static Sprite _c4Slab;
 
@@ -40,9 +41,9 @@ namespace PocketArcade
             Func<int, bool> isRed = value => vsBot ? value == save.humanPlayer : value == 1;
             Func<bool> humanTurn = () => !vsBot || board.CurrentPlayer == save.humanPlayer;
 
-            var page = ReviewPage(C4Neutral, "Reference.ConnectFour");
+            var page = ReviewPage(PaperPage, "Reference.ConnectFour.Paper");
             _versusBlendTokens.Clear();
-            var paint = VersusPagePaint(page, prefix + ".Page", C4Neutral);
+            var paint = VersusPagePaint(page, prefix + ".Page", PaperPage);
 
             // Slab top y 527 at 1612; hole centres x 57 + 100.67 c, y 590 + 101.9 r.
             float top = ReviewHeight * .5f - 279;
@@ -65,9 +66,16 @@ namespace PocketArcade
                 image.transform.SetParent(discLayer, false); image.raycastTarget = false;
                 image.sprite = sprite != null ? sprite : ReviewDisc(); image.color = color;
                 PlaceCentered(image.rectTransform, x - C4Disc / 2, y - C4Disc / 2, C4Disc, C4Disc);
+                // Decoration: a darker inner ring and a small highlight (children ignore input and move with the disc).
+                var inner = Panel(image.rectTransform, new Color(0, 0, 0, .18f)); inner.GetComponent<Image>().sprite = ReviewDisc(); inner.GetComponent<Image>().raycastTarget = false;
+                Place(inner, C4Disc * .14f, C4Disc * .14f, C4Disc * .72f, C4Disc * .72f);
+                var face = Panel(image.rectTransform, new Color(color.r, color.g, color.b, 1)); face.GetComponent<Image>().sprite = ReviewDisc(); face.GetComponent<Image>().raycastTarget = false;
+                Place(face, C4Disc * .19f, C4Disc * .19f, C4Disc * .62f, C4Disc * .62f);
+                var glint = Panel(image.rectTransform, new Color(1, 1, 1, .5f)); glint.GetComponent<Image>().sprite = ReviewDisc(); glint.GetComponent<Image>().raycastTarget = false;
+                Place(glint, C4Disc * .24f, C4Disc * .20f, C4Disc * .22f, C4Disc * .15f);
                 return image.rectTransform;
             };
-            Func<int, Color> colorOf = value => isRed(value) ? VersusRed : C4Blue;
+            Func<int, Color> colorOf = value => isRed(value) ? PvCrimson : C4Blue;
             for (int r = 0; r < 6; r++)
                 for (int c = 0; c < 7; c++)
                     if (board.Cell(r * 7 + c) != 0) makeDisc(r * 7 + c, colX(c), rowY(r), colorOf(board.Cell(r * 7 + c)));
@@ -79,10 +87,10 @@ namespace PocketArcade
             _back = () => BackToLobby(id);
             bool accept = false, over = false;
             int[] friendTotals = VersusTotals(key, save);
+            PaperVersusStatus status = null;
             if (vsBot)
             {
-                ReviewCircle(page, prefix + ".Back", "chevron0", null, 19, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-                ReviewCircle(page, prefix + ".Restart", "restart", null, 605, 112, 96, Color.white, ReviewPink, () =>
+                PaperVersusHeader(page, prefix, tier, friendTotals[0], friendTotals[1], "YOU", "BOT", () => BackToLobby(id), () =>
                 {
                     if (over) return;
                     VersusConfirm(prefix, "Restart game?", "You will lose all your progress!", () =>
@@ -92,6 +100,9 @@ namespace PocketArcade
                         AnalyticsRestart(id);
                     });
                 });
+                status = PaperVersusStatusCard(page, prefix,
+                    (parent, cx, cy) => PaperVersusDisc(parent, cx, cy, 44, PvCrimson, PvCrimsonRim),
+                    (parent, cx, cy) => PaperVersusDisc(parent, cx, cy, 44, C4Blue, PvGoldRim));
             }
             else VersusFriendHud(page, prefix, 2, 0, friendTotals[0], friendTotals[1], () => BackToLobby(id));
 
@@ -121,17 +132,19 @@ namespace PocketArcade
                 log();
                 bool human = humanTurn();
                 bool redTurn = vsBot ? human : board.CurrentPlayer == 1;
-                VersusBlend(session, paint, redTurn ? VersusPlayerPage : VersusBotPage, .2f);
+                VersusBlend(session, paint, PaperPage, .2f);
                 if (human)
                 {
                     showPreview();
-                    VersusYourTurn(session, page, redTurn ? VersusArcCoral : VersusArcBlue, .2f, !redTurn);
+                    if (vsBot) PaperVersusSetTurn(status, 1, Loc.T("Your turn"));
+                    else VersusYourTurn(session, page, redTurn ? VersusArcCoral : VersusArcBlue, .2f, !redTurn);
                     accept = true;
                     return;
                 }
                 // Pill: fades in 0.1 s into the blend over 0.14 s; the bot drops
                 // ~0.57 s after it is fully shown (recorded 0.57 / 0.59 s).
-                pill = VersusBotThinking(session, page, VersusPillOnPage, .14f, .1f);
+                if (vsBot) PaperVersusSetTurn(status, 2, Loc.T("Bot thinking"));
+                else pill = VersusBotThinking(session, page, VersusPillOnPage, .14f, .1f);
                 // The pill is a timed indicator: it starts fading ~0.82 s after it
                 // starts to appear (4.10 -> 5.00, 6.97 -> 7.79, 9.84 -> 10.67 s),
                 // independent of the drop. The opening bot move came only 0.14 s
@@ -211,6 +224,7 @@ namespace PocketArcade
             {
                 if (over) return;
                 over = true; accept = false;
+                PaperVersusSetTurn(status, 0, "");
                 VersusDropTurnArc(session, page, .2f);
                 if (pill != null) { VersusEndThinking(session, pill, .1f, 0); pill = null; }
                 if (preview != null) { Destroy(preview.gameObject); preview = null; }

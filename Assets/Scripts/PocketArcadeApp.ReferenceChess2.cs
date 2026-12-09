@@ -35,10 +35,11 @@ namespace PocketArcade
         private Chess2RefGame _chess2Ref;
         private const string Chess2RefKey = "chess2.v1";
         private static readonly Color BoardKitNeutral = new Color32(36, 21, 80, 255);
-        private static readonly Color Chess2PlayerMove = new Color32(207, 91, 65, 89);     // [D] #CF5B4159
-        private static readonly Color Chess2OpponentMove = new Color32(62, 154, 202, 110); // [D] #3E9ACA6E
-        private static readonly Color Chess2Selected = new Color32(255, 152, 110, 157);    // [D] #FF986E9D
-        private static readonly Color Chess2Warning = new Color32(217, 105, 108, 197);     // [D] #D9696CC5
+        // Paper look: the move marks are chosen apart from each other and from the dots (see PvChess* in PaperVersus.cs).
+        private static Color Chess2PlayerMove { get { return PvChessLast; } }
+        private static Color Chess2OpponentMove { get { return PvChessLastOpp; } }
+        private static Color Chess2Selected { get { return PvChessSelect; } }
+        private static readonly Color Chess2Warning = new Color32(214, 48, 64, 215);       // check: strong red disc
         private const float Chess2Slide = .3f, Chess2CaptureAt = .1f, Chess2PunchScale = 1.2f, Chess2PunchTime = .3f;
         private const float Chess2TargetWidth = 8.2f, Chess2MaxAspect = .5f;              // [D] GameScaler
         private const int Chess2BotTimeCapMs = 450;                                         // [I] WebGL frame budget
@@ -80,22 +81,38 @@ namespace PocketArcade
             };
 
             float H = ReviewHeight;
-            var page = ReviewPage(BoardKitNeutral, "Reference.Chess2");
-            var backdrop = VersusPagePaint(page, "Chess2.PageColour", BoardKitNeutral);
+            var page = ReviewPage(PaperPage, "Reference.Chess2.Paper");
+            var backdrop = VersusPagePaint(page, "Chess2.PageColour", PaperPage);
 
             _back = () => BackToLobby(id);
             Text[] scores;
             if (vsBot)
             {
-                ReviewCircle(page, "Chess2.Back", "chevron0", null, 18, 111, 97, Color.white, ReviewPink, () => BackToLobby(id));
-                ReviewCircle(page, "Chess2.Restart", "restart", null, 605, 112, 95, Color.white, ReviewPink,
+                scores = PaperVersusHeader(page, "Chess2", StrengthNames[tier], game.PieceCount(game.PlayerWhite), game.PieceCount(!game.PlayerWhite), "YOU", "BOT", () => BackToLobby(id),
                     () => VersusConfirm("Chess2", "Restart game?", "This game will be lost.", () => { restart(); AnalyticsRestart(id); }));
-                scores = VersusScoreBar(page, StrengthNames[tier], game.PieceCount(game.PlayerWhite), game.PieceCount(!game.PlayerWhite), "YOU", "BOT");
             }
             else scores = VersusFriendHud(page, "Chess2", 2, 0, game.PieceCount(true), game.PieceCount(false), () => BackToLobby(id));
 
             float cell, top;
-            var field = BoardKitBoard(page, "Chess2", Chess2TargetWidth, Chess2MaxAspect, vsBot ? 250 : 120, new Color(0, 0, 0, 0), Vector2.zero, out cell, out top);
+            var field = BoardKitBoard(page, "Chess2", Chess2TargetWidth, Chess2MaxAspect, vsBot ? 300 : 120, new Color(0, 0, 0, 0), Vector2.zero, PvChessLight, PvChessDark, out cell, out top);
+            // Seat strips (decoration plus the turn pill that replaces the old arc and pill), and board coordinates in the frame.
+            PaperVersusSeats seats = null;
+            if (vsBot)
+                seats = PaperVersusSeatStrips(page, "Chess2", top - .4f * cell - 78, top + 8.4f * cell + 14,
+                    (parent, cx, cy) => PaperVersusDisc(parent, cx, cy, 44, game.PlayerWhite ? new Color32(62, 46, 52, 255) : new Color32(246, 240, 226, 255), game.PlayerWhite ? PvInk : (Color)new Color32(176, 160, 130, 255)),
+                    (parent, cx, cy) => PaperVersusDisc(parent, cx, cy, 44, game.PlayerWhite ? new Color32(246, 240, 226, 255) : new Color32(62, 46, 52, 255), game.PlayerWhite ? (Color)new Color32(176, 160, 130, 255) : PvInk));
+            // Coordinates in the corner squares (decoration, drawn under the marks and pieces; they ignore input).
+            for (int k = 0; k < 8; k++)
+            {
+                string file = ((char)('a' + (flipped ? 7 - k : k))).ToString(), rank = ((char)('1' + (flipped ? k : 7 - k))).ToString();
+                int fontSize = Mathf.Max(14, Mathf.RoundToInt(cell * .2f));
+                Color rankInk = k % 2 == 0 ? new Color32(150, 100, 62, 255) : new Color32(238, 222, 190, 255);
+                Color fileInk = (7 + k) % 2 == 0 ? new Color32(150, 100, 62, 255) : new Color32(238, 222, 190, 255);
+                var rk = ReviewText(field, rank, 3, k * cell + 1, 24, 24, fontSize, rankInk, true);
+                rk.alignment = TextAnchor.UpperLeft; rk.raycastTarget = false; rk.name = "Chess2.Rank." + rank;
+                var fl = ReviewText(field, file, (k + 1) * cell - 27, 8 * cell - 25, 24, 24, fontSize, fileInk, true);
+                fl.alignment = TextAnchor.LowerRight; fl.raycastTarget = false; fl.name = "Chess2.File." + file;
+            }
             Func<int, int> disp = sq => flipped ? 63 - sq : sq;
             Func<int, Vector2> centre = sq => { int d = disp(sq); return new Vector2((d % 8 + .5f) * cell, (d / 8 + .5f) * cell); };
 
@@ -190,10 +207,13 @@ namespace PocketArcade
                 selected = -1; selectMark.gameObject.SetActive(false); invalidTargets.Clear();
                 for (int i = dotLayer.childCount - 1; i >= 0; i--) Destroy(dotLayer.GetChild(i).gameObject);
             };
+            // Legal-move dot: small, dark, opaque. A target that holds a piece (capture) gets a square-size red wash instead,
+            // so it still shows under the piece. Squares and highlights are all lighter or in other hues than these.
             Action<string, int, Color> dot = (name, to, tint) =>
             {
-                var d = Panel(dotLayer, tint); d.name = name + to; d.GetComponent<Image>().sprite = ReviewDisc(); d.GetComponent<Image>().raycastTarget = false;
-                var at = centre(to); float size = cell * BoardKitDotSize;
+                bool capture = game.PieceAt(to) != Chess2RefPos.Empty && tint == BoardKitDot;
+                var d = Panel(dotLayer, capture ? PvChessCapture : tint); d.name = name + to; d.GetComponent<Image>().sprite = ReviewDisc(); d.GetComponent<Image>().raycastTarget = false;
+                var at = centre(to); float size = cell * (capture ? .98f : .40f);
                 PlaceCentered(d, at.x - size / 2, at.y - size / 2, size, size);
             };
             Action<int> select = sq =>
@@ -215,9 +235,9 @@ namespace PocketArcade
             };
 
             // Undo power button (vs Bot) [D PowerButtonUndo, ~0.39 H below the centre, right of the draw button].
-            ShellPowerButton undo = null;
+            PaperVersusTool undo = null;
             if (vsBot)
-                undo = ShellPower(page, "Chess2.Undo", "Undo", "Undo", BoardKitUndoX, BoardKitControlsY, BoardKitUndoSize, ShellYellow, () =>
+                undo = PaperVersusToolButton(page, "Chess2.Undo", "Undo", "Undo", BoardKitUndoX, BoardKitControlsY, BoardKitUndoSize, () =>
                 {
                     if (session != _screenSession || !inputOpen || promoting || !game.CanUndo) return;
                     game.Undo(); clearSelection();
@@ -429,12 +449,12 @@ namespace PocketArcade
                 bool redSeat = vsBot ? !botTurn : game.WhiteToMove;
                 Color colour = redSeat ? VersusPlayerPage : VersusBotPage;
                 bool changed = pageColor != colour; pageColor = colour;
-                VersusBlend(session, backdrop, colour, .5f);
+                VersusBlend(session, backdrop, PaperPage, .5f);
                 paintMarks(); refreshButtons();
                 Debug.Log("ReferenceChess2 turn " + state());
                 if (botTurn)
                 {
-                    if (pill == null) pill = VersusBotThinking(session, page, VersusPillOnPage, .12f, changed ? .18f : 0);
+                    PaperVersusSetSeat(seats, 2, Loc.T("Bot thinking"));
                     float started = Time.unscaledTime;
                     VersusAfter(session, .35f, () =>
                     {
@@ -452,7 +472,8 @@ namespace PocketArcade
                 }
                 else
                 {
-                    if (changed) VersusAfter(session, .04f, () =>
+                    if (vsBot) PaperVersusSetSeat(seats, 1, Loc.T("Your turn"));
+                    if (changed && !vsBot) VersusAfter(session, .04f, () =>
                     {
                         if (session == _screenSession && !game.IsOver && game.IsPlayerTurn && redSeat == (vsBot || game.WhiteToMove))
                             VersusYourTurn(session, page, redSeat ? VersusArcCoral : VersusArcBlue, .13f, !vsBot && !redSeat);
@@ -464,7 +485,7 @@ namespace PocketArcade
             finish = () =>
             {
                 if (session != _screenSession || !game.IsOver) return;
-                inputOpen = false; dropArc(); dropPill(); refreshButtons();
+                inputOpen = false; dropArc(); dropPill(); refreshButtons(); PaperVersusSetSeat(seats, 0, "");
                 BoardKitShowPanel(offerRed, false); if (offerBlue != null) BoardKitShowPanel(offerBlue, false);
                 if (undo != null) undo.SetActive(false);
                 int outcome;
@@ -512,13 +533,14 @@ namespace PocketArcade
         // MaxCameraAspect (0.5 / 0.6). [I] On wider screens the visible width
         // grows with the aspect; the board shrinks only if the frame would run
         // under the top HUD. The side frame runs off the screen edges [D].
-        private static readonly Color BoardKitLight = new Color32(239, 232, 255, 255);   // [D] #F1DCC0
-        private static readonly Color BoardKitDark = new Color32(154, 123, 216, 255);    // [D] #BC9774
-        private static readonly Color BoardKitDot = new Color32(107, 63, 176, 154);     // [D] ValidMove / Evidenziatore #DBB2759A
-        private static readonly Color BoardKitInvalid = new Color32(217, 105, 108, 197); // [D] InvalidMove #D9696CC5
-        private const float BoardKitDotSize = .826f;                                     // [D] Cerchio_128 (10.32 u) x 0.08
-        private static readonly Color BoardKitGameRed = new Color32(208, 90, 78, 255), BoardKitGameRedLip = new Color32(192, 81, 70, 255);    // [D] GameRed
-        private static readonly Color BoardKitGameBlue = new Color32(9, 117, 166, 255), BoardKitGameBlueLip = new Color32(6, 105, 149, 255);  // [D] GameBlue
+        // Paper look (colours only; the geometry above is unchanged). Chess uses PvChess*, Checkers its own squares.
+        private static readonly Color BoardKitLight = new Color32(238, 222, 190, 255);
+        private static readonly Color BoardKitDark = new Color32(176, 120, 78, 255);
+        private static readonly Color BoardKitDot = new Color32(48, 34, 40, 215);        // legal move: dark ink, clearly visible
+        private static readonly Color BoardKitInvalid = new Color32(206, 56, 72, 235);   // blocked move: red
+        private const float BoardKitDotSize = .40f;                                      // small dot (was a 0.83 square wash)
+        private static readonly Color BoardKitGameRed = new Color32(122, 31, 61, 255), BoardKitGameRedLip = new Color32(92, 20, 44, 255);
+        private static readonly Color BoardKitGameBlue = new Color32(47, 101, 144, 255), BoardKitGameBlueLip = new Color32(34, 78, 114, 255);
 
         // [D] OfferDraw/EndTurn buttons and the Undo power button sit 0.392 H
         // below the screen centre (Chess canvas -842 / 2150; Checkers -250 of a
@@ -529,7 +551,7 @@ namespace PocketArcade
 
         // Returns the 8 x 8 field (square size cell, field top y).
         private RectTransform BoardKitBoard(RectTransform page, string prefix, float targetWidth, float maxAspect, float minTop, Color shadow, Vector2 shadowOffset,
-            out float cell, out float top)
+            Color lightSquare, Color darkSquare, out float cell, out float top)
         {
             float H = ReviewHeight;
             float visible = targetWidth * Mathf.Max(1f, 720f / H / maxAspect);
@@ -543,16 +565,16 @@ namespace PocketArcade
                 var s = Panel(page, shadow); s.name = prefix + ".BoardShadow"; s.GetComponent<Image>().raycastTarget = false;
                 Place(s, 360 + shadowOffset.x * cell - 4.57f * cell, H / 2 + shadowOffset.y * cell - 4.48f * cell, 9.14f * cell, 8.96f * cell);
             }
-            var frame = Panel(page, Grape.C(0x6B46B8)); frame.name = prefix + ".Board"; frame.GetComponent<Image>().raycastTarget = false;
             float fx0 = Mathf.Max(0, left - rim), fx1 = Mathf.Min(720, left + 8 * cell + rim);
-            Place(frame, fx0, top - rim, fx1 - fx0, 8 * cell + 2 * rim);
-            ReviewPlate(frame, Grape.C(0x6B46B8), rim); GrapeGem(frame, rim, 10); GrapeTrim(frame, rim, rim * .55f);
+            PaperVersusWood(page, prefix + ".Board", fx0, top - rim, fx1 - fx0, 8 * cell + 2 * rim, rim);
+            var well = Panel(page, new Color32(40, 26, 24, 255)); well.name = prefix + ".Well"; well.GetComponent<Image>().raycastTarget = false;
+            Place(well, left - 5, top - 5, 8 * cell + 10, 8 * cell + 10);
             var field = new GameObject(prefix + ".Field", typeof(RectTransform)).GetComponent<RectTransform>();
             field.SetParent(page, false); Place(field, left, top, cell * 8, cell * 8);
             for (int d = 0; d < 64; d++)
             {
                 int r = d / 8, c = d % 8;
-                var square = Panel(field, (r + c) % 2 == 0 ? BoardKitLight : BoardKitDark); square.name = prefix + ".Square." + d;
+                var square = Panel(field, (r + c) % 2 == 0 ? lightSquare : darkSquare); square.name = prefix + ".Square." + d;
                 square.GetComponent<Image>().raycastTarget = false;
                 Place(square, c * cell, r * cell, cell, cell);
             }
@@ -582,8 +604,8 @@ namespace PocketArcade
             float bw = Mathf.Clamp(.225f * H, 280, 400), bh = Mathf.Clamp(.073f * H, 84, 120);
             float by = BoardKitControlsY, cy = by - (.392f - .329f) * H;
             float font = Mathf.Clamp(.02f * H, 24, 32);
-            var backing = Panel(holder, new Color(0, 0, 0, .28f)); backing.name = "Backing"; backing.GetComponent<Image>().raycastTarget = false;
-            Place(backing, 120, cy - font * .9f, 480, font * 1.8f); ReviewPlate(backing, new Color(0, 0, 0, .28f), Mathf.RoundToInt(font * .9f));
+            var backing = Panel(holder, new Color(.14f, .1f, .15f, .86f)); backing.name = "Backing"; backing.GetComponent<Image>().raycastTarget = false;
+            Place(backing, 120, cy - font * .9f, 480, font * 1.8f); ReviewPlate(backing, new Color(.14f, .1f, .15f, .86f), Mathf.RoundToInt(font * .9f));
             var text = ReviewText(holder, Loc.T(caption), 130, cy - font * .9f, 460, font * 1.8f, Mathf.RoundToInt(font), Color.white);
             text.alignment = TextAnchor.MiddleCenter; text.raycastTarget = false; text.name = "Caption";
             text.resizeTextForBestFit = true; text.resizeTextMinSize = 16; text.resizeTextMaxSize = Mathf.RoundToInt(font);

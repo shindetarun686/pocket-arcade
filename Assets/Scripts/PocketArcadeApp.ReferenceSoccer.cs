@@ -27,16 +27,16 @@ namespace PocketArcade
 
         // Pass 2 (2026-11-30): colours are the serialized SpriteRenderer / material values [D].
         private static readonly Color SoccerRefPageColor = new Color32(18, 63, 54, 255);   // field Background #51B144 (camera clear colour unknown [?])
-        private static readonly Color SoccerRefBoards = Color.white;                             // Limits walls #FFFFFF
-        private static readonly Color SoccerRefGrass = new Color32(53, 168, 92, 255);       // Background #51B144
-        private static readonly Color SoccerRefGrassAlt = new Color32(46, 154, 82, 255);    // Erba bands #4DA741
-        private static readonly Color SoccerRefRed = new Color32(255, 79, 120, 255);         // bottom Player Circle #FF5F57
-        private static readonly Color SoccerRefBlue = new Color32(47, 200, 245, 255);        // top Player Circle #00C2F0
-        private static readonly Color SoccerRefRedNet = new Color32(255, 79, 120, 255);      // FloorGoalBackground #FE5F57
-        private static readonly Color SoccerRefRedNetBack = new Color32(201, 47, 102, 255);  // FloorGoalDarkerBack #E2433B
-        private static readonly Color SoccerRefBlueNet = new Color32(47, 200, 245, 255);     // CeilingGoalBackground #04C2F0
-        private static readonly Color SoccerRefBlueNetBack = new Color32(28, 142, 192, 255); // Ceiling GoalRightStroke #01A9D1
-        private static readonly Color SoccerRefNetLine = new Color32(255, 255, 255, 0x63);      // net Quads #FFFFFF63
+        private static readonly Color SoccerRefBoards = new Color32(240, 234, 218, 255);                             // Limits walls #FFFFFF
+        private static readonly Color SoccerRefGrass = new Color32(70, 148, 108, 255);       // Background #51B144
+        private static readonly Color SoccerRefGrassAlt = new Color32(86, 168, 128, 255);    // Erba bands #4DA741
+        private static readonly Color SoccerRefRed = new Color32(176, 56, 84, 255);         // bottom Player Circle #FF5F57
+        private static readonly Color SoccerRefBlue = new Color32(74, 127, 181, 255);        // top Player Circle #00C2F0
+        private static readonly Color SoccerRefRedNet = new Color32(242, 218, 214, 255);     // FloorGoalBackground #FE5F57
+        private static readonly Color SoccerRefRedNetBack = new Color32(214, 178, 174, 255);  // FloorGoalDarkerBack #E2433B
+        private static readonly Color SoccerRefBlueNet = new Color32(214, 226, 242, 255);    // CeilingGoalBackground #04C2F0
+        private static readonly Color SoccerRefBlueNetBack = new Color32(170, 190, 218, 255); // Ceiling GoalRightStroke #01A9D1
+        private static readonly Color SoccerRefNetLine = new Color32(110, 106, 100, 0x90);      // net Quads #FFFFFF63
         private static readonly Color SoccerRefGold = new Color32(0xFF, 0xBF, 0x2F, 255);        // swap Dots #FFBF2F
         private static readonly Color SoccerRefSwap = new Color32(0xFE, 0xC6, 0x43, 255);        // PlayerSwapEffect #FEC643
         private static readonly Color SoccerRefWeak = new Color32(0x3E, 0xCA, 0x79, 0x96);       // SoccerPlayer.weakColor
@@ -293,7 +293,8 @@ namespace PocketArcade
             var m = SoccerRefLoad(tier, vsBot);
             string tierName = SortDifficultyNames[m.Tier];
 
-            var page = ReviewPage(SoccerRefPageColor, "Reference.Soccer");
+            var page = ReviewPage(PaperPage, "Reference.Soccer");
+            ArcPaperPage(page);
             _versusBlendTokens.Clear();
             var v = new SoccerRefView { Session = session, Page = page };
             _soccerRefView = v;
@@ -331,8 +332,8 @@ namespace PocketArcade
             _back = () => BackToLobby(id);
             if (vsBot)
             {
-                ReviewCircle(page, prefix + ".Back", "chevron0", null, 19, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-                ReviewCircle(page, prefix + ".Restart", "restart", null, 605, 112, 96, Color.white, ReviewPink, () =>
+                ArcBack(page, prefix + ".Back", () => BackToLobby(id));
+                ArcRestart(page, prefix + ".Restart", () =>
                 {
                     if (v.Busy || _soccerRef.Over) return;
                     VersusConfirm(prefix, "Restart game?", "The current match will be lost.", () =>
@@ -344,7 +345,7 @@ namespace PocketArcade
                         AnalyticsRestart(id);
                     });
                 });
-                v.Scores = VersusScoreBar(page, tierName, m.Score[0], m.Score[1], "YOU", "BOT");
+                v.Scores = ArcVersusBar(page, tierName, m.Score[0], m.Score[1], "YOU", "BOT");
             }
             else v.Scores = VersusFriendHud(page, prefix, 2, 0, m.Score[0], m.Score[1], () => BackToLobby(id));
 
@@ -368,6 +369,11 @@ namespace PocketArcade
         {
             Transform f = v.Field;
             float k = v.K;
+            // Light wooden frame around the pitch (decoration only).
+            float woodTop = Mathf.Max(204, v.Cy - 18.86f * k - 8), woodBottom = v.Cy + 18.86f * k + 8;
+            ArcShadow(f, v.Cx - 10.61f * k - 8, woodTop, 21.22f * k + 16, woodBottom - woodTop, 44);
+            var woodFrame = ArcRounded(f, "Soccer.Frame", ReferenceDarkMode ? (Color)new Color32(150, 112, 70, 255) : (Color)new Color32(214, 170, 112, 255), v.Cx - 10.61f * k - 8, woodTop, 21.22f * k + 16, woodBottom - woodTop, 44);
+            ArcLayer(woodFrame, "Soccer.FrameGrain", ArcWoodGrainSprite(), new Color(1, 1, 1, .9f), 0, 0, 21.22f * k + 16, woodBottom - woodTop, true);
             SoccerRefWorldBox(v, f, "Soccer.Grass", SoccerRefGrass, -9.74, -16.15, 9.74, 16.15, 0);
             foreach (double cy in new[] { 13.39, 7.39, 1.39, -4.61, -10.61 })
                 SoccerRefWorldBox(v, f, "Soccer.Band", SoccerRefGrassAlt, -9.74, cy - 1.6, 9.74, cy + 1.6, 0);

@@ -312,34 +312,8 @@ namespace PocketArcade
         // recorded Level Failed fills.
         private void Confirm(string title, string message, Action confirmed)
         {
-            var overlay = Panel(_root, Grape.C(0x150E22, 242));
-            overlay.gameObject.name = "ConfirmationOverlay";
-            Stretch(overlay); overlay.GetComponent<Image>().raycastTarget = true;
-            var layer = new GameObject("ConfirmationOverlay.Layer", typeof(RectTransform)).GetComponent<RectTransform>();
-            layer.SetParent(overlay, false); Place(layer, 0, 0, 720, ReviewHeight); layer.localScale = Vector3.one * (ScreenW / 720f);
-            // APK popups are centre-anchored.
-            float shift = (ReviewHeight - 1612) * .5f;
-            string key = (title ?? "").ToLowerInvariant();
-            bool restart = key.Contains("restart") || key.Contains("new ") || key.Contains("reset") || key.Contains("start");
-            bool reward = !restart && (key.StartsWith("use ") || key.Contains("free") || key.Contains("token"));
-            Color green = ShellGreen, greenLip = Grape.PrimaryLip;
-            Color red = GrapeNo, redLip = GrapeNoLip;
-            Color purple = ShellPurpleButton, purpleLip = Grape.InfoLip;
-            Color noFill = restart ? green : red, noLip = restart ? greenLip : redLip;
-            Color yesFill = restart ? red : reward ? green : purple, yesLip = restart ? redLip : reward ? greenLip : purpleLip;
-            var heading = ReviewText(layer, Loc.T(title), 20, 388 + shift, 680, 110, 80, Grape.NightReward);
-            heading.name = "ConfirmationOverlay.Title"; heading.alignment = TextAnchor.MiddleCenter;
-            heading.resizeTextForBestFit = true; heading.resizeTextMinSize = 34; heading.resizeTextMaxSize = 80;
-            var detail = ReviewText(layer, Loc.T(message), 50, 770 + shift, 620, 152, 40, Color.white);
-            detail.name = "ConfirmationOverlay.Description"; detail.alignment = TextAnchor.MiddleCenter;
-            detail.resizeTextForBestFit = true; detail.resizeTextMinSize = 22; detail.resizeTextMaxSize = 40;
-            var previousBack = _back;
-            Action cancel = () => { overlay.gameObject.SetActive(false); Destroy(overlay.gameObject); _back = previousBack; };
-            _back = cancel;
-            ShellLipButton(layer, "Confirm.No", Loc.T("No").ToUpperInvariant(), noFill, noLip, 84, 1068 + shift, 260, 121, cancel, 46);
-            ShellLipButton(layer, "Confirm.Yes", Loc.T("Yes").ToUpperInvariant(), yesFill, yesLip, 376, 1068 + shift, 260, 121,
-                () => { overlay.gameObject.SetActive(false); Destroy(overlay.gameObject); _back = previousBack; confirmed(); }, 46);
-            if (!MotionInstant) UiMotion.Fade(overlay, .25f);
+            // Paper theme: ink dim, card, No / Yes. Same object names and back-key behaviour as before.
+            PaperGameConfirm(title, message, confirmed);
         }
 
         private void TopBar(string title, Action back)

@@ -82,11 +82,11 @@ namespace PocketArcade
         private static readonly Color HangPaperEdge = new Color32(255, 206, 92, 255);    // #F8E1B3
         private static readonly Color HangHill = new Color32(233, 222, 255, 255);         // #FDEDCC
         private static readonly Color HangHillDeep = new Color32(220, 203, 255, 255);
-        private static readonly Color HangInk = new Color32(47, 29, 82, 255);             // #342624
-        private static readonly Color HangPurple = new Color32(123, 63, 192, 255);        // #824780
-        private static readonly Color HangGreen = new Color32(31, 154, 85, 255);          // #32B747
-        private static readonly Color HangCoral = new Color32(245, 114, 92, 255);         // #F5725C
-        private static readonly Color HangKey = new Color32(58, 32, 102, 255);             // #424851
+        private static readonly Color HangInk = new Color32(244, 239, 226, 255);             // #342624
+        private static Color HangPurple { get { return PaperText; } }        // ink on the paper page (follows dark mode)
+        private static readonly Color HangGreen = new Color32(62, 140, 108, 255);          // #32B747
+        private static readonly Color HangCoral = new Color32(178, 52, 62, 255);         // #F5725C
+        private static readonly Color HangKey = new Color32(36, 26, 38, 255);             // #424851
         private static readonly Color HangHintGold = new Color32(253, 191, 46, 255);      // #FDBF2E
         private static readonly Color HangGold = new Color32(252, 190, 46, 255);          // #FCBE2E
         private static readonly string[] HangRows = { "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM" };
@@ -130,7 +130,7 @@ namespace PocketArcade
                 ShowReferenceHangman();
             };
 
-            var page = ReviewPage(HangPage, "Reference.Hangman");
+            var page = WordKitPage(PaperPage, "Reference.Hangman");
             // GameInfo closeNeedsConfirmation=1: leaving a word the player has
             // started asks "Are you sure?" (recorded dialog, 57_DOTSBOXES.md);
             // YES abandons the word and resets the streak (APK
@@ -149,35 +149,22 @@ namespace PocketArcade
                 });
             };
             _back = leave;
-            ReviewCircle(page, "Hangman.Back", "chevron0", null, 20, 112, 96, Color.white, ReviewPink, () => leave());
+            PaperGameIconButton(page, "Hangman.Back", "PaperBack", 8, 64, 96, 44, PaperText, () => leave());
             int streak = Streak(id), best = Mathf.Max(streak, Mathf.Max(0, Best(id + ".streak")));
-            var pills = RefScorePills(page, "CURRENT STREAK", streak, best, HangPill, HangTeal);
+            var pills = WordKitHeader(page, new[] { PaperT("Current streak", "CURRENT STREAK"), PaperT("All time", "ALL TIME") },
+                new[] { streak.ToString(), best.ToString() }, new[] { PaperText, PaperText }, new[] { 220f, 170f });
             HangLanguageButton(page);
 
             // Notebook card, scaled about its top centre on short screens.
             float fit = Mathf.Clamp((ReviewHeight - 235f) / (1370f - 205f), .6f, 1f);
             var card = new GameObject("Hangman.Card", typeof(RectTransform)).GetComponent<RectTransform>();
             card.SetParent(page, false); Place(card, 360 * (1 - fit), 205 * (1 - fit), 720, 1612); card.localScale = Vector3.one * fit;
-            HangPlate(card, new Color32(40, 72, 95, 255), 24, 238, 686, 1128, 30);
-            HangPlate(card, HangFrameShade, 16, 222, 687, 1123, 30);
-            HangPlate(card, HangFrame, 16, 222, 679, 1115, 30);
-            HangPlate(card, HangPaperEdge, 38, 232, 640, 1092, 22);
-            HangPlate(card, HangPaper, 62, 250, 594, 1058, 14);
-            var scene = new GameObject("Hangman.Scene", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
-            scene.SetParent(card, false); Place(scene, 62, 250, 594, 502);
-            HangPlate(scene, HangHill, 58, 85, 190, 620, 95);
-            HangPlate(scene, HangHill, 306, 175, 232, 620, 116);
-            HangPlate(scene, HangHillDeep, 166, 328, 112, 420, 56);
-            HangPlate(scene, HangHillDeep, 393, 278, 145, 420, 72);
-            var clouds = new[] { HangCloud(scene, 238, 68, 110, 62), HangCloud(scene, 323, 173, 100, 56) };
-            if (!MotionInstant) StartCoroutine(HangDriftClouds(clouds, session));
-            foreach (float ringX in new[] { 110f, 600f })
-            {
-                var hole = HangPlate(card, new Color32(84, 44, 92, 255), ringX - 17, 259, 34, 34, 17);
-                hole.GetComponent<Image>().sprite = ReviewDisc(); hole.GetComponent<Image>().type = Image.Type.Simple;
-                HangPlate(card, new Color32(142, 151, 166, 255), ringX - 10, 204, 20, 80, 10);
-                HangPlate(card, new Color32(196, 202, 212, 255), ringX - 5, 212, 5, 40, 2.5f);
-            }
+            // Chalkboard in a wooden frame (the word and the keys sit on the page below it).
+            var board = WordKitFrame(card, "Hangman.Frame", 30, 222, 660, 600, WordKitWoodRim, new Color32(41, 66, 61, 255), 40, 24);
+            GrapeGlow(board, 60, 40, 500, 420, new Color(.42f, .58f, .53f, .55f));
+            HangPlate(board, new Color(1, 1, 1, .035f), 0, 0, 612, 6, 3);
+            HangPlate(card, new Color32(244, 239, 226, 255), 78, 776, 70, 16, 5);
+            HangPlate(card, new Color32(234, 200, 176, 255), 158, 778, 42, 14, 5);
 
             // The base is always there; the post is stage 0 (present at the start
             // on MEDIUM, recorded; drawn by a wrong letter on EASY, and HARD also
@@ -188,12 +175,10 @@ namespace PocketArcade
             {
                 if (i == 1)
                 {
-                    HangPlate(card, new Color32(253, 148, 65, 255), 114, 752, 491, 22, 11);
-                    HangPlate(card, new Color32(244, 122, 43, 255), 122, 757, 92, 6, 3);
+                    HangPlate(card, HangInk, 114, 756, 491, 10, 5);
                 }
                 var p = HangParts[i];
-                Color tint = i == 0 ? (Color)new Color32(206, 30, 43, 255) : i == 1 ? (Color)new Color32(231, 88, 54, 255)
-                    : i == 2 ? (Color)new Color32(224, 42, 54, 255) : HangInk;
+                Color tint = HangInk;
                 parts[i] = HangStroke(card, i == 0 ? "Hangman.Post" : "Hangman.Part." + (i - 1), tint, i == 0 ? 19 : i < 3 ? 20 : 12);
                 if (i == 4) { parts[i].Ring = true; parts[i].Center = new Vector2(p.x, p.y); parts[i].Radius = p.z; }
                 else { parts[i].A = new Vector2(p.x, p.y); parts[i].B = new Vector2(p.z, p.w); }
@@ -214,7 +199,7 @@ namespace PocketArcade
             for (int i = 0; i < n; i++)
             {
                 slotX[i] = left + i * pitch + slotW / 2;
-                HangPlate(card, Color.black, left + i * pitch, 968, slotW, 10, 1).name = "Hangman.Slot." + i;
+                HangPlate(card, PaperText, left + i * pitch, 968, slotW, 8, 4).name = "Hangman.Slot." + i;
                 bool shown = game.IsRevealed(i) || (game.IsLost && game.Resolved);
                 letters[i] = ReviewText(card, shown ? word[i].ToString() : "", slotX[i] - 50, 894, 100, 80, 58,
                     game.IsWon ? HangGreen : game.IsLost && game.Resolved ? HangCoral : HangPurple);
@@ -230,12 +215,14 @@ namespace PocketArcade
             {
                 char letter = HangRows[row][col]; int k = letter - 'A';
                 float cx = HangRowX[row] + col * HangKeyPitch, cy = HangRowY[row];
+                HangPlate(card, Color.Lerp(WordKitKeyCream, Color.black, .16f), cx - 26, cy - 23, 52, 56, 11);
+                HangPlate(card, WordKitKeyCream, cx - 26, cy - 28, 52, 56, 11);
                 var key = ReviewButton(card, "Hangman.Key." + letter, "", new Color(1, 1, 1, 0), () => guess(letter), cx - HangKeyPitch / 2, cy - 31, HangKeyPitch, 62);
                 key.transition = Selectable.Transition.None;
-                keyTiles[k] = HangPlate(key.transform, Color.white, HangKeyPitch / 2 - 26, 5, 52, 52, 9).GetComponent<Image>();
+                keyTiles[k] = HangPlate(key.transform, WordKitGreen, HangKeyPitch / 2 - 26, 3, 52, 56, 11).GetComponent<Image>();
                 bool right = game.HasGuessed(letter) && game.InWord(letter);
-                keyTiles[k].color = new Color(1, 1, 1, right ? 1 : 0);
-                keyLetters[k] = ReviewText(key.transform, letter.ToString(), 0, -3, HangKeyPitch, 62, 43, right ? HangGreen : HangKey);
+                keyTiles[k].color = new Color(WordKitGreen.r, WordKitGreen.g, WordKitGreen.b, right ? 1 : 0);
+                keyLetters[k] = ReviewText(key.transform, letter.ToString(), 0, -3, HangKeyPitch, 62, 40, right ? Color.white : HangKey);
                 keyLetters[k].alignment = TextAnchor.MiddleCenter;
             }
             var marks = new GameObject("Hangman.KeyMarks", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -244,7 +231,7 @@ namespace PocketArcade
             for (int col = 0; col < HangRows[row].Length; col++)
             {
                 char letter = HangRows[row][col]; float cx = HangRowX[row] + col * HangKeyPitch, cy = HangRowY[row];
-                var slash = HangStroke(marks, "Hangman.Slash." + letter, new Color32(52, 40, 37, 255), 8);
+                var slash = HangStroke(marks, "Hangman.Slash." + letter, new Color32(160, 52, 62, 255), 5);
                 slash.A = new Vector2(cx - 15, cy + 24); slash.B = new Vector2(cx + 15, cy - 24);
                 slash.SetProgress(game.HasGuessed(letter) && !game.InWord(letter) ? 1 : 0);
                 slashes[letter - 'A'] = slash;
@@ -257,7 +244,7 @@ namespace PocketArcade
             // ad first (granted directly where there are no ads).
             string hintKey = "hangman.v2.hints." + tier, solvedKey = "hangman.v2.solved." + tier;
             Func<int> hintPool = () => Mathf.Max(0, SaveStore.GetInt(hintKey, HangmanRefGame.StartHints[tier]));
-            ShellPowerButton hint = null;
+            WordKitToolView hint = null; GameObject hintHolder = null;
             Action buildHint = null, useHint = null;
             Action log = () => Debug.Log("ReferenceHangman tier=" + tier + " word=" + game.Word + " length=" + game.Word.Length + " guessed=" + game.Guessed
                 + " mistakes=" + game.Mistakes + "/" + game.MistakeLimit + " stages=" + game.StagesShown + " hints=" + hintPool() + " hintsUsed=" + game.HintsUsed
@@ -271,8 +258,8 @@ namespace PocketArcade
                     if (!MotionInstant) StartCoroutine(HangCrown(card, slotX[i], session));
                 }
                 int k = letter - 'A';
-                keyLetters[k].color = HangGreen;
-                if (MotionInstant) keyTiles[k].color = Color.white;
+                keyLetters[k].color = Color.white;
+                if (MotionInstant) keyTiles[k].color = WordKitGreen;
                 else StartCoroutine(HangFadeIn(keyTiles[k], .62f, .1f, session));
             };
             Action win = () =>
@@ -282,7 +269,7 @@ namespace PocketArcade
                 bool earned = HangmanRefGame.EarnsHint(tier, solved);
                 if (earned) SaveStore.SetInt(hintKey, hintPool() + 1);
                 buildHint();
-                if (earned && !MotionInstant) { UiMotion.Pulse(hint.Button); Play(Sfx.Good); }
+                if (earned && !MotionInstant) { UiMotion.Pulse(hintHolder.transform); Play(Sfx.Good); }
                 int now = Streak(id, true); RecordBest(id + ".streak", now, false);
                 AnalyticsWin(id, now);
                 int shownBest = Mathf.Max(now, Mathf.Max(0, Best(id + ".streak")));
@@ -375,13 +362,16 @@ namespace PocketArcade
             };
             buildHint = () =>
             {
-                if (hint != null && hint.Button != null)
+                if (hintHolder != null)
                 {
-                    var old = hint.Button.gameObject; old.name = "Hangman.Hint.Old"; old.SetActive(false); Destroy(old);
+                    var old = hintHolder; old.name = "Hangman.Hint.Old"; old.SetActive(false); Destroy(old);
                 }
                 int pool = hintPool();
-                hint = ShellPower(card, "Hangman.Hint", "Hint", null, 360, 1315, 95, HangHintGold, () => useHint(),
-                    pool > 0 ? ShellBadge.Count : ShellBadge.Video, pool);
+                var holder = new GameObject("Hangman.HintHolder", typeof(RectTransform)).GetComponent<RectTransform>();
+                holder.SetParent(card, false); PlaceCentered(holder, 308, 1268, 104, 140);
+                hintHolder = holder.gameObject;
+                hint = WordKitTool(holder, "Hangman.Hint", "Hint", PaperT("Hint", "HINT"), 0, 0, 104, () => useHint(),
+                    pool > 0 ? pool : -1, pool <= 0);
                 hint.SetActive(!ending && !game.IsOver);
             };
             buildHint();
@@ -565,7 +555,7 @@ namespace PocketArcade
                 if (Time.unscaledTime - _hangToastAt < 2.5f) return;
                 _hangToastAt = Time.unscaledTime;
                 ShellToast(page, "Offline words are in ENGLISH only.", "ENGLISH", 2f);
-            }, 605, 113, 95, 95);
+            }, 612, 62, 95, 95);
             flag.image.sprite = ReviewDisc(); flag.image.type = Image.Type.Simple;
             var mask = Panel(flag.transform, Color.white); mask.name = "FlagMask"; Place(mask, 13, 13, 69, 69);
             mask.GetComponent<Image>().sprite = ReviewDisc(); mask.GetComponent<Image>().raycastTarget = false;

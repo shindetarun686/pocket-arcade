@@ -47,66 +47,70 @@ namespace PocketArcade
             }
             if (pages.Count > 4) { pages[3] = string.Join(" ", pages.GetRange(3, pages.Count - 3).ToArray()); pages.RemoveRange(4, pages.Count - 4); }
 
-            // APK Panel #000000D0: the white setup title behind measures #2F2F2F
-            // in the recording, i.e. black at 81.6 %.
-            var overlay = Panel(_root, new Color(0, 0, 0, 208 / 255f)); overlay.name = "HelpOverlay";
+            // Paper dialog over the game dimmed with ink: title, rounded-square picture, text, step dots, prev / OK / next.
+            var overlay = Panel(_root, PaperGameDim); overlay.name = "HelpOverlay";
             Stretch(overlay); overlay.GetComponent<Image>().raycastTarget = true;
-            float height = ReviewHeight, fit = Mathf.Min(1, (height - 40) / 1242f);
+            const float cardW = 624, cardH = 876;
+            float height = ReviewHeight, fit = Mathf.Min(1, (height - 80) / cardH);
             var layer = new GameObject("HowToPlay", typeof(RectTransform)).GetComponent<RectTransform>();
             layer.SetParent(overlay, false); Place(layer, 0, 0, 720, height); layer.localScale = Vector3.one * (ScreenW / 720f);
-            var card = Panel(layer, HowCream); card.name = "HowToPlay.Card";
-            // Content sits 1.5 APK units (4 px) below centre: card y 189-1431 recorded.
-            Place(card, 6 + 708 * (1 - fit) / 2, (height - 1242 * fit) / 2 + 4, 708, 1242); card.localScale = Vector3.one * fit;
-            ReviewPlate(card, HowCream, 60);
-            var title = ReviewText(card, Loc.T("HOW TO PLAY"), 0, 30, 708, 70, 54, HowInk); title.alignment = TextAnchor.MiddleCenter;
-            title.resizeTextForBestFit = true; title.resizeTextMinSize = 30; title.resizeTextMaxSize = 54;
-            var panel = Panel(card, Color.white); Place(panel, 22, 124, 664, 880); ReviewPlate(panel, Color.white, 38);
-            var art = Panel(panel, new Color32(91, 61, 96, 255)); art.name = "HowToPlay.Art"; Place(art, 25, 23, 614, 572);
-            ReviewPlate(art, new Color32(91, 61, 96, 255), 10); art.gameObject.AddComponent<RectMask2D>();
-            HowToPlayArt(art, id);
-            var text = ReviewText(panel, "", 30, 615, 604, 250, 37, HowInk); text.alignment = TextAnchor.UpperCenter; text.lineSpacing = .92f;
+            var holder = new GameObject("HowToPlay.Holder", typeof(RectTransform)).GetComponent<RectTransform>();
+            holder.SetParent(layer, false);
+            Place(holder, 48 + cardW * (1 - fit) / 2, Mathf.Min(96, (height - cardH * fit) / 2), cardW, cardH); holder.localScale = Vector3.one * fit;
+            var card = PaperCard(holder, 0, 0, cardW, cardH, 32); card.name = "HowToPlay.Card";
+            var title = ReviewText(card, Loc.T("How to play"), 0, 40, cardW, 56, 40, PaperText); title.alignment = TextAnchor.MiddleCenter;
+            title.raycastTarget = false; title.resizeTextForBestFit = true; title.resizeTextMinSize = 24; title.resizeTextMaxSize = 40;
+            // Picture: 400 px rounded square (the game poster cropped, or the game's own demo drawing).
+            var panel = Panel(card, PaperPage); panel.name = "HowToPlay.Art"; Place(panel, (cardW - 400) / 2, 128, 400, 400);
+            ReviewPlate(panel, PaperPage, 32); panel.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            if (id == "118_RINGSORT" || id == "141_ARROWS")
+            {
+                // The two drawn demos were laid out for 614 x 572: scale them to fill the square.
+                var demo = Panel(panel, new Color32(91, 61, 96, 255)); demo.name = "HowToPlay.Demo";
+                float demoScale = 400f / 572f;
+                Place(demo, (400 - 614 * demoScale) / 2, 0, 614, 572); demo.localScale = Vector3.one * demoScale;
+                HowToPlayArt(demo, id);
+            }
+            else PaperGamePicture(panel, id, 400);
+            var text = ReviewText(card, "", 40, 560, cardW - 80, 120, 28, PaperText2, false); text.alignment = TextAnchor.UpperCenter; text.lineSpacing = 1.1f;
             // Translations can be longer than the English page: shrink to fit.
-            text.supportRichText = true; text.resizeTextForBestFit = true; text.resizeTextMinSize = 24; text.resizeTextMaxSize = 37;
-            // SlideIndicator: 13-unit dots, 4.56 spacing -> 34 px at a 46 px
-            // pitch, centre y 1245 (card 1040) in the recording.
+            text.raycastTarget = false;
+            text.supportRichText = true; text.resizeTextForBestFit = true; text.resizeTextMinSize = 20; text.resizeTextMaxSize = 28;
+            // Step dots: 12 px, 28 px pitch.
             var dots = new Image[pages.Count];
-            float dotsLeft = 354 - (pages.Count * 46 - 12) / 2f;
+            float dotsLeft = cardW / 2 - (pages.Count * 28 - 16) / 2f;
             for (int i = 0; i < pages.Count; i++)
             {
-                var dot = Panel(card, HowDotOff); dot.GetComponent<Image>().sprite = ReviewDisc(); dot.GetComponent<Image>().raycastTarget = false;
-                Place(dot, dotsLeft + i * 46, 1040, 34, 34); dots[i] = dot.GetComponent<Image>();
+                var dot = PaperDisc(card, dotsLeft + i * 28, 696, 12, PaperHair2); dot.name = "HowToPlay.Dot." + i;
+                dots[i] = dot.GetComponent<Image>();
             }
             int page = 0;
             Button previous = null, next = null;
-            Image previousLip = null, nextLip = null, previousIcon = null, nextIcon = null;
+            Image previousIcon = null, nextIcon = null;
             Action show = null;
             var previousBack = _back;
             Action close = () => { CloseOverlay(overlay); _back = previousBack; };
             _back = close;
-            // Recorded boxes: previous x 74-167 / next x 552-647 at y 1306-1401,
-            // OK x 204-517 at y 1294-1412; each has a ~6 px darker bottom lip.
-            previous = HowLipButton(card, "Help.Previous", "", HowGrey, HowGreyLip, () => { if (page > 0) { page--; show(); } }, 68, 1117, 95, 95, out previousLip);
-            previousIcon = HowArrow(previous.transform, false, 95);
-            Image okLip;
-            var ok = HowLipButton(card, "Help.Close", Loc.T("OK"), HowPurple, HowPurpleLip, close, 198, 1105, 314, 118, out okLip);
-            var okText = ok.GetComponentInChildren<Text>(); okText.color = Color.white; okText.fontSize = 44;
-            if (Art.ReferenceMenuFont != null) okText.font = Art.ReferenceMenuFont;
-            next = HowLipButton(card, "Help.Next", "", HowPurple, HowPurpleLip, () => { if (page < pages.Count - 1) { page++; show(); } }, 546, 1117, 95, 95, out nextLip);
-            nextIcon = HowArrow(next.transform, true, 95);
+            float buttonsY = 696 + 12 + 40;
+            previous = PaperSecondaryButton(card, "Help.Previous", "", 40, buttonsY, 104, 88, PaperSurface, () => { if (page > 0) { page--; show(); } }, 32, 20);
+            previousIcon = PaperIcon(previous.transform, "PaperBack", 32, 22, 40, PaperText);
+            PaperPrimaryButton(card, "Help.Close", Loc.T("OK"), 168, buttonsY, 288, 88, close, 32, 20);
+            next = PaperSecondaryButton(card, "Help.Next", "", cardW - 40 - 104, buttonsY, 104, 88, PaperSurface, () => { if (page < pages.Count - 1) { page++; show(); } }, 32, 20);
+            nextIcon = PaperIcon(next.transform, "PaperBack", 32, 22, 40, PaperText);
+            nextIcon.rectTransform.localScale = new Vector3(-1, 1, 1);
             show = () =>
             {
                 text.text = pages[page];
-                for (int i = 0; i < dots.Length; i++) dots[i].color = i == page ? HowDotOn : HowDotOff;
+                for (int i = 0; i < dots.Length; i++) dots[i].color = i == page ? PaperAccent : PaperHair2;
                 bool canBack = page > 0, canForward = page < pages.Count - 1;
-                previous.image.color = canBack ? HowPurple : HowGrey; previousLip.color = canBack ? HowPurpleLip : HowGreyLip;
-                next.image.color = canForward ? HowPurple : HowGrey; nextLip.color = canForward ? HowPurpleLip : HowGreyLip;
-                // Deactivated JButtons tint their icon #6E888E (recorded on page 1).
-                if (previousIcon != null) previousIcon.color = canBack ? Color.white : HowArrowOff;
-                if (nextIcon != null) nextIcon.color = canForward ? Color.white : HowArrowOff;
+                // Unavailable arrows are faded out.
+                var on = PaperText; var off = PaperText; off.a = .3f;
+                previousIcon.color = canBack ? on : off;
+                nextIcon.color = canForward ? on : off;
                 if (!MotionInstant) { UiMotion.Fade(text, .18f); UiMotion.Pulse(dots[page]); }
             };
             show();
-            if (!MotionInstant) { UiMotion.Fade(overlay, .18f); UiMotion.Pop(card, .02f, .26f); }
+            if (!MotionInstant) { UiMotion.Fade(overlay, .18f); UiMotion.Pop(holder, .02f, .26f); }
         }
 
         // Original popup button: flat fill over a darker full-size shadow that

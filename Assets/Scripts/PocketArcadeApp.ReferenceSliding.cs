@@ -23,10 +23,9 @@ namespace PocketArcade
     {
         private SlidingRefBoard _slidingRef;
         private const string SlidingRefSaveKey = "sliding.v2";
-        private static readonly Color SlidingPage = new Color32(36, 25, 90, 255);      // recorded #2F5474
-        private static readonly Color SlidingRing = new Color32(123, 82, 192, 255);       // recorded #171916
-        private static readonly Color SlidingWell = new Color32(26, 15, 58, 255);       // recorded #263037
-        private static readonly Color SlidingNumberInk = new Color32(58, 32, 102, 255);  // recorded #3B3941
+        private static readonly Color SlidingRing = new Color32(0x9A, 0x6B, 0x3F, 255);   // walnut frame
+        private static readonly Color SlidingWell = new Color32(0x3A, 0x28, 0x1F, 255);   // dark recess
+        private static Color SlidingNumberInk { get { return PaperText; } }
         // APK EasyGameImages / MediumGameImages / HardGameImages (tiers 3-4 unused, independent).
         private static readonly string[][] SlidingTierImages = {
             new[] { "SlidingPuzzle_Image_1", "SlidingPuzzle_Image_3", "SlidingPuzzle_Image_7", "SlidingPuzzle_Image_9" },
@@ -60,7 +59,8 @@ namespace PocketArcade
             bool busy = false, finished = false;
 
             // ---- Page and header: Back only (recorded) ----
-            var page = ReviewPage(SlidingPage, "Reference.Sliding");
+            var page = ReviewPage(PaperPage, "Reference.Sliding");
+            PzClearBackdrop(page);
             Action leave = () =>
             {
                 if (finished) { BackToLobby(id); return; }
@@ -71,11 +71,13 @@ namespace PocketArcade
                 });
             };
             _back = leave;
-            ReviewCircle(page, "SlidingPuzzle.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => leave());
+            PzHeaderBack(page, "SlidingPuzzle.Back", () => leave());
 
             // ---- Board: frame ring 672 x 668 (radius ~30), well inset 21, tiles pitch 153 at 4 x 4 ----
             float H = ReviewHeight;
-            float fy = Mathf.Min(H * 473f / 1612f, H - 708);
+            float fy = Mathf.Min(224 + Mathf.Max(0, (H - 1280) * .2f), H - 708);
+            var frameShadow = Panel(page, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .26f)); frameShadow.name = "SlidingPuzzle.FrameShadow";
+            Place(frameShadow, 24, fy + 12, 672, 668); ReviewPlate(frameShadow, frameShadow.GetComponent<Image>().color, 30); frameShadow.GetComponent<Image>().raycastTarget = false;
             var ring = Panel(page, SlidingRing); ring.name = "SlidingPuzzle.Frame"; Place(ring, 24, fy, 672, 668); ReviewPlate(ring, SlidingRing, 30);
             ring.GetComponent<Image>().raycastTarget = false;
             var well = Panel(page, SlidingWell); Place(well, 45, fy + 21, 630, 626); ReviewPlate(well, SlidingWell, 14);
@@ -94,6 +96,19 @@ namespace PocketArcade
             string pictureName = pictureSet[(board.Seed & int.MaxValue) % pictureSet.Length];
             var picture = Art.ReferenceIcon(pictureName);
             if (picture == null) picture = Art.ReferenceIcon("SlidingPuzzle_Image_1");
+            // Reference thumbnail under the board (decoration only: shows the picture being rebuilt).
+            if (picture != null)
+            {
+                float thumbY = Mathf.Min(fy + 668 + 100, H - 205 - 24);
+                var thumbCard = PaperCard(page, 257, thumbY, 205, 205, 32);
+                thumbCard.name = "SlidingPuzzle.ThumbCard"; thumbCard.GetComponent<Image>().raycastTarget = false;
+                var thumbMask = Panel(thumbCard, Color.white); thumbMask.name = "SlidingPuzzle.Thumb"; Place(thumbMask, 12, 12, 181, 181);
+                ReviewPlate(thumbMask, Color.white, 22); thumbMask.GetComponent<Image>().raycastTarget = false;
+                thumbMask.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+                var thumbImage = new GameObject("Picture", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                thumbImage.transform.SetParent(thumbMask, false); thumbImage.sprite = picture; thumbImage.raycastTarget = false;
+                Stretch(thumbImage.rectTransform);
+            }
             var digitSprites = new Sprite[10];
             for (int d = 0; d < 10; d++) digitSprites[d] = Art.ReferenceIcon("Numbers_" + d);
             var tiles = new RectTransform[n * n];   // by tile value
@@ -196,29 +211,16 @@ namespace PocketArcade
             if (board.IsSolved) solved();
         }
 
-        // Numbers_0-9 digit sprites, tinted #3B3941, bottom-left of the tile
-        // (recorded "5": cap ~36 px, ~15 px from the left, ~10 px above the bottom).
+        // Number badge: paper disc with the tile number, top-left of the tile (decoration; the tile keeps its input).
         private void SlidingNumber(RectTransform tile, int value, float size, Sprite[] digits)
         {
-            string text = value.ToString();
-            float h = size * .26f, x = size * .11f, y = size - size * .075f - h;
-            bool sprites = true;
-            foreach (char c in text) if (digits[c - '0'] == null) sprites = false;
-            if (!sprites)
-            {
-                var label = ReviewText(tile, text, x, y - h * .25f, size, h * 1.5f, Mathf.RoundToInt(h * 1.35f), SlidingNumberInk);
-                label.alignment = TextAnchor.LowerLeft; label.name = "SlidingPuzzle.Number";
-                return;
-            }
-            foreach (char c in text)
-            {
-                var sprite = digits[c - '0'];
-                float w = h * sprite.rect.width / Mathf.Max(1f, sprite.rect.height);
-                var image = new GameObject("SlidingPuzzle.Digit." + c, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                image.transform.SetParent(tile, false); image.sprite = sprite; image.color = SlidingNumberInk; image.raycastTarget = false;
-                Place(image.rectTransform, x, y, w, h);
-                x += w + h * .04f;
-            }
+            float d = size * .27f, x = size * .05f, y = size * .05f;
+            var disc = Panel(tile, new Color(.97f, .95f, .9f, .95f)); disc.name = "SlidingPuzzle.NumberDisc";
+            disc.GetComponent<Image>().sprite = ReviewDisc(); disc.GetComponent<Image>().raycastTarget = false;
+            Place(disc, x, y, d, d);
+            var label = ReviewText(disc, value.ToString(), -d * .25f, 0, d * 1.5f, d, Mathf.RoundToInt(d * (value >= 10 ? .5f : .62f)), new Color32(0x2A, 0x1E, 0x2E, 255));
+            label.alignment = TextAnchor.MiddleCenter; label.name = "SlidingPuzzle.Number"; label.raycastTarget = false;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
         }
 
         private IEnumerator SlidingScramble(Func<bool> alive, RectTransform[] tiles, int n, Func<int, Vector2> anchorOf, float duration, Action done)

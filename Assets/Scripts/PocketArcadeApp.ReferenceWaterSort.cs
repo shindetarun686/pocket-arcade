@@ -20,22 +20,18 @@ namespace PocketArcade
         // yellow/red/blue as recorded. Red, blue and yellow are the measured
         // rendered values; green, orange, pink and cyan are the APK values.
         private static readonly Color[] WaterLiquids = {
-            new Color32(251, 205, 0, 255), new Color32(235, 0, 45, 255),
-            new Color32(0, 125, 201, 255), new Color32(9, 168, 1, 255),
-            new Color32(255, 121, 0, 255), new Color32(248, 53, 224, 255), new Color32(45, 231, 213, 255)
+            new Color32(212, 169, 74, 255), new Color32(194, 90, 107, 255),
+            new Color32(94, 151, 205, 255), new Color32(91, 169, 138, 255),
+            new Color32(233, 222, 195, 255), new Color32(140, 53, 86, 255), new Color32(143, 123, 196, 255)
         };
         // Completion balls: red #FD1D97, blue #27A0FE, yellow #FEED38 measured;
         // the rest are inferred lighter variants (same order as WaterLiquids).
         private static readonly Color[] WaterBright = {
-            new Color32(254, 237, 56, 255), new Color32(253, 29, 151, 255),
-            new Color32(39, 160, 254, 255), new Color32(90, 230, 90, 255),
-            new Color32(255, 170, 70, 255), new Color32(250, 110, 232, 255), new Color32(130, 245, 235, 255)
+            new Color32(240, 200, 100, 255), new Color32(235, 110, 130, 255),
+            new Color32(110, 170, 235, 255), new Color32(110, 210, 170, 255),
+            new Color32(250, 240, 215, 255), new Color32(190, 80, 120, 255), new Color32(180, 160, 235, 255)
         };
-        private static readonly Color WaterPage = Grape.C(0x221538);          // #281F39
-        private static readonly Color WaterIconPink = Grape.C(0x6B2FB3);   // #CC89AB
-        private static readonly Color WaterGold = Grape.C(0x8A4FD6);        // #FDBF2E
-        private static readonly Color WaterPill = Grape.C(0x43306A);          // #382537
-        private static readonly Color WaterLockGrey = Grape.C(0xFFC23D);   // #9D9BA5
+        private static readonly Color WaterLockGrey = new Color32(235, 226, 208, 255);
         private static readonly Color WaterCongratsPink = new Color32(244, 102, 218, 255); // #F466DA
 
         // Board geometry in 720-wide review units (y grows downward).
@@ -89,21 +85,16 @@ namespace PocketArcade
             render = () =>
             {
                 if (session != _screenSession) return;
-                var page = ReviewPage(WaterPage, "VideoReview.WaterSort");
+                var page = ReviewPage(PaperPage, "VideoReview.WaterSort");
+                var oldBackdrop = page.Find("Grape.Backdrop"); if (oldBackdrop != null) { oldBackdrop.gameObject.SetActive(false); Destroy(oldBackdrop.gameObject); }
                 Action back = VideoReviewEnabled ? (Action)ShowLauncher : () => BackToLobby("99_WATERSORT");
                 _back = back;
                 int level = board.Level > 0 ? board.Level - offset : Level(track);
                 hintMarks.Clear();
 
-                // Header: white chevron back, tier pill, "Level N", restart.
-                ReviewCircle(page, "water-sort-back", "chevron0", null, 19, 111, 97, Color.white, WaterIconPink, back);
-                GrapeLevelPlate(page);
-                var pill = Panel(page, WaterPill); Place(pill, 271, 118, 178, 28); ReviewPlate(pill, WaterPill, 14);
-                pill.GetComponent<Image>().raycastTarget = false;
-                var mode = ReviewText(pill, board.Level > 0 ? SortDifficultyNames[difficulty].ToUpperInvariant() : "CLASSIC", 0, -1, 178, 30, 19, Color.white);
-                mode.alignment = TextAnchor.MiddleCenter;
-                var title = ReviewText(page, "Level " + level, 160, 140, 400, 64, 45, Color.white); title.alignment = TextAnchor.MiddleCenter;
-                var restartButton = ReviewCircle(page, "water-sort-restart", "restart", null, 604, 111, 97, Color.white, WaterIconPink,
+                // Header: back arrow, tier, "Level N", restart (paper style).
+                var restartButton = WaterHeader(page, "water-sort-back", "water-sort-restart", board.Level > 0 ? SortDifficultyNames[difficulty] : PaperT("Classic", "CLASSIC"),
+                    "Level " + level, back,
                     () => { if (!busy) Confirm("Restart level?", "Return this level to its starting position?", () => { restart(); AnalyticsRestart("99_WATERSORT"); }); });
                 // Original: disabled (#414952) until the first move.
                 restartButton.interactable = board.Moves > 0;
@@ -134,6 +125,10 @@ namespace PocketArcade
                     if (MotionInstant) { rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, up ? raised : rest); return; }
                     StartCoroutine(WaterLiftMotion(rect, up ? raised : rest, liftVersion, tube, version));
                 };
+                // Wooden board and one shelf per row (decoration, behind the tubes).
+                WaterBoard(page, true, 204, ReviewHeight - 202);
+                for (int shelfRow = 0; shelfRow < 2; shelfRow++)
+                    if ((shelfRow == 0 ? g.TopCount : g.BottomCount) > 0) WaterShelf(page, g.RimY(shelfRow) + 292 * k, k);
                 for (int t = 0; t < count; t++)
                 {
                     int tube = t, row = t < topCount ? 0 : 1, column = row == 0 ? t : t - topCount;
@@ -142,9 +137,9 @@ namespace PocketArcade
                     centers[t] = cx; rims[t] = rim;
                     bool locked = board.IsLocked(tube);
                     // Stand under the bottle (decoration only; added first so it stays behind).
-                    var stand = Panel(page, Grape.C(0x4A3770)); stand.name = prefix + "-stand-" + tube;
-                    Place(stand, cx - 68 * k, rim + 312 * k, 136 * k, 18 * k); ReviewPlate(stand, Grape.C(0x4A3770), 9 * k);
-                    GrapeGem(stand, 9 * k, 6 * k);
+                    var stand = Panel(page, new Color(0, 0, 0, .26f)); stand.name = prefix + "-stand-" + tube;
+                    stand.GetComponent<Image>().sprite = ReviewDisc();
+                    Place(stand, cx - 80 * k, rim + 291 * k, 160 * k, 28 * k);
                     stand.GetComponent<Image>().raycastTarget = false;
                     var button = ReviewButton(page, prefix + "-container-" + tube, "", Color.clear, () =>
                     {
@@ -221,7 +216,7 @@ namespace PocketArcade
                     {
                         var padlock = Glyph(button.transform, "lock", WaterLockGrey, 50 * k - 16 * k, 265 * k - 18 * k, 32 * k, 36 * k);
                         padlock.Weight = 4 * k; padlock.raycastTarget = false;
-                        WaterSpareButton(page, cx + 1.5f * k, rim + 351 * k, 75 * k, offerSpare);
+                        WaterSpareButton(page, cx + 1.5f * k, rim + 351 * k + 20, 75 * k, offerSpare);
                     }
                 }
 
@@ -231,12 +226,12 @@ namespace PocketArcade
                 // badge: free hints first, then a rewarded ad in AdMob builds
                 // (granted directly where there are no ads).
                 int hints = PoolHintsLeft("99_WATERSORT");
-                var undo = ReviewCircle(page, prefix + "-undo", "undo", "Undo", 39, ReviewHeight - 187, 106, WaterGold, Color.white,
+                float toolsY = ReviewHeight - 190;
+                var undo = WaterToolButton(page, prefix + "-undo", "undo", "Undo", 232, toolsY,
                     () => { if (busy || board.IsSolved) return; if (board.Undo()) { selected = hintFrom = hintTo = -1; justCompleted = -1; render(); } });
                 undo.interactable = board.CanUndo;
                 undoView = undo;
-                WaterPowerFrame(undo);
-                var hintButton = ReviewCircle(page, prefix + "-hint", "bulb", "Hint", 576, ReviewHeight - 186, 104, WaterGold, Color.white, () =>
+                var hintButton = WaterToolButton(page, prefix + "-hint", "bulb", "Hint", 384, toolsY, () =>
                 {
                     if (busy || board.IsSolved) return;
                     var move = board.Hint();
@@ -250,8 +245,7 @@ namespace PocketArcade
                     });
                 });
                 hintButton.interactable = true;
-                WaterPowerFrame(hintButton);
-                PoolHintBadge(hintButton.transform, prefix + "-hint", 104, hints);
+                WaterHintBadge(hintButton.transform, prefix + "-hint", hints);
                 if (hints <= 0) MarkRewardedButton(hintButton.gameObject);
                 SaveStore.Write(saveKey, board.ExportSave());
 
@@ -278,33 +272,132 @@ namespace PocketArcade
             render();
         }
 
-        // Gold power-button ring under the white icon (as ReviewCircle does for ReviewGold).
-        private static void WaterPowerFrame(Button button)
+        // ---- Paper look shared by Water Sort and Nuts and Bolts (decoration only) ----------------------------
+
+        private static Sprite _waterWoodBoard, _waterSteelBoard;
+
+        // Rounded board with its material baked in (128 px, sliced): dark walnut with grain, or brushed blue steel.
+        private static Sprite WaterBoardSprite(bool wood)
         {
-            var ring = Art.ReferenceIcon("PowerButtonFrame");
-            if (ring == null) return;
-            var frame = new GameObject("Reference.PowerButtonFrame", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            frame.transform.SetParent(button.transform, false); frame.sprite = ring; frame.raycastTarget = false; Stretch(frame.rectTransform);
-            for (int i = button.transform.childCount - 1; i >= 0; i--)
+            if (wood && _waterWoodBoard != null) return _waterWoodBoard;
+            if (!wood && _waterSteelBoard != null) return _waterSteelBoard;
+            const int size = 128, radius = 40;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            texture.wrapMode = TextureWrapMode.Clamp; texture.filterMode = FilterMode.Bilinear;
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
             {
-                var child = button.transform.GetChild(i);
-                if (child.name.StartsWith("Reference.Icon.", StringComparison.Ordinal)) { child.SetAsLastSibling(); break; }
+                float px = x + .5f, py = y + .5f;
+                float cx = Mathf.Clamp(px, radius, size - radius), cy = Mathf.Clamp(py, radius, size - radius);
+                float d = Vector2.Distance(new Vector2(px, py), new Vector2(cx, cy));
+                float inside = d > 0 ? radius - d : Mathf.Min(Mathf.Min(px, size - px), Mathf.Min(py, size - py));
+                float alpha = Mathf.Clamp01(inside + .5f);
+                float u = px / size, v = py / size;
+                float glow = Mathf.Clamp01(1 - Vector2.Distance(new Vector2(u, v), new Vector2(.5f, .72f)) * 1.35f);
+                float noise = ((x * 73856093) ^ (y * 19349663)) & 255;
+                noise = (noise / 255f - .5f) * 6f;
+                Color c;
+                if (wood)
+                {
+                    c = Color.Lerp(new Color32(92, 58, 40, 255), new Color32(142, 92, 62, 255), glow);
+                    float grain = Mathf.Sin(py * .55f + Mathf.Sin(px * .09f) * 2.2f);
+                    if (grain > .86f) c *= .84f;
+                }
+                else
+                {
+                    c = Color.Lerp(new Color32(52, 76, 106, 255), new Color32(86, 116, 150, 255), glow);
+                    if (y % 2 == 0) c *= .95f;
+                }
+                c = new Color(c.r + noise / 255f, c.g + noise / 255f, c.b + noise / 255f, 1);
+                if (inside < 3.5f) c = wood ? new Color32(168, 140, 118, 255) : new Color32(150, 166, 184, 255);
+                else if (inside < 8) c = Color.Lerp(c * .62f, c, (inside - 3.5f) / 4.5f);
+                c.a = alpha;
+                pixels[y * size + x] = c;
             }
+            texture.SetPixels32(pixels); texture.Apply(false, true);
+            var sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect, new Vector4(radius, radius, radius, radius));
+            if (wood) _waterWoodBoard = sprite; else _waterSteelBoard = sprite;
+            return sprite;
+        }
+
+        // Game board panel behind the tubes / bolts.
+        private static RectTransform WaterBoard(RectTransform page, bool wood, float top, float bottom)
+        {
+            var board = Panel(page, Color.white); board.name = wood ? "Water.Board" : "Nuts.Board";
+            Place(board, 32, top, 656, Mathf.Max(100, bottom - top));
+            var image = board.GetComponent<Image>();
+            image.sprite = WaterBoardSprite(wood); image.type = Image.Type.Sliced; image.pixelsPerUnitMultiplier = 40f / 34f; image.raycastTarget = false;
+            return board;
+        }
+
+        // Light wooden shelf plank a tube row stands on.
+        private static void WaterShelf(RectTransform page, float y, float k)
+        {
+            var outer = Panel(page, new Color32(46, 30, 24, 255)); outer.name = "Water.Shelf";
+            Place(outer, 52, y, 616, 32 * k); ReviewPlate(outer, new Color32(46, 30, 24, 255), 10 * k); outer.GetComponent<Image>().raycastTarget = false;
+            var plank = Panel(outer, new Color32(222, 190, 140, 255));
+            Place(plank, 3, 2.5f * k, 610, 27 * k); ReviewPlate(plank, new Color32(222, 190, 140, 255), 8 * k); plank.GetComponent<Image>().raycastTarget = false;
+            var top = Panel(plank, new Color32(240, 218, 176, 255));
+            Place(top, 0, 0, 610, 11 * k); ReviewPlate(top, new Color32(240, 218, 176, 255), 6 * k); top.GetComponent<Image>().raycastTarget = false;
+        }
+
+        // Header of Water Sort and Nuts and Bolts: back arrow, tier above a slab "Level N", restart. Returns the restart button.
+        private Button WaterHeader(RectTransform page, string backName, string restartName, string tier, string title, Action back, Action restart)
+        {
+            PaperGameIconButton(page, backName, "PaperBack", 14, 82, 84, 40, PaperText, back);
+            PaperGameStatPlate(page, 190, 66, 340, 108);
+            var tierText = ReviewText(page, tier, 160, 74, 400, 34, 24, PaperText2, false);
+            tierText.alignment = TextAnchor.MiddleCenter; tierText.raycastTarget = false;
+            var titleText = PaperMeLabel(page, title, 140, 106, 440, 66, 50, PaperText, TextAnchor.MiddleCenter, true);
+            titleText.name = "Water.Title";
+            var restartButton = PaperGameIconButton(page, restartName, "PaperReset", 622, 82, 84, 40, PaperText, restart);
+            restartButton.gameObject.AddComponent<WaterToolState>().Initialize(restartButton);
+            return restartButton;
+        }
+
+        // Bold paper tool button (face, accent ring, tinted line icon, caption) and a caption below it (Undo, Hint, Add).
+        // glyph is a GameplayGlyph kind ("undo", "bulb", "plus"); pass null to draw your own icon inside the returned button.
+        private Button WaterToolButton(RectTransform page, string name, string glyph, string caption, float x, float y, Action action)
+        {
+            const float box = 104;
+            var button = ReviewButton(page, name, "", Color.clear, action, x, y, box, box);
+            var oldLabel = button.GetComponentInChildren<Text>();
+            if (oldLabel != null) UnityEngine.Object.Destroy(oldLabel.gameObject);
+            PaperGameToolFace(button.transform, 0, 0, box);
+            if (glyph != null)
+            {
+                var icon = Glyph(button.transform, glyph, PaperGameToolInk, box * .27f, box * .27f, box * .46f, box * .46f);
+                icon.Weight = 6f; icon.raycastTarget = false;
+            }
+            PaperGameToolCaption(button.transform, caption, 0, box + 8, box);
+            button.gameObject.AddComponent<WaterToolState>().Initialize(button);
+            return button;
+        }
+
+        // Small burgundy count dot on the Hint button (top right), or the green video badge at 0.
+        private void WaterHintBadge(Transform button, string name, int hints)
+        {
+            for (int i = button.childCount - 1; i >= 0; i--)
+            {
+                var child = button.GetChild(i);
+                if (child.name == name + ".Badge" || child.name == name + ".Video") { child.gameObject.SetActive(false); Destroy(child.gameObject); }
+            }
+            if (hints <= 0) { PoolHintVideoBadge(button, name + ".Video", 104); return; }
+            var dot = Panel(button, PaperAccent); dot.name = name + ".Badge";
+            dot.GetComponent<Image>().sprite = ReviewDisc(); dot.GetComponent<Image>().raycastTarget = false;
+            Place(dot, 100 - 36 + 8, -14, 36, 36);
+            var number = ReviewText(dot, hints.ToString(), 0, -1, 36, 36, 22, PaperOnAccent, false);
+            number.alignment = TextAnchor.MiddleCenter; number.raycastTarget = false;
         }
 
         // Add-bottle button under the locked slot: 75 px gold disc with "+",
         // a small bottle and the rewarded-video badge (a rewarded ad in AdMob builds).
         private void WaterSpareButton(RectTransform page, float cx, float cy, float size, Action action)
         {
-            var spare = ReviewButton(page, "water-sort-spare", "", WaterGold, action, cx - size / 2, cy - size / 2, size, size);
+            var spare = ReviewButton(page, "water-sort-spare", "", PaperAccent, action, cx - size / 2, cy - size / 2, size, size);
             spare.image.sprite = ReviewDisc(); spare.image.type = Image.Type.Simple;
             float u = size / 75f;
-            var ring = Art.ReferenceIcon("PowerButtonFrame");
-            if (ring != null)
-            {
-                var frame = new GameObject("Reference.PowerButtonFrame", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                frame.transform.SetParent(spare.transform, false); frame.sprite = ring; frame.raycastTarget = false; Stretch(frame.rectTransform);
-            }
             var plus = Art.ReferenceIcon("Add");
             if (plus != null)
             {
@@ -583,6 +676,26 @@ namespace PocketArcade
             {
                 foreach (var dot in dots) if (dot != null) Destroy(dot.gameObject);
             }
+        }
+    }
+    // Fades a paper tool button's icon and caption while the button is disabled (Undo before the first move).
+    public sealed class WaterToolState : MonoBehaviour
+    {
+        private UnityEngine.UI.Button _button;
+        private UnityEngine.UI.Graphic[] _parts;
+        private bool _last, _ready;
+
+        public void Initialize(UnityEngine.UI.Button button) { _button = button; _ready = false; }
+
+        private void LateUpdate()
+        {
+            if (_button == null) return;
+            bool active = _button.IsInteractable();
+            if (_ready && active == _last) return;
+            _ready = true; _last = active;
+            _parts = GetComponentsInChildren<UnityEngine.UI.Graphic>(true);
+            for (int i = 0; i < _parts.Length; i++)
+                if (_parts[i] != null) _parts[i].canvasRenderer.SetAlpha(active ? 1f : .4f);
         }
     }
 }

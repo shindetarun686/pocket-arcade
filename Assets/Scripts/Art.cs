@@ -102,11 +102,8 @@ namespace PocketArcade
                     float ex = Mathf.Min(x, size - 1 - x), ey = Mathf.Min(y, size - 1 - y);
                     float inset = Mathf.Max(0, Mathf.Min(Mathf.Min(ex, ey), (ex + ey - cut) * .7071f));
                     float v = y / (float)(size - 1); // 0 bottom, 1 top
-                    float shade = Mathf.Lerp(.86f, 1f, v);
-                    // Lower bevel lip and top rim light.
-                    if (v < .5f) shade -= .14f * (1 - Smooth(0, 9, inset)) * (1 - v * 2);
-                    else shade += .1f * (1 - Smooth(0, 7, inset)) * (v * 2 - 1);
-                    shade = Mathf.Clamp01(shade);
+                    // Paper theme: flat tile, no lit top or lower lip.
+                    float shade = 1f;
                     byte c = (byte)(255 * shade);
                     pixels[y * size + x] = new Color32(c, c, c, (byte)(255 * alpha));
                 }
@@ -235,24 +232,28 @@ namespace PocketArcade
     // "Grape" reskin tokens (reskin/style-guide.md): shared colours and chamfered shapes.
     public static class Grape
     {
-        public static readonly Color DayPage = C(0xF1ECFA), DaySurface = C(0xFFFFFF), DayInk = C(0x221535), DayMuted = C(0x5C4C75);
-        public static readonly Color DayPrimary = C(0x6B2FB3), DayDanger = C(0xB02A55), DayInfo = C(0x1F5FA8), Reward = C(0xFFC23D);
-        public static readonly Color NightPage = C(0x150E22), NightSurface = C(0x251A3A), NightSurfaceHi = C(0x372955), NightInk = C(0xF3EEFC);
-        public static readonly Color NightMuted = C(0xBCAED6), NightPrimary = C(0xBE9BFF), NightDanger = C(0xFF93B4), NightInfo = C(0x8FC4FF), NightReward = C(0xFFCE5C);
+        public static readonly Color DayPage = C(0xF3EEE4), DaySurface = C(0xFBF8F2), DayInk = C(0x241A26), DayMuted = C(0x5E5260);
+        public static readonly Color DayPrimary = C(0x7A1F3D), DayDanger = C(0x9B2335), DayInfo = C(0x2F6590), Reward = C(0xFFC23D);
+        public static readonly Color NightPage = C(0x171315), NightSurface = C(0x211B1E), NightSurfaceHi = C(0x2D2528), NightInk = C(0xF1EAE4);
+        public static readonly Color NightMuted = C(0xC2B6B8), NightPrimary = C(0xE0A0B2), NightDanger = C(0xE88A98), NightInfo = C(0x8FB4D6), NightReward = C(0xFFCE5C);
         // Button fills that carry white text and stay visible on light and dark pages, with their drop-shadow lips.
-        public static readonly Color PrimaryMid = C(0x8A4FD6), DangerMid = C(0xC93B68), InfoMid = C(0x3A74C4);
-        public static readonly Color PrimaryLip = C(0x52288F), DangerLip = C(0x86203F), InfoLip = C(0x244D87);
+        public static readonly Color PrimaryMid = C(0x8A2846), DangerMid = C(0xA8323F), InfoMid = C(0x3F6E96);
+        public static readonly Color PrimaryLip = C(0x5A1630), DangerLip = C(0x7A2030), InfoLip = C(0x2B4E6E);
 
         public static Color C(int rgb, int alpha = 255)
         {
             return new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, (byte)alpha);
         }
 
-        // Anti-aliased coverage of pixel (x, y) in a square whose corners are cut at 45 degrees.
+        // Anti-aliased coverage of pixel (x, y) in a square with smoothly rounded corners.
+        // The old chamfer "cut" is kept as the parameter, so every caller now gets a rounded corner of radius cut * 1.4.
         public static float ChamferAlpha(int x, int y, int size, float cut)
         {
-            float ex = Mathf.Min(x + .5f, size - x - .5f), ey = Mathf.Min(y + .5f, size - y - .5f);
-            return Mathf.Clamp01((ex + ey - cut) * .7071f + .5f);
+            float r = Mathf.Min(size * .5f, cut * 1.4f);
+            float px = x + .5f, py = y + .5f;
+            float dx = Mathf.Max(Mathf.Max(r - px, px - (size - r)), 0f), dy = Mathf.Max(Mathf.Max(r - py, py - (size - r)), 0f);
+            float distance = Mathf.Sqrt(dx * dx + dy * dy);
+            return Mathf.Clamp01(r - distance + .5f);
         }
 
         private static Sprite _octagon;

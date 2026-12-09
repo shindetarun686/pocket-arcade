@@ -32,15 +32,16 @@ namespace PocketArcade
         private const string LudoSettingRerolls = "pref.ludo.offerRerolls";  // 1 = offer one re-roll per turn (default)
         private const string LudoSettingBots = "pref.ludo.bots";             // 1..3 bots, default 1 (2 players)
 
-        private static readonly Color LudoPage = Grape.C(0x281858);
-        // Dark rim and face with white squares, after the APK's colour mood (own values).
-        private static readonly Color LudoRim = Grape.C(0x8A5A2E);
-        private static readonly Color LudoBoard = Grape.C(0x2A1A52);
-        private static readonly Color LudoIdle = Grape.C(0x4E3C7A);
+        private static Color LudoPage { get { return PaperPage; } }
+        // Paper look: walnut rim, cream squares on a warm face, muted corner colours.
+        private static readonly Color LudoRim = new Color32(92, 60, 42, 255);
+        private static readonly Color LudoBoard = new Color32(208, 198, 178, 255);
+        private static readonly Color LudoIdle = new Color32(176, 168, 156, 255);
+        private static readonly Color LudoCream = new Color32(252, 248, 238, 255);
         // Colour index = board corner clockwise from bottom-left: red, yellow, blue, green [D].
         private static readonly Color[] LudoColors =
         {
-            new Color32(238, 68, 104, 255), new Color32(255, 181, 32, 255), new Color32(47, 156, 240, 255), new Color32(53, 192, 113, 255)
+            new Color32(184, 66, 86, 255), new Color32(214, 168, 72, 255), new Color32(76, 130, 188, 255), new Color32(78, 156, 120, 255)
         };
         private static readonly string[] LudoColorNames = { "RED", "YELLOW", "BLUE", "GREEN" };
 
@@ -126,18 +127,17 @@ namespace PocketArcade
 
             float H = ReviewHeight;
             var page = ReviewPage(LudoPage, "Reference.Ludo");
-            var backdrop = VersusPagePaint(page, "Ludo.PageColour", LudoPage);
+            var backdrop = BoardPaperBackdrop(page, "Ludo.PageColour");
             _back = () => BackToLobby(id);
             Text[] scores;
             Func<int> otherBest = () => { int b = 0; for (int s = 1; s < game.Players; s++) b = Mathf.Max(b, game.Finished(s)); return b; };
             if (vsBot)
             {
-                ReviewCircle(page, "Ludo.Back", "chevron0", null, 18, 111, 97, Color.white, ReviewPink, () => BackToLobby(id));
-                DiceKitIcon(page, "Ludo.Restart", "restart", 652, 160, 96, Color.white, ReviewPink,
-                    () => VersusConfirm("Ludo", "Restart game?", "You will lose all your progress!", () => { restart(); AnalyticsRestart(id); }));
-                scores = VersusScoreBar(page, StrengthNames[tier], game.Finished(0), otherBest(), "YOU", players > 2 ? "BOTS" : "BOT");
+                scores = BoardPaperBar(page, "Ludo", () => BackToLobby(id),
+                    () => VersusConfirm("Ludo", "Restart game?", "You will lose all your progress!", () => { restart(); AnalyticsRestart(id); }),
+                    Loc.T("YOU"), game.Finished(0).ToString(), Loc.T(StrengthNames[tier].ToUpperInvariant()), "VS", Loc.T(players > 2 ? "BOTS" : "BOT"), otherBest().ToString());
             }
-            else scores = VersusFriendHud(page, "Ludo", 2, 0, game.Finished(0), game.Finished(1), () => BackToLobby(id));
+            else { scores = VersusFriendHud(page, "Ludo", 2, 0, game.Finished(0), game.Finished(1), () => BackToLobby(id)); BoardPaperFriendSwatches(page, "Ludo", 2, LudoColors[game.ColorOf(0)], LudoColors[game.ColorOf(1)]); }
 
             // Board: APK prefab 70_LUDO decoded to world units [D]. The camera is
             // 16.4 units wide and one board square is 1 unit; the 15 x 15 board
@@ -150,9 +150,8 @@ namespace PocketArcade
             float side = 15 * cell, x0 = 360 - side / 2, y0 = cyBoard - side / 2;
             Func<float, float, Vector2> at = (c, r) => new Vector2(x0 + (c + .5f) * cell, y0 + (r + .5f) * cell);
             var boardLayer = VersusLayer(page, "Ludo.Board");
-            DiceKitPlate(boardLayer, "Ludo.BoardShadow", new Color(0, 0, 0, .25f), x0 - .24f * cell + 2, y0 - .24f * cell + 8, 15.48f * cell, 15.48f * cell, .4f * cell);
-            GrapeGem(DiceKitPlate(boardLayer, "Ludo.BoardFrame", LudoRim, x0 - .24f * cell, y0 - .24f * cell, 15.48f * cell, 15.48f * cell, .4f * cell), .4f * cell, 10);
-            DiceKitPlate(boardLayer, "Ludo.BoardTrim", Grape.Reward, x0 - .05f * cell, y0 - .05f * cell, 15.1f * cell, 15.1f * cell, .3f * cell);
+            BoardPaperWood(boardLayer, "Ludo.BoardFrame", x0 - .24f * cell, y0 - .24f * cell, 15.48f * cell, 15.48f * cell, .4f * cell, 0);
+            DiceKitPlate(boardLayer, "Ludo.BoardTrim", new Color32(54, 34, 26, 255), x0 - .05f * cell, y0 - .05f * cell, 15.1f * cell, 15.1f * cell, .3f * cell);
             DiceKitPlate(boardLayer, "Ludo.BoardFace", LudoBoard, x0 + .02f * cell, y0 + .02f * cell, 14.96f * cell, 14.96f * cell, .26f * cell);
 
             Func<int, bool> colorActive = color => { for (int s = 0; s < game.Players; s++) if (game.ColorOf(s) == color) return true; return false; };
@@ -169,11 +168,11 @@ namespace PocketArcade
                 GrapeGem(DiceKitPlate(boardLayer, "Ludo.Base." + color, paint(color), bx + .12f * cell, by + .12f * cell, 5.76f * cell, 5.76f * cell, .32f * cell), .5f * cell, 6);
                 if (!colorActive(color)) continue;
                 Vector2 c0 = new Vector2(bx + 3 * cell, by + 3 * cell);
-                DiceKitDisc(boardLayer, "Ludo.BaseArea." + color, new Color(1, 1, 1, .5f), c0.x, c0.y, 1.86f * cell);
+                DiceKitPlate(boardLayer, "Ludo.BaseArea." + color, new Color(1, 1, 1, .86f), c0.x - 2.1f * cell, c0.y - 2.1f * cell, 4.2f * cell, 4.2f * cell, .8f * cell);
                 for (int k = 0; k < 4; k++)
                 {
                     Vector2 c = LudoSpot(c0, k, cell);
-                    DiceKitDisc(boardLayer, "Ludo.Spot." + color + "." + k, new Color(1, 1, 1, .7f), c.x, c.y, 1.11f * cell);
+                    DiceKitDisc(boardLayer, "Ludo.Spot." + color + "." + k, new Color(.55f, .52f, .5f, .22f), c.x, c.y, 1.11f * cell);
                 }
             }
             // Track squares: white tiles on the dark face (0.93 of a square).
@@ -186,7 +185,7 @@ namespace PocketArcade
             {
                 var cr = new Vector2(LudoRing[i, 0], LudoRing[i, 1]);
                 bool start = i % 13 == 0; int color = i / 13;
-                square(cr, start ? paint(color) : Color.white, "Ludo.Square." + i);
+                square(cr, start ? paint(color) : LudoCream, "Ludo.Square." + i);
                 if (start)
                 {
                     Vector2 c = at(cr.x, cr.y);
@@ -204,7 +203,7 @@ namespace PocketArcade
             DiceKitTri(boardLayer, "Ludo.Finish.3", paint(3), cx0, cy0, cs, cs, new Vector2(1, 0), new Vector2(1, 1), new Vector2(.5f, .5f));
             // Gold orb where the four triangles meet.
             DiceKitDisc(boardLayer, "Grape.OrbShadow", new Color(0, 0, 0, .35f), cx0 + cs / 2, cy0 + cs / 2 + .12f * cell, .9f * cell);
-            DiceKitDisc(boardLayer, "Grape.Orb", Grape.Reward, cx0 + cs / 2, cy0 + cs / 2, .9f * cell);
+            DiceKitDisc(boardLayer, "Grape.Orb", new Color32(236, 214, 150, 255), cx0 + cs / 2, cy0 + cs / 2, .9f * cell);
             DiceKitDisc(boardLayer, "Grape.OrbShine", new Color(1, 1, 1, .7f), cx0 + cs / 2 - .12f * cell, cy0 + cs / 2 - .16f * cell, .28f * cell);
 
             // Piece position for a progress value (stack index spreads shared squares).
@@ -293,24 +292,28 @@ namespace PocketArcade
             Func<int, bool> topColor = color => color == 1 || color == 2;
             Func<int, Vector2> slotOf = color => new Vector2(360 + (color == 0 || color == 1 ? -4.55f : 4.55f) * cell, cyBoard + (topColor(color) ? -9.25f : 9.25f) * cell);
             float slotD = 2.0f * cell, dieSize = 1.45f * cell;
-            var glow = DiceKitDisc(page, "Ludo.DieGlow", new Color(1, 1, 1, .22f), 0, 0, 3.1f * cell);
+            var glow = DiceKitDisc(page, "Ludo.DieGlow", new Color(.97f, .75f, .23f, .32f), 0, 0, 3.1f * cell);
             glow.gameObject.AddComponent<DiceKitPulse>().Amount = .06f;
             for (int color = 0; color < 4; color++)
             {
                 if (!colorActive(color)) continue;
                 Vector2 sp = slotOf(color);
                 // Raised die tray with a tinted well.
-                GrapeGem(DiceKitPlate(page, "Ludo.DieSlotRim." + color, Grape.PrimaryMid, sp.x - slotD / 2, sp.y - slotD / 2, slotD, slotD, .55f * cell), .55f * cell, 8);
+                GrapeGem(DiceKitPlate(page, "Ludo.DieSlotRim." + color, LudoRim, sp.x - slotD / 2, sp.y - slotD / 2, slotD, slotD, .55f * cell), .55f * cell, 8);
                 DiceKitPlate(page, "Ludo.DieSlot." + color, Color.Lerp(LudoBoard, LudoColors[color], .45f), sp.x - slotD / 2 + .1f * cell, sp.y - slotD / 2 + .1f * cell, slotD - .2f * cell, slotD - .2f * cell, .45f * cell);
             }
             Vector2 dieHome = slotOf(game.ColorOf(game.Current));
             PlaceCentered(glow.rectTransform, dieHome.x - 1.55f * cell, dieHome.y - 1.55f * cell, 3.1f * cell, 3.1f * cell);
-            var die = DiceKitDie(page, "Ludo.Die", dieHome.x, dieHome.y, dieSize, DiceKitIvory, DiceKitInk, game.Die > 0 ? game.Die : 6);
+            var die = DiceKitDie(page, "Ludo.Die", dieHome.x, dieHome.y, dieSize, BgDieBody, BgDiePip, game.Die > 0 ? game.Die : 6);
             var dieTap = ReviewButton(page, "Ludo.DieTap", "", new Color(1, 1, 1, 0), null, dieHome.x - slotD / 2 - 10, dieHome.y - slotD / 2 - 10, slotD + 20, slotD + 20);
             dieTap.transition = Selectable.Transition.None;
             float pillU = VersusUnit, rollW = 153 * pillU, reW = 171.3f * pillU, pillH = Mathf.Min(42 * pillU, 1.9f * cell + 24);
-            var roll = DiceKitPill(page, "Ludo.Roll", "ROLL", LudoColors[0], 0, 0, rollW, pillH, null);
-            var reRoll = DiceKitPill(page, "Ludo.ReRoll", "RE-ROLL", ShellYellow, 0, 0, reW, pillH, null);
+            var roll = DiceKitPill(page, "Ludo.Roll", "ROLL", PaperAccent, 0, 0, rollW, pillH, null);
+            BoardPaperPrimary(roll, "Roll", "ROLL");
+            DiceKitDisc(roll.transform, "SeatRing", Color.white, pillH * .5f, pillH / 2, pillH * .5f);
+            var rollSeatDot = DiceKitDisc(roll.transform, "SeatDot", LudoColors[0], pillH * .5f, pillH / 2, pillH * .38f);
+            var reRoll = DiceKitPill(page, "Ludo.ReRoll", "RE-ROLL", PaperAccent, 0, 0, reW, pillH, null);
+            BoardPaperPrimary(reRoll, "Re-roll", "RE-ROLL");
             var timer = DiceKitPlate(reRoll.transform.parent, "Ludo.ReRollTimer", Color.white, 24, pillH - 16, reW - 48, 9, 4.5f);
             DiceKitEnable(reRoll, false, false); timer.enabled = false;
             // Puts the die, its tap target, the glow and the buttons at a colour's slot.
@@ -325,6 +328,7 @@ namespace PocketArcade
                     holder.localRotation = Quaternion.Euler(0, 0, flip ? 180 : 0);
                 };
                 put(roll, rollW, dx); put(reRoll, reW, flip ? -42.9f : 42.9f);
+                rollSeatDot.color = LudoColors[color];
                 PlaceCentered(dieTap.GetComponent<RectTransform>(), to.x - slotD / 2 - 10, to.y - slotD / 2 - 10, slotD + 20, slotD + 20);
                 PlaceCentered(glow.rectTransform, to.x - 1.55f * cell, to.y - 1.55f * cell, 3.1f * cell, 3.1f * cell);
                 Vector2 from = dieHome; dieHome = to;
@@ -375,9 +379,8 @@ namespace PocketArcade
                 Color seatColor = LudoColors[game.ColorOf(seat)];
                 bool changed = seat != lastSeat; lastSeat = seat;
                 VersusBlend(session, backdrop, Color.Lerp(LudoPage, seatColor, .35f), .5f);
-                DiceKitTint(die, Color.Lerp(DiceKitIvory, seatColor, .18f));
+                DiceKitTint(die, Color.Lerp(BgDieBody, seatColor, .12f));
                 placeControls(game.ColorOf(seat), true);
-                DiceKitRecolor(roll, seatColor);
                 Debug.Log("ReferenceLudo turn " + state());
                 DiceKitEnable(reRoll, false, false); timer.enabled = false;
                 DiceKitEnable(roll, false, false);

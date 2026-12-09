@@ -26,16 +26,18 @@ namespace PocketArcade
         private BlockRefBoard _woodBlocksRef;
         private static readonly Color WoodPageLight = new Color32(58, 29, 54, 255);    // camera light #7D535F
         private static readonly Color WoodPageDark = new Color32(32, 16, 32, 255);      // camera dark #35292C
-        private static readonly Color WoodFrame = new Color32(200, 122, 58, 255);      // Frame #FFAC78
-        private static readonly Color WoodBoxLight = new Color32(110, 52, 38, 255);     // Frame/Background #A4593F
-        private static readonly Color WoodBoxDark = new Color32(90, 40, 30, 255);     // BackgroundDark #83432D
-        private static readonly Color WoodBoxLine = new Color32(138, 74, 48, 255);     // BackgroundDark (7-10) #B76649
-        private static readonly Color WoodSlotDark = new Color32(74, 32, 24, 255);     // color1 #783823
-        private static readonly Color WoodSlotLight = new Color32(94, 42, 30, 255);    // color2 #954931
-        private static readonly Color WoodTile = new Color32(255, 180, 90, 255);       // occupied / Piece Tile #FFC578
+        private static readonly Color WoodFrame = new Color32(125, 82, 54, 255);       // paper-theme walnut frame
+        private static readonly Color WoodBoxLight = new Color32(49, 32, 25, 255);      // dark inlay behind the cells
+        private static readonly Color WoodBoxDark = new Color32(43, 27, 21, 255);
+        private static readonly Color WoodBoxLine = new Color32(30, 19, 15, 255);
+        private static readonly Color WoodSlotDark = new Color32(84, 54, 32, 255);      // empty cell
+        private static readonly Color WoodSlotLight = new Color32(92, 59, 35, 255);
+        private static readonly Color WoodTile = new Color32(232, 197, 139, 255);       // occupied / Piece Tile (light tan)
+        private static readonly Color[] WoodTones = {
+            new Color32(232, 197, 139, 255), new Color32(215, 161, 78, 255), new Color32(196, 101, 76, 255), new Color32(147, 96, 63, 255) };
         private static readonly Color WoodHighlight = new Color32(255, 172, 120, 89);   // Slot.highlightColor #FFAC7859
         private static readonly Color WoodBlocked = new Color32(53, 35, 40, 255);       // Slot.blockedColor #352328
-        private static readonly Color WoodUnavailable = new Color32(176, 92, 114, 255); // Piece Tile.unavailableColor #B05C72
+        private static readonly Color WoodUnavailable = new Color32(128, 122, 118, 255); // Piece Tile.unavailableColor (dimmed, greyed so it reads apart from wood tone 3)
         private static readonly Color WoodPill = new Color32(67, 40, 122, 255);          // GameOver panel #4B2F3D (pill: inferred)
         private static readonly Color WoodStreakPill = new Color32(66, 73, 82, 255);    // PlayInfo/Background #424952
         private static readonly Color[] WoodStreakColors = {
@@ -49,6 +51,124 @@ namespace PocketArcade
         {
             int r = i / 9, c = i % 9;
             return (r / 3 + c / 3) % 2 == 0 ? WoodSlotDark : WoodSlotLight;
+        }
+
+        private static Color WoodTone(int k) { return WoodTones[((k % 4) + 4) % 4]; }
+        // Placed tiles use one consistent tone (no per-cell striping).
+        private static Color WoodToneOf(int cell) { return WoodTone(1); }
+
+        // ---- paper-theme decoration (presentation only) ----
+        private static Sprite _woodGrain;
+        private static Sprite WoodGrainSprite()
+        {
+            if (_woodGrain != null) return _woodGrain;
+            const int w = 256, h = 128;
+            var texture = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            texture.wrapMode = TextureWrapMode.Clamp; texture.filterMode = FilterMode.Bilinear;
+            var pixels = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float f = y * .16f + 3.2f * Mathf.Sin(x * .022f + y * .045f) + 1.6f * Mathf.Sin(x * .07f);
+                    float fr = f - Mathf.Floor(f);
+                    Color32 c = new Color32(0, 0, 0, 0);
+                    if (fr < .12f) c = new Color32(40, 20, 10, 70);
+                    else if (fr > .5f && fr < .58f) c = new Color32(255, 235, 200, 30);
+                    pixels[y * w + x] = c;
+                }
+            texture.SetPixels32(pixels); texture.Apply(false, true);
+            _woodGrain = Sprite.Create(texture, new Rect(0, 0, w, h), new Vector2(.5f, .5f), 100);
+            return _woodGrain;
+        }
+
+        private static Image WoodGrain(Transform parent, float x, float y, float w, float h, float alpha)
+        {
+            var go = new GameObject("Wood.Grain", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var image = go.GetComponent<Image>();
+            image.sprite = WoodGrainSprite(); image.color = new Color(1, 1, 1, alpha); image.raycastTarget = false;
+            Place(image.rectTransform, x, y, w, h);
+            return image;
+        }
+
+        // Wooden tile: dark outline, grain, light top edge, darker lower edge. Returns the holder so a cell can hide it when empty.
+        private static RectTransform WoodTileLook(RectTransform tile, float size)
+        {
+            var outline = tile.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(.16f, .09f, .06f, .85f); outline.effectDistance = new Vector2(1.5f, -1.5f);
+            var holder = new GameObject("Tile.Look", typeof(RectTransform)).GetComponent<RectTransform>();
+            holder.SetParent(tile, false); Stretch(holder);
+            WoodGrain(holder, size * .04f, size * .04f, size * .92f, size * .92f, .9f);
+            var top = Panel(holder, new Color(1, 1, 1, .38f)); top.name = "Tile.Light"; top.GetComponent<Image>().raycastTarget = false;
+            Place(top, size * .1f, size * .05f, size * .8f, Mathf.Max(2, size * .05f));
+            var low = Panel(holder, new Color(0, 0, 0, .24f)); low.name = "Tile.Shade"; low.GetComponent<Image>().raycastTarget = false;
+            Place(low, size * .1f, size * .87f, size * .8f, Mathf.Max(2, size * .07f));
+            return holder;
+        }
+
+        // Fine tiled grid (white lines, tint with Image.color) for felt and board surfaces.
+        private static Sprite _blockGrid;
+        private static Sprite BlockGridSprite()
+        {
+            if (_blockGrid != null) return _blockGrid;
+            const int size = 12;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            texture.wrapMode = TextureWrapMode.Repeat; texture.filterMode = FilterMode.Bilinear;
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    pixels[y * size + x] = (x == 0 || y == 0) ? new Color32(255, 255, 255, 40) : new Color32(255, 255, 255, 0);
+            texture.SetPixels32(pixels); texture.Apply(false, true);
+            _blockGrid = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect);
+            return _blockGrid;
+        }
+
+        private static Image BlockGridOverlay(Transform parent, float x, float y, float w, float h, Color tint)
+        {
+            var go = new GameObject("Paper.Grid", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var image = go.GetComponent<Image>();
+            image.sprite = BlockGridSprite(); image.type = Image.Type.Tiled; image.color = tint; image.raycastTarget = false;
+            Place(image.rectTransform, x, y, w, h);
+            return image;
+        }
+
+        // Paper page without the old pattern backdrop.
+        private RectTransform BlockPaperPage(string name)
+        {
+            var page = ReviewPage(PaperPage, name);
+            var backdrop = page.Find("Grape.Backdrop");
+            if (backdrop != null) { backdrop.gameObject.SetActive(false); Destroy(backdrop.gameObject); }
+            return page;
+        }
+
+        // Small muted difficulty word above the header plate (decoration; old tier text kept as the translation key).
+        private void BlockPaperTierLabel(RectTransform page, int tier, string oldSuffix)
+        {
+            string name = SortDifficultyNames[Mathf.Clamp(tier, 0, SortDifficultyNames.Length - 1)];
+            var label = ReviewText(page, PaperT(PzTitleCase(name), name + oldSuffix), 160, 80, 400, 30, 24, PaperText2, false);
+            label.name = "Paper.TierLabel"; label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false;
+        }
+
+        // Header figures on a plate: muted label above, bold figure below. Returns the figure texts.
+        private Text[] BlockPaperFigures(RectTransform page, string[] labels, string[] values, float figureW)
+        {
+            int n = labels.Length;
+            float gap = 24, w = n * figureW + (n - 1) * gap + 56, x0 = 360 - w / 2;
+            PaperGameStatPlate(page, x0, 114, w, 92);
+            var texts = new Text[n];
+            for (int i = 0; i < n; i++)
+            {
+                float fx = x0 + 28 + i * (figureW + gap);
+                var label = ReviewText(page, labels[i], fx, 120, figureW, 28, 22, PaperText2, false);
+                label.name = "Paper.FigureLabel"; label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false;
+                label.horizontalOverflow = HorizontalWrapMode.Overflow;
+                var value = ReviewText(page, values[i], fx, 146, figureW, 52, 42, PaperText);
+                value.name = "Paper.FigureValue"; value.alignment = TextAnchor.MiddleCenter; value.raycastTarget = false;
+                value.resizeTextForBestFit = true; value.resizeTextMinSize = 20; value.resizeTextMaxSize = 42;
+                texts[i] = value;
+            }
+            return texts;
         }
 
         // ------------------------------------------------------------------
@@ -104,19 +224,20 @@ namespace PocketArcade
             float buttonsY = H >= 1612 ? 1301 + (H - 1612) : Y(1301);
 
             // ---- Page and header ----
-            var page = ReviewPage(wood ? (ReferenceDarkMode ? WoodPageDark : WoodPageLight) : BlastPage, "Reference." + ui);
+            var page = BlockPaperPage("Reference." + ui);
             Func<bool> alive = () => session == _screenSession && page != null;
             bool finished = false, busy = false;
             _back = () => BackToLobby(id);
-            ReviewCircle(page, ui + ".Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-            ReviewCircle(page, ui + ".Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink, () =>
+            PaperGameIconButton(page, ui + ".Back", "PaperBack", 18, 112, 96, 52, PaperText2, () => BackToLobby(id));
+            PaperGameIconButton(page, ui + ".Restart", "PaperReset", 606, 112, 96, 52, PaperText2, () =>
             {
                 if (finished) return;
                 Confirm("New game?", "Start a new board? Your best score is kept.", () => { restart(); AnalyticsRestart(id); });
             });
             int bestAtStart = Mathf.Max(0, Best(bestKey));
-            var pills = ShellModeHeader(page, SortDifficultyNames[tier] + " MODE", board.Score.ToString(), "ALL TIME",
-                Mathf.Max(board.Score, bestAtStart).ToString(), wood ? WoodPill : BlastPill);
+            BlockPaperTierLabel(page, tier, " MODE");
+            var pills = BlockPaperFigures(page, new[] { PaperT("Score", "SCORE"), PaperT("All time", "ALL TIME") },
+                new[] { board.Score.ToString(), Mathf.Max(board.Score, bestAtStart).ToString() }, 150);
 
             // ---- Board ----
             var boardRoot = new GameObject(ui + ".Board", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -125,12 +246,20 @@ namespace PocketArcade
             var cellImages = new Image[n * n];
             var overlays = new Image[n * n];
             var blastViews = new BlastCellView[n * n];
-            if (!wood) GrapeTray(boardRoot, -6, -6, boardW + 12, boardW + 12, Grape.C(0x150C2A), Grape.C(0x7B52C0), 14, 28);
+            var woodLooks = new RectTransform[n * n];
             if (wood)
             {
-                float frame = 14 * s;
+                float frame = 16 * s;
+                var drop = Panel(boardRoot, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .22f)); drop.name = ui + ".FrameShadow";
+                drop.GetComponent<Image>().raycastTarget = false;
+                Place(drop, -frame, -frame + 10 * s, boardW + frame * 2, boardW + frame * 2); ReviewPlate(drop, drop.GetComponent<Image>().color, 30 * s);
                 var outer = Panel(boardRoot, WoodFrame); outer.name = ui + ".Frame"; outer.GetComponent<Image>().raycastTarget = false;
-                Place(outer, -frame, -frame, boardW + frame * 2, boardW + frame * 2); ReviewPlate(outer, WoodFrame, 16 * s);
+                Place(outer, -frame, -frame, boardW + frame * 2, boardW + frame * 2); ReviewPlate(outer, WoodFrame, 30 * s);
+                WoodGrain(boardRoot, -frame + 8 * s, -frame + 8 * s, boardW + frame * 2 - 16 * s, boardW + frame * 2 - 16 * s, .55f);
+                var ring = Panel(boardRoot, new Color32(27, 16, 12, 255)); ring.name = ui + ".InlayRing"; ring.GetComponent<Image>().raycastTarget = false;
+                Place(ring, -9 * s, -9 * s, boardW + 18 * s, boardW + 18 * s); ReviewPlate(ring, new Color32(27, 16, 12, 255), 22 * s);
+                var inlay = Panel(boardRoot, new Color32(43, 27, 21, 255)); inlay.name = ui + ".Inlay"; inlay.GetComponent<Image>().raycastTarget = false;
+                Place(inlay, -6 * s, -6 * s, boardW + 12 * s, boardW + 12 * s); ReviewPlate(inlay, new Color32(43, 27, 21, 255), 18 * s);
                 for (int b = 0; b < 9; b++)
                 {
                     var box = Panel(boardRoot, (b / 3 + b % 3) % 2 == 0 ? WoodBoxDark : WoodBoxLight); box.name = ui + ".Box." + b;
@@ -154,6 +283,7 @@ namespace PocketArcade
                 var button = ReviewButton(boardRoot, ui + ".Cell." + i, "", wood ? WoodSlotColor(i) : BlastSlot, () => cellTap(index),
                     i % n * pitch + off, i / n * pitch + off, size, size);
                 cellButtons[i] = button; cellImages[i] = button.image;
+                if (wood) { ReviewPlate((RectTransform)button.transform, WoodSlotColor(i), size * .16f); woodLooks[i] = WoodTileLook((RectTransform)button.transform, size); woodLooks[i].gameObject.SetActive(false); }
                 if (!wood) { ReviewPlate((RectTransform)button.transform, BlastSlot, 7 * s); blastViews[i] = BlastCellViewFor(button.transform, size); }
                 var overlay = new GameObject("Highlight", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
                 overlay.transform.SetParent(button.transform, false); overlay.raycastTarget = false; overlay.color = Color.clear; Stretch(overlay.rectTransform);
@@ -164,18 +294,45 @@ namespace PocketArcade
             var fxLayer = new GameObject(ui + ".Fx", typeof(RectTransform)).GetComponent<RectTransform>();
             fxLayer.SetParent(page, false); Place(fxLayer, boardX, boardY, boardW, boardW);
 
+            // Presentation only: tone of each placed tile (restored saves fall back to tone 1).
+            var woodToneAt = new int[n * n];
+            for (int wi = 0; wi < woodToneAt.Length; wi++) woodToneAt[wi] = 1;
             Action paint = () =>
             {
                 for (int i = 0; i < n * n; i++)
                 {
                     int v = board.Cells[i];
                     overlays[i].color = Color.clear;
-                    if (wood) cellImages[i].color = v == BlockRefBoard.Blocked ? WoodBlocked : v > 0 ? WoodTile : WoodSlotColor(i);
+                    if (wood)
+                    {
+                        cellImages[i].color = v == BlockRefBoard.Blocked ? WoodBlocked : v > 0 ? WoodTone(woodToneAt[i]) : WoodSlotColor(i);
+                        if (woodLooks[i] != null)
+                        {
+                            woodLooks[i].gameObject.SetActive(v > 0);
+                            var cellOutline = woodLooks[i].parent.GetComponent<Outline>();
+                            if (cellOutline != null) cellOutline.enabled = v > 0;
+                        }
+                    }
                     else blastViews[i].Set(v > 0 ? v - 1 : -1, 1);
                 }
             };
 
             // ---- Tray (three pieces) ----
+            if (wood)
+            {
+                float th = 232 * s, ty = trayY - th / 2;
+                var trayDrop = Panel(page, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .22f)); trayDrop.name = ui + ".TrayShadow";
+                trayDrop.GetComponent<Image>().raycastTarget = false;
+                Place(trayDrop, 8, ty + 10 * s, 704, th); ReviewPlate(trayDrop, trayDrop.GetComponent<Image>().color, 30 * s);
+                var trayFrame = Panel(page, WoodFrame); trayFrame.name = ui + ".TrayFrame"; trayFrame.GetComponent<Image>().raycastTarget = false;
+                Place(trayFrame, 8, ty, 704, th); ReviewPlate(trayFrame, WoodFrame, 30 * s);
+                WoodGrain(page, 16, ty + 8 * s, 688, th - 16 * s, .55f);
+                for (int k = 0; k < 3; k++)
+                {
+                    var well = Panel(page, new Color32(62, 38, 27, 255)); well.name = ui + ".TrayWell." + k; well.GetComponent<Image>().raycastTarget = false;
+                    Place(well, trayX[k] - 102, ty + 16 * s, 204, th - 32 * s); ReviewPlate(well, new Color32(62, 38, 27, 255), 22 * s);
+                }
+            }
             var trayViews = new RectTransform[3];
             var bodies = new RectTransform[3];
             int selected = -1, dragSlot = -1;
@@ -207,7 +364,7 @@ namespace PocketArcade
                     }
                     if (k == dragSlot || board.Tray[k] < 0) continue;
                     var shape = board.ShapeAt(k);
-                    var body = BlockRefBody(view.transform, shape, board.TrayColors[k], pitch, wood, board.Fits(k), ui + ".PieceBody." + k);
+                    var body = BlockRefBody(view.transform, shape, wood ? board.Tray[k] : board.TrayColors[k], pitch, wood, board.Fits(k), ui + ".PieceBody." + k);
                     body.anchoredPosition = new Vector2(110, -areaH / 2);
                     body.localScale = Vector3.one * trayScale * (selected == k ? 1.12f : 1);
                     bodies[k] = body;
@@ -312,6 +469,7 @@ namespace PocketArcade
             {
                 if (!alive() || finished || board.Tray[k] < 0) return;
                 var shape = board.ShapeAt(k);
+                int woodToneNow = board.Tray[k];
                 var mv = board.Place(k, cell);
                 if (mv == null)
                 {
@@ -320,6 +478,7 @@ namespace PocketArcade
                     buildTray(false);
                     return;
                 }
+                if (wood) foreach (int pc in mv.PlacedCells) woodToneAt[pc] = woodToneNow;
                 selected = -1; clearHint();
                 Play(Sfx.Place);
                 Vector2 centre = new Vector2(boardX + (cell % n) * pitch + shape.Width * pitch / 2, boardY + (cell / n) * pitch + shape.Height * pitch / 2);
@@ -652,8 +811,10 @@ namespace PocketArcade
                 if (!wood) ReviewPlate(sh, new Color(0, 0, 0, .16f), 6);
                 if (wood)
                 {
-                    var tile = Panel(body, available ? WoodTile : WoodUnavailable); tile.name = "Tile"; tile.GetComponent<Image>().raycastTarget = false;
+                    Color tileColor = available ? WoodTone(color) : WoodUnavailable;
+                    var tile = Panel(body, tileColor); tile.name = "Tile"; tile.GetComponent<Image>().raycastTarget = false;
                     Place(tile, x + inset, y + inset, size, size);
+                    ReviewPlate(tile, tileColor, size * .16f); WoodTileLook(tile, size);
                 }
                 else BlastBlock(body, x + inset, y + inset, size, color, available ? 1 : .35f);
             }

@@ -27,10 +27,10 @@ namespace PocketArcade
         private static readonly Color SudokuPage = Grape.C(0x221858);      // APK camera #1DA4EF
         private static readonly Color SudokuPill = Grape.C(0x43287A);        // recorded #0D3D5E
         private static readonly Color SudokuTeal = Grape.C(0xFFC23D);      // recorded ALL TIME #3FDBB9
-        private static readonly Color SudokuFrame = Grape.C(0x6A50C8);       // recorded #414A53
-        private static readonly Color SudokuLine = Grape.C(0x4A3490);     // APK board bg #C3D9E7
-        private static readonly Color SudokuGivenInk = Grape.C(0x2F1D52);    // APK colorSchemes given #424952
-        private static readonly Color SudokuPlayerInk = Grape.C(0x6B2FD0);  // APK player #017EC3
+        private static readonly Color SudokuFrame = Grape.C(0x7A4B2A);       // recorded #414A53
+        private static readonly Color SudokuLine = Grape.C(0xD9CBB0);     // APK board bg #C3D9E7
+        private static readonly Color SudokuGivenInk = Grape.C(0x1F1620);    // APK colorSchemes given #424952
+        private static readonly Color SudokuPlayerInk = Grape.C(0x7A1F3D);  // APK player #017EC3
         private static readonly Color SudokuWrongInk = new Color32(229, 53, 44, 255);   // APK wrong #E5352C
         private static readonly Color SudokuHeartRed = Grape.C(0xFF4F78);   // recorded #BB2A27
         private static readonly Color SudokuToolInk = Color.white;  // APK labels #A0F0FE
@@ -44,12 +44,12 @@ namespace PocketArcade
         private static readonly Color SudokuPadNotesInk = new Color32(160, 240, 254, 255);                      // #A0F0FE
         private static readonly Color SudokuPadNotesIdleTile = new Color(29 / 255f, 164 / 255f, 239 / 255f, .5f); // #1DA4EF80
         private static readonly Color SudokuPadNotesIdleInk = new Color32(23, 181, 243, 255);                   // #17B5F3
-        private static readonly Color SudokuNoteInk = new Color32(94, 107, 120, 255);   // independent
+        private static readonly Color SudokuNoteInk = new Color32(122, 106, 98, 255);   // independent
         // APK SudokuController.colorSchemes (light mode).
-        private static readonly Color SudokuSelected = Grape.C(0xFFC23D); // selected #A5E6FF
-        private static readonly Color SudokuPeer = Grape.C(0xDCCFFB);     // highlighted #E3F3FF
-        private static readonly Color SudokuSame = Grape.C(0xFFE3A0);     // focused #A5E6FF
-        private static readonly Color SudokuWrongSelected = new Color32(255, 197, 194, 255); // #FFC5C2
+        private static readonly Color SudokuSelected = Grape.C(0xDCC3C2); // selected #A5E6FF
+        private static readonly Color SudokuPeer = Grape.C(0xE9DDCF);     // highlighted #E3F3FF
+        private static readonly Color SudokuSame = Grape.C(0xF8D98B);     // focused #A5E6FF
+        private static readonly Color SudokuWrongSelected = new Color32(247, 190, 186, 255); // #FFC5C2
         private static readonly Color SudokuWrongPeer = new Color32(255, 238, 237, 255);     // #FFEEED
         private static readonly Color SudokuWrongSame = new Color32(255, 220, 218, 255);     // #FFDCDA
         // APK SudokuButtons.lightModeScheme and the Notes "Active" child.
@@ -126,12 +126,11 @@ namespace PocketArcade
                 if (session != _screenSession) return;
                 int mistakes = Mathf.Clamp(SaveStore.GetInt("sudoku.mistakes", 0), 0, 3), hints = SaveStore.GetInt("sudoku.hints", 3);
                 int lives = 3 - mistakes;
-                var page = ReviewPage(SudokuPage, "Reference.Sudoku");
+                var page = NumGamePage("Reference.Sudoku");
                 _back = () => BackToLobby(id);
 
-                // ---- Header: Back, streak pills, Restart (recorded boxes) ----
-                ReviewCircle(page, "Sudoku.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-                ReviewCircle(page, "Sudoku.Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink,
+                // ---- Header: back and restart outside the plate, streak figures on the plate ----
+                NumGameHeaderButtons(page, "Sudoku.Back", () => BackToLobby(id), "Sudoku.Restart",
                     () =>
                     {
                         if (finished) return;
@@ -140,25 +139,23 @@ namespace PocketArcade
                             () => { Streak(id, false); restart(); AnalyticsRestart(id); });
                     });
                 int streak = Streak(id), best = Mathf.Max(streak, Mathf.Max(0, Best(id + ".streak")));
-                var pills = ShellModeHeader(page, "CURRENT STREAK", streak.ToString(), "ALL TIME", best.ToString(), SudokuPill, SudokuTeal);
-                foreach (var label in pills[1].transform.parent.GetComponentsInChildren<Text>())
-                    if (label.text == "ALL TIME") label.color = SudokuTeal;
+                var pills = NumGameStatPlate(page, PaperT("Current streak", "CURRENT STREAK"), streak.ToString(), PaperT("All time", "ALL TIME"), best.ToString());
 
-                // ---- Hearts (recorded centres x 305 / 360 / 415, y 253-284) ----
+                // ---- Hearts: filled for lives left, outline for lives lost ----
                 var heartSprite = Art.ReferenceIcon("Heart");
                 for (int k = 0; k < 3; k++)
                 {
-                    Color tint = k < lives ? SudokuHeartRed : SudokuHeartEmpty;
-                    var heart = SudokuHeartIcon(page, heartSprite, 305 + k * 55, 268, 42, 38, tint);
+                    var shownSprite = k < lives ? heartSprite : (Art.ReferenceIcon("PaperHeart") != null ? Art.ReferenceIcon("PaperHeart") : heartSprite);
+                    var heart = SudokuHeartIcon(page, shownSprite, 316 + k * 44, 193, 34, 31, PaperAccent);
                     heart.name = "Sudoku.Heart." + k;
                     if (k == lostHeart && !MotionInstant)
                     {
-                        // APK Hearts/Heart/LifeLost particle [D]: one #EB453D particle,
+                        // APK Hearts/Heart/LifeLost particle [D]: one particle,
                         // life 0.7 s, size-over-life 0.3 -> 0 (linear, i.e. from heart
                         // size down to nothing), negative gravity (accelerating rise).
                         // Rise distance borrowed from the recorded Cross Sums heart
                         // (62 px, accelerating) [I]; no alpha fade.
-                        var ghost = SudokuHeartIcon(page, heartSprite, 305 + k * 55, 268, 42, 38, new Color32(235, 69, 61, 255));
+                        var ghost = SudokuHeartIcon(page, heartSprite, 316 + k * 44, 193, 34, 31, PaperAccent);
                         var ghostRect = ghost.rectTransform; Vector2 ghostHome = ghostRect.anchoredPosition;
                         StartCoroutine(PetdokuTween(() => ghostRect != null, 0, .7f, t =>
                         {
@@ -173,17 +170,30 @@ namespace PocketArcade
                 BindClock(timeText, clock, !board.IsSolved && lives > 0 && !finished);
                 timeText.color = new Color(0, 0, 0, 0);
 
-                // ---- Board: dark frame, light thin lines, dark box lines ----
-                float extra = Mathf.Max(0, 1425 - ReviewHeight);
-                float side = Mathf.Max(420, 696 - extra);
-                float gx = (720 - side) / 2, gy = 330;
+                // ---- Board: wooden frame, tan thin lines, ink box lines. The block (board, tools, digit row)
+                // spreads over the height that is left below the header. ----
+                float H = ReviewHeight;
+                float padY = H - 100 - 40;                       // top of the digit row
+                float frameMax = padY - 237 - 224;               // frame height between header and tools
+                float frameOuter = Mathf.Max(444, Mathf.Min(680, frameMax));
+                float slack = Mathf.Max(0, frameMax - frameOuter);
+                float frameTop = 224 + slack * .4f;
+                float side = frameOuter - 24;
+                float gx = (720 - side) / 2, gy = frameTop + 12;
                 const float thin = 3, thick = 5;
                 float cell = (side - 6 * thin - 2 * thick) / 9;
                 Func<int, float> off = k => k * cell + (k - k / 3) * thin + (k / 3) * thick;
+                var frameShadow = Panel(page, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .20f)); frameShadow.name = "Sudoku.BoardShadow";
+                Place(frameShadow, gx - 12, gy - 12 + 10, side + 24, side + 24); ReviewPlate(frameShadow, frameShadow.GetComponent<Image>().color, 30);
+                frameShadow.GetComponent<Image>().raycastTarget = false;
                 var frame = Panel(page, SudokuFrame); frame.name = "Sudoku.Board"; Place(frame, gx - 12, gy - 12, side + 24, side + 24);
                 frame.GetComponent<Image>().raycastTarget = false;
-                ReviewPlate(frame, SudokuFrame, 22); GrapeGem(frame, 22, 10);
-                var trim = Panel(page, Grape.Reward); trim.GetComponent<Image>().raycastTarget = false; Place(trim, gx - 3, gy - 3, side + 6, side + 6);
+                ReviewPlate(frame, SudokuFrame, 30);
+                var frameLight = Panel(page, new Color(1, 1, 1, .16f)); frameLight.GetComponent<Image>().raycastTarget = false;
+                Place(frameLight, gx + 8, gy - 9, side - 16, 4); ReviewPlate(frameLight, frameLight.GetComponent<Image>().color, 2);
+                var inset = Panel(page, Grape.C(0x3E2614)); inset.GetComponent<Image>().raycastTarget = false;
+                Place(inset, gx - 8, gy - 8, side + 16, side + 16); ReviewPlate(inset, Grape.C(0x3E2614), 20);
+                var trim = Panel(page, Grape.C(0x1F1620)); trim.GetComponent<Image>().raycastTarget = false; Place(trim, gx - 3, gy - 3, side + 6, side + 6);
                 for (int b = 0; b < 9; b++)
                 {
                     var box = Panel(page, SudokuLine); box.GetComponent<Image>().raycastTarget = false;
@@ -197,7 +207,7 @@ namespace PocketArcade
                     bool given = board.Givens[i] != 0, wrong = !given && board.IsWrong(i);
                     // APK cell states: selected > focused (same digit) > highlighted (row/column/box) > normal;
                     // wrong digits keep the white cell and get the red ink.
-                    Color fill = (r / 3 + c / 3) % 2 == 0 ? Grape.C(0xF1ECFC) : Color.white;   // alternate boxes
+                    Color fill = (r / 3 + c / 3) % 2 == 0 ? Grape.C(0xF7F0E0) : Grape.C(0xF3EAD6);   // alternate boxes
                     if (i == selected) fill = wrong ? SudokuWrongSelected : SudokuSelected;
                     else if (focusDigit != 0 && value == focusDigit) fill = wrong ? SudokuWrongSame : SudokuSame;
                     else if (selected >= 0 && SudokuBoard.IsPeer(i, selected)) fill = wrong ? SudokuWrongPeer : SudokuPeer;
@@ -207,16 +217,17 @@ namespace PocketArcade
                         selected = index; lastPlaced = -1; Play(Sfx.Tap); render();
                     }, gx + off(c), gy + off(r), cell, cell);
                     cellViews[i] = cellButton;
-                    if (i == selected) GrapeGem(cellButton, cell * .14f, 6);
-                    else
+                    if (i == selected)
                     {
-                        var cellLip = GrapeImage(cellButton.transform, "Grape.Lip", null, Grape.C(0x2F1D52, 30));
-                        Place(cellLip.rectTransform, 2, cell - 7, cell - 4, 5);
+                        // Burgundy ring inside the selected cell (decoration only).
+                        var ring = Panel(cellButton.transform, SudokuPlayerInk); ring.name = "Sudoku.SelectRing"; ring.GetComponent<Image>().raycastTarget = false;
+                        Place(ring, 0, 0, cell, cell);
+                        var ringIn = Panel(ring, fill); ringIn.GetComponent<Image>().raycastTarget = false; Place(ringIn, 4, 4, cell - 8, cell - 8);
                     }
                     if (value != 0)
                     {
-                        var digit = ReviewText(cellButton.transform, value.ToString(), 0, 1, cell, cell, Mathf.RoundToInt(cell * .8f),
-                            given ? SudokuGivenInk : wrong ? SudokuWrongInk : SudokuPlayerInk, false);
+                        var digit = ReviewText(cellButton.transform, value.ToString(), 0, 1, cell, cell, Mathf.RoundToInt(cell * .74f),
+                            given ? SudokuGivenInk : wrong ? SudokuWrongInk : SudokuPlayerInk, true);
                         digit.alignment = TextAnchor.MiddleCenter;
                     }
                     else if (board.Notes[i] != 0)
@@ -225,7 +236,7 @@ namespace PocketArcade
                         for (int d = 1; d <= 9; d++)
                         {
                             if ((board.Notes[i] & (1 << d)) == 0) continue;
-                            var note = ReviewText(cellButton.transform, d.ToString(), (d - 1) % 3 * sub, (d - 1) / 3 * sub, sub, sub, Mathf.RoundToInt(cell * .27f), SudokuNoteInk, false);
+                            var note = ReviewText(cellButton.transform, d.ToString(), (d - 1) % 3 * sub, (d - 1) / 3 * sub, sub, sub, Mathf.RoundToInt(cell * .27f), SudokuNoteInk, true);
                             note.alignment = TextAnchor.MiddleCenter;
                         }
                     }
@@ -242,38 +253,37 @@ namespace PocketArcade
                     }
                 completedCells = null;
 
-                // ---- Tool row (recorded label centres x 110 / 277 / 443 / 609) ----
-                float toolsY = 1135 - extra;
+                // ---- Tool row: bold paper faces, 104 square, centres 155 / 292 / 428 / 564 ----
+                float toolsY = padY - 169;
                 bool canErase = selected >= 0 && board.Givens[selected] == 0 && (board.Cells[selected] != 0 || board.Notes[selected] != 0);
                 bool canHint = selected >= 0 && board.Givens[selected] == 0 && board.Cells[selected] != board.Solution[selected];
-                SudokuTool(page, "Sudoku.Undo", "Undo", "Undo", 110, toolsY, board.CanUndo, () =>
+                var undoView = SudokuTool(page, "Sudoku.Undo", "Undo", "Undo", 103, toolsY, board.CanUndo, () =>
                 {
                     if (session != _screenSession || finished || !board.CanUndo) return;
                     board.Undo(); lastPlaced = -1; Play(Sfx.Tap); save(); render();
                 });
-                SudokuTool(page, "Sudoku.Erase", "Erase", "Erase", 277, toolsY, canErase, () =>
+                var eraseView = SudokuTool(page, "Sudoku.Erase", "Erase", "Erase", 240, toolsY, canErase, () =>
                 {
                     if (session != _screenSession || finished || selected < 0) return;
                     if (board.SetCell(selected, 0, false)) { lastPlaced = -1; Play(Sfx.Tap); save(); render(); }
                 });
-                var notesView = SudokuTool(page, "Sudoku.Notes", "Pencil", "Notes", 443, toolsY, false, () =>
+                var notesView = SudokuTool(page, "Sudoku.Notes", "PaperPencil", "Notes", 376, toolsY, true, () =>
                 {
                     if (session != _screenSession || finished) return;
                     notes = !notes; Play(Sfx.Tap); render();
                 });
                 if (notes)
                 {
-                    // APK PowerButtonNotes/Active: dark #424952 disc, #A0F0FF pencil, #5B6B80 label.
-                    notesView.Circle.color = SudokuNotesOnDisc;
-                    if (notesView.Icon != null) notesView.Icon.color = SudokuNotesOnIcon;
-                    if (notesView.Label != null) notesView.Label.color = SudokuNotesOnLabel;
+                    // Notes on: filled burgundy face, light pencil.
+                    notesView.Circle.color = PaperAccent;
+                    if (notesView.Icon != null) notesView.Icon.color = PaperOnAccent;
                 }
-                // "OFF" / "ON" tag (recorded box x 437-513, y 1067-1108; APK Off #424952, On #9FEFFD).
-                var tag = Panel(page, notes ? (Color)new Color32(159, 239, 253, 255) : SudokuNotesOnDisc); tag.name = "Sudoku.Notes.Tag";
-                Place(tag, 437, toolsY - 68, 76, 41); ReviewPlate(tag, tag.GetComponent<Image>().color, 20.5f); tag.GetComponent<Image>().raycastTarget = false;
-                var tagText = ReviewText(tag, notes ? "ON" : "OFF", 0, -1, 76, 41, 26, notes ? (Color)new Color32(65, 72, 82, 255) : (Color)new Color32(159, 239, 255, 255));
-                tagText.alignment = TextAnchor.MiddleCenter;
-                var hintView = SudokuTool(page, "Sudoku.Hint", "Hint", "Hint", 609, toolsY, canHint, () =>
+                // "OFF" / "ON" tag at the top right of the Notes button.
+                var tag = Panel(page, notes ? PaperAccent : PaperText2); tag.name = "Sudoku.Notes.Tag";
+                Place(tag, 376 + 104 - 62, toolsY - 18, 76, 40); ReviewPlate(tag, tag.GetComponent<Image>().color, 20); tag.GetComponent<Image>().raycastTarget = false;
+                var tagText = ReviewText(tag, notes ? "ON" : "OFF", 0, -1, 76, 40, 24, PaperOnAccent);
+                tagText.alignment = TextAnchor.MiddleCenter; tagText.raycastTarget = false;
+                var hintView = SudokuTool(page, "Sudoku.Hint", "Bulb", "Hint", 512, toolsY, canHint, () =>
                 {
                     if (session != _screenSession || finished || board.IsSolved) return;
                     // Free hints first; afterwards the original asks for a rewarded
@@ -292,24 +302,33 @@ namespace PocketArcade
                         save(); render(); checkEnd();
                     });
                 });
-                if (hints <= 0) { AuditVideoBadge(hintView, 100, "Sudoku.Hint"); MarkRewardedButton(hintView.Button.gameObject); }
+                if (hints > 0) NumGameCountDot(hintView.Button.transform, hints, 104, out hintView.Badge, out hintView.BadgeText);
+                else { AuditVideoBadge(hintView, 100, "Sudoku.Hint"); MarkRewardedButton(hintView.Button.gameObject); }
 
-                // ---- Plain digit row (recorded tiles y 1265-1375, #17B0F5 / #64CDFA) ----
-                // APK SudokuNumbers schemes: a digit is available while an editable
-                // square is selected and the digit is not complete (inferred).
-                float padY = 1265 - extra;
+                // ---- Digit row: paper keys, 67 x 100, pitch 76.5 (hit areas are the key rects) ----
+                // A digit is available while an editable square is selected and the digit is not complete (inferred).
                 bool editable = selected >= 0 && board.Givens[selected] == 0 && (!notes || board.Cells[selected] == 0);
                 padViews = new Button[10];
                 for (int d = 1; d <= 9; d++)
                 {
                     int digitValue = d;
                     bool available = editable && board.CountRemaining(d) > 0;
-                    Color tileColor = notes ? (available ? SudokuPadNotesTile : SudokuPadNotesIdleTile) : (available ? SudokuPadActiveTile : SudokuPadTile);
-                    Color inkColor = notes ? (available ? SudokuPadNotesInk : SudokuPadNotesIdleInk) : (available ? SudokuPadActiveInk : SudokuPadInk);
-                    var key = ReviewButton(page, "Sudoku.Digit." + d, "", tileColor, () => place(digitValue), 5 + (d - 1) * 79.4f, padY, 74, 110);
-                    ReviewPlate(key.GetComponent<RectTransform>(), tileColor, 16); GrapeGem(key, 16, 9);
-                    var text = ReviewText(key.transform, d.ToString(), 0, -2, 74, 110, 96, inkColor, false);
+                    float keyX = 21 + (d - 1) * 76.5f;
+                    bool chosen = focusDigit == d;
+                    var keyShadow = Panel(page, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .16f)); keyShadow.name = "Sudoku.DigitShadow." + d;
+                    Place(keyShadow, keyX, padY + 5, 67, 100); ReviewPlate(keyShadow, keyShadow.GetComponent<Image>().color, 18); keyShadow.GetComponent<Image>().raycastTarget = false;
+                    float grow = chosen ? 3 : 1.5f;
+                    var keyEdge = Panel(page, chosen ? PaperAccent : PaperHair2); keyEdge.name = "Sudoku.DigitEdge." + d;
+                    Place(keyEdge, keyX - grow, padY - grow, 67 + grow * 2, 100 + grow * 2); ReviewPlate(keyEdge, chosen ? PaperAccent : PaperHair2, 18 + grow);
+                    keyEdge.GetComponent<Image>().raycastTarget = false;
+                    var key = ReviewButton(page, "Sudoku.Digit." + d, "", PaperSurface, () => place(digitValue), keyX, padY, 67, 100);
+                    ReviewPlate(key.GetComponent<RectTransform>(), PaperSurface, 18);
+                    Color inkColor = available ? (notes ? PaperAccent : PaperText) : PaperText3;
+                    if (!available) inkColor.a = .5f;
+                    var text = ReviewText(key.transform, d.ToString(), 0, -12, 67, 80, 58, inkColor, true);
                     text.alignment = TextAnchor.MiddleCenter;
+                    var remainText = ReviewText(key.transform, board.CountRemaining(d).ToString(), 0, 72, 67, 24, 22, PaperText3, false);
+                    remainText.alignment = TextAnchor.MiddleCenter; remainText.raycastTarget = false;
                     padViews[d] = key;
                 }
                 // Digit completed (APK SudokuNumbers.PlayCompleteParticle / NumberComplete rings).
@@ -318,10 +337,10 @@ namespace PocketArcade
                     var key = padViews[completedDigit];
                     UiMotion.Pop(key, 0, .3f);
                     var keyRect = key.GetComponent<RectTransform>();
-                    float kx = keyRect.anchoredPosition.x + 37, ky = -keyRect.anchoredPosition.y + 55;
+                    float kx = keyRect.anchoredPosition.x + 33.5f, ky = -keyRect.anchoredPosition.y + 50;
                     for (int r = 0; r < 2; r++)
                     {
-                        var ring = NutsFxImage(page, ReviewDisc(), Color.white, kx, ky, 70, 70);
+                        var ring = NutsFxImage(page, ReviewDisc(), PaperAccent, kx, ky, 70, 70);
                         var fx = ring.gameObject.AddComponent<NutsFxParticle>();
                         fx.StartAlpha = .55f; fx.Grow = 1.1f + r * .5f; fx.Life = .5f + r * .1f; fx.Delay = r * .08f; fx.FadeIn = .02f; fx.FadeOut = .4f;
                     }
@@ -441,6 +460,143 @@ namespace PocketArcade
             }
         }
 
+        // ---- Paper pieces shared by the number games (Sudoku, Cross Sums, Matching Numbers, Number Connect, Number Merge).
+        // Presentation only; every object drawn here ignores input except the real tool Button. ----
+
+        // Flat paper page without the dark pattern backdrop the page registry would draw for these page names.
+        private RectTransform NumGamePage(string name)
+        {
+            var page = ReviewPage(PaperPage, name);
+            var backdrop = page.Find("Grape.Backdrop");
+            if (backdrop != null) { backdrop.gameObject.SetActive(false); Destroy(backdrop.gameObject); }
+            _grapeDarkPage = false;
+            return page;
+        }
+
+        // Back arrow (left) and restart (right) as bare line icons; same actions, 96 square hit areas.
+        private void NumGameHeaderButtons(RectTransform page, string backName, Action back, string restartName, Action restart)
+        {
+            PaperGameIconButton(page, backName, "PaperBack", 7, 63, 96, 44, PaperText2, back);
+            if (restart != null) PaperGameIconButton(page, restartName, "PaperReset", 617, 63, 96, 44, PaperText2, restart);
+        }
+
+        // Plate with two figures: small muted label above, bold figure below. Returns the two figure texts.
+        private Text[] NumGameStatPlate(RectTransform page, string leftLabel, string leftValue, string rightLabel, string rightValue)
+        {
+            const float w = 348, h = 92;
+            var plate = PaperGameStatPlate(page, (720 - w) / 2, 62, w, h);
+            var labels = new[] { leftLabel, rightLabel };
+            var figures = new[] { leftValue, rightValue };
+            var values = new Text[2];
+            for (int i = 0; i < 2; i++)
+            {
+                float x = i * w / 2;
+                var label = ReviewText(plate, labels[i], x + 6, 8, w / 2 - 12, 30, 24, PaperText2, false);
+                label.alignment = TextAnchor.MiddleCenter; label.horizontalOverflow = HorizontalWrapMode.Wrap; label.raycastTarget = false;
+                label.resizeTextForBestFit = true; label.resizeTextMinSize = 14; label.resizeTextMaxSize = 24;
+                var value = ReviewText(plate, figures[i], x + 6, 36, w / 2 - 12, 52, 46, PaperText);
+                value.alignment = TextAnchor.MiddleCenter; value.raycastTarget = false;
+                value.resizeTextForBestFit = true; value.resizeTextMinSize = 22; value.resizeTextMaxSize = 46;
+                values[i] = value;
+            }
+            return values;
+        }
+
+        // Plate with one two-line title (small muted tier over a bold "Level N"). Returns the bold text.
+        private Text NumGameTitlePlate(RectTransform page, string small, string big)
+        {
+            const float w = 300, h = 92;
+            var plate = PaperGameStatPlate(page, (720 - w) / 2, 62, w, h);
+            var label = ReviewText(plate, small, 6, 8, w - 12, 30, 24, PaperText2, false);
+            label.alignment = TextAnchor.MiddleCenter; label.horizontalOverflow = HorizontalWrapMode.Wrap; label.raycastTarget = false;
+            label.resizeTextForBestFit = true; label.resizeTextMinSize = 14; label.resizeTextMaxSize = 24;
+            var value = ReviewText(plate, big, 6, 36, w - 12, 52, 46, PaperText);
+            value.name = "Shell.Level"; value.alignment = TextAnchor.MiddleCenter; value.raycastTarget = false;
+            value.resizeTextForBestFit = true; value.resizeTextMinSize = 22; value.resizeTextMaxSize = 46;
+            return value;
+        }
+
+        // Bold tool button (104 square at x, y): paper face, accent ring, line icon, caption. The transparent Button is
+        // the square itself, so it keeps the rect, name and action of the old button. View.Circle is the face,
+        // View.Icon the icon, View.Label the caption.
+        private ShellPowerButton NumGameTool(Transform parent, string name, string icon, string label, float x, float y, Action action)
+        {
+            const float size = 104;
+            var view = new ShellPowerButton { Fill = PaperSurface, CaptionInk = PaperText };
+            view.Button = ReviewButton(parent, name, "", Color.clear, action, x, y, size, size);
+            var old = view.Button.GetComponentInChildren<Text>();
+            if (old != null) UnityEngine.Object.Destroy(old.gameObject);
+            view.Button.gameObject.AddComponent<CanvasGroup>();
+            var face = PaperGameToolFace(view.Button.transform, 0, 0, size);
+            view.Circle = face.GetComponent<Image>();
+            view.Icon = PaperIcon(view.Button.transform, icon, size * .27f, size * .27f, size * .46f, PaperGameToolInk);
+            if (label != null) view.Label = PaperGameToolCaption(view.Button.transform, Loc.T(label), 0, size + 8, size);
+            return view;
+        }
+
+        // Same as ShellPowerButton.SetActive for the paper tools: Button.interactable plus the dimmed look.
+        private static void NumGameToolActive(ShellPowerButton view, bool active)
+        {
+            if (view == null || view.Button == null) return;
+            view.Button.interactable = active;
+            NumGameToolDim(view, !active);
+        }
+
+        // Dim face, icon and caption together (disabled look, alpha .45). Does not touch interactable.
+        private static void NumGameToolDim(ShellPowerButton view, bool dim)
+        {
+            if (view == null || view.Button == null) return;
+            var group = view.Button.GetComponent<CanvasGroup>();
+            if (group != null) group.alpha = dim ? .45f : 1f;
+        }
+
+        // Burgundy count dot at the top right of a tool button.
+        private void NumGameCountDot(Transform button, int count, float size, out RectTransform dot, out Text text)
+        {
+            const float d = 36;
+            dot = Panel(button, PaperAccent); dot.name = "Paper.CountDot";
+            dot.GetComponent<Image>().sprite = ReviewDisc(); dot.GetComponent<Image>().raycastTarget = false;
+            Place(dot, size - 27, -8, d, d);
+            text = ReviewText(dot, count.ToString(), 0, -1, d, d, 24, PaperOnAccent);
+            text.alignment = TextAnchor.MiddleCenter; text.raycastTarget = false;
+            if (Art.BadgeNumberFont != null) { text.font = Art.BadgeNumberFont; text.fontStyle = FontStyle.Normal; }
+        }
+
+        // Burgundy dot with the clapper icon: the tool needs a rewarded video (same gating as before).
+        private void NumGameVideoDot(Transform button, float size, out RectTransform dot)
+        {
+            const float d = 40;
+            dot = Panel(button, PaperAccent); dot.name = "Paper.VideoDot";
+            dot.GetComponent<Image>().sprite = ReviewDisc(); dot.GetComponent<Image>().raycastTarget = false;
+            Place(dot, size - 29, -10, d, d);
+            var clap = Art.ReferenceIcon("WatchAdIcon");
+            if (clap != null)
+            {
+                var img = new GameObject("WatchAd", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                img.transform.SetParent(dot, false); img.sprite = clap; img.preserveAspect = true; img.raycastTarget = false; img.color = PaperOnAccent;
+                Place(img.rectTransform, 9, 9, d - 18, d - 18);
+            }
+        }
+
+        private static Color NumGameShade(Color c, float factor) { return new Color(c.r * factor, c.g * factor, c.b * factor, c.a); }
+
+        // Darker lip under a rounded tile; create it before the tile so it sits underneath.
+        private static RectTransform NumGameLip(Transform parent, float x, float y, float w, float h, Color face, float radius, float depth)
+        {
+            var color = NumGameShade(face, .70f);
+            var lip = Panel(parent, color); lip.name = "Paper.Lip";
+            Place(lip, x, y + depth, w, h); ReviewPlate(lip, color, radius); lip.GetComponent<Image>().raycastTarget = false;
+            return lip;
+        }
+
+        // Soft light band across the top of a tile (child of the tile).
+        private static void NumGameGloss(RectTransform face, float w, float h, float radius)
+        {
+            var color = new Color(1, 1, 1, .26f);
+            var gloss = Panel(face, color); gloss.name = "Paper.Gloss";
+            Place(gloss, w * .06f, h * .05f, w * .88f, h * .34f); ReviewPlate(gloss, color, radius); gloss.GetComponent<Image>().raycastTarget = false;
+        }
+
         private Graphic SudokuHeartIcon(RectTransform page, Sprite sprite, float cx, float cy, float w, float h, Color tint)
         {
             if (sprite != null)
@@ -455,25 +611,12 @@ namespace PocketArcade
             return heart;
         }
 
-        // One tool of the recorded row with the APK SudokuButtons light scheme:
-        // active = white icon on a #0070AE disc, inactive = #8FDFFF (66 %) icon
-        // on the page colour (no visible disc, as recorded); labels #A0F0FE.
-        private ShellPowerButton SudokuTool(RectTransform page, string name, string icon, string label, float cx, float cy, bool active, Action action)
+        // One tool of the row: bold paper face with accent ring, line icon, caption. The real button (transparent)
+        // is the 104 square itself. active = false dims the whole tool (the button still reacts, as before).
+        private ShellPowerButton SudokuTool(RectTransform page, string name, string icon, string label, float x, float y, bool active, Action action)
         {
-            var view = ShellPower(page, name, icon, label, cx, cy, 100, ShellBlue, action);
-            view.Circle.color = active ? SudokuToolActiveDisc : Grape.C(0x5B3AA8);
-            var ring = view.Button.transform.Find("PowerButtonFrame");
-            if (ring != null) ring.gameObject.SetActive(false);
-            if (view.Icon != null)
-            {
-                view.Icon.color = active ? Color.white : SudokuToolIdleIcon;
-                Place(view.Icon.rectTransform, 6, 6, 88, 88);
-            }
-            if (view.Label != null)
-            {
-                view.Label.color = SudokuToolInk; view.Label.fontSize = 30;
-                Place(view.Label.rectTransform, -40, 118, 180, 38);
-            }
+            var view = NumGameTool(page, name, icon, label, x, y, action);
+            NumGameToolDim(view, !active);
             return view;
         }
 

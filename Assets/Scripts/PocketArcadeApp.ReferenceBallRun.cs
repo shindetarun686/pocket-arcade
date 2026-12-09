@@ -21,22 +21,22 @@ namespace PocketArcade
     // BallRunRefRun (ballrun.v2 holds the per-tier best scores).
     public sealed partial class PocketArcadeApp
     {
-        private static readonly Color BallRunFloorFace = Grape.C(0x2A1470);
-        private static readonly Color BallRunFloorLine = Grape.C(0x8E7BFF);
-        private static readonly Color BallRunDeathFace = Grape.C(0xE0206A);
-        private static readonly Color BallRunDeathLine = Grape.C(0xFF93B4);
-        private static readonly Color BallRunTowerFace = Grape.C(0x0B0720);
-        private static readonly Color BallRunTowerLine = Grape.C(0x5A48C8);
-        private static readonly Color BallRunTunnelFace = Grape.C(0x0F0A26);
-        private static readonly Color BallRunRimFace = Grape.C(0x4D1A8F);
-        private static readonly Color BallRunRimLine = Grape.C(0x7FEBFF);
-        private static readonly Color BallRunArrow = Grape.C(0x8FE3FF);
-        private static readonly Color BallRunBallUp = Grape.C(0xFFC23D);
-        private static readonly Color BallRunBallDown = Grape.C(0x7A4A00);
-        private static readonly Color BallRunBallRim = Grape.C(0xFFE08A);
-        private static readonly Color BallRunTrail = Grape.C(0xFFCE5C);
-        private static readonly Color BallRunHelperBg = Grape.C(0xBE9BFF, 103);   // Player_Helper BG #FCADFF67
-        private static readonly Color BallRunHelperInk = Grape.C(0x8FE3FF);
+        private static readonly Color BallRunFloorFace = Grape.C(0x6E9CC8);
+        private static readonly Color BallRunFloorLine = Grape.C(0x3F6C96);
+        private static readonly Color BallRunDeathFace = Grape.C(0xC95A6C);
+        private static readonly Color BallRunDeathLine = Grape.C(0xF0B0B8);
+        private static readonly Color BallRunTowerFace = Grape.C(0xC9A24A);
+        private static readonly Color BallRunTowerLine = Grape.C(0xE6CC86);
+        private static readonly Color BallRunTunnelFace = Grape.C(0x3F6A92);
+        private static readonly Color BallRunRimFace = Grape.C(0xB98A3A);
+        private static readonly Color BallRunRimLine = Grape.C(0xF0DDA0);
+        private static readonly Color BallRunArrow = Grape.C(0xF6F0DC);
+        private static readonly Color BallRunBallUp = Grape.C(0xC24A72);
+        private static readonly Color BallRunBallDown = Grape.C(0x5A1230);
+        private static readonly Color BallRunBallRim = Grape.C(0xF0B4C8);
+        private static readonly Color BallRunTrail = Grape.C(0xD97C98);
+        private static readonly Color BallRunHelperBg = Grape.C(0xFBF8F2, 160);   // Player_Helper BG #FCADFF67
+        private static readonly Color BallRunHelperInk = Grape.C(0xD9D2C8);
         private static readonly Color BallRunPill = Grape.C(0x251A3A, 225);          // designed: header pills on the night scene
         private const float BallRunTile = 2.7f;                                            // Platform_36x3: 100 x 8 floor = 36 x 3 tiles
         private const float BallRunCameraFov = 65f;                                        // defaultCameraFOV
@@ -180,21 +180,36 @@ namespace PocketArcade
             var page = ReviewPage(new Color(0, 0, 0, 0), "Reference.BallRun");
             _back = () => BackToLobby(id);
             var world = page.gameObject.AddComponent<BallRunWorld>();
-            // Sunset sky behind the 3D view; the camera clears to transparent so it shows.
-            var sky = GrapeArtSprite("Scenery/ballrun_sky");
-            if (sky != null) Place(GrapeImage(page, "BallRun.Sky", sky, Color.white).rectTransform, 0, -.1f * H, 720, 1.12f * H);
+            // Paper page, then the rounded scene card: sky, hills, clouds and fields drawn behind the 3D view
+            // (the camera clears to transparent). Order is paper, card (sky .. view), touch surface, HUD.
+            var paper = Panel(page, PaperPage); paper.name = "BallRun.Paper"; Place(paper, 0, 0, 720, H); paper.GetComponent<Image>().raycastTarget = false;
+            const float cardX = 32, cardY = 164;
+            float cardH = Mathf.Max(400, H - cardY - 60);
+            var cardShadow = Panel(page, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .20f)); cardShadow.name = "BallRun.CardShadow";
+            Place(cardShadow, cardX, cardY + 10, 656, cardH); ReviewPlate(cardShadow, cardShadow.GetComponent<Image>().color, 44); cardShadow.GetComponent<Image>().raycastTarget = false;
+            var card = Panel(page, Color.white); card.name = "BallRun.Card"; Place(card, cardX, cardY, 656, cardH); ReviewPlate(card, Color.white, 44);
+            card.GetComponent<Image>().raycastTarget = false; card.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            var scene = new GameObject("BallRun.Scene", typeof(RectTransform)).GetComponent<RectTransform>();
+            scene.SetParent(card, false); Place(scene, -cardX, -cardY, 720, H);
+            float horizon = H * .36f;
+            var skyImage = GrapeImage(scene, "BallRun.Sky", BallRunSkySprite(), Color.white);
+            Place(skyImage.rectTransform, 0, 0, 720, horizon + 40);
+            BallRunScenery(scene, horizon, H);
             var view = new GameObject("BallRun.View", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RawImage>();
-            view.transform.SetParent(page, false); view.raycastTarget = false; view.color = Color.white; Place(view.rectTransform, 0, 0, 720, H);
+            view.transform.SetParent(scene, false); view.raycastTarget = false; view.color = Color.white; Place(view.rectTransform, 0, 0, 720, H);
             world.View = view;
-            GrapeGlow(page, -120, H * .16f, 960, H * .3f, Grape.C(0x8A5CFF, 80));   // light on the horizon
             var touch = Panel(page, new Color(0, 0, 0, 0)); touch.name = "BallRun.Touch"; Place(touch, 0, 0, 720, H);
             var input = UiMotion.Ensure<BallRunInput>(touch.gameObject);
             Func<bool> alive = () => session == _screenSession && page != null && world != null && world.Root != null;
             Action fresh = () => ShowReferenceBallRun();
-            ReviewCircle(page, "BallRun.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-            ReviewCircle(page, "BallRun.Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink,
+            PaperGameIconButton(page, "BallRun.Back", "PaperBack", 8, 64, 96, 44, PaperText, () => BackToLobby(id));
+            PaperGameIconButton(page, "BallRun.Restart", "PaperReset", 616, 64, 96, 44, PaperText,
                 () => { if (!finished) Confirm(Loc.T("New run?"), Loc.T("Start a new run? Your best score is kept."), () => { fresh(); AnalyticsRestart(id); }); });
-            var pills = ShellModeHeader(page, SortDifficultyNames[tier] + " MODE", "0", "ALL TIME", bestAtStart.ToString(), BallRunPill);
+            var tierName = SortDifficultyNames[Mathf.Clamp(tier, 0, SortDifficultyNames.Length - 1)];
+            var tierLabel = ReviewText(page, PaperT(PaperMeSentence(tierName), tierName), 180, 34, 360, 26, 20, PaperText2, false);
+            tierLabel.name = "BallRun.Tier"; tierLabel.alignment = TextAnchor.MiddleCenter; tierLabel.raycastTarget = false;
+            var pills = WordKitHeader(page, new[] { PaperT("Score", "SCORE"), PaperT("Best", "ALL TIME") },
+                new[] { "0", bestAtStart.ToString() }, new[] { PaperText, PaperText }, new[] { 170f, 170f });
 
             // "Speed Up" (Speed_Up_TEXT: white, 150 pt, 0, -700 from the centre, Scala 0 -> 1.1 -> 0).
             var speedUp = ReviewText(page, Loc.T("Speed Up"), 0, H / 2 + 700 * k - 75, 720, 150, Mathf.RoundToInt(150 * k), Color.white);
@@ -207,15 +222,15 @@ namespace PocketArcade
             var helper = new GameObject("BallRun.Helper", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
             helper.SetParent(page, false); Place(helper, 0, 0, 720, H);
             var helperGroup = helper.GetComponent<CanvasGroup>(); helperGroup.blocksRaycasts = false; helperGroup.interactable = false;
-            var plate = Panel(helper, BallRunHelperBg); plate.name = "BallRun.Helper.Plate"; Place(plate, -80, H / 2 - 854 * k / 2, 880, 854 * k);
-            ReviewPlate(plate, BallRunHelperBg, 60); plate.GetComponent<Image>().raycastTarget = false;
+            var plate = Panel(helper, BallRunHelperBg); plate.name = "BallRun.Helper.Plate"; Place(plate, 40, H / 2 - 235, 640, 470);
+            ReviewPlate(plate, BallRunHelperBg, 44); plate.GetComponent<Image>().raycastTarget = false;
             var slider = Panel(helper, BallRunHelperInk); slider.name = "BallRun.Helper.Slider";
             PlaceCentered(slider, 360 - 3000 * .23f * k / 2, H / 2 - 214 * k - 128 * .23f * k / 2, 3000 * .23f * k, 128 * .23f * k);
             ReviewPlate(slider, BallRunHelperInk, 14); slider.GetComponent<Image>().raycastTarget = false;
             var arrowSprite = Art.ReferenceIcon("DirectionArrow");
             for (int side = -1; side <= 1; side += 2)
             {
-                var arrow = Panel(helper, BallRunHelperInk); arrow.name = side < 0 ? "BallRun.Helper.ArrowL" : "BallRun.Helper.ArrowR";
+                var arrow = Panel(helper, PaperText2); arrow.name = side < 0 ? "BallRun.Helper.ArrowL" : "BallRun.Helper.ArrowR";
                 var img = arrow.GetComponent<Image>(); img.sprite = arrowSprite; img.preserveAspect = true; img.raycastTarget = false;
                 if (arrowSprite == null) img.sprite = ReviewDisc();
                 PlaceCentered(arrow, 360 + side * 400 * k - 180 * k / 2, H / 2 - 214 * k - 86 * k / 2, 180 * k, 86 * k);
@@ -225,15 +240,15 @@ namespace PocketArcade
             var mano = Art.ReferenceIcon("Mano");
             if (mano != null)
             {
-                hand = Panel(helper, Color.white); hand.name = "BallRun.Helper.Hand";
+                hand = Panel(helper, PaperAccent); hand.name = "BallRun.Helper.Hand";
                 var img = hand.GetComponent<Image>(); img.sprite = mano; img.preserveAspect = true; img.raycastTarget = false;
                 PlaceCentered(hand, 360 + 58 * k - 111.7f * 1.5f * k / 2, H / 2 - 129 * 1.5f * k / 2, 111.7f * 1.5f * k, 129 * 1.5f * k);
                 hand.localRotation = Quaternion.Euler(0, 0, 30);
             }
-            var drag = ReviewText(helper, Loc.T("Drag your finger to move"), 0, H / 2 + 215.5f * k - 70, 720, 140, Mathf.RoundToInt(72 * k), Color.white);
+            var drag = ReviewText(helper, Loc.T("Drag your finger to move"), 60, H / 2 + 215.5f * k - 70, 600, 140, Mathf.RoundToInt(72 * k), PaperText2);
             drag.name = "BallRun.Helper.Text"; drag.alignment = TextAnchor.MiddleCenter; drag.raycastTarget = false;
             drag.resizeTextForBestFit = true; drag.resizeTextMinSize = 28; drag.resizeTextMaxSize = Mathf.RoundToInt(72 * k);
-            var dragOutline = drag.gameObject.AddComponent<Outline>(); dragOutline.effectColor = Grape.C(0x221535, 190); dragOutline.effectDistance = new Vector2(2, -2);
+            var dragOutline = drag.gameObject.AddComponent<Outline>(); dragOutline.effectColor = new Color(0, 0, 0, 0); dragOutline.effectDistance = new Vector2(2, -2);
             float handX = hand != null ? hand.anchoredPosition.x : 0;
 
             // ---- 3D scene ----
@@ -254,7 +269,7 @@ namespace PocketArcade
                 if (!sparkled && bestAtStart > 0 && run.Score > bestAtStart)
                 {
                     sparkled = true;
-                    if (!MotionInstant) NumbersSparkle(page, 468, 176, BallRunTrail);
+                    if (!MotionInstant) NumbersSparkle(page, 451, 110, BallRunTrail);
                 }
             };
 
@@ -363,10 +378,51 @@ namespace PocketArcade
             hidden("BallRun.Right", () => { if (!finished) { start(); run.Drag(2f); frame(0, false); log(); } });
 
             touch.SetAsFirstSibling();
-            view.transform.SetAsFirstSibling();   // 3D view behind the touch surface and the HUD
+            card.SetAsFirstSibling();            // the scene card (sky, 3D view) behind the touch surface and the HUD
+            cardShadow.SetAsFirstSibling();
+            paper.SetAsFirstSibling();
             frame(0, false);
             updateScores(); log();
             if (!stepMode) StartCoroutine(BallRunTicker(alive, () => _root != null && _root.Find("ConfirmationOverlay") != null, frame));
+        }
+
+        private static Sprite _ballRunSky;
+
+        // Sky gradient (blue at the top, pale at the horizon), generated once and cached.
+        private static Sprite BallRunSkySprite()
+        {
+            if (_ballRunSky != null) return _ballRunSky;
+            const int h = 64;
+            var texture = new Texture2D(1, h, TextureFormat.RGBA32, false);
+            texture.wrapMode = TextureWrapMode.Clamp; texture.filterMode = FilterMode.Bilinear;
+            var top = new Color(.57f, .72f, .84f, 1f); var bottom = new Color(.84f, .89f, .90f, 1f);
+            var pixels = new Color32[h];
+            for (int y = 0; y < h; y++) pixels[y] = Color.Lerp(bottom, top, y / (float)(h - 1));
+            texture.SetPixels32(pixels); texture.Apply(false, true);
+            return _ballRunSky = Sprite.Create(texture, new Rect(0, 0, 1, h), new Vector2(.5f, .5f), 100);
+        }
+
+        // Hills, clouds and striped fields behind the 3D track (drawing only, all ignore input).
+        private static void BallRunScenery(RectTransform scene, float horizon, float height)
+        {
+            var disc = ReviewDisc();
+            var far = Panel(scene, new Color32(168, 200, 176, 255)); far.name = "BallRun.HillFar"; far.GetComponent<Image>().sprite = disc; far.GetComponent<Image>().raycastTarget = false;
+            Place(far, 300, horizon - 200, 700, 400);
+            var near = Panel(scene, new Color32(140, 182, 156, 255)); near.name = "BallRun.HillNear"; near.GetComponent<Image>().sprite = disc; near.GetComponent<Image>().raycastTarget = false;
+            Place(near, -160, horizon - 150, 820, 330);
+            var cloudA = HangCloud(scene, 130, horizon - 360, 190, 80); cloudA.name = "BallRun.CloudA";
+            var cloudB = HangCloud(scene, 560, horizon - 280, 200, 84); cloudB.name = "BallRun.CloudB";
+            var ground = Panel(scene, new Color32(188, 214, 166, 255)); ground.name = "BallRun.Ground"; ground.GetComponent<Image>().raycastTarget = false;
+            Place(ground, 0, horizon, 720, height - horizon);
+            var strip = Panel(scene, new Color32(232, 218, 186, 255)); strip.name = "BallRun.Horizon"; strip.GetComponent<Image>().raycastTarget = false;
+            Place(strip, 0, horizon, 720, 18);
+            float y = horizon + 18, band = 16;
+            while (y < height)
+            {
+                var stripe = Panel(scene, new Color(.45f, .62f, .35f, .12f)); stripe.name = "BallRun.Stripe"; stripe.GetComponent<Image>().raycastTarget = false;
+                Place(stripe, 0, y + band, 720, band * 1.0f);
+                y += band * 2; band *= 1.35f;
+            }
         }
 
         private IEnumerator BallRunTicker(Func<bool> alive, Func<bool> paused, Action<float, bool> frame)
@@ -393,7 +449,7 @@ namespace PocketArcade
             var camObject = new GameObject("BallRun.Camera"); camObject.layer = BallRunLayer;
             camObject.transform.SetParent(w.Root.transform, false);
             var cam = camObject.AddComponent<Camera>();
-            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = GrapeArtSprite("Scenery/ballrun_sky") != null ? new Color(0, 0, 0, 0) : Color.black;
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0, 0, 0, 0);   // transparent: the sky and fields are drawn behind the view
             cam.fieldOfView = BallRunCameraFov; cam.nearClipPlane = .3f; cam.farClipPlane = BallRunFarClip;
             cam.allowHDR = false; cam.allowMSAA = true; cam.useOcclusionCulling = false; cam.depth = -40; cam.cullingMask = 1 << BallRunLayer;
             // Headless runs (-nographics Unity tests) have a null graphics device; off-screen rendering there crashes.
@@ -450,7 +506,7 @@ namespace PocketArcade
             {
                 m = new Material(grid);
                 m.SetColor("_FaceColor", face); m.SetColor("_LineColor", line); m.SetFloat("_LineWidth", lineWidth);
-                m.SetColor("_FogColor", Grape.C(0x2A0F5A));   // far track fades into the dusk, not black
+                m.SetColor("_FogColor", Grape.C(0xCFDDD0));   // far track fades into the pale horizon haze, not black
                 m.SetFloat("_FogStart", 70); m.SetFloat("_FogEnd", BallRunFarClip - 2);
             }
             else

@@ -27,25 +27,25 @@ namespace PocketArcade
         private TrickView _heartsView;
         private const string HeartsRefKey = "hearts.v2.98_HEARTS";
 
-        private static readonly Color HeartsPageColor = Grape.C(0x3A0E30);
-        private static readonly Color HeartsField = Grape.C(0x7A1E52);
-        private static readonly Color HeartsStroke = Grape.C(0x8A5A2E);
-        private static readonly Color HeartsBigHeart = Grape.C(0x8E2860);
-        private static readonly Color HeartsFrameFill = Grape.C(0x6B4BB0);
-        private static readonly Color HeartsFrameActive = Grape.C(0xFFC23D);
-        private static readonly Color HeartsFrameCircle = Grape.C(0x43287A);
+        private static readonly Color HeartsPageColor = new Color32(17, 58, 43, 255);
+        private static readonly Color HeartsField = new Color32(76, 32, 46, 255);
+        private static readonly Color HeartsStroke = new Color32(112, 56, 64, 255);
+        private static readonly Color HeartsBigHeart = new Color32(104, 62, 76, 255);
+        private static readonly Color HeartsFrameFill = new Color32(14, 38, 30, 200);
+        private static readonly Color HeartsFrameActive = new Color32(231, 186, 80, 255);
+        private static readonly Color HeartsFrameCircle = new Color32(128, 38, 72, 255);
         private static readonly Color HeartsFrameName = Color.white;
-        private static readonly Color HeartsPopupFill = Grape.C(0x3A1F66);
+        private static readonly Color HeartsPopupFill = new Color32(52, 24, 36, 255);
         private static readonly Color HeartsRowFirst = new Color32(255, 228, 109, 255);
         private static readonly Color HeartsRowOther = new Color32(254, 219, 154, 255);
         private static readonly Color HeartsRowInk = new Color32(66, 73, 82, 255);
         private static readonly Color HeartsRowUser = new Color32(222, 68, 60, 255);
         private static readonly Color HeartsRowTotal = new Color32(206, 69, 63, 255);
         private static readonly Color HeartsNote = new Color32(253, 230, 189, 255);
-        private static readonly Color HeartsPassFill = Grape.C(0x43287A);
-        private static readonly Color HeartsPassCards = Grape.C(0x5B3A9E);
-        private static readonly Color HeartsPassLine = Grape.C(0x5B3A9E);
-        private static readonly Color HeartsNoPassFill = Grape.C(0x43287A);
+        private static readonly Color HeartsPassFill = new Color32(78, 32, 48, 255);
+        private static readonly Color HeartsPassCards = new Color32(104, 48, 66, 255);
+        private static readonly Color HeartsPassLine = new Color32(104, 48, 66, 255);
+        private static readonly Color HeartsNoPassFill = new Color32(78, 32, 48, 255);
 
         private static int TrickNewSeed(int salt)
         {
@@ -68,6 +68,7 @@ namespace PocketArcade
             SaveStore.Write(HeartsRefKey, game.Save());
 
             var page = ReviewPage(HeartsPageColor, "Reference.Hearts");
+            CardKitTable(page, new Color32(46, 116, 86, 235));
             var v = new TrickView(); v.Session = session; v.Page = page; _heartsView = v;
             _back = () => BackToLobby(id);
 
@@ -79,14 +80,13 @@ namespace PocketArcade
             field.offsetMin = new Vector2(12, 12); field.offsetMax = new Vector2(-12, -12);
             ReviewPlate(field, HeartsField, 50); field.GetComponent<Image>().raycastTarget = false;
             GrapeGem(stroke, 60, 10);
-            var glow = GrapeImage(field, "Grape.Glow", Art.Glow, Grape.C(0xFF6A9A, 120)); Stretch(glow.rectTransform);
-            GrapeDots(field, 668, bottom - top - 24, 24, 6, Grape.C(0xFFD66B, 170));
+            var glow = GrapeImage(field, "Grape.Glow", Art.Glow, new Color(1f, .62f, .68f, .16f)); Stretch(glow.rectTransform);
             var heart = TrickIcon(page, "Heart", HeartsBigHeart, 360 - 148, cy - 139, 296, 278); heart.name = "Hearts.BigHeart";
 
-            ReviewCircle(page, "Hearts.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-            ReviewCircle(page, "Hearts.Restart", "restart", null, 605, 112, 96, Color.white, ReviewPink,
+            CardKitBackRestart(page, "Hearts.Back", "Hearts.Restart", () => BackToLobby(id),
                 () => VersusConfirm("Hearts", "Restart game?", "You will lose all your progress!", () => { HeartsRestart(); AnalyticsRestart(id); }));
-            v.Header = ShellLevelHeader(page, TrickTierWords[game.Difficulty], "Round " + game.Round, false);
+            v.Header = CardKitStatHeader(page, TrickTierWords[game.Difficulty], "Round " + game.Round, null, null)[0];
+            v.Header.name = "Shell.Level";
 
             v.Table = TrickLayer(page, "Hearts.Layer");
             Debug.Log("ReferenceHearts enter " + HeartsState());

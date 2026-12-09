@@ -26,17 +26,17 @@ namespace PocketArcade
         private const string ArcheryRefModeKey = "archery.ref.v1.mode";
 
         // Pass 2 (2026-12-01): colours are serialized SpriteRenderer / material / UI values [D].
-        private static readonly Color ArcheryRefSky = new Color32(42, 22, 96, 255);        // camera clear colour, SkyMaterial
-        private static readonly Color ArcheryRefFloor = new Color32(46, 122, 88, 255);      // FloorMaterial
-        private static readonly Color ArcheryRefRed = new Color32(255, 79, 120, 255);        // crosshair bars, player colour
-        private static readonly Color ArcheryRefBlue = new Color32(47, 200, 245, 255);       // bot's turn banner, rival colour
+        private static readonly Color ArcheryRefSky = new Color32(164, 198, 222, 255);        // camera clear colour, SkyMaterial
+        private static readonly Color ArcheryRefFloor = new Color32(122, 178, 140, 255);      // FloorMaterial
+        private static readonly Color ArcheryRefRed = new Color32(176, 56, 84, 255);        // crosshair bars, player colour
+        private static readonly Color ArcheryRefBlue = new Color32(74, 127, 181, 255);       // bot's turn banner, rival colour
         private static readonly Color ArcheryRefGold = new Color32(0xFF, 0xBF, 0x2F, 255);       // HitParticle2x
         private static readonly Color ArcheryRefTimer = new Color32(0xFB, 0x59, 0x51, 255);      // Aim/Circle/Circle
         private static readonly Color ArcheryRefMissInk = new Color32(0x80, 0x80, 0x80, 255);    // _missTextColor
-        private static readonly Color ArcheryRefPill = new Color32(0x28, 0x28, 0x28, 0x80);      // Wind/Background
+        private static readonly Color ArcheryRefPill = new Color32(245, 242, 234, 240);      // Wind/Background
         private static readonly Color ArcheryRefBannerFill = new Color32(0x46, 0x30, 0x3A, 0xC8);    // BotsTurnText/BackgroundBar
         // _strengthColors: calm / breeze / strong.
-        private static readonly Color[] ArcheryRefWindColors = { new Color32(0x99, 0xDA, 0xFF, 255), new Color32(0xFF, 0xD4, 0x75, 255), new Color32(0xFF, 0x94, 0x8F, 255) };
+        private static readonly Color[] ArcheryRefWindColors = { new Color32(74, 127, 181, 255), new Color32(201, 150, 52, 255), new Color32(176, 56, 84, 255) };
         private const float ArcheryRefBase = 100;   // px per target unit inside the target overlay group
         private const double ArcheryRefCameraBack = 10;   // [D] _cameraDefaultDistance
 
@@ -612,7 +612,8 @@ namespace PocketArcade
             var m = ArcheryRefLoad(tier, vsBot);
             string tierName = SortDifficultyNames[m.Tier];
 
-            var page = ReviewPage(ArcheryRefSky, "Reference.Archery");
+            var page = ReviewPage(PaperPage, "Reference.Archery");
+            ArcPaperPage(page);
             _versusBlendTokens.Clear();
             var v = new ArcheryRefView { Session = session, Page = page };
             _archeryRefView = v;
@@ -642,8 +643,8 @@ namespace PocketArcade
             _back = () => BackToLobby(id);
             if (vsBot)
             {
-                ReviewCircle(page, prefix + ".Back", "chevron0", null, 19, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-                ReviewCircle(page, prefix + ".Restart", "restart", null, 605, 112, 96, Color.white, ReviewPink, () =>
+                ArcBack(page, prefix + ".Back", () => BackToLobby(id));
+                ArcRestart(page, prefix + ".Restart", () =>
                 {
                     if (v.Busy || v.Aiming || _archeryRef.Over) return;
                     VersusConfirm(prefix, "Restart game?", "All arrows shot so far will be lost.", () =>
@@ -655,7 +656,7 @@ namespace PocketArcade
                         AnalyticsRestart(id);
                     });
                 });
-                v.Scores = VersusScoreBar(page, tierName, m.Score[0], m.Score[1], "YOU", "BOT");
+                v.Scores = ArcVersusBar(page, tierName, m.Score[0], m.Score[1], "YOU", "BOT");
             }
             else v.Scores = VersusFriendHud(page, prefix, 2, 0, m.Score[0], m.Score[1], () => BackToLobby(id));
 
@@ -682,6 +683,10 @@ namespace PocketArcade
         private void ArcheryRefBuildScene(ArcheryRefView v)
         {
             Transform s = v.Scene;
+            var sky = Panel(s, Color.white); sky.name = "ArcheryRefSky"; sky.SetAsFirstSibling();
+            Place(sky, 0, 204, 720, v.H / 2 - 204);
+            var skyImage = sky.GetComponent<Image>(); skyImage.raycastTarget = false;
+            skyImage.sprite = ArcSprite("arc.archerysky", 4, 64, (skyU, skyV) => Color.Lerp(new Color32(228, 233, 226, 255), new Color32(160, 196, 222, 255), Mathf.Clamp01((skyV - .1f) / .9f)), false);
             var floor = Panel(s, ArcheryRefFloor); floor.name = "Archery.Floor"; floor.GetComponent<Image>().raycastTarget = false;
             Place(floor, 0, v.H / 2, 720, v.H / 2);
             var data = ArcheryRefSceneData;
@@ -705,7 +710,7 @@ namespace PocketArcade
                 }
                 lastClipGroup = group;
                 uint c = ArcheryRefSceneColors[i];
-                var tint = new Color32((byte)(c >> 24), (byte)(c >> 16), (byte)(c >> 8), (byte)c);
+                var tint = ArcheryRefSkin(c);
                 Sprite sprite = kind == 2 ? ReviewDisc() : kind == 3 ? ArcheryRefTriangleSprite() : kind == 4 ? ArcheryRefGradientSprite() : null;
                 var node = ArcheryRefNode(parent, (data[o + 8] > 0 ? "Archery.Target.Part." : "Archery.Scene.Part.") + i, sprite, tint, 0, 0, 1, 1);
                 var image = node.GetComponent<Image>();
@@ -713,6 +718,34 @@ namespace PocketArcade
                 v.SceneNodes[i] = node; v.SceneImages[i] = image;
             }
             ArcheryRefProject(v);
+        }
+
+        // Paper palette for the landscape and target colours (same shapes, same alpha).
+        private static Color ArcheryRefSkin(uint c)
+        {
+            byte a = (byte)c;
+            Color32 rgb = new Color32((byte)(c >> 24), (byte)(c >> 16), (byte)(c >> 8), a);
+            switch (c >> 8)
+            {
+                case 0x53C8D4: return new Color32(167, 203, 178, a);
+                case 0xD8FDFD: return new Color32(252, 250, 244, a);
+                case 0x31B745: return new Color32(84, 146, 104, a);
+                case 0x32B744: return new Color32(96, 158, 114, a);
+                case 0x76CA3E: return new Color32(116, 176, 130, a);
+                case 0xA95A3F: case 0xA95A40: return new Color32(140, 92, 58, a);
+                case 0x934A32: return new Color32(132, 84, 52, a);
+                case 0x7F4330: return new Color32(104, 66, 42, a);
+                case 0xE9E3DB: return new Color32(246, 240, 224, a);
+                case 0x34383D: return new Color32(52, 40, 52, a);
+                case 0x36465C: return new Color32(40, 32, 44, a);
+                case 0x00C5EC: return new Color32(74, 127, 181, a);
+                case 0x27A1B9: return new Color32(58, 100, 150, a);
+                case 0xEF5545: return new Color32(176, 70, 90, a);
+                case 0xCA3B2B: return new Color32(150, 50, 70, a);
+                case 0xFFCB5C: return new Color32(255, 196, 64, a);
+                case 0xE0A82F: return new Color32(214, 160, 40, a);
+                default: return rgb;
+            }
         }
 
         // Re-projects the scene when the camera distance changes (zoom, round move).
@@ -864,7 +897,7 @@ namespace PocketArcade
             float cy = H / 2 - 360;
             var wind = Panel(h, ArcheryRefPill); wind.name = "Archery.Wind"; wind.GetComponent<Image>().raycastTarget = false;
             Place(wind, 360 - 81.25f, cy - 40, 162.5f, 80); ReviewPlate(wind, ArcheryRefPill, 40);
-            var ring = ArcheryRefNode(wind, "Archery.Wind.Ring", ArcheryRefRingSprite(.85f), Color.white, 4.8f + 35.5f, 40, 71, 71);
+            var ring = ArcheryRefNode(wind, "Archery.Wind.Ring", ArcheryRefRingSprite(.85f), new Color32(150, 138, 150, 255), 4.8f + 35.5f, 40, 71, 71);
             var arrow = new GameObject("Archery.Wind.Arrow", typeof(RectTransform)).GetComponent<RectTransform>();
             arrow.SetParent(ring, false); arrow.anchorMin = arrow.anchorMax = new Vector2(.5f, .5f); arrow.pivot = new Vector2(.5f, .5f);
             arrow.sizeDelta = new Vector2(60, 30);
@@ -872,13 +905,13 @@ namespace PocketArcade
             v.WindChevrons = new RectTransform[3];
             for (int i = 0; i < 3; i++)
             {
-                var ch = ArcheryRefNode(arrow, "Archery.Wind.Chevron." + i, ArcheryRefChevronSprite(), Color.white, 0, 0, 25, 25);
+                var ch = ArcheryRefNode(arrow, "Archery.Wind.Chevron." + i, ArcheryRefChevronSprite(), PaperAccent, 0, 0, 25, 25);
                 ch.anchorMin = ch.anchorMax = new Vector2(.5f, .5f);
                 v.WindChevrons[i] = ch;
             }
-            var word = ReviewText(wind, Loc.T("Wind"), 82, 6, 63, 26, 18, Color.white);
+            var word = ReviewText(wind, Loc.T("Wind"), 82, 6, 63, 26, 18, PaperText2);
             word.alignment = TextAnchor.MiddleCenter; word.raycastTarget = false;
-            v.WindValue = ReviewText(wind, "0", 82, 32, 63, 40, 30, Color.white);
+            v.WindValue = ReviewText(wind, "0", 82, 32, 63, 40, 30, PaperText);
             v.WindValue.alignment = TextAnchor.MiddleCenter; v.WindValue.raycastTarget = false; v.WindValue.name = "Archery.Wind.Value";
         }
 

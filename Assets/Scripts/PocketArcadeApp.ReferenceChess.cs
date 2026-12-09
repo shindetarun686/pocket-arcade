@@ -21,31 +21,35 @@ namespace PocketArcade
         private ChessRefGame _chessRef;
         private bool _chessFromNext;
         private const string ChessRefSaveKey = "chesspuzzle.v2";
+        // Paper look: blue board, and move marks chosen apart from each other and from the dots:
+        // my last move = gold, bot's last move = coral, selected = green, hint = violet, legal-move dot = dark ink,
+        // capture target = red wash. Light / Dark are the two square shades the mark sits on.
         private static readonly Color ChessPage = new Color32(36, 21, 80, 255);
-        private static readonly Color ChessLight = new Color32(239, 232, 255, 255);
-        private static readonly Color ChessDark = new Color32(154, 123, 216, 255);
-        private static readonly Color ChessHintLight = new Color32(255, 224, 138, 255);
-        private static readonly Color ChessHintDark = new Color32(233, 179, 58, 255);
-        private static readonly Color ChessSelectLight = new Color32(255, 206, 92, 255);
-        private static readonly Color ChessSelectDark = new Color32(224, 160, 32, 255);
-        private static readonly Color ChessDotLight = new Color32(201, 184, 240, 255);
-        private static readonly Color ChessDotDark = new Color32(122, 92, 184, 255);
-        private static readonly Color ChessPlayerLight = new Color32(255, 230, 168, 255);
-        private static readonly Color ChessPlayerDark = new Color32(217, 176, 86, 255);
-        private static readonly Color ChessBotLight = new Color32(191, 228, 245, 255);
-        private static readonly Color ChessBotDark = new Color32(111, 168, 208, 255);
+        private static readonly Color ChessLight = new Color32(214, 226, 240, 255);
+        private static readonly Color ChessDark = new Color32(112, 150, 192, 255);
+        private static readonly Color ChessHintLight = new Color32(172, 140, 226, 255);
+        private static readonly Color ChessHintDark = new Color32(132, 96, 196, 255);
+        private static readonly Color ChessSelectLight = new Color32(110, 214, 134, 255);
+        private static readonly Color ChessSelectDark = new Color32(58, 170, 98, 255);
+        private static readonly Color ChessDotLight = new Color32(44, 34, 48, 215);
+        private static readonly Color ChessDotDark = new Color32(30, 22, 38, 225);
+        private static readonly Color ChessCapture = new Color32(206, 48, 68, 175);
+        private static readonly Color ChessPlayerLight = new Color32(246, 214, 84, 255);
+        private static readonly Color ChessPlayerDark = new Color32(216, 172, 40, 255);
+        private static readonly Color ChessBotLight = new Color32(242, 152, 132, 255);
+        private static readonly Color ChessBotDark = new Color32(218, 108, 94, 255);
         private static readonly Color ChessPill = new Color32(67, 40, 122, 255);
         private static readonly Color ChessStreak = new Color32(255, 206, 92, 255);
-        private static readonly Color ChessHelpGreen = new Color32(114, 176, 81, 255);
-        private static readonly Color ChessSolvedGreen = new Color32(114, 180, 65, 255);
-        private static readonly Color ChessGold = new Color32(228, 183, 74, 255);
-        private static readonly Color ChessWrong = new Color32(255, 95, 87, 255);
-        private static readonly Color ChessViewGreen = new Color32(35, 163, 66, 255);
-        private static readonly Color ChessViewLip = new Color32(27, 136, 54, 255);
-        private static readonly Color ChessNext = new Color32(220, 113, 93, 255);
-        private static readonly Color ChessNextLip = new Color32(192, 94, 78, 255);
-        private static readonly Color ChessStepActive = new Color32(151, 97, 158, 255);
-        private static readonly Color ChessStepInactive = new Color32(80, 97, 105, 255);
+        private static readonly Color ChessHelpGreen = new Color32(46, 125, 80, 255);
+        private static readonly Color ChessSolvedGreen = new Color32(46, 125, 80, 255);
+        private static readonly Color ChessGold = new Color32(160, 110, 20, 255);
+        private static readonly Color ChessWrong = new Color32(176, 40, 56, 255);
+        private static readonly Color ChessViewGreen = new Color32(64, 140, 108, 255);
+        private static readonly Color ChessViewLip = new Color32(44, 108, 80, 255);
+        private static readonly Color ChessNext = new Color32(122, 31, 61, 255);
+        private static readonly Color ChessNextLip = new Color32(92, 20, 44, 255);
+        private static readonly Color ChessStepActive = new Color32(122, 31, 61, 255);
+        private static readonly Color ChessStepInactive = new Color32(120, 110, 116, 255);
         private static readonly Color ChessIconPink = new Color32(204, 137, 171, 255);
         private const float ChessSquareW = 83.75f, ChessSquareH = 83.25f;
 
@@ -78,12 +82,24 @@ namespace PocketArcade
             string playerName = game.PlayerIsWhite ? "White" : "Black";
 
             // ---- Header (recorded: back only, dark pill, white Level, cyan streak) ----
-            var page = ReviewPage(ChessPage, "Reference.Chess");
+            var page = ReviewPage(PaperPage, "Reference.Chess.Paper");
+            VersusPagePaint(page, "Chess.PageColour", PaperPage);
             _back = () => BackToLobby(id);
-            ReviewCircle(page, "Chess.Back", "chevron0", null, 18, 112, 96, Color.white, ChessIconPink, () => BackToLobby(id));
-            ShellLevelHeader(page, SortDifficultyNames[tier], "Level " + level, false, ChessPill, false);   // no plate: the streak line sits right below
-            var streakText = ReviewText(page, "Current Streak: " + streak, 110, 190, 500, 42, 31, ChessStreak);
-            streakText.name = "Chess.Streak"; streakText.alignment = TextAnchor.MiddleCenter;
+            PaperGameIconButton(page, "Chess.Back", "PaperBack", 8, 112, 96, 48, PaperText2, () => BackToLobby(id));
+            var headPlate = PaperGameStatPlate(page, 100, 112, 520, 96);
+            Func<string, float, float, float, float, int, Color, bool, Text> headText = (value, hx, hy, hw, hh, size, tint, bold) =>
+            {
+                var text = ReviewText(headPlate, value, hx, hy, hw, hh, size, tint, bold);
+                text.alignment = TextAnchor.MiddleCenter; text.raycastTarget = false;
+                text.resizeTextForBestFit = true; text.resizeTextMinSize = 12; text.resizeTextMaxSize = size;
+                text.horizontalOverflow = HorizontalWrapMode.Wrap; text.verticalOverflow = VerticalWrapMode.Truncate;
+                return text;
+            };
+            headText(PaperT("Current streak", "Current Streak"), 10, 8, 250, 30, 22, PaperText2, false);
+            var streakText = headText(streak.ToString(), 10, 38, 250, 52, 42, PaperAccent, true);
+            streakText.name = "Chess.Streak";
+            headText(PaperT(PaperMeSentence(SortDifficultyNames[tier]), SortDifficultyNames[tier]), 270, 8, 240, 30, 22, PaperText2, false);
+            headText("Level " + level, 270, 38, 240, 52, 42, PaperText, true);
             var status = new GameObject("Chess.Status", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
             status.SetParent(page, false); Place(status, 0, 226, 720, 120);
             var statusGroup = status.GetComponent<CanvasGroup>();
@@ -105,7 +121,9 @@ namespace PocketArcade
             float bs = Mathf.Max(0, extra) * .45f, cs = Mathf.Max(0, extra) * .85f;
             var body = new GameObject("Chess.Body", typeof(RectTransform)).GetComponent<RectTransform>();
             body.SetParent(page, false); Place(body, 360 * (1 - scale), 0, 720, 1612); body.localScale = Vector3.one * scale;
-            var band = Panel(body, Color.black); band.name = "Chess.Band"; Place(band, 0, 440 + bs, 720, 731); band.GetComponent<Image>().raycastTarget = false;
+            PaperVersusFrame(body, "Chess.Band", 6, 434 + bs, 708, 743, 28, new Color32(38, 66, 102, 255), new Color32(62, 98, 142, 255), new Color32(18, 30, 52, 255));
+            var well = Panel(body, new Color32(24, 34, 54, 255)); well.name = "Chess.Well"; well.GetComponent<Image>().raycastTarget = false;
+            Place(well, 20, 467 + bs, 682, 679);
             Func<int, int> display = sq => flip ? 63 - sq : sq;
             Func<int, Vector2> centre = sq => { int d = display(sq); return new Vector2(25 + (d % 8 + .5f) * ChessSquareW, 473 + bs + (d / 8 + .5f) * ChessSquareH); };
             var squares = new Image[64];
@@ -115,6 +133,15 @@ namespace PocketArcade
                 var square = Panel(body, ChessLight); square.name = "Chess.Square." + sq;
                 Place(square, 25 + d % 8 * ChessSquareW, 473 + bs + d / 8 * ChessSquareH, ChessSquareW + .5f, ChessSquareH + .5f);
                 squares[sq] = square.GetComponent<Image>(); squares[sq].raycastTarget = false;
+            }
+            // Coordinates in the frame margin (decoration; they ignore input).
+            for (int k = 0; k < 8; k++)
+            {
+                string file = ((char)('a' + (flip ? 7 - k : k))).ToString(), rank = ((char)('1' + (flip ? k : 7 - k))).ToString();
+                var rk = ReviewText(body, rank, 6, 473 + bs + k * ChessSquareH + ChessSquareH / 2 - 14, 18, 28, 18, new Color32(214, 226, 240, 255), false);
+                rk.alignment = TextAnchor.MiddleCenter; rk.raycastTarget = false; rk.name = "Chess.Rank." + rank;
+                var fl = ReviewText(body, file, 25 + k * ChessSquareW, 473 + bs + 8 * ChessSquareH + 6, ChessSquareW, 28, 22, new Color32(214, 226, 240, 255), false);
+                fl.alignment = TextAnchor.MiddleCenter; fl.raycastTarget = false; fl.name = "Chess.File." + file;
             }
             var dotLayer = new GameObject("Chess.Dots", typeof(RectTransform)).GetComponent<RectTransform>();
             dotLayer.SetParent(body, false); Place(dotLayer, 0, 0, 720, 1612);
@@ -167,23 +194,32 @@ namespace PocketArcade
                     int d = display(to);
                     bool light = (d / 8 + d % 8) % 2 == 0;
                     var at = centre(to);
-                    var dot = NutsFxImage(dotLayer, ReviewDisc(), light ? ChessDotLight : ChessDotDark, at.x, at.y, 64, 64);
+                    // Small dark dot; a target that holds a piece gets a larger red wash that shows around the piece.
+                    bool capture = game.PieceAt(to) != ChessRef.Empty;
+                    float dotSize = capture ? 80 : 30;
+                    var dot = NutsFxImage(dotLayer, ReviewDisc(), capture ? ChessCapture : (light ? ChessDotLight : ChessDotDark), at.x, at.y, dotSize, dotSize);
                     dot.name = "Chess.Dot." + to;
                 }
             };
 
             // ---- Prompt and controls ----
             string promptText = game.MateIn <= 1 ? playerName + " to move" : "Find the mate in " + game.MateIn + " as " + playerName;
-            var prompt = ReviewText(body, promptText, 30, 1250 + cs, 660, 52, 40, Color.white); prompt.alignment = TextAnchor.MiddleCenter;
+            var promptHolder = new GameObject("Chess.PromptCard", typeof(RectTransform)).GetComponent<RectTransform>();
+            promptHolder.SetParent(body, false); Place(promptHolder, 0, 0, 720, 1612);
+            PaperCard(promptHolder, 24, 1236 + cs, 672, 80, 28);
+            foreach (var image in promptHolder.GetComponentsInChildren<Image>(false)) image.raycastTarget = false;
+            PaperDisc(promptHolder, 62, 1236 + cs + 31, 18, ChessSolvedGreen);
+            var prompt = ReviewText(body, promptText, 90, 1236 + cs, 590, 80, 32, PaperText, false); prompt.alignment = TextAnchor.MiddleLeft;
+            prompt.horizontalOverflow = HorizontalWrapMode.Wrap; prompt.resizeTextForBestFit = true; prompt.resizeTextMinSize = 18; prompt.resizeTextMaxSize = 32;
             prompt.name = "Chess.Prompt";
             Action viewSolution = null, hint = null, next = null;
             var viewButton = ShellLipButton(body, "Chess.ViewSolution", "VIEW SOLUTION", ChessViewGreen, ChessViewLip, 193, 1347 + cs, 337, 86, () => viewSolution(), 31);
-            ShellPowerButton hintView = null;
+            PaperVersusTool hintView = null;
             Func<ShellBadge> badgeNow = () => game.UsedSolution ? ShellBadge.Video : game.HintUsed ? ShellBadge.Free : freeHints > 0 ? ShellBadge.Count : ShellBadge.Video;
             Action buildHint = () =>
             {
                 if (hintView != null) Destroy(hintView.Button.gameObject);
-                hintView = ShellPower(body, "Chess.Hint", "Hint", null, 646, 1390 + cs, 80, ShellYellow, () => hint(), badgeNow(), freeHints);
+                hintView = PaperVersusToolButton(body, "Chess.Hint", "Hint", "Hint", 646, 1380 + cs, 96, () => hint(), badgeNow(), freeHints);
             };
             buildHint();
             RectTransform post = null;
@@ -198,12 +234,12 @@ namespace PocketArcade
             Action showPostSolve = () =>
             {
                 if (post != null || session != _screenSession) return;
-                prompt.gameObject.SetActive(false); viewButton.gameObject.SetActive(false);
+                prompt.gameObject.SetActive(false); promptHolder.gameObject.SetActive(false); viewButton.gameObject.SetActive(false);
                 foreach (Transform child in body) if (child.name == "Panel" && child.GetSiblingIndex() == viewButton.transform.GetSiblingIndex() - 1) child.gameObject.SetActive(false);
                 if (hintView != null) hintView.Button.gameObject.SetActive(false);
                 post = new GameObject("Chess.PostSolve", typeof(RectTransform)).GetComponent<RectTransform>();
                 post.SetParent(body, false); Place(post, 0, 0, 720, 1612);
-                var panel = Panel(post, Color.black); Place(panel, 233, 1181 + cs, 254, 131); ReviewPlate(panel, Color.black, 20);
+                var panel = Panel(post, PvInk); Place(panel, 233, 1181 + cs, 254, 131); ReviewPlate(panel, PvInk, 20);
                 panel.GetComponent<Image>().raycastTarget = false;
                 Button backStep = null, forwardStep = null;
                 Action paintSteps = null;
@@ -221,7 +257,7 @@ namespace PocketArcade
                 {
                     backStep.image.color = viewingStart ? ChessStepInactive : ChessStepActive;
                     forwardStep.image.color = viewingStart ? ChessStepActive : ChessStepInactive;
-                    foreach (var icon in backStep.GetComponentsInChildren<Image>()) if (icon != backStep.image) icon.color = viewingStart ? new Color32(126, 142, 150, 255) : Color.white;
+                    foreach (var icon in backStep.GetComponentsInChildren<Image>()) if (icon != backStep.image) icon.color = viewingStart ? (Color)new Color32(126, 142, 150, 255) : Color.white;
                     foreach (var icon in forwardStep.GetComponentsInChildren<Image>()) if (icon != forwardStep.image) icon.color = viewingStart ? Color.white : new Color32(126, 142, 150, 255);
                 };
                 paintSteps();
@@ -275,7 +311,7 @@ namespace PocketArcade
                 if (game.UsedSolution) AnalyticsLoss(id); else AnalyticsWin(id);
                 Play(Sfx.Win);
                 setStatus("Puzzle Solved!", ChessSolvedGreen, 58, "Checkmate!", 0);
-                if (!game.UsedSolution) { streak++; SaveStore.SetInt(streakKey, streak); streakText.text = "Current Streak: " + streak; }
+                if (!game.UsedSolution) { streak++; SaveStore.SetInt(streakKey, streak); streakText.text = streak.ToString(); }
                 sweatUntil = Time.unscaledTime + 2f;
                 if (MotionInstant) showPostSolve();
                 else StartCoroutine(ResultAfter(session, .66f, showPostSolve));
@@ -284,7 +320,7 @@ namespace PocketArcade
             Action<int> wrongFlow = move =>
             {
                 Play(Sfx.Bad);
-                if (streak != 0) { streak = 0; SaveStore.SetInt(streakKey, 0); streakText.text = "Current Streak: 0"; }
+                if (streak != 0) { streak = 0; SaveStore.SetInt(streakKey, 0); streakText.text = "0"; }
                 setStatus("Wrong move.\nTry again!", ChessWrong, 36, null, 2.2f);
                 ChessPieceGraphic mover;
                 if (MotionInstant || !pieces.TryGetValue(ChessRef.From(move), out mover) || mover == null) { log(); return; }
@@ -351,7 +387,7 @@ namespace PocketArcade
                 AnalyticsHint(id);
                 game.UsedSolution = true; hintActive = false; hintShowTarget = false; selected = -1; targets.Clear();
                 if (streak != 0) { streak = 0; SaveStore.SetInt(streakKey, 0); }
-                streakText.text = "Current Streak: 0";
+                streakText.text = "0";
                 save(); buildHint(); paint();
                 if (game.MovesLeft > 1) setStatus("Here's one move.\nNow find the next.", ChessHelpGreen, 34, null, 4.9f);
                 busy = true;
@@ -590,9 +626,10 @@ namespace PocketArcade
                 vh.Clear();
                 var r = rectTransform.rect;
                 var parts = ShapeFor(Kind);
-                Color shadow = new Color(0, 0, 0, .26f * color.a), outline = new Color(.06f, .06f, .08f, color.a);
-                Color fill = White ? new Color(1, 1, 1, color.a) : new Color(58 / 255f, 58 / 255f, 64 / 255f, color.a);
-                Color detail = White ? outline : new Color(.55f, .55f, .6f, color.a);
+                // Paper look: warm ivory and dark brown pieces with a dark outline.
+                Color shadow = new Color(0, 0, 0, .26f * color.a), outline = new Color(.13f, .09f, .1f, color.a);
+                Color fill = White ? new Color(.965f, .94f, .885f, color.a) : new Color(.26f, .18f, .2f, color.a);
+                Color detail = White ? outline : new Color(.66f, .58f, .56f, color.a);
                 foreach (var part in parts) SceMesh.Fan(vh, r, SceMesh.Expand(part, .065f), shadow, new Vector2(.045f, -.04f));
                 foreach (var part in parts) SceMesh.Fan(vh, r, SceMesh.Expand(part, .065f), outline, Vector2.zero);
                 foreach (var part in parts) SceMesh.Fan(vh, r, part, fill, Vector2.zero);

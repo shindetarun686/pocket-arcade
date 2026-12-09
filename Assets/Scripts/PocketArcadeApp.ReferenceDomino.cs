@@ -39,19 +39,20 @@ namespace PocketArcade
     //   one moving element at a time, MotionInstant = reduced motion.
     public sealed partial class PocketArcadeApp
     {
-        private static readonly Color DominoBg = Grape.C(0x241838);          // [D] camera background #3B343D
-        private static readonly Color DominoGlow = Grape.C(0x9A63F0, 56);     // [D] background glow tint #FFEC8821
+        private static Color DominoBg { get { return PaperPage; } }
+        private static readonly Color DominoFelt = new Color32(54, 38, 34, 255);   // paper look: dark brown table
+        private static readonly Color DominoGlow = new Color32(150, 100, 80, 90);  // warm light on the table
         private static readonly Color DominoTileFace = Grape.C(0xFFF6E2); // [D] tile #FEEECF
         private static readonly Color DominoTileHi = Grape.C(0xFFF9EC);   // [D] inner #FFEFCF
         private static readonly Color DominoTileLow = Grape.C(0xE2CFA6);  // [D] inner shadow #F1DEBB
-        private static readonly Color DominoPip = Grape.C(0x2F1D52);         // [D] divider #23232C
-        private static readonly Color DominoRed = new Color32(255, 94, 87, 255);        // [D] FlyingPoints red
-        private static readonly Color DominoBlue = new Color32(0, 194, 240, 255);       // [D] FlyingPoints blue
-        private static readonly Color DominoGold = new Color32(255, 191, 47, 255);      // [D] GoalEffect / placeholder #FFBF2F
-        private static readonly Color DominoBandRed = Grape.C(0xA3315F);    // [D] CaseBar_Red
-        private static readonly Color DominoLipRed = Grape.C(0xE0608E);      // [D] #59201E
-        private static readonly Color DominoBandBlue = Grape.C(0x2478B8);   // [D] CaseBar_Blue
-        private static readonly Color DominoLipBlue = Grape.C(0x12426E);     // [D] #244257
+        private static readonly Color DominoPip = new Color32(34, 28, 36, 255);         // [D] divider #23232C
+        private static readonly Color DominoRed = new Color32(190, 70, 92, 255);        // [D] FlyingPoints red
+        private static readonly Color DominoBlue = new Color32(80, 136, 190, 255);       // [D] FlyingPoints blue
+        private static readonly Color DominoGold = new Color32(240, 184, 58, 255);      // [D] GoalEffect / placeholder #FFBF2F
+        private static readonly Color DominoBandRed = new Color32(184, 84, 102, 255);    // [D] CaseBar_Red
+        private static readonly Color DominoLipRed = new Color32(116, 40, 54, 255);      // [D] #59201E
+        private static readonly Color DominoBandBlue = new Color32(84, 140, 190, 255);   // [D] CaseBar_Blue
+        private static readonly Color DominoLipBlue = new Color32(44, 84, 124, 255);     // [D] #244257
         private static readonly Color DominoSlate = new Color32(65, 88, 113, 255);      // [D] round card #415871
         private static readonly Color DominoSlateLine = new Color32(82, 105, 132, 255); // [D] #526984
         private static readonly Color DominoPeach = new Color32(253, 230, 214, 255);    // [D] row #FDE6D6
@@ -141,8 +142,8 @@ namespace PocketArcade
             if (!faceUp)
             {
                 // Violet back with a gold diamond (decoration only).
-                GrapeGloss(box(0, 0, w - edge * 2, h - edge * 2, Grape.C(0x7C4AC8), r * .85f), r * .85f);
-                box(0, 0, unit * .34f, unit * .34f, Grape.Reward, 0).localRotation = Quaternion.Euler(0, 0, 45);
+                GrapeGloss(box(0, 0, w - edge * 2, h - edge * 2, new Color32(124, 30, 62, 255), r * .85f), r * .85f);
+                box(0, 0, unit * .2f, unit * .2f, new Color32(226, 176, 72, 255), 0).GetComponent<Image>().sprite = ReviewDisc();
                 return root;
             }
             if (vertical) box(0, 0, unit * .8f, Mathf.Max(2, unit * .055f), DominoPip, unit * .03f);
@@ -192,6 +193,7 @@ namespace PocketArcade
             float H = ReviewHeight;
 
             var page = ReviewPage(DominoBg, "Reference.Domino");
+            BoardPaperBackdrop(page, "Domino.PageColour");
             _versusBlendTokens.Clear();
             var v = new DominoView { Session = session, Page = page };
             _dominoView = v;
@@ -199,17 +201,25 @@ namespace PocketArcade
 
             // World layer (shaken as one, like the original camera shaker).
             v.World = VersusLayer(page, "Domino.World");
-            var glow = PoolNode(v.World, "Domino.Glow", PoolSoftSprite(), DominoGlow, 360, H / 2, 13.1f * v.K * 1.15f, 13.1f * v.K * 1.15f);
+            // Rounded card (paper look): the table and both player bands are clipped to it. Same coordinates as the page.
+            var cardClip = Panel(v.World, Color.white); cardClip.name = "Domino.Card";
+            Place(cardClip, 32, 200, 656, Mathf.Max(200, H - 200 - 4)); ReviewPlate(cardClip, Color.white, 44);
+            cardClip.GetComponent<Image>().raycastTarget = false;
+            var cardMask = cardClip.gameObject.AddComponent<Mask>(); cardMask.showMaskGraphic = false;
+            var clipWorld = new GameObject("Domino.CardWorld", typeof(RectTransform)).GetComponent<RectTransform>();
+            clipWorld.SetParent(cardClip, false); Place(clipWorld, -32, -200, 720, H);
+            PoolBox(clipWorld, "Domino.Felt", DominoFelt, 360, H / 2, 760, H, 0);
+            var glow = PoolNode(clipWorld, "Domino.Glow", PoolSoftSprite(), DominoGlow, 360, H / 2, 13.1f * v.K * 1.15f, 13.1f * v.K * 1.15f);
             glow.GetComponent<Image>().raycastTarget = false;
             // Player bands [D]: band edge 0.15 units inside the hand line, a
             // 0.18-unit dark lip on the board side and a faint shadow below it.
             float edgeTop = v.BotY + .15f * v.K, edgeBottom = v.HandY - .15f * v.K, lip = .18f * v.K;
-            PoolBox(v.World, "Domino.BandShadow.Top", new Color(0, 0, 0, .09f), 360, edgeTop + lip + .11f * v.K, 760, .22f * v.K, 0);
-            PoolBox(v.World, "Domino.BandLip.Top", DominoLipBlue, 360, (edgeTop + lip) / 2, 760, edgeTop + lip, 0);
-            PoolBox(v.World, "Domino.Band.Top", DominoBandBlue, 360, edgeTop / 2, 760, edgeTop, 0);
-            PoolBox(v.World, "Domino.BandShadow.Bottom", new Color(0, 0, 0, .09f), 360, edgeBottom - lip - .11f * v.K, 760, .22f * v.K, 0);
-            PoolBox(v.World, "Domino.BandLip.Bottom", DominoLipRed, 360, (edgeBottom - lip + H) / 2, 760, H - edgeBottom + lip, 0);
-            PoolBox(v.World, "Domino.Band.Bottom", DominoBandRed, 360, (edgeBottom + H) / 2, 760, H - edgeBottom, 0);
+            PoolBox(clipWorld, "Domino.BandShadow.Top", new Color(0, 0, 0, .09f), 360, edgeTop + lip + .11f * v.K, 760, .22f * v.K, 0);
+            PoolBox(clipWorld, "Domino.BandLip.Top", DominoLipBlue, 360, (edgeTop + lip) / 2, 760, edgeTop + lip, 0);
+            PoolBox(clipWorld, "Domino.Band.Top", DominoBandBlue, 360, edgeTop / 2, 760, edgeTop, 0);
+            PoolBox(clipWorld, "Domino.BandShadow.Bottom", new Color(0, 0, 0, .09f), 360, edgeBottom - lip - .11f * v.K, 760, .22f * v.K, 0);
+            PoolBox(clipWorld, "Domino.BandLip.Bottom", DominoLipRed, 360, (edgeBottom - lip + H) / 2, 760, H - edgeBottom + lip, 0);
+            PoolBox(clipWorld, "Domino.Band.Bottom", DominoBandRed, 360, (edgeBottom + H) / 2, 760, H - edgeBottom, 0);
             v.Board = VersusLayer(v.World, "Domino.Board");
             v.Slots = VersusLayer(v.World, "Domino.Slots");
             v.BotHand = VersusLayer(v.World, "Domino.BotHand");
@@ -219,8 +229,6 @@ namespace PocketArcade
 
             // Header: Back, Restart, score bar with the goal in the middle.
             _back = () => BackToLobby(id);
-            ReviewCircle(page, prefix + ".Back", "chevron0", null, 19, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-            ReviewCircle(page, prefix + ".Restart", "restart", null, 605, 112, 96, Color.white, ReviewPink, () => DominoAskRestart(v));
             v.Scores = DominoScoreBar(v, SortDifficultyNames[m.Tier], m.Scores[0], m.Scores[1], m.Target);
 
             DominoDraw(v);
@@ -250,28 +258,15 @@ namespace PocketArcade
         private Text[] DominoScoreBar(DominoView v, string tier, int you, int bot, int target)
         {
             var page = v.Page;
-            Color fill = Grape.C(0x43306A, 235);
-            var tab = PoolBox(page, "Domino.ModeTab", fill, 360, 106, 190, 30, 12);
-            var tabText = ReviewText(tab, Loc.T((tier ?? "").ToUpperInvariant()), 0, 0, 190, 30, 17, new Color32(206, 191, 196, 255));
-            tabText.alignment = TextAnchor.MiddleCenter; tabText.raycastTarget = false;
-            var scores = new Text[2];
-            for (int p = 0; p < 2; p++)
-            {
-                float cx = p == 0 ? 254 : 466;
-                Color ink = Color.white;
-                var plate = PoolBox(page, "Domino.ScorePlate." + p, p == 0 ? Grape.DangerMid : Grape.C(0x1F6FA8), cx, 150, 160, 60, 18);
-                var name = ReviewText(plate, Loc.T(p == 0 ? "YOU" : "BOT"), p == 0 ? 10 : 84, 0, 66, 60, 20, ink);
-                name.alignment = TextAnchor.MiddleCenter; name.raycastTarget = false;
-                scores[p] = ReviewText(plate, (p == 0 ? you : bot).ToString(), p == 0 ? 66 : 4, 0, 90, 60, 38, Color.white);
-                scores[p].alignment = TextAnchor.MiddleCenter; scores[p].raycastTarget = false; scores[p].name = "Domino.Score." + p;
-                ShellHeavy(name); ShellHeavy(scores[p]);
-            }
-            var goalBox = PoolBox(page, "Domino.GoalBox", Grape.Reward, 360, 156, 96, 72, 18);
-            var goalTitle = ReviewText(goalBox, Loc.T("GOAL"), 0, 6, 96, 22, 17, Grape.C(0x4A2C00));
-            goalTitle.alignment = TextAnchor.MiddleCenter; goalTitle.raycastTarget = false;
-            v.Goal = ReviewText(goalBox, target.ToString(), 0, 26, 96, 40, 32, Grape.C(0x2F1D52));
-            v.Goal.alignment = TextAnchor.MiddleCenter; v.Goal.raycastTarget = false; v.Goal.name = "Domino.Goal";
-            ShellHeavy(tabText); ShellHeavy(goalTitle); ShellHeavy(v.Goal);
+            var figures = BoardPaperBar(page, "Domino", () => BackToLobby("107_DOMINO"), () => DominoAskRestart(v),
+                Loc.T("YOU"), you.ToString(), Loc.T("GOAL"), target.ToString(), Loc.T("BOT"), bot.ToString());
+            var scores = new Text[2] { figures[0], figures[1] };
+            scores[0].name = "Domino.Score.0"; scores[1].name = "Domino.Score.1";
+            v.Goal = figures[2]; v.Goal.name = "Domino.Goal"; v.Goal.color = PaperText;
+            // Difficulty caption above the score plate (decoration, no input).
+            var tierCaption = ReviewText(page, Loc.T(tier), 210, 80, 300, 24, 20, PaperText2, false);
+            tierCaption.name = "Domino.Tier"; tierCaption.alignment = TextAnchor.MiddleCenter; tierCaption.raycastTarget = false;
+            tierCaption.resizeTextForBestFit = true; tierCaption.resizeTextMinSize = 12; tierCaption.resizeTextMaxSize = 20;
             return scores;
         }
 

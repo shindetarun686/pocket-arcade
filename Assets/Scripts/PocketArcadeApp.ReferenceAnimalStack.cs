@@ -24,16 +24,14 @@ namespace PocketArcade
         private AnimalStackRefMatch _animalStackRef;
         private const string AnimalStackModeKey = "animalstack.ref.mode";
 
-        private static readonly Color StackBackground = new Color32(37, 48, 110, 255);   // Camera background #636E8A (versus) [D]
-        private static readonly Color StackGrassTop = new Color32(63, 208, 138, 255);     // Upper_Grass #B0CF42 [D]
-        private static readonly Color StackGrass = new Color32(30, 154, 106, 255);        // Lower_Grass #89B420 [D]
-        private static readonly Color StackRed = new Color32(208, 90, 78, 255);           // GameRed #D05A4E [D]
-        private static readonly Color StackRedLip = new Color32(192, 81, 70, 255);        // GameRed shadow #C05146 [D]
-        private static readonly Color StackBlue = new Color32(9, 117, 166, 255);          // GameBlue #0975A6 [D]
-        private static readonly Color StackBlueLip = new Color32(6, 105, 149, 255);       // GameBlue shadow #066995 [D]
         private static readonly Color StackOverlayRed = new Color32(247, 153, 118, 255);  // Overlay Bottom #F79976 [D]
         private static readonly Color StackOverlayBlue = new Color32(100, 173, 205, 255); // Overlay Top #64ADCD [D]
-        private static readonly Color StackScoreInk = new Color(0, 37 / 255f, 159 / 255f, .27f);   // Dotted-Line #00259F @ 27 % [D]
+        private static readonly Color StackScoreInk = new Color(74 / 255f, 53 / 255f, 69 / 255f, .38f);   // dotted best-height line (paper look)
+        private static readonly Color StackInk = new Color(74 / 255f, 53 / 255f, 69 / 255f, .75f);
+        private static readonly Color StackWoodTop = new Color32(190, 140, 90, 255);
+        private static readonly Color StackWood = new Color32(150, 104, 64, 255);
+        private static readonly Color StackPost = new Color32(96, 64, 40, 255);
+        private static Sprite _stackSkySprite, _stackWaterSprite;
 
         // Main / light / dark tone per animal (AnimalStackRefMatch.Animals order).
         private static readonly Color32[,] StackAnimalTones =
@@ -41,7 +39,7 @@ namespace PocketArcade
             { new Color32(140, 124, 240, 255), new Color32(207, 198, 255, 255), new Color32(98, 82, 200, 255) },     // Seal
             { new Color32(181, 138, 224, 255), new Color32(228, 204, 255, 255), new Color32(122, 82, 176, 255) },     // Wolf
             { new Color32(169, 180, 232, 255), new Color32(244, 240, 255, 255), new Color32(110, 120, 184, 255) },     // Koala
-            { new Color32(63, 208, 138, 255), new Color32(200, 247, 168, 255), new Color32(30, 138, 106, 255) },     // Turtle
+            { new Color32(92, 184, 102, 255), new Color32(176, 226, 150, 255), new Color32(52, 128, 72, 255) },     // Turtle
             { new Color32(201, 138, 90, 255), new Color32(237, 188, 142, 255), new Color32(138, 74, 50, 255) },     // Capybara
             { new Color32(255, 122, 102, 255), new Color32(255, 192, 168, 255), new Color32(184, 58, 82, 255) },     // Horse
             { new Color32(47, 200, 245, 255), new Color32(184, 238, 255, 255), new Color32(26, 130, 192, 255) },     // Dolphin
@@ -49,10 +47,10 @@ namespace PocketArcade
             { new Color32(240, 80, 138, 255), new Color32(255, 196, 218, 255), new Color32(154, 42, 102, 255) },     // Ostrich
             { new Color32(255, 224, 102, 255), new Color32(255, 244, 184, 255), new Color32(216, 148, 46, 255) },     // Ounce
             { new Color32(255, 194, 61, 255), new Color32(255, 228, 154, 255), new Color32(224, 102, 46, 255) },     // Giraffe
-            { new Color32(127, 196, 245, 255), new Color32(196, 230, 255, 255), new Color32(74, 134, 204, 255) },     // Elephant
-            { new Color32(255, 241, 228, 255), new Color32(255, 159, 192, 255), new Color32(122, 58, 138, 255) },     // Cow
+            { new Color32(160, 168, 178, 255), new Color32(208, 214, 222, 255), new Color32(104, 112, 124, 255) },     // Elephant
+            { new Color32(250, 248, 244, 255), new Color32(255, 196, 208, 255), new Color32(52, 48, 56, 255) },     // Cow
             { new Color32(255, 170, 85, 255), new Color32(255, 210, 154, 255), new Color32(216, 112, 46, 255) },     // Camel
-            { new Color32(247, 244, 255, 255), new Color32(255, 255, 255, 255), new Color32(74, 44, 134, 255) }     // Panda
+            { new Color32(247, 244, 240, 255), new Color32(255, 255, 255, 255), new Color32(40, 36, 44, 255) }     // Panda
         };
 
         private void SetReferenceAnimalStackMode(bool vsBot) { SaveStore.SetInt(AnimalStackModeKey, vsBot ? 1 : 0); }
@@ -131,7 +129,14 @@ namespace PocketArcade
             int seenDrops = match.Drops;
 
             // ---- page: camera background, thin outlined grass platform (Platform [D]) ----
-            var page = ReviewPage(StackBackground, "Reference.AnimalStack");
+            var page = ReviewPage(PaperPage, "Reference.AnimalStack");
+            // Paper look: pale sky with clouds instead of the night backdrop.
+            var oldBackdrop = page.Find("Grape.Backdrop"); if (oldBackdrop != null) oldBackdrop.gameObject.SetActive(false);
+            _grapeDarkPage = false;
+            var sky = new GameObject("AnimalStack.Sky", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            sky.transform.SetParent(page, false); sky.sprite = StackGradientSprite(ref _stackSkySprite, new Color32(194, 216, 228, 255), new Color32(230, 225, 208, 255), new Color32(245, 222, 188, 255));
+            sky.raycastTarget = false; Place(sky.rectTransform, 0, 0, 720, H);
+            StackCloud(page, 360, 150, 150, 1f); StackCloud(page, 600, 300, 100, .95f); StackCloud(page, 540, 700, 90, .9f); StackCloud(page, 120, 120, 110, .9f);
             // Platform top sits 3.29 units under the camera centre at the start (Platform y -3.5, top +0.225) [D].
             var v = new StackView { Page = page, K = 720f / 6.5f };
             v.BaseY = H / 2 + 3.29f * v.K;
@@ -141,9 +146,19 @@ namespace PocketArcade
             float pw = (float)AnimalStackRefMatch.PlatformHalf * 2 * v.K, pd = (float)AnimalStackRefMatch.PlatformDepth * v.K, edge = .055f * v.K;
             var platform = new GameObject("AnimalStack.Platform", typeof(RectTransform)).GetComponent<RectTransform>();
             platform.SetParent(world, false); platform.anchorMin = platform.anchorMax = new Vector2(0, 1); platform.pivot = new Vector2(.5f, 1); platform.sizeDelta = new Vector2(pw, pd);
-            var outline = Panel(platform, Color.black); outline.name = "AnimalStack.PlatformOutline"; Place(outline, 0, 0, pw, pd); ReviewPlate(outline, Color.black, pd * .3f); outline.GetComponent<Image>().raycastTarget = false;
-            var grass = Panel(platform, StackGrass); Place(grass, edge, edge, pw - 2 * edge, pd - 2 * edge); ReviewPlate(grass, StackGrass, (pd - 2 * edge) * .25f); grass.GetComponent<Image>().raycastTarget = false;
-            var grassTop = Panel(platform, StackGrassTop); Place(grassTop, edge, edge, pw - 2 * edge, (pd - 2 * edge) * .5f); ReviewPlate(grassTop, StackGrassTop, (pd - 2 * edge) * .25f); grassTop.GetComponent<Image>().raycastTarget = false;
+            // Water first (behind), then two posts, then the wooden plank on top.
+            var water = new GameObject("AnimalStack.Water", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            water.transform.SetParent(platform, false); water.sprite = StackGradientSprite(ref _stackWaterSprite, new Color32(88, 146, 200, 255), new Color32(62, 112, 166, 255), new Color32(40, 86, 136, 255));
+            water.raycastTarget = false; Place(water.rectTransform, -(900 - pw) / 2, pd + 30, 900, H + 200);
+            var wave = Panel(water.transform, new Color(1, 1, 1, .32f)); wave.name = "AnimalStack.Wave"; wave.GetComponent<Image>().raycastTarget = false; Place(wave, 0, 0, 900, 4);
+            for (int i = 0; i < 2; i++)
+            {
+                var post = Panel(platform, StackPost); post.name = "AnimalStack.Post"; post.GetComponent<Image>().raycastTarget = false;
+                Place(post, pw * (i == 0 ? .3f : .7f) - 14, pd - 4, 28, 40);
+            }
+            var outline = Panel(platform, Grape.C(0x2A1A3A)); outline.name = "AnimalStack.PlatformOutline"; Place(outline, 0, 0, pw, pd); ReviewPlate(outline, Grape.C(0x2A1A3A), pd * .3f); outline.GetComponent<Image>().raycastTarget = false;
+            var grass = Panel(platform, StackWood); Place(grass, edge, edge, pw - 2 * edge, pd - 2 * edge); ReviewPlate(grass, StackWood, (pd - 2 * edge) * .25f); grass.GetComponent<Image>().raycastTarget = false;
+            var grassTop = Panel(platform, StackWoodTop); Place(grassTop, edge, edge, pw - 2 * edge, (pd - 2 * edge) * .35f); ReviewPlate(grassTop, StackWoodTop, (pd - 2 * edge) * .2f); grassTop.GetComponent<Image>().raycastTarget = false;
             v.Fx = new GameObject("AnimalStack.Fx", typeof(RectTransform)).GetComponent<RectTransform>();
             v.Fx.SetParent(page, false); Place(v.Fx, 0, 0, 720, H);
 
@@ -159,12 +174,12 @@ namespace PocketArcade
             if (trophy != null)
             {
                 var cup = new GameObject("Trophy", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                cup.transform.SetParent(bestLine, false); cup.sprite = trophy; cup.color = new Color(0, .15f, .62f, .5f); cup.preserveAspect = true; cup.raycastTarget = false;
+                cup.transform.SetParent(bestLine, false); cup.sprite = trophy; cup.color = new Color32(201, 162, 74, 255); cup.preserveAspect = true; cup.raycastTarget = false;
                 Place(cup.rectTransform, 12, -32, 46, 46);
             }
-            v.BestText = ReviewText(bestLine, "", 66, -34, 300, 40, 30, new Color(0, .15f, .62f, .5f)); v.BestText.alignment = TextAnchor.MiddleLeft;
+            v.BestText = ReviewText(bestLine, "", 66, -34, 300, 40, 30, StackInk); v.BestText.alignment = TextAnchor.MiddleLeft;
             v.BestLine = bestLine;
-            v.Height = ReviewText(world, "", 400, 0, 302, 44, 32, new Color(0, .15f, .62f, .5f)); v.Height.name = "AnimalStack.Height"; v.Height.alignment = TextAnchor.MiddleRight;
+            v.Height = ReviewText(world, "", 400, 0, 302, 44, 32, StackInk); v.Height.name = "AnimalStack.Height"; v.Height.alignment = TextAnchor.MiddleRight;
 
             // Turn overlays (red bottom / blue top gradients [D]).
             Func<bool, Color, CanvasGroup> overlay = (bottomSide, tint) =>
@@ -183,10 +198,10 @@ namespace PocketArcade
 
             // ---- header ----
             _back = () => { save(); BackToLobby(id); };
-            ReviewCircle(page, "AnimalStack.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => { save(); BackToLobby(id); });
-            ReviewCircle(page, "AnimalStack.Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink,
+            PaperGameIconButton(page, "AnimalStack.Back", "PaperBack", 15, 72, 80, 44, PaperText2, () => { save(); BackToLobby(id); });
+            PaperGameIconButton(page, "AnimalStack.Restart", "PaperReset", 625, 72, 80, 44, PaperText2,
                 () => { if (!finished && !botBusy) Confirm(Loc.T("New round?"), Loc.T("Clear the platform and start a new round? The round score is kept."), () => { fresh(); AnalyticsRestart(id); }); });
-            var scores = ShellVersusBar(page, vsBot ? SortDifficultyNames[tier] : Loc.T("FRIEND"), match.Wins[0], match.Wins[1], vsBot ? "YOU" : "RED", vsBot ? "BOT" : "BLUE");
+            var scores = StackHeader(page, vsBot ? PaperT("You", "YOU") : PaperT("Red", "RED"), match.Wins[0], vsBot ? PaperT("Bot", "BOT") : PaperT("Blue", "BLUE"), match.Wins[1]);
 
             Func<bool> alive = () => session == _screenSession && page != null;
             Func<bool> blocked = () => !alive() || finished || _root.Find("ConfirmationOverlay") != null;
@@ -235,13 +250,13 @@ namespace PocketArcade
             Action drop = null;
             Func<bool, Button> dropButton = (bottomSide) =>
             {
-                Color fill = bottomSide ? StackRed : StackBlue, lip = bottomSide ? StackRedLip : StackBlueLip;
-                float cs = v.CanvasScale * 1.65f, w = 120 * cs, h = 48 * cs, cy = bottomSide ? H * (1 - .164f) + .7f * v.CanvasScale : H * .164f;
+                Color fill = bottomSide ? PaperAccent : Grape.DayInfo;
+                float w = 656, h = 96, cy = bottomSide ? H - 80 : Mathf.Max(H * .164f, 214);
                 var holder = new GameObject(bottomSide ? "AnimalStack.DropHolder" : "AnimalStack.DropHolderTop", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
                 holder.SetParent(page, false); Place(holder, 360 - w / 2, cy - h / 2, w, h);
-                var b = ShellLipButton(holder, bottomSide ? "AnimalStack.Drop" : "AnimalStack.DropTop", "Drop", fill, lip, 0, 0, w, h, () => drop(), Mathf.RoundToInt(17 * cs));
-                ReviewPlate(b.GetComponent<RectTransform>(), fill, h / 2);
-                foreach (Transform child in holder) { var im = child.GetComponent<Image>(); if (im != null && child != b.transform) ReviewPlate((RectTransform)child, lip, h / 2); }
+                var b = PaperPrimaryButton(holder, bottomSide ? "AnimalStack.Drop" : "AnimalStack.DropTop", Loc.T("Drop"), 0, 0, w, h, () => drop(), 44, 32);
+                b.image.color = fill;
+                var states = b.colors; states.normalColor = states.selectedColor = Color.white; b.colors = states;
                 if (!bottomSide) { holder.pivot = new Vector2(.5f, .5f); holder.anchoredPosition += new Vector2(w / 2, -h / 2); holder.localRotation = Quaternion.Euler(0, 0, 180); }
                 return b;
             };
@@ -275,7 +290,7 @@ namespace PocketArcade
                 {
                     var holderNote = new GameObject("AnimalStack.BotTurn", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
                     holderNote.SetParent(page, false); Place(holderNote, 110, Mathf.Max(120 * v.CanvasScale, 214), 500, 60 * v.CanvasScale);
-                    var t = ReviewText(holderNote, Loc.T("Bot's turn"), 0, 0, 500, 60 * v.CanvasScale, Mathf.RoundToInt(36 * v.CanvasScale), Color.white); t.alignment = TextAnchor.MiddleCenter;
+                    var t = ReviewText(holderNote, Loc.T("Bot's turn"), 0, 0, 500, 60 * v.CanvasScale, Mathf.RoundToInt(36 * v.CanvasScale), PaperText); t.alignment = TextAnchor.MiddleCenter;
                     t.raycastTarget = false;
                     if (!calm && !stepMode) UiMotion.Fade(holderNote, .2f);
                     v.BotNote = holderNote;
@@ -422,6 +437,52 @@ namespace PocketArcade
             }
             if (match.BotTurn) botMove();
             if (!stepMode) StartCoroutine(StackTicker(alive, frame));
+        }
+
+        // Header: back and restart at the sides, two centred figures (wins). Returns {left, right}.
+        private Text[] StackHeader(RectTransform page, string leftLabel, int left, string rightLabel, int right)
+        {
+            var texts = new Text[2];
+            string[] labels = { leftLabel, rightLabel }; int[] values = { left, right };
+            float[] centres = { 270, 450 };
+            PaperGameStatPlate(page, 170, 62, 380, 96);
+            for (int i = 0; i < 2; i++)
+            {
+                var label = ReviewText(page, labels[i], centres[i] - 90, 68, 180, 36, 24, PaperText2, false);
+                label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false;
+                label.resizeTextForBestFit = true; label.resizeTextMinSize = 14; label.resizeTextMaxSize = 24;
+                texts[i] = ReviewText(page, values[i].ToString(), centres[i] - 90, 98, 180, 58, 46, PaperText);
+                texts[i].alignment = TextAnchor.MiddleCenter; texts[i].raycastTarget = false;
+            }
+            return texts;
+        }
+
+        // Soft white cloud from discs and a rounded base (decoration, never receives input).
+        private static void StackCloud(Transform parent, float cx, float cy, float w, float alpha)
+        {
+            var white = new Color(1, 1, 1, .92f * alpha);
+            var root = new GameObject("AnimalStack.Cloud", typeof(RectTransform)).GetComponent<RectTransform>();
+            root.SetParent(parent, false); Place(root, cx - w / 2, cy - w * .3f, w, w * .6f);
+            var baseBar = Panel(root, white); baseBar.GetComponent<Image>().raycastTarget = false; Place(baseBar, 0, w * .3f, w, w * .26f); ReviewPlate(baseBar, white, w * .13f);
+            var a = Panel(root, white); a.GetComponent<Image>().sprite = ReviewDisc(); a.GetComponent<Image>().raycastTarget = false; Place(a, w * .12f, w * .12f, w * .4f, w * .4f);
+            var b = Panel(root, white); b.GetComponent<Image>().sprite = ReviewDisc(); b.GetComponent<Image>().raycastTarget = false; Place(b, w * .38f, 0, w * .46f, w * .46f);
+        }
+
+        // Cached vertical gradient (top to bottom) as a sprite; the texture is generated once.
+        private static Sprite StackGradientSprite(ref Sprite cache, Color32 top, Color32 mid, Color32 bottom)
+        {
+            if (cache != null) return cache;
+            const int h = 128;
+            var tex = new Texture2D(2, h, TextureFormat.RGBA32, false) { name = "AnimalStack.Gradient", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[2 * h];
+            for (int y = 0; y < h; y++)
+            {
+                float t = 1f - y / (float)(h - 1);   // 0 at the top of the image
+                Color c = t < .55f ? Color.Lerp(top, mid, t / .55f) : Color.Lerp(mid, bottom, (t - .55f) / .45f);
+                px[y * 2] = px[y * 2 + 1] = c;
+            }
+            tex.SetPixels32(px); tex.Apply(false, true);
+            return cache = Sprite.Create(tex, new Rect(0, 0, 2, h), new Vector2(.5f, .5f), 100);
         }
 
         private IEnumerator StackTicker(Func<bool> alive, Action<float> frame)

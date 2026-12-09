@@ -32,17 +32,21 @@ namespace PocketArcade
     {
         private SeaBattleRefGame _seaBattleRef;
         private const string SeaBattleRefKey = "seabattle.ref.v1.";
-        private static readonly Color SeaBattleCamera = new Color32(14, 42, 82, 255);          // [D] camera #404A64
-        private static readonly Color[] SeaBattlePanel = { new Color32(90, 32, 80, 255), new Color32(18, 68, 122, 255) };   // [D]
-        private static readonly Color SeaBattleCell = new Color(0, 0, 0, 114 / 255f);           // [D] _cellColor
-        private static readonly Color SeaBattleHitCell = new Color(0, 0, 0, 212 / 255f);        // [D] _hitCellColor
-        private static readonly Color SeaBattleMissMark = new Color(0, 0, 0, .369f);            // [D] HitMarkWater quads
-        private static readonly Color[] SeaBattleShipColor = { new Color32(255, 90, 134, 255), new Color32(138, 106, 224, 255) };   // [D]
+        // Paper look: wooden frame panels with a water inset, steel ships, white splash rings, orange hits.
+        private static readonly Color SeaBattleCamera = new Color32(168, 156, 150, 255);        // dim target for the panel that is not aimed at
+        private static readonly Color[] SeaBattlePanel = { new Color32(255, 228, 232, 255), new Color32(226, 238, 255, 255) };           // tint of the wooden panel sprite
+        private static readonly Color SeaBattleWater = new Color32(62, 122, 176, 255);
+        private static readonly Color SeaBattleTray = new Color32(104, 66, 46, 255);
+        private static readonly Color SeaBattleCell = new Color(1, 1, 1, .07f);
+        private static readonly Color SeaBattleHitCell = new Color(0, 0, 0, .22f);
+        private static readonly Color SeaBattleMissMark = new Color(1, 1, 1, .9f);
+        private static readonly Color[] SeaBattleShipColor = { new Color32(146, 160, 182, 255), new Color32(146, 160, 182, 255) };
         private static readonly Color SeaBattleValid = new Color32(118, 202, 62, 255);          // [D]
         private static readonly Color SeaBattleInvalid = new Color32(224, 68, 60, 255);         // [D]
         private static readonly Color SeaBattleSunk = new Color32(56, 56, 56, 255);             // [D] destroyed UI ship
         private static readonly Color SeaBattleStar = new Color32(255, 187, 0, 255);            // [D] HitStar #FFBB00
-        private static readonly Color SeaBattleGreen = new Color32(68, 171, 88, 255), SeaBattleGreenLip = new Color32(55, 159, 76, 255);   // [D]
+        private static Color SeaBattleGreen { get { return PaperAccent; } }
+        private static Color SeaBattleGreenLip { get { return DiceKitDarker(PaperAccent, .78f); } }
         private static readonly Color SeaBattleBotPlacing = new Color32(18, 68, 122, 255);    // [D] BotPlacing #3271B2
         private const float SeaBattlePassDelay = 1f, SeaBattleBlendDelay = .1f, SeaBattleBlend = .3f, SeaBattleFlight = 1f, SeaBattleAim = .1f,
             SeaBattleBotPlaceShip = .4f, SeaBattleBotAfterPlace = 1.5f, SeaBattleEndReveal = 1.5f, SeaBattleEndDelay = 6f,
@@ -100,6 +104,10 @@ namespace PocketArcade
             var panel = Panel(parent, SeaBattlePanel[board]); panel.name = "SeaBattle.Panel." + board;
             PlaceCentered(panel, c.x - 5.78f * u / 2, c.y - 4.58f * u / 2, 5.78f * u, 4.58f * u);
             ReviewPlate(panel, SeaBattlePanel[board], .204f * u); panel.GetComponent<Image>().raycastTarget = false;
+            panel.GetComponent<Image>().sprite = BoardPaperPlateSprite(0);
+            // Water inset under the cells (decoration, child of the panel).
+            var water = Panel(panel, SeaBattleWater); water.name = "SeaBattle.Water." + board;
+            Place(water, .14f * u, .14f * u, 5.5f * u, 4.3f * u); ReviewPlate(water, SeaBattleWater, .1f * u); water.GetComponent<Image>().raycastTarget = false;
             return panel.GetComponent<Image>();
         }
 
@@ -143,18 +151,19 @@ namespace PocketArcade
             bool vsBot = game.VsBot;
             int p = game.IsReady(0) ? 1 : 0;   // the player placing now
             float H = ReviewHeight, u = SeaBattleUnit, k = SeaBattleCanvas, mid = H / 2, cell = .6f * u;
-            var page = ReviewPage(SeaBattleCamera, "Reference.SeaBattle");
+            var page = ReviewPage(PaperPage, "Reference.SeaBattle");
+            BoardPaperBackdrop(page, "SeaBattle.PageColour");
             _back = () => BackToLobby(id);
             // [D] own board panel below the middle (placement ships of player 2 are turned 180 degrees in the APK;
             // here BLUE places on the same lower board after the pass card [I]).
             SeaBattlePanelImage(page, 0).color = SeaBattlePanel[p];
-            ReviewCircle(page, "SeaBattle.Back", "chevron0", null, 18, 111, 97, Color.white, ReviewPink, () => BackToLobby(id));
+            PaperGameIconButton(page, "SeaBattle.Back", "PaperBack", 14, 106, 84, 40, PaperText, () => BackToLobby(id));
             // [D] TitleText at +232.8 and Descriptiontext at +172 canvas units above the middle.
             string who = vsBot ? "" : (p == 0 ? "RED: " : "BLUE: ");
-            var title = ReviewText(page, Loc.T(who + "Position your fleet"), 130, mid - 232.8f * k - 40, 460, 80, Mathf.RoundToInt(23 * k), Color.white);
+            var title = ReviewText(page, Loc.T(who + "Position your fleet"), 130, mid - 232.8f * k - 40, 460, 80, Mathf.RoundToInt(23 * k), PaperText);
             title.alignment = TextAnchor.MiddleCenter; title.resizeTextForBestFit = true; title.resizeTextMinSize = 24; title.resizeTextMaxSize = Mathf.RoundToInt(23 * k);
             var hintLine = ReviewText(page, Loc.T(vsBot ? "Drag every ship onto your grid, tap a ship to turn it" : "Keep the screen hidden from your friend"),
-                40, mid - 172f * k - 30, 640, 60, Mathf.RoundToInt(10.5f * k), new Color(1, 1, 1, .85f), false);
+                40, mid - 172f * k - 30, 640, 60, Mathf.RoundToInt(10.5f * k), PaperText2, false);
             hintLine.alignment = TextAnchor.MiddleCenter;
 
             Func<int, Vector2> cellCentre = c => SeaBattleCellCentre(0, c);
@@ -178,8 +187,8 @@ namespace PocketArcade
             // [D] tray: red rounded panel 267.6 x 92.3 canvas units centred 40.1 above the middle,
             // white 14 % ship slots in two rows (destroyer, submarine, cruiser / battleship, carrier).
             float trayW = Mathf.Min(720, 267.6f * k), trayH = 92.3f * k, trayCY = mid - 40.1f * k;
-            var tray = Panel(page, SeaBattlePanel[p]); tray.name = "SeaBattle.Tray"; tray.GetComponent<Image>().raycastTarget = false;
-            PlaceCentered(tray, 360 - trayW / 2, trayCY - trayH / 2, trayW, trayH); ReviewPlate(tray, SeaBattlePanel[p], 6 * k);
+            var tray = Panel(page, SeaBattleTray); tray.name = "SeaBattle.Tray"; tray.GetComponent<Image>().raycastTarget = false;
+            PlaceCentered(tray, 360 - trayW / 2, trayCY - trayH / 2, trayW, trayH); ReviewPlate(tray, SeaBattleTray, 6 * k);
             float trayCell = Mathf.Min(cell * .9f, 25.3f * k);   // [D] _standbySize 0.9 / tray row height 25.3
             Vector2[] slotCentre =
             {
@@ -412,7 +421,8 @@ namespace PocketArcade
             const string id = "84_BATTLESHIP";
             bool vsBot = game.VsBot;
             float H = ReviewHeight, u = SeaBattleUnit, k = SeaBattleCanvas, mid = H / 2, cell = .6f * u;
-            var page = ReviewPage(SeaBattleCamera, "Reference.SeaBattle");
+            var page = ReviewPage(PaperPage, "Reference.SeaBattle");
+            BoardPaperBackdrop(page, "SeaBattle.PageColour");
             Action leave = () => BackToLobby(id);
             _back = () => VersusConfirm("SeaBattle", "Leave the battle?", "Your battle is saved for later.", leave);
             var field = new GameObject("SeaBattle.Field", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -459,8 +469,16 @@ namespace PocketArcade
                     fleetIcons[b][s] = icon.rectTransform;
                 }
             }
-            var scores = VersusFriendHud(page, "SeaBattle", 1, 1, vsBot ? save.youWins : save.redWins, vsBot ? save.botWins : save.blueWins,
+            Text[] scores;
+            if (vsBot)
+            {
+                scores = BoardPaperBar(page, "SeaBattle",
+                    () => VersusConfirm("SeaBattle", "Leave the battle?", "Your battle is saved for later.", leave), null,
+                    Loc.T("YOU"), save.youWins.ToString(), null, null, Loc.T("BOT"), save.botWins.ToString());
+            }
+            else scores = VersusFriendHud(page, "SeaBattle", 1, 1, save.redWins, save.blueWins,
                 () => VersusConfirm("SeaBattle", "Leave the battle?", "Your battle is saved for later.", leave));
+            if (!vsBot) BoardPaperFriendSwatches(page, "SeaBattle", 1, VersusArcCoral, VersusArcBlue);
             var fx = new GameObject("SeaBattle.Fx", typeof(RectTransform)).GetComponent<RectTransform>();
             fx.SetParent(page, false); Place(fx, 0, 0, 720, H);
 
@@ -488,11 +506,11 @@ namespace PocketArcade
                 {
                     // [D] black dot under a white ring disc (Snake_Corpo look), 0.33 u.
                     float d = .33f * u;
-                    var dot = Panel(holder, Color.black); dot.GetComponent<Image>().sprite = ReviewDisc(); dot.GetComponent<Image>().raycastTarget = false;
+                    var dot = Panel(holder, new Color32(226, 92, 36, 255)); dot.GetComponent<Image>().sprite = ReviewDisc(); dot.GetComponent<Image>().raycastTarget = false;
                     PlaceCentered(dot, cell / 2 - d / 2, cell / 2 - d / 2, d, d);
-                    var ring = Panel(holder, Color.black); ring.GetComponent<Image>().sprite = ReviewDisc(); ring.GetComponent<Image>().raycastTarget = false;
+                    var ring = Panel(holder, new Color32(255, 196, 70, 255)); ring.GetComponent<Image>().sprite = ReviewDisc(); ring.GetComponent<Image>().raycastTarget = false;
                     PlaceCentered(ring, cell / 2 - d * .5f, cell / 2 - d * .5f, d, d);
-                    var white = Panel(holder, Color.white); white.GetComponent<Image>().sprite = ReviewDisc(); white.GetComponent<Image>().raycastTarget = false;
+                    var white = Panel(holder, new Color32(255, 238, 170, 255)); white.GetComponent<Image>().sprite = ReviewDisc(); white.GetComponent<Image>().raycastTarget = false;
                     PlaceCentered(white, cell / 2 - d * .41f, cell / 2 - d * .41f, d * .82f, d * .82f);
                 }
                 marks[b][c] = holder;

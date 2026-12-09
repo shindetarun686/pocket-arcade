@@ -17,7 +17,7 @@ namespace PocketArcade
         // Level 1 (3 colours) is yellow/red/blue and Level 2 (2) yellow/red.
         // Shades are the recording-tuned values; cyan is the APK value.
         private static readonly Color[] ReferenceNutColors = {
-            Grape.C(0xFFC23D), Grape.C(0xF0345C), Grape.C(0x2F7BF0), Grape.C(0x22B866), Grape.C(0xFF7C14), Grape.C(0xF965C2), Grape.C(0x22CCF2) };
+            Grape.C(0xE8B93A), Grape.C(0xD63E3E), Grape.C(0x4682C6), Grape.C(0x3B9468), Grape.C(0xE8772A), Grape.C(0xC9669A), Grape.C(0x3AA9B0) };
         // Yellow sun, red heart, blue drop (recorded); green star, orange triangle, pink diamond, cyan circle.
         private static readonly int[] ReferenceNutSymbols = { NutsSymbols.Sun, NutsSymbols.Heart, NutsSymbols.Drop, NutsSymbols.Leaf, NutsSymbols.Triangle, NutsSymbols.Diamond, NutsSymbols.Circle };
 
@@ -151,19 +151,12 @@ namespace PocketArcade
             render = () =>
             {
                 if (session != _screenSession) return;
-                // Recording frame t03.0: page #261541, plum pill #331B3B at
-                // 272-447 x 120-145, "Level N" white at 296-423 x 156-188 (the
-                // same shared header box as Water Sort).
-                var page = ReviewPage((ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0x2E1B52)), "Reference.Nuts");
+                // Paper page, header with the tier above "Level N", blue steel board.
+                var page = ReviewPage(PaperPage, "Reference.Nuts");
+                var oldBackdrop = page.Find("Grape.Backdrop"); if (oldBackdrop != null) { oldBackdrop.gameObject.SetActive(false); Destroy(oldBackdrop.gameObject); }
                 _back = () => BackToLobby("118_RINGSORT");
-                ReviewCircle(page, "nuts-sort-back", "chevron0", null, 19, 111, 97, Color.white, ReviewPink, _back);
-                var pill = Panel(page, Grape.NightSurfaceHi); Place(pill, 271, 119, 178, 27); ReviewPlate(pill, Grape.NightSurfaceHi, 13);
-                pill.GetComponent<Image>().raycastTarget = false;
-                var difficultyText = ReviewText(pill, SortDifficultyNames[difficulty].ToUpperInvariant(), 0, -2, 178, 30, 19, Color.white);
-                difficultyText.alignment = TextAnchor.MiddleCenter;
-                var level = ReviewText(page, "Level " + (board.Level > 0 ? board.Level - offset : Level(track)), 160, 140, 400, 64, 45, Color.white);
-                level.alignment = TextAnchor.MiddleCenter;
-                var restartButton = ReviewCircle(page, "nuts-sort-restart", "restart", null, 604, 111, 97, Color.white, ReviewPink,
+                var restartButton = WaterHeader(page, "nuts-sort-back", "nuts-sort-restart", SortDifficultyNames[difficulty],
+                    "Level " + (board.Level > 0 ? board.Level - offset : Level(track)), _back,
                     () => { if (!busy) Confirm("Restart level?", "Return these nuts to their starting bolts?", () => { restart(); AnalyticsRestart("118_RINGSORT"); }); });
                 restartButton.interactable = board.Moves > 0;
                 Button undoView = null;
@@ -174,13 +167,17 @@ namespace PocketArcade
                 var bolts = new RectTransform[count];
                 var nutViews = new RectTransform[count][];
                 var tips = new NutsBoltGraphic[count];
-                // Framed shelf behind the bolts (decoration; the bolts keep their places).
-                float shelfTop = Mathf.Max(218, g.TopY - g.NutHeight - g.Nut * .25f);
-                float shelfBottom = Mathf.Min(ReviewHeight - 214, g.TopY + (g.BottomCount > 0 ? g.RowDistance : 0) + g.BoltHeight + 24);
-                var shelf = Panel(page, new Color(1, 1, 1, .07f)); shelf.name = "Grape.Shelf"; shelf.GetComponent<Image>().raycastTarget = false;
-                Place(shelf, 28, shelfTop, 664, shelfBottom - shelfTop); ReviewPlate(shelf, new Color(1, 1, 1, .07f), 44);
-                var shelfLine = GrapeImage(shelf, "Grape.Trim", GrapeRing, Grape.C(0x9A72E8, 190)); shelfLine.type = Image.Type.Sliced;
-                shelfLine.pixelsPerUnitMultiplier = 40f / 44f; Stretch(shelfLine.rectTransform);
+                // Steel board with four corner screws behind the bolts (decoration; the bolts keep their places).
+                var steel = WaterBoard(page, false, 204, ReviewHeight - 202);
+                foreach (var screw in new[] { new Vector2(40, 18), new Vector2(644, 18), new Vector2(40, steel.sizeDelta.y - 40), new Vector2(644, steel.sizeDelta.y - 40) })
+                {
+                    var rivet = Panel(steel, new Color32(150, 166, 184, 255)); rivet.name = "Nuts.Screw";
+                    rivet.GetComponent<Image>().sprite = ReviewDisc(); rivet.GetComponent<Image>().raycastTarget = false;
+                    Place(rivet, screw.x - 14, screw.y - 4, 22, 22);
+                    var hole = Panel(rivet, new Color32(46, 62, 84, 255));
+                    hole.GetComponent<Image>().sprite = ReviewDisc(); hole.GetComponent<Image>().raycastTarget = false;
+                    Place(hole, 5, 5, 12, 12);
+                }
                 // Shaft level just under a nut's top face, measured from the base
                 // (the same offset the resting tip uses).
                 float shaftOffset = g.Nut * .2f * Mathf.Sin(NutsHexGraphic.Elevation * Mathf.Deg2Rad);
@@ -261,7 +258,7 @@ namespace PocketArcade
                         bool lifted = selected == tube && layer == board.Count(tube) - 1;
                         float home = g.NutTop(layer), placed = lifted ? g.LiftedTop(stack) : home;
                         int colorIndex = board.ColorAt(tube, layer);
-                        if (lifted) GrapeGlow(button.transform, nutX - g.Nut * .45f, placed - g.NutHeight * .55f, g.Nut * 1.9f, g.NutHeight * 2.1f, Grape.C(0xD9C4FF, 190));
+                        if (lifted) GrapeGlow(button.transform, nutX - g.Nut * .45f, placed - g.NutHeight * .55f, g.Nut * 1.9f, g.NutHeight * 2.1f, Grape.C(0xFFFFFF, 140));
                         var graphic = new GameObject("nuts-sort-color-" + tube + "-" + layer, typeof(RectTransform), typeof(CanvasRenderer), typeof(NutsHexGraphic)).GetComponent<NutsHexGraphic>();
                         graphic.transform.SetParent(button.transform, false); Place(graphic.rectTransform, nutX, placed, g.Nut, g.NutHeight);
                         graphic.color = ReferenceNutColors[colorIndex % ReferenceNutColors.Length]; graphic.raycastTarget = false;
@@ -292,12 +289,12 @@ namespace PocketArcade
                 float actionsY = ReviewHeight - 188;
                 // Recording: the controls keep their gold look through the
                 // level-complete effects; taps are ignored while busy/solved.
-                var undo = ReviewCircle(page, "nuts-sort-undo", "undo", "Undo", 40, actionsY, 106, ReviewGold, Color.white,
+                var undo = WaterToolButton(page, "nuts-sort-undo", "undo", "Undo", 156, actionsY,
                     () => { if (!busy && !board.IsSolved) { board.Undo(); selected = -1; justCompleted = -1; render(); } });
                 undo.interactable = board.CanUndo;
                 undoView = undo;
                 int hints = PoolHintsLeft("118_RINGSORT");
-                var hint = ReviewCircle(page, "nuts-sort-hint", "bulb", "Hint", 410, actionsY, 106, ReviewGold, Color.white, () =>
+                var hint = WaterToolButton(page, "nuts-sort-hint", "bulb", "Hint", 308, actionsY, () =>
                 {
                     if (busy || board.IsSolved) return;
                     selected = -1; justCompleted = -1;
@@ -326,11 +323,10 @@ namespace PocketArcade
                     render(); Toast("Try the spare bolt");
                 });
                 hint.interactable = true; hintView = hint;
-                PoolHintBadge(hint.transform, "nuts-sort-hint", 106, hints);
+                WaterHintBadge(hint.transform, "nuts-sort-hint", hints);
                 if (hints <= 0) MarkRewardedButton(hint.gameObject);
-                // APK AddButton: PowerButtonAddBolt with the "Bolt" icon; the
-                // recording shows a green rewarded-video badge on it.
-                var add = ReviewCircle(page, "nuts-sort-spare", "ref:Bolt", "Add", 575, actionsY, 106, ReviewGold, Color.white,
+                // APK AddButton: unlocks the spare bolt (a rewarded video in AdMob builds); drawn as a small bolt icon.
+                var add = WaterToolButton(page, "nuts-sort-spare", null, "Add", 460, actionsY,
                     () =>
                     {
                         if (busy || board.IsSolved || !board.HasExtraTube || board.ExtraUnlocked) return;
@@ -341,8 +337,9 @@ namespace PocketArcade
                             board.UnlockExtraTube(); render();
                         }));
                     });
+                NutsBoltIcon(add.transform);
                 add.interactable = board.HasExtraTube && !board.ExtraUnlocked;
-                if (add.interactable) { PoolHintVideoBadge(add.transform, "nuts-sort-spare.Video", 106); MarkRewardedButton(add.gameObject); }
+                if (add.interactable) { PoolHintVideoBadge(add.transform, "nuts-sort-spare.Video", 104); MarkRewardedButton(add.gameObject); }
                 SaveStore.Write(saveKey, board.ExportSave());
 
                 float praiseY = g.TopY + g.BoltHeight + (g.RowDistance - g.BoltHeight) / 2 - 65;
@@ -451,6 +448,17 @@ namespace PocketArcade
                 step();
             };
             render();
+        }
+
+        // Small bolt line icon for the Add button (rod, nut, cap and base in ink).
+        private static void NutsBoltIcon(Transform button)
+        {
+            var parts = new[] { new Vector4(47, 22, 6, 54), new Vector4(39, 40, 22, 12), new Vector4(42, 18, 16, 5), new Vector4(34, 74, 32, 5) };
+            foreach (var part in parts)
+            {
+                var piece = Panel(button, PaperGameToolInk); piece.name = "Nuts.BoltIcon";
+                Place(piece, part.x, part.y, part.z, part.w); ReviewPlate(piece, PaperGameToolInk, 2.5f); piece.GetComponent<Image>().raycastTarget = false;
+            }
         }
 
         // Recording: the nut rises off the bolt, travels across above the

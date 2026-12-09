@@ -35,7 +35,11 @@ namespace PocketArcade
         private const string CheckersRefKey = "checkers.v1";
         // Settings popup toggle ("compulsory capture"), 1 = on (APK default true).
         private const string CheckersForcedKey = "pref.checkers.forcedCapture";
-        private static readonly Color[] CheckersFace = { Color.white, new Color32(62, 36, 100, 255) };   // [D] coloreRosso / coloreBlu
+        // Paper look: cream and charcoal pieces on cream / burgundy squares, gold crowns.
+        private static readonly Color[] CheckersFace = { new Color32(246, 240, 226, 255), new Color32(64, 62, 72, 255) };   // [D] coloreRosso / coloreBlu
+        private static readonly Color CheckersSquareLight = new Color32(238, 224, 190, 255);
+        private static readonly Color CheckersSquareDark = new Color32(122, 36, 62, 255);
+        private static readonly Color CheckersCrown = new Color32(232, 176, 52, 255);
         private const float CheckersSlide = .4f, CheckersChainGap = .8f, CheckersTurnDelay = 1f;
         private const float CheckersTargetWidth = 8.5f, CheckersMaxAspect = .6f;   // [D] GameScaler
         private const float CheckersPiece = .768f, CheckersSelector = 1.062f;      // [D] sprite size x scale, in squares
@@ -78,21 +82,25 @@ namespace PocketArcade
             };
 
             float H = ReviewHeight;
-            var page = ReviewPage(BoardKitNeutral, "Reference.Checkers");
-            var backdrop = VersusPagePaint(page, "Checkers.PageColour", BoardKitNeutral);
+            var page = ReviewPage(PaperPage, "Reference.Checkers.Paper");
+            var backdrop = VersusPagePaint(page, "Checkers.PageColour", PaperPage);
             _back = () => BackToLobby(id);
             Text[] scores;
             if (vsBot)
             {
-                ReviewCircle(page, "Checkers.Back", "chevron0", null, 18, 111, 97, Color.white, ReviewPink, () => BackToLobby(id));
-                ReviewCircle(page, "Checkers.Restart", "restart", null, 605, 112, 95, Color.white, ReviewPink,
+                scores = PaperVersusHeader(page, "Checkers", StrengthNames[tier], game.Count(CheckersRefGame.Red), game.Count(CheckersRefGame.Blue), "YOU", "BOT", () => BackToLobby(id),
                     () => VersusConfirm("Checkers", "Restart game?", "This game will be lost.", () => { restart(); AnalyticsRestart(id); }));
-                scores = VersusScoreBar(page, StrengthNames[tier], game.Count(CheckersRefGame.Red), game.Count(CheckersRefGame.Blue), "YOU", "BOT");
             }
             else scores = VersusFriendHud(page, "Checkers", 2, 0, game.Count(CheckersRefGame.Red), game.Count(CheckersRefGame.Blue), () => BackToLobby(id));
 
             float cell, top;
-            var field = BoardKitBoard(page, "Checkers", CheckersTargetWidth, CheckersMaxAspect, vsBot ? 250 : 120, new Color32(0, 0, 0, 33), new Vector2(.17f, .08f), out cell, out top);
+            var field = BoardKitBoard(page, "Checkers", CheckersTargetWidth, CheckersMaxAspect, vsBot ? 300 : 120, new Color32(0, 0, 0, 33), new Vector2(.17f, .08f), CheckersSquareLight, CheckersSquareDark, out cell, out top);
+            // Seat strips (decoration plus the turn pill that replaces the old arc and pill).
+            PaperVersusSeats seats = null;
+            if (vsBot)
+                seats = PaperVersusSeatStrips(page, "Checkers", top - .4f * cell - 78, top + 8.4f * cell + 14,
+                    (parent, cx, cy) => PaperVersusDisc(parent, cx, cy, 44, CheckersFace[CheckersRefGame.Blue], new Color32(30, 28, 36, 255)),
+                    (parent, cx, cy) => PaperVersusDisc(parent, cx, cy, 44, CheckersFace[CheckersRefGame.Red], new Color32(176, 160, 130, 255)));
             Func<int, Vector2> centre = sq => new Vector2((sq % 8 + .5f) * cell, (sq / 8 + .5f) * cell);
             // The rule is configured from the setup gear. The original runtime
             // gameplay capture has no extra status chip beneath the board.
@@ -118,11 +126,11 @@ namespace PocketArcade
                 disc("Shadow", new Color32(0, 0, 0, 38), cell * .078f, cell * .09f, d);
                 disc("Face", CheckersFace[side], 0, 0, d);
                 float ring = cell * .675f;
-                disc("Ring", new Color32(0, 0, 0, 11), (d - ring) / 2 - cell * .033f, (d - ring) / 2 - cell * .033f, ring);
+                disc("Ring", side == CheckersRefGame.Blue ? new Color32(255, 255, 255, 46) : new Color32(0, 0, 0, 30), (d - ring) / 2 - cell * .033f, (d - ring) / 2 - cell * .033f, ring);
                 // [D] Corona: black, ~0.30 x 0.26 squares; [I] light outline on dark pieces (non-text contrast).
                 var crown = new GameObject("Crown", typeof(RectTransform), typeof(CanvasRenderer), typeof(CheckersCrownGraphic)).GetComponent<CheckersCrownGraphic>();
-                crown.transform.SetParent(holder, false); crown.raycastTarget = false; crown.color = Color.black;
-                crown.Outline = side == CheckersRefGame.Blue ? (Color)new Color32(176, 184, 194, 255) : Color.black;
+                crown.transform.SetParent(holder, false); crown.raycastTarget = false; crown.color = CheckersCrown;
+                crown.Outline = new Color32(96, 64, 16, 255);
                 float cw = cell * .36f;
                 Place(crown.rectTransform, (d - cw) / 2, (d - cw) / 2 - cell * .01f, cw, cw);
                 crown.gameObject.SetActive(CheckersRefGame.IsKing(piece));
@@ -182,7 +190,7 @@ namespace PocketArcade
                         var blade = new GameObject(shade ? "Checkers.Mandatory.Shadow." + sq : "Checkers.Mandatory." + sq,
                             typeof(RectTransform), typeof(CanvasRenderer), typeof(CheckersBladeGraphic)).GetComponent<CheckersBladeGraphic>();
                         blade.transform.SetParent(markLayer, false); blade.raycastTarget = false;
-                        blade.color = shade ? (Color)new Color32(0, 0, 0, 27) : Color.black;
+                        blade.color = shade ? (Color)new Color32(0, 0, 0, 27) : (Color)new Color32(236, 188, 64, 255);
                         float ox = shade ? cell * .097f : 0, oy = shade ? cell * .09f : 0;
                         PlaceCentered(blade.rectTransform, at.x - d / 2 + ox, at.y - d / 2 + oy, d, d);
                         if (!MotionInstant)
@@ -210,7 +218,7 @@ namespace PocketArcade
                 foreach (int s in steps)
                 {
                     int to = s % 64;
-                    var dot = Panel(dotLayer, BoardKitDot); dot.name = "Checkers.Dot." + to;
+                    var dot = Panel(dotLayer, new Color32(236, 190, 96, 255)); dot.name = "Checkers.Dot." + to;
                     dot.GetComponent<Image>().sprite = ReviewDisc(); dot.GetComponent<Image>().raycastTarget = false;
                     var at = centre(to); float d = cell * BoardKitDotSize;
                     PlaceCentered(dot, at.x - d / 2, at.y - d / 2, d, d);
@@ -219,9 +227,9 @@ namespace PocketArcade
                 Debug.Log("ReferenceCheckers select=" + sq + " targets=" + steps.Count);
             };
 
-            ShellPowerButton undo = null;
+            PaperVersusTool undo = null;
             if (vsBot)
-                undo = ShellPower(page, "Checkers.Undo", "Undo", "Undo", BoardKitUndoX, BoardKitControlsY, BoardKitUndoSize, ShellYellow, () =>
+                undo = PaperVersusToolButton(page, "Checkers.Undo", "Undo", "Undo", BoardKitUndoX, BoardKitControlsY, BoardKitUndoSize, () =>
                 {
                     if (session != _screenSession || !inputOpen || !game.CanUndo) return;
                     game.Undo(); clearSelection();
@@ -418,12 +426,12 @@ namespace PocketArcade
                 bool redSeat = game.Current == CheckersRefGame.Red;
                 Color colour = redSeat ? VersusPlayerPage : VersusBotPage;
                 bool changed = pageColor != colour; pageColor = colour;
-                VersusBlend(session, backdrop, colour, .5f);
+                VersusBlend(session, backdrop, PaperPage, .5f);
                 Debug.Log("ReferenceCheckers turn " + state());
                 if (botTurn)
                 {
                     showMandatory(); refreshButtons();
-                    if (pill == null) pill = VersusBotThinking(session, page, VersusPillOnPage, .12f, changed ? .18f : 0);
+                    PaperVersusSetSeat(seats, 2, Loc.T("Bot thinking"));
                     VersusAfter(session, CheckersTurnDelay, () =>
                     {
                         if (session != _screenSession || !game.IsBotTurn) return;
@@ -436,7 +444,8 @@ namespace PocketArcade
                 }
                 else
                 {
-                    if (changed) VersusAfter(session, .04f, () =>
+                    if (vsBot) PaperVersusSetSeat(seats, 1, Loc.T("Your turn"));
+                    if (changed && !vsBot) VersusAfter(session, .04f, () =>
                     {
                         if (session == _screenSession && !game.IsOver && game.IsPlayerTurn && (game.Current == CheckersRefGame.Red) == redSeat)
                             VersusYourTurn(session, page, redSeat ? VersusArcCoral : VersusArcBlue, .13f, !vsBot && !redSeat);
@@ -449,7 +458,7 @@ namespace PocketArcade
             finish = () =>
             {
                 if (session != _screenSession || !game.IsOver) return;
-                inputOpen = false; dropArc(); dropPill(); clearSelection(); showMandatory();
+                inputOpen = false; dropArc(); dropPill(); clearSelection(); showMandatory(); PaperVersusSetSeat(seats, 0, "");
                 BoardKitShowPanel(endRed, false); BoardKitShowPanel(endBlue, false);
                 BoardKitShowPanel(offerRed, false); BoardKitShowPanel(offerBlue, false);
                 if (undo != null) undo.SetActive(false);

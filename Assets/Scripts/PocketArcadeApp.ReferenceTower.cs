@@ -32,17 +32,46 @@ namespace PocketArcade
         private static readonly Color TowerPill = Grape.C(0x372955, 235); // tutorial ScoreBar backgrounds #0000009C
 
         // ControllerTower.usableColors: SkyStart, SkyEnd, SkyAltStart, SkyAltEnd, StackStart, StackEnd, StackAltStart, StackAltEnd.
+        // Slots 0-3 are the daylight sky pairs (soft, paper-friendly, chosen to sit apart from that palette's stack colours);
+        // slots 4-7 are the stack colours, unchanged. TowerSeparate keeps the sky clear of the slabs at every height.
         private static readonly Color32[] TowerPaletteColors =
         {
-            new Color32(0x3B, 0x1D, 0x6E, 255), new Color32(0xD6, 0x5C, 0x93, 255), new Color32(0x1B, 0x14, 0x48, 255), new Color32(0x6B, 0x2F, 0xB3, 255),
+            new Color32(0x96, 0xB8, 0xD2, 255), new Color32(0xE0, 0xE8, 0xE4, 255), new Color32(0xA8, 0xC4, 0xB0, 255), new Color32(0xE8, 0xEE, 0xE0, 255),
             new Color32(0x5B, 0x3A, 0xB0, 255), new Color32(0x95, 0x66, 0xE4, 255), new Color32(0xE6, 0x9A, 0xD8, 255), new Color32(0xFF, 0xC2, 0x3D, 255),
-            new Color32(0x14, 0x27, 0x5C, 255), new Color32(0x4A, 0x7F, 0xD0, 255), new Color32(0x2B, 0x12, 0x50, 255), new Color32(0x3A, 0x74, 0xC4, 255),
+            new Color32(0xEE, 0xD0, 0xAA, 255), new Color32(0xF6, 0xEA, 0xD6, 255), new Color32(0xE8, 0xB8, 0xB0, 255), new Color32(0xF6, 0xE2, 0xD6, 255),
             new Color32(0x3A, 0x5F, 0xC4, 255), new Color32(0x4F, 0xA8, 0xE8, 255), new Color32(0x7D, 0xF5, 0xD4, 255), new Color32(0xBE, 0x9B, 0xFF, 255),
-            new Color32(0x6E, 0x1F, 0x55, 255), new Color32(0xF0, 0x80, 0x7A, 255), new Color32(0x2E, 0x10, 0x50, 255), new Color32(0xC9, 0x3B, 0x68, 255),
+            new Color32(0x96, 0xC0, 0xC2, 255), new Color32(0xE0, 0xEC, 0xE6, 255), new Color32(0xBA, 0xC8, 0xDE, 255), new Color32(0xEA, 0xEE, 0xF0, 255),
             new Color32(0x8A, 0x2F, 0x7A, 255), new Color32(0xD6, 0x48, 0x7E, 255), new Color32(0xFF, 0x8A, 0x6B, 255), new Color32(0xFF, 0xD2, 0x7A, 255),
-            new Color32(0x0F, 0x3F, 0x4C, 255), new Color32(0x2F, 0xA5, 0x93, 255), new Color32(0x15, 0x20, 0x4A, 255), new Color32(0x1F, 0x6E, 0x86, 255),
+            new Color32(0xBA, 0xA8, 0xD0, 255), new Color32(0xEC, 0xE2, 0xEC, 255), new Color32(0xEE, 0xC4, 0xAA, 255), new Color32(0xF8, 0xE8, 0xDC, 255),
             new Color32(0x1F, 0x8A, 0x80, 255), new Color32(0x46, 0xD3, 0x9A, 255), new Color32(0xB6, 0xF0, 0x9A, 255), new Color32(0x6F, 0xA8, 0xFF, 255)
         };
+
+        private static float TowerLum(Color c) { return .299f * c.r + .587f * c.g + .114f * c.b; }
+
+        // Moves a sky colour away from the slab colours when it is too close to them (distance and brightness):
+        // light slabs get a darker sky, dark slabs a lighter one. Hue is kept.
+        private static Color TowerSeparate(Color sky, Color[] stacks)
+        {
+            float average = 0;
+            for (int i = 0; i < stacks.Length; i++) average += TowerLum(stacks[i]);
+            average /= stacks.Length;
+            bool darker = average >= .5f;
+            float ls = TowerLum(sky), target = ls;
+            for (int i = 0; i < stacks.Length; i++)
+            {
+                Color c = stacks[i];
+                float dr = sky.r - c.r, dg = sky.g - c.g, db = sky.b - c.b;
+                if (Mathf.Sqrt(dr * dr + dg * dg + db * db) >= .42f) continue;
+                float lc = TowerLum(c), t = darker ? lc - .26f : lc + .26f;
+                target = darker ? Mathf.Min(target, t) : Mathf.Max(target, t);
+            }
+            target = Mathf.Clamp(target, .14f, .94f);
+            Color result = sky;
+            if (target > ls + .001f) result = Color.Lerp(sky, Color.white, (target - ls) / Mathf.Max(.01f, 1 - ls));
+            else if (target < ls - .001f) result = Color.Lerp(sky, Color.black, (ls - target) / Mathf.Max(.01f, ls));
+            result.a = 1;
+            return result;
+        }
 
         private static Color TowerPal(int palette, int slot)
         {
@@ -104,22 +133,34 @@ namespace PocketArcade
             // ---- Page: sky, Earth arcs and stars (uGUI), 3D view, effects, tap area, HUD ----
             int skyIndex = TowerRefBoard.SkyIndex(board.Height);
             Color skyTop = TowerSkyTop(board.Palette, skyIndex), skyBottom = TowerSkyBottom(board.Palette, skyIndex);
-            var page = ReviewPage(skyBottom, "Reference.Tower");
+            var page = WordKitPage(PaperPage, "Reference.Tower");
             _back = () => BackToLobby(id);
             Func<bool> alive = () => session == _screenSession && page != null;
 
+            // Rounded scene card on the paper page: sky, decor, 3D view and effects live inside it (masked).
+            const float cardX = 32, cardY = 180;
+            float cardH = Mathf.Max(400, H - cardY - 60);
+            var cardShadow = Panel(page, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .20f)); cardShadow.name = "Tower.CardShadow";
+            Place(cardShadow, cardX, cardY + 10, 656, cardH); ReviewPlate(cardShadow, cardShadow.GetComponent<Image>().color, 44); cardShadow.GetComponent<Image>().raycastTarget = false;
+            var card = Panel(page, Color.white); card.name = "Tower.Card"; Place(card, cardX, cardY, 656, cardH); ReviewPlate(card, Color.white, 44);
+            card.GetComponent<Image>().raycastTarget = false; card.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            var scene = new GameObject("Tower.Scene", typeof(RectTransform)).GetComponent<RectTransform>();
+            scene.SetParent(card, false); Place(scene, -cardX, -cardY, 720, H);
+
             var sky = new GameObject("Tower.Sky", typeof(RectTransform), typeof(CanvasRenderer), typeof(TowerSkyGraphic)).GetComponent<TowerSkyGraphic>();
-            sky.transform.SetParent(page, false); sky.raycastTarget = false; Place(sky.rectTransform, 0, 0, 720, H);
+            sky.transform.SetParent(scene, false); sky.raycastTarget = false; Place(sky.rectTransform, 0, 0, 720, H);
             sky.Set(skyTop, skyBottom);
 
-            var decor = TowerSubCanvas(page, "Tower.Decor", H);
-            GrapeGlow(decor, -240, H * .5f, 1200, H * .55f, Grape.C(0xFF9AB0, 110));   // light on the horizon
+            var decor = TowerSubCanvas(scene, "Tower.Decor", H);
+            GrapeGlow(decor, -240, H * .5f, 1200, H * .55f, new Color32(255, 244, 214, 110));   // light on the horizon
             // Background Elements/Earth1-3 (Cerchio_1024 ellipses: white 5.5 %, white 15 %, #00D6FF 8.6 %), proportions from the tutorial scene.
             var earth = new GameObject("Tower.Earth", typeof(RectTransform)).GetComponent<RectTransform>();
             earth.SetParent(decor, false); Place(earth, 0, 0, 720, H);
             NutsFxImage(earth, ReviewDisc(), new Color(1, 1, 1, 14 / 255f), 360, H * .078f + 765, 2390, 1530).name = "Tower.Earth1";
             NutsFxImage(earth, ReviewDisc(), new Color(1, 1, 1, 38 / 255f), 360, H * .096f + 620, 2090, 1240).name = "Tower.Earth2";
-            NutsFxImage(earth, ReviewDisc(), Grape.C(0x8A4FD6, 56), 360, H * .096f + 715, 1780, 1430).name = "Tower.Earth3";
+            NutsFxImage(earth, ReviewDisc(), new Color(1, 1, 1, 30 / 255f), 360, H * .096f + 715, 1780, 1430).name = "Tower.Earth3";
+            NutsFxImage(earth, ReviewDisc(), new Color32(140, 182, 156, 255), 120, H * .95f, 760, 400).name = "Tower.HillA";
+            NutsFxImage(earth, ReviewDisc(), new Color32(112, 160, 132, 255), 610, H * .97f, 820, 420).name = "Tower.HillB";
             // Background Elements/Stars: faint points that brighten as the tower climbs (three twinkle groups).
             var starGroups = new CanvasGroup[3];
             var starRandom = new System.Random(1390 + board.Palette);
@@ -142,9 +183,9 @@ namespace PocketArcade
             }
 
             var raw = new GameObject("Tower.View", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RawImage>();
-            raw.transform.SetParent(page, false); raw.raycastTarget = false; Place(raw.rectTransform, 0, 0, 720, H);
+            raw.transform.SetParent(scene, false); raw.raycastTarget = false; Place(raw.rectTransform, 0, 0, 720, H);
 
-            var fx = TowerSubCanvas(page, "Tower.Fx", H);
+            var fx = TowerSubCanvas(scene, "Tower.Fx", H);
 
             // TouchArea: full-screen, fires on press (Bottone onPress). The Button lets tests and keyboard submit place too.
             var tapGo = new GameObject("Tower.Tap", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(TowerTapArea));
@@ -155,10 +196,17 @@ namespace PocketArcade
             var tapNav = tapButton.navigation; tapNav.mode = Navigation.Mode.None; tapButton.navigation = tapNav;
             var tapArea = tapGo.GetComponent<TowerTapArea>();
 
-            ReviewCircle(page, "Tower.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-            ReviewCircle(page, "Tower.Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink,
+            PaperGameIconButton(page, "Tower.Back", "PaperBack", 8, 64, 96, 44, PaperText, () => BackToLobby(id));
+            PaperGameIconButton(page, "Tower.Restart", "PaperReset", 616, 64, 96, 44, PaperText,
                 () => Confirm("New game?", "Start a new tower? Your best score is kept.", () => { fresh(); AnalyticsRestart(id); }));
-            var pills = ShellModeHeader(page, SortDifficultyNames[tier] + " MODE", board.Score.ToString(), "ALL TIME", Mathf.Max(board.Score, bestAtStart).ToString(), TowerPill);
+            var tierName = SortDifficultyNames[Mathf.Clamp(tier, 0, SortDifficultyNames.Length - 1)];
+            var tierLabel = ReviewText(page, PaperT(PaperMeSentence(tierName), tierName), 180, 34, 360, 26, 20, PaperText2, false);
+            tierLabel.name = "Tower.Tier"; tierLabel.alignment = TextAnchor.MiddleCenter; tierLabel.raycastTarget = false;
+            var headFigures = WordKitHeader(page, new[] { PaperT("Score", "SCORE"), PaperT("Perfect streak", "PERFECT"), PaperT("Best", "ALL TIME") },
+                new[] { board.Score.ToString(), board.PerfectStreak.ToString(), Mathf.Max(board.Score, bestAtStart).ToString() },
+                new[] { PaperText, PaperText, PaperText }, new[] { 130f, 200f, 130f });
+            var pills = new[] { headFigures[0], headFigures[2] };
+            var streakFigure = headFigures[1];
 
             // ---- 3D world (own layer, far from the origin, rendered only by the tower camera) ----
             var world = new GameObject("Tower.World");
@@ -258,16 +306,20 @@ namespace PocketArcade
             // ---- Sky / fog ----
             Color skyTopFrom = skyTop, skyBottomFrom = skyBottom, skyTopTo = skyTop, skyBottomTo = skyBottom;
             float skyBlend = 1;
+            var towerSamples = new Color[3];
             Action applySky = () =>
             {
                 Color top = Color.Lerp(skyTopFrom, skyTopTo, skyBlend), bottom = Color.Lerp(skyBottomFrom, skyBottomTo, skyBlend);
+                // Keep the sky clear of the slab colours at the current height (readability).
+                for (int i = 0; i < towerSamples.Length; i++) towerSamples[i] = TowerStackColor(board.Palette, Mathf.Max(0, board.Height - i * 8));
+                top = TowerSeparate(top, towerSamples); bottom = TowerSeparate(bottom, towerSamples);
                 sky.Set(top, bottom);
                 var clear = Color.Lerp(top, bottom, .6f); clear.a = 0; cam.backgroundColor = clear;
                 if (shaderFog)
                 {
                     material.SetColor("_FogColor", bottom);
                     material.SetFloat("_FogTop", camY - 2.5f);
-                    material.SetFloat("_FogBottom", camY - 12.5f);
+                    material.SetFloat("_FogBottom", camY - 40f);   // gentle depth cue: the lower slabs keep their own colour
                 }
             };
             Action retargetSky = () =>
@@ -300,6 +352,7 @@ namespace PocketArcade
                 if (board.Score > Best(bestKey)) RecordBest(bestKey, board.Score, false);
                 pills[0].text = board.Score.ToString();
                 pills[1].text = Mathf.Max(0, Best(bestKey)).ToString();
+                streakFigure.text = board.PerfectStreak.ToString();
             };
 
             // ---- Effects (screen-space overlays that follow the projected world points) ----

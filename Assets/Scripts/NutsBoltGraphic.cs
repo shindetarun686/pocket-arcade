@@ -16,7 +16,7 @@ namespace PocketArcade
         // (the part that emerges through the top nut's hole) and the tip.
         public float ShaftFrom = -1;
         public static readonly Color Silver = new Color32(214, 218, 230, 255);
-        public static readonly Color Stub = new Color32(102, 88, 130, 255);
+        public static readonly Color Stub = new Color32(118, 130, 150, 255);
 
         // Layout shared with the screen code (all in UI units, y up).
         public static float BaseThickness(float nut) { return nut * .17f; }
@@ -67,7 +67,7 @@ namespace PocketArcade
             var r = rectTransform.rect;
             float cx = r.center.x, nut = NutWidth, alpha = color.a;
             Color metal = Locked ? Stub : Silver;
-            Color plinth = Locked ? Stub : (Color)new Color32(140, 108, 214, 255);   // violet base under a metal rod
+            Color plinth = Locked ? Stub : (Color)new Color32(196, 202, 214, 255);   // light steel base under a metal rod
             float baseRx = nut * .6f, baseRy = BaseRadiusY(nut), thick = BaseThickness(nut), baseTop = r.yMin + BaseTop(nut);
             float half = nut * .2f, pitch = nut * NutsHexGraphic.PitchRatio;
             float length = Locked ? pitch * .9f : Stack * pitch + TipExtra(nut);

@@ -33,15 +33,19 @@ namespace PocketArcade
         private MancalaRefGame _mancalaRef;
         private const string MancalaRefKey = "mancala.v2";
         private static readonly Color MancalaNeutral = new Color32(43, 23, 88, 255);
-        private static readonly Color MancalaRim = new Color32(154, 90, 42, 255);
-        private static readonly Color MancalaFace = new Color32(224, 164, 94, 255);
-        private static readonly Color MancalaCount = new Color32(90, 42, 6, 255);
-        private static readonly Color MancalaBall = new Color32(255, 233, 189, 255);
-        private static readonly Color MancalaPitFlash = new Color32(52, 56, 60, 255);
-        private static readonly Color[] MancalaBowl = { new Color32(154, 42, 80, 255), new Color32(28, 110, 154, 255) };
-        private static readonly Color[] MancalaBowlLight = { new Color32(255, 95, 87, 255), new Color32(0, 194, 240, 255) };
-        private static readonly Color[] MancalaStoreFill = { new Color32(154, 42, 80, 255), new Color32(28, 110, 154, 255) };
-        private static readonly Color[] MancalaStoreFlash = { new Color32(214, 92, 86, 255), new Color32(1, 144, 178, 255) };
+        // Paper look: warm wood board, dark carved pits and stores, glass marbles.
+        private static readonly Color MancalaRim = new Color32(112, 66, 40, 150);
+        private static readonly Color MancalaCount = new Color32(248, 226, 192, 255);
+        private static readonly Color MancalaBall = new Color32(240, 232, 205, 255);
+        private static readonly Color MancalaFrame = new Color32(54, 32, 24, 255);
+        private static readonly Color MancalaPitFlash = new Color32(176, 124, 74, 255);
+        private static readonly Color[] MancalaMarbles = {
+            new Color32(240, 232, 205, 255), new Color32(212, 169, 74, 255), new Color32(194, 90, 107, 255),
+            new Color32(94, 151, 205, 255), new Color32(91, 169, 138, 255) };
+        private static readonly Color[] MancalaBowl = { new Color32(92, 52, 44, 255), new Color32(60, 58, 80, 255) };
+        private static readonly Color[] MancalaBowlLight = { new Color32(124, 70, 60, 255), new Color32(92, 76, 112, 255) };
+        private static readonly Color[] MancalaStoreFill = { new Color32(150, 62, 74, 255), new Color32(62, 100, 142, 255) };
+        private static readonly Color[] MancalaStoreFlash = { new Color32(205, 112, 120, 255), new Color32(112, 160, 205, 255) };
 
         // For the lead: PLAY VS. BOT / PLAY VS. FRIEND on the setup screen.
         private void SetReferenceMancalaMode(bool vsBot) { SaveStore.SetInt(MancalaRefKey + ".mode", vsBot ? 1 : 0); }
@@ -79,20 +83,19 @@ namespace PocketArcade
             };
 
             float H = ReviewHeight;
-            var page = ReviewPage(MancalaNeutral, "Reference.Mancala");
-            var backdrop = VersusPagePaint(page, "Mancala.PageColour", MancalaNeutral);
+            var page = ReviewPage(PaperPage, "Reference.Mancala");
+            var backdrop = BoardPaperBackdrop(page, "Mancala.PageColour");
 
             // Header: vs Bot = Back, score bar (Mancala totals), Restart; friend = APK PvP layout.
             _back = () => BackToLobby(id);
             Text[] scores;
             if (vsBot)
             {
-                ReviewCircle(page, "Mancala.Back", "chevron0", null, 18, 111, 97, Color.white, ReviewPink, () => BackToLobby(id));
-                ReviewCircle(page, "Mancala.Restart", "restart", null, 605, 112, 95, Color.white, ReviewPink,
-                    () => VersusConfirm("Mancala", "Restart game?", "You will lose all your progress!", () => { restart(); AnalyticsRestart(id); }));
-                scores = VersusScoreBar(page, StrengthNames[tier], game.Store(0), game.Store(1), "YOU", "BOT");
+                scores = BoardPaperBar(page, "Mancala", () => BackToLobby(id),
+                    () => VersusConfirm("Mancala", "Restart game?", "You will lose all your progress!", () => { restart(); AnalyticsRestart(id); }),
+                    Loc.T("YOU"), game.Store(0).ToString(), Loc.T(StrengthNames[tier].ToUpperInvariant()), "VS", Loc.T("BOT"), game.Store(1).ToString());
             }
-            else scores = VersusFriendHud(page, "Mancala", 2, 0, game.Store(0), game.Store(1), () => BackToLobby(id));
+            else { scores = VersusFriendHud(page, "Mancala", 2, 0, game.Store(0), game.Store(1), () => BackToLobby(id)); BoardPaperFriendSwatches(page, "Mancala", 2, MancalaStoreFill[0], MancalaStoreFill[1]); }
 
             // Board geometry: prefab units x S px (S = board scale 0.9 x px per world unit).
             float top = vsBot ? 224 : 24, bottom = H - 22;
@@ -116,10 +119,9 @@ namespace PocketArcade
                 return image;
             };
             // Board: shadow 6.27 x 13.70 (+0.21, -0.18), frame 5.88 x 13.38, rim 5.51 x 13.00, face 5.25 x 12.71.
-            plate(board, "Mancala.BoardShadow", new Color32(0, 0, 0, 22), at(.21f, -.18f), 6.265f * S, 13.699f * S, 1.38f * S);
-            plate(board, "Mancala.BoardFrame", Color.black, at(0, 0), 5.884f * S, 13.376f * S, .971f * S);
+            BoardPaperWood(board, "Mancala.BoardFrame", at(0, 0).x - 2.942f * S, at(0, 0).y - 6.688f * S, 5.884f * S, 13.376f * S, .971f * S, 1, true);
             plate(board, "Mancala.BoardRim", MancalaRim, at(0, 0), 5.512f * S, 13.001f * S, .767f * S);
-            plate(board, "Mancala.BoardFace", MancalaFace, at(0, 0), 5.246f * S, 12.712f * S, .664f * S);
+            BoardPaperWood(board, "Mancala.BoardFace", at(0, 0).x - 2.623f * S, at(0, 0).y - 6.356f * S, 5.246f * S, 12.712f * S, .664f * S, 1, false);
 
             // Hole centres (prefab units).
             var centres = new Vector2[MancalaRefGame.HoleCount];
@@ -132,14 +134,14 @@ namespace PocketArcade
             {
                 int store = MancalaRefGame.StoreOf(side);
                 Vector2 c = centres[store];
-                borders[store] = plate(board, "Mancala.Store." + store, Color.black, c, 5.03f * S, 1.318f * S, .659f * S);
+                borders[store] = plate(board, "Mancala.Store." + store, MancalaFrame, c, 5.03f * S, 1.318f * S, .659f * S);
                 plate(board, "Mancala.StoreFill." + store, MancalaStoreFill[side], c, 4.722f * S, 1.018f * S, .509f * S);
                 plate(board, "Mancala.StoreLight." + store, MancalaBowlLight[side], c + new Vector2(.03f * S, .06f * S), 4.44f * S, .874f * S, .437f * S);
                 for (int k = 0; k < 6; k++)
                 {
                     int hole = MancalaRefGame.FirstPit(side) + k;
                     Vector2 p = centres[hole];
-                    borders[hole] = disc(board, "Mancala.PitFrame." + hole, Color.black, p, 1.434f * S);
+                    borders[hole] = disc(board, "Mancala.PitFrame." + hole, MancalaFrame, p, 1.434f * S);
                     var bowl = disc(board, "Mancala.PitBowl." + hole, MancalaBowl[side], p, 1.229f * S);
                     var mask = bowl.gameObject.AddComponent<Mask>(); mask.showMaskGraphic = true;
                     var light = disc(bowl.transform, "Light", MancalaBowlLight[side], Vector2.zero, 1.155f * S);
@@ -165,13 +167,15 @@ namespace PocketArcade
                 if (radius > .62f) radius = .62f - ((index * 13) % 5) * .05f;
                 return c + new Vector2(Mathf.Cos(angle) * radius * S, Mathf.Sin(angle) * radius * S);
             };
+            int marbleCount = 0;
             Func<Vector2, RectTransform> makeBall = position =>
             {
                 var holder = new GameObject("Mancala.Ball", typeof(RectTransform)).GetComponent<RectTransform>();
                 holder.SetParent(ballLayer, false); PlaceCentered(holder, position.x - ball / 2, position.y - ball / 2, ball, ball);
                 var shadow = disc(holder, "Shadow", new Color32(0, 0, 0, 76), new Vector2(ball / 2 + .117f * ball, ball / 2 + .125f * ball), ball);
-                disc(holder, "Rim", Color.black, new Vector2(ball / 2, ball / 2), ball);
-                disc(holder, "Face", MancalaBall, new Vector2(ball / 2, ball / 2), ball * .7f);
+                Color marble = MancalaMarbles[(marbleCount++) % MancalaMarbles.Length];
+                disc(holder, "Rim", DiceKitDarker(marble, .6f), new Vector2(ball / 2, ball / 2), ball);
+                disc(holder, "Face", marble, new Vector2(ball / 2, ball / 2), ball * .84f);
                 var gloss = disc(holder, "Gloss", Color.white, Vector2.zero, 1);
                 PlaceCentered(gloss.rectTransform, ball / 2 - .086f * ball - .19f * ball, ball / 2 - .148f * ball - .12f * ball, .38f * ball, .24f * ball);
                 gloss.rectTransform.localRotation = Quaternion.Euler(0, 0, 28.7f);
@@ -229,7 +233,7 @@ namespace PocketArcade
                 VersusAnimate(session, 0, 1.5f, t =>
                 {
                     if (border == null || flashTokens[hole] != token) return;
-                    border.color = Color.Lerp(from, Color.black, 1 - (1 - t) * (1 - t));
+                    border.color = Color.Lerp(from, MancalaFrame, 1 - (1 - t) * (1 - t));
                 }, null);
             };
             // Particle units: the hole / Mancala systems use Local or Shape

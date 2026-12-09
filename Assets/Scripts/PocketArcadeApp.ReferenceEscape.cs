@@ -22,16 +22,17 @@ namespace PocketArcade
         private EscapeRefBoard _escapeRef;
         private bool _escapeArrived;
         private const string EscapeRefSaveKey = "escape.v2";
-        private static Color EscapePage { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0x2E2150); } }
-        private static readonly Color EscapeFrame = Grape.C(0x8F79B8);
-        private static readonly Color EscapeWell = Grape.C(0x1D1233);
-        private static readonly Color EscapeChevron = Grape.C(0x8F79B8);
-        private static readonly Color EscapePill = Grape.C(0x4B3478);
-        private static readonly Color EscapeIconPink = Grape.C(0x6B2FB3);
-        private static readonly Color EscapeRed = Grape.C(0xFF4D6D);
-        private static readonly Color EscapeShadow = new Color32(24, 25, 29, 220);
+        // Paper theme: cream page, grass frame with a cream ring, dark asphalt, flat tinted vehicles.
+        private static readonly Color EscapeFrame = Grape.C(0x6DAE6B);
+        private static readonly Color EscapeRing = Grape.C(0xEFE6C6);
+        private static readonly Color EscapeCurb = Grape.C(0x2E2733);
+        private static readonly Color EscapeAsphalt = Grape.C(0x5B5461);
+        private static readonly Color EscapeWell = Grape.C(0x3A3340);
+        private static readonly Color EscapeChevron = Grape.C(0xF2A93B);
+        private static readonly Color EscapeRed = Grape.C(0xE0564A);
+        private static readonly Color EscapeShadow = new Color32(30, 24, 38, 130);
         private static readonly Color[] EscapePalette = {
-            Grape.C(0xFFFFFF), Grape.C(0x9ED8F5), Grape.C(0xD9CFF0), Grape.C(0xB79CF2), Grape.C(0xFFD27A), Grape.C(0xA7E3B4) };
+            Grape.C(0xF4EEDD), Grape.C(0x6D9CD3), Grape.C(0xE0B960), Grape.C(0x6CB892), Grape.C(0x9A3A62), Grape.C(0xE9A38A) };
 
         private sealed class EscapeVehicleView
         {
@@ -70,15 +71,17 @@ namespace PocketArcade
             };
 
             // ---- Header (recorded: white circles, dark pill, white Level) ----
-            var page = ReviewPage(EscapePage, "Reference.Escape");
+            // Built under a plain name so no dark backdrop pattern is drawn, then renamed.
+            var page = ReviewPage(PaperPage, "Reference.Escape.Paper");
+            page.name = "Reference.Escape";
             _back = () => BackToLobby(id);
-            ReviewCircle(page, "Escape.Back", "chevron0", null, 18, 112, 96, Color.white, EscapeIconPink, () => BackToLobby(id));
-            ReviewCircle(page, "Escape.Restart", "restart", null, 605, 112, 97, Color.white, EscapeIconPink, () =>
+            PaperGameIconButton(page, "Escape.Back", "PaperBack", 15, 72, 80, 44, PaperText2, () => BackToLobby(id));
+            PaperGameIconButton(page, "Escape.Restart", "PaperReset", 625, 72, 80, 44, PaperText, () =>
             {
                 if (busy || finished) return;
                 Confirm("Restart level?", "Put every vehicle back where it started?", () => { board.Restart(); save(); ShowReferenceEscape(); AnalyticsRestart(id); });
             });
-            var levelText = ShellLevelHeader(page, SortDifficultyNames[tier], "Level " + level, false, EscapePill);
+            var levelText = EscapeHeader(page, SortDifficultyNames[tier], "Level " + level);
 
             // ---- Board geometry (recorded L4: 5 x 6, pitch 124.6, frame 12 px, centre y ~759) ----
             int w = board.Width, h = board.Height, row = board.ExitRow;
@@ -88,21 +91,34 @@ namespace PocketArcade
             float boardCy = (areaTop + areaBottom) / 2, outerX = 360 - outerW / 2, outerY = boardCy - outerH / 2;
             float gridX = outerX + 15.5f, gridY = outerY + 15.5f;
             var frame = Panel(page, EscapeFrame); frame.name = "Escape.Frame"; Place(frame, outerX, outerY, outerW, outerH);
-            ReviewPlate(frame, EscapeFrame, 14); frame.GetComponent<Image>().raycastTarget = false;
-            GrapeGem(frame, 18, 12);
-            var trim = Panel(page, Grape.Reward); trim.name = "Escape.Trim"; trim.GetComponent<Image>().raycastTarget = false;
-            Place(trim, outerX + 9, outerY + 9, wellW + 6, wellH + 6); ReviewPlate(trim, Grape.Reward, 8);
-            var well = Panel(page, EscapeWell); well.name = "Escape.Well"; Place(well, outerX + 12, outerY + 12, wellW, wellH);
-            ReviewPlate(well, EscapeWell, 6); well.GetComponent<Image>().raycastTarget = false;
+            ReviewPlate(frame, EscapeFrame, 28); frame.GetComponent<Image>().raycastTarget = false;
+            GrapeDrop(frame.GetComponent<Image>(), 4);
+            var trim = Panel(page, EscapeRing); trim.name = "Escape.Trim"; trim.GetComponent<Image>().raycastTarget = false;
+            Place(trim, outerX + 7, outerY + 7, wellW + 10, wellH + 10); ReviewPlate(trim, EscapeRing, 14);
+            var well = Panel(page, EscapeCurb); well.name = "Escape.Well"; Place(well, outerX + 12, outerY + 12, wellW, wellH);
+            ReviewPlate(well, EscapeCurb, 8); well.GetComponent<Image>().raycastTarget = false;
+            var asphalt = Panel(well, EscapeAsphalt); asphalt.name = "Escape.Asphalt"; Place(asphalt, 4, 4, wellW - 8, wellH - 8);
+            ReviewPlate(asphalt, EscapeAsphalt, 5); asphalt.GetComponent<Image>().raycastTarget = false;
+            // Faint lane lines between the cells (grid origin is gridX/gridY, asphalt starts at outerX/Y + 16).
+            for (int g = 1; g < w; g++)
+            {
+                var line = Panel(asphalt, new Color(1, 1, 1, .07f)); line.name = "Escape.Lane";
+                Place(line, gridX + g * cell - (outerX + 16) - .75f, gridY - (outerY + 16), 1.5f, cell * h); line.GetComponent<Image>().raycastTarget = false;
+            }
+            for (int g = 1; g < h; g++)
+            {
+                var line = Panel(asphalt, new Color(1, 1, 1, .07f)); line.name = "Escape.Lane";
+                Place(line, gridX - (outerX + 16), gridY + g * cell - (outerY + 16) - .75f, cell * w, 1.5f); line.GetComponent<Image>().raycastTarget = false;
+            }
             // Exit: a one-cell gap in the right frame on the target's row with three chevrons.
             var gap = Panel(page, EscapeWell); gap.name = "Escape.Exit";
             Place(gap, outerX + 12 + wellW - 8, gridY + row * cell, outerW - wellW - 12 + 28, cell); ReviewPlate(gap, EscapeWell, 8);
             gap.GetComponent<Image>().raycastTarget = false;
-            for (int k = 0; k < 3; k++)
+            for (int k = 1; k < 2; k++)
             {
                 var chevron = new GameObject("Escape.ExitChevron." + k, typeof(RectTransform), typeof(CanvasRenderer), typeof(EscapeChevronGraphic)).GetComponent<EscapeChevronGraphic>();
                 chevron.transform.SetParent(page, false); chevron.raycastTarget = false; chevron.color = EscapeChevron;
-                PlaceCentered(chevron.rectTransform, outerX + outerW - 4 - 8, gridY + row * cell + cell / 2 + (k - 1) * cell * .27f - 10, 16, 20);
+                PlaceCentered(chevron.rectTransform, outerX + outerW - 4 - 11, gridY + row * cell + cell / 2 + (k - 1) * cell * .27f - 14, 22, 28);
             }
             var area = new GameObject("Escape.Board", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
             area.SetParent(page, false); Place(area, gridX, gridY, cell * w, cell * h);
@@ -135,10 +151,10 @@ namespace PocketArcade
             Action buildHint = () =>
             {
                 if (hintView != null) Destroy(hintView.Button.gameObject);
-                hintView = ShellPower(page, "Escape.Hint", "Hint", null, 628, controlsCy, 100, ShellYellow, () => hint(),
+                hintView = ColorConnectTool(page, "Escape.Hint", 0, "Hint", 436, controlsCy + 40, 100, () => hint(),
                     board.Hints > 0 ? ShellBadge.Count : ShellBadge.Video, board.Hints);
             };
-            undoView = ShellPower(page, "Escape.Undo", "Undo", null, 94, controlsCy, 100, ShellYellow, () => undo());
+            undoView = ColorConnectTool(page, "Escape.Undo", 1, "Undo", 284, controlsCy + 40, 100, () => undo());
             buildHint();
             Action paintUndo = () => undoView.SetActive(board.CanUndo && !finished);
             paintUndo();
@@ -395,20 +411,32 @@ namespace PocketArcade
             else ReviewPlate(image.rectTransform, tint, thick * .3f);
         }
 
-        // Independent bush tile: dark base, green plate and leaf clusters.
+        // Independent bush tile: soft shadow and a round green bush with a highlight and two berries.
         private void EscapeBush(RectTransform root, float cell)
         {
-            var baseRect = Panel(root, Grape.C(0x1F4A55)); Place(baseRect, cell * .05f, cell * .08f, cell * .9f, cell * .88f);
-            ReviewPlate(baseRect, Grape.C(0x1F4A55), cell * .12f); baseRect.GetComponent<Image>().raycastTarget = false;
-            var plate = Panel(root, Grape.C(0x2F7A80)); Place(plate, cell * .05f, cell * .04f, cell * .9f, cell * .84f);
-            ReviewPlate(plate, Grape.C(0x2F7A80), cell * .12f); plate.GetComponent<Image>().raycastTarget = false;
-            Color[] leaves = { Grape.C(0x3F9A98), Grape.C(0x5CC0B4), Grape.C(0x358486), Grape.C(0x86D8C8) };
-            float[,] spots = { { .3f, .3f, .3f }, { .68f, .3f, .3f }, { .5f, .52f, .34f }, { .28f, .66f, .28f }, { .72f, .66f, .28f }, { .5f, .28f, .22f }, { .5f, .72f, .2f } };
-            for (int k = 0; k < spots.GetLength(0); k++)
+            var shadow = NutsFxImage(root, ReviewDisc(), new Color32(30, 24, 38, 90), cell * .5f, cell * .78f, cell * .86f, cell * .3f);
+            shadow.name = "Escape.BushShadow";
+            float[,] discs = { { .34f, .6f, .46f }, { .66f, .6f, .46f }, { .5f, .38f, .52f } };
+            Color[] tints = { Grape.C(0x3F8F58), Grape.C(0x3F8F58), Grape.C(0x5AAE70) };
+            for (int k = 0; k < discs.GetLength(0); k++)
             {
-                var leaf = NutsFxImage(root, ReviewDisc(), leaves[k % leaves.Length], cell * spots[k, 0], cell * spots[k, 1], cell * spots[k, 2], cell * spots[k, 2]);
+                var leaf = NutsFxImage(root, ReviewDisc(), tints[k], cell * discs[k, 0], cell * discs[k, 1], cell * discs[k, 2], cell * discs[k, 2]);
                 leaf.name = "Escape.Leaf";
             }
+            NutsFxImage(root, ReviewDisc(), Grape.C(0x8CCB98), cell * .42f, cell * .3f, cell * .17f, cell * .17f).name = "Escape.Leaf";
+            NutsFxImage(root, ReviewDisc(), Grape.C(0xC4455A), cell * .7f, cell * .5f, cell * .07f, cell * .07f).name = "Escape.Berry";
+            NutsFxImage(root, ReviewDisc(), Grape.C(0xC4455A), cell * .22f, cell * .68f, cell * .06f, cell * .06f).name = "Escape.Berry";
+        }
+
+        // Small difficulty word over "Level N" (the big label keeps the name the level transition looks for).
+        private Text EscapeHeader(RectTransform page, string tier, string level)
+        {
+            PaperGameStatPlate(page, 210, 60, 300, 100);
+            var small = ReviewText(page, PaperMeSentence(Loc.T((tier ?? "").ToUpperInvariant())), 160, 70, 400, 40, 24, PaperText2, false);
+            small.name = "Shell.Tier"; small.alignment = TextAnchor.MiddleCenter; small.raycastTarget = false;
+            var big = ReviewText(page, Loc.T(level), 130, 92, 460, 70, 46, PaperText);
+            big.name = "Shell.Level"; big.alignment = TextAnchor.MiddleCenter; big.raycastTarget = false;
+            return big;
         }
 
         private sealed class EscapeDragInput : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler

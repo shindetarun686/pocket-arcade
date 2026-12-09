@@ -12,8 +12,10 @@ namespace PocketArcade
     {
         public enum Look { Normal, Mistake, Hint, Rainbow }
         public static Color Ink = new Color32(46, 27, 82, 255);
-        public static readonly Color MistakeInk = new Color32(201, 59, 104, 255);
-        public static readonly Color HintInk = new Color32(58, 116, 196, 255);
+        public static readonly Color MistakeInk = new Color32(192, 57, 43, 255);
+        public static readonly Color HintInk = new Color32(79, 134, 184, 255);
+        // Per-line colour of the Normal look; transparent (default) uses Ink.
+        public Color Body = Color.clear;
 
         public float Cell = 28.8f;
         public Look Style;
@@ -32,7 +34,7 @@ namespace PocketArcade
         public void SetPath(IList<Vector2> points, int bodyPoints)
         {
             _samples.Clear(); _distance.Clear();
-            float r = Cell * .5f;
+            float r = Cell * .4f;
             for (int i = 0; i < points.Count; i++)
             {
                 Vector2 p = points[i];
@@ -98,7 +100,7 @@ namespace PocketArcade
                 case Look.Rainbow:
                     float hue = Mathf.Repeat(HuePhase + along / Mathf.Max(1, _length) * .8f, 1);
                     return Color.HSVToRGB(hue, .78f, .95f);
-                default: return Ink;
+                default: return Body.a > 0 ? Body : Ink;
             }
         }
 
@@ -106,8 +108,8 @@ namespace PocketArcade
         {
             vh.Clear();
             if (_samples.Count < 2 || _length <= 0) return;
-            float width = Mathf.Max(2.5f, Cell * .18f), half = width * .5f;
-            float arrowLength = Cell * .52f, arrowHalf = Cell * .3f;
+            float width = Mathf.Max(3f, Cell * .22f), half = width * .5f;
+            float arrowLength = Cell * .72f, arrowHalf = Cell * .4f;
             float from = Offset + _length * (1 - Mathf.Clamp01(Reveal)), tip = Offset + _length, strokeEnd = tip - arrowLength * .8f;
             if (from >= TotalLength) return;
             // Stroke between `from` and the base of the arrow head.
@@ -163,7 +165,7 @@ namespace PocketArcade
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
-            float r = Mathf.Max(1.2f, Cell * .055f);
+            float r = Mathf.Max(1.3f, Cell * .075f);
             for (int y = 0; y < Rows; y++)
             for (int x = 0; x < Columns; x++)
             {
@@ -178,6 +180,8 @@ namespace PocketArcade
 
     public sealed class PointerHeartGraphic : MaskableGraphic
     {
+        // A heart tinted with LostTint is drawn as an outline (an empty slot).
+        public static readonly Color LostTint = new Color32(214, 205, 190, 255);
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
@@ -185,6 +189,21 @@ namespace PocketArcade
             NutsSymbols.Outline(NutsSymbols.Heart, points);
             Vector2 center = r.center + new Vector2(0, -r.height * .04f);
             float scale = Mathf.Min(r.width, r.height) * .5f;
+            if (color == LostTint)
+            {
+                int ring = vh.currentVertCount;
+                foreach (var p in points)
+                {
+                    Vector2 o = center + new Vector2(p.x, p.y) * scale, n = center + new Vector2(p.x, p.y) * scale * .78f;
+                    vh.AddVert(o, color, Vector2.zero); vh.AddVert(n, color, Vector2.zero);
+                }
+                for (int i = 0; i < points.Count; i++)
+                {
+                    int a = ring + i * 2, b = ring + (i + 1) % points.Count * 2;
+                    vh.AddTriangle(a, a + 1, b + 1); vh.AddTriangle(a, b + 1, b);
+                }
+                return;
+            }
             int at = vh.currentVertCount;
             vh.AddVert(center + new Vector2(0, -.1f * scale), color, Vector2.zero);
             foreach (var p in points) vh.AddVert(center + new Vector2(p.x, p.y) * scale, color, Vector2.zero);

@@ -37,17 +37,17 @@ namespace PocketArcade
         public const string SnakesRefLeftHandedKey = "snakes.ref.lefthanded";  // 0 joystick left / boost right (default, prefab layout)
         public const string SnakesRefFixedStickKey = "snakes.ref.fixedstick";  // 0 dynamic joystick (default), 1 fixed
 
-        private static readonly Color SnakesCameraBg = new Color32(26, 16, 64, 255);   // #2D2F37 [D]
+        private static readonly Color SnakesCameraBg = new Color32(36, 40, 52, 255);   // paper look: slate arena card
         private static readonly Color SnakesPurple = new Color32(100, 2, 172, 255);    // gameColor [F]
         private static readonly Color[] SnakesFoodColors =
         {
-            new Color32(10, 254, 200, 255), new Color32(248, 69, 89, 255), new Color32(255, 247, 1, 255), new Color32(239, 56, 178, 255), new Color32(0, 113, 255, 255),
-            new Color32(255, 177, 0, 255), new Color32(164, 64, 255, 255), new Color32(190, 248, 29, 255), new Color32(0, 194, 240, 255), new Color32(37, 231, 0, 255)
+            new Color32(91, 169, 138, 255), new Color32(194, 90, 107, 255), new Color32(233, 222, 195, 255), new Color32(214, 120, 150, 255), new Color32(94, 151, 205, 255),
+            new Color32(222, 170, 70, 255), new Color32(143, 123, 196, 255), new Color32(170, 204, 96, 255), new Color32(110, 190, 214, 255), new Color32(236, 140, 70, 255)
         };
         // BotColors gradients [D]: per skin, key times and colours (hex).
         private static readonly string[][] SnakesGradients =
         {
-            new[] { "0:1E87EE", ".296:CD43FF", ".662:FF61F7", "1:2086EE" }, new[] { "0:D45579", ".517:FC86A9", "1:D45579" },
+            new[] { "0:4FA283", ".5:86CDAA", "1:4FA283" }, new[] { "0:D45579", ".517:FC86A9", "1:D45579" },
             new[] { "0:DF3B32", ".257:FFBF2F", ".56:00CA47", ".781:067DC1", "1:DF3B32" }, new[] { "0:AF37AF", ".5:FFEA00", "1:AF37AF" },
             new[] { "0:FFBF2F", ".223:06FFCC", ".426:EE5050", ".641:FFBF2F", ".814:06FFCC", "1:FFBF2F" }, new[] { "0:DECBFF", ".512:FF00F9", "1:DECBFF" },
             new[] { "0:0050B4", ".479:00D4D1", "1:0050B4" }, new[] { "0:A300FF", ".165:A300FF", ".321:E033FA", ".5:A300FF", ".669:E033FA", ".847:A300FF", "1:E033FA" },
@@ -124,10 +124,19 @@ namespace PocketArcade
             Func<float> viewHalf = () => (26f + 5f * (game.Player.Width - 1.4f)) * zoom;
 
             // ---- Page (camera clear colour) and world ----
-            var page = ReviewPage(SnakesCameraBg, "Reference.Snakes");
+            var page = ReviewPage(PaperPage, "Reference.Snakes");
+            BoardPaperBackdrop(page, "Snakes.PageColour");
             _back = leave;
+            // Rounded arena card (paper look): the world, names and leader pointer are clipped to it. Same coordinates as the page.
+            var card = Panel(page, Color.white); card.name = "Snakes.Card";
+            Place(card, 8, 198, 704, Mathf.Max(200, H - 198 - 6)); ReviewPlate(card, Color.white, 34);
+            card.GetComponent<Image>().raycastTarget = false;
+            var cardMask = card.gameObject.AddComponent<Mask>(); cardMask.showMaskGraphic = false;
+            var cardWorld = new GameObject("Snakes.CardWorld", typeof(RectTransform)).GetComponent<RectTransform>();
+            cardWorld.SetParent(card, false); Place(cardWorld, -8, -198, 720, H);
+            var cardFloor = Panel(cardWorld, SnakesCameraBg); cardFloor.name = "Snakes.CardFloor"; Place(cardFloor, 0, 0, 720, H); cardFloor.GetComponent<Image>().raycastTarget = false;
             var world = new GameObject("Snakes.World", typeof(RectTransform)).GetComponent<RectTransform>();
-            world.SetParent(page, false);
+            world.SetParent(cardWorld, false);
             world.anchorMin = world.anchorMax = new Vector2(0, 1); world.pivot = Vector2.zero; world.sizeDelta = Vector2.zero;
             float A = SnakesRefWorld.ArenaHalf;
             // Arena floor: our squiggle pattern, tiled every 12.5 units (tiling 0.08 [D]).
@@ -142,7 +151,7 @@ namespace PocketArcade
                 r.anchorMin = r.anchorMax = new Vector2(.5f, .5f); r.pivot = Vector2.zero;
                 r.anchoredPosition = new Vector2(x0, y0); r.sizeDelta = new Vector2(x1 - x0, y1 - y0);
             };
-            var edge = new Color(0, 0, 0, .85f); // [I] the original's edge is not in the prefab data
+            var edge = new Color(.43f, .11f, .19f, .95f); // [I] the original's edge is not in the prefab data
             worldRect("Snakes.Edge.L", -A - .5f, -A - .5f, -A, A + .5f, edge);
             worldRect("Snakes.Edge.R", A, -A - .5f, A + .5f, A + .5f, edge);
             worldRect("Snakes.Edge.B", -A, -A - .5f, A, -A, edge);
@@ -176,7 +185,7 @@ namespace PocketArcade
             }
             slots[0].Body.transform.SetAsLastSibling();
             var nameLayer = new GameObject("Snakes.Names", typeof(RectTransform)).GetComponent<RectTransform>();
-            nameLayer.SetParent(page, false); Place(nameLayer, 0, 0, 720, H);
+            nameLayer.SetParent(cardWorld, false); Place(nameLayer, 0, 0, 720, H);
             for (int i = 0; i < slots.Count; i++)
             {
                 var t = ReviewText(nameLayer, "", 0, 0, 240, 30, 18, new Color(1, 1, 1, .8f), false);
@@ -190,7 +199,7 @@ namespace PocketArcade
 
             // ---- Leader pointer (DirectionArrow + crown, black outlines) [D sizes] ----
             var pointer = new GameObject("Snakes.LeaderPointer", typeof(RectTransform)).GetComponent<RectTransform>();
-            pointer.SetParent(page, false); pointer.anchorMin = pointer.anchorMax = new Vector2(0, 1); pointer.pivot = new Vector2(.5f, .5f); pointer.sizeDelta = new Vector2(100 * cu, 100 * cu);
+            pointer.SetParent(cardWorld, false); pointer.anchorMin = pointer.anchorMax = new Vector2(0, 1); pointer.pivot = new Vector2(.5f, .5f); pointer.sizeDelta = new Vector2(100 * cu, 100 * cu);
             var arrowBox = FlappyDunkNode(pointer, "Arrow", 39.9f * cu * 1.6f, 37f * cu * 1.6f, 0, 0);
             var arrowImg = arrowBox.gameObject.AddComponent<Image>(); arrowImg.sprite = SnakesArrowSprite(); arrowImg.raycastTarget = false;
             var pointerCrown = SnakesCrown(pointer, "Snakes.LeaderPointer.Crown", 112 * cu, 74 * cu);
@@ -198,20 +207,22 @@ namespace PocketArcade
             pointer.gameObject.SetActive(false);
 
             // ---- Header: shell Back / Restart + the game's own score (hideScoreFromTop) ----
-            ReviewCircle(page, "Snakes.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, leave);
-            ReviewCircle(page, "Snakes.Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink,
-                () => { if (!finished) Confirm(Loc.T("New game?"), Loc.T("Start a new game? Your best score is kept."), () => { fresh(); AnalyticsRestart(id); }); });
             float safeTop = 80;
+            var figures = BoardPaperBar(page, "Snakes", leave,
+                () => { if (!finished) Confirm(Loc.T("New game?"), Loc.T("Start a new game? Your best score is kept."), () => { fresh(); AnalyticsRestart(id); }); },
+                PaperT("Score", "SCORE"), "100", null, null, PaperT("All time", "BEST"), record.best.ToString());
+            var scoreText = figures[0]; scoreText.name = "Snakes.Score"; var bestText = figures[1]; bestText.name = "Snakes.Best";
             var modePill = Panel(page, new Color(0, 0, 0, 80 / 255f)); modePill.name = "Snakes.ModePill"; modePill.GetComponent<Image>().raycastTarget = false;
-            PlaceCentered(modePill, 360 - 402.4f * cu * .5f, safeTop + (168 - 76.5f + 6.1f) * cu - 40.1f * cu * .5f, 402.4f * cu, 40.1f * cu * 1.35f);
-            ReviewPlate(modePill, new Color(0, 0, 0, 80 / 255f), 40.1f * cu * .67f);
-            var mode = ReviewText(page, SortDifficultyNames[tier] + " MODE", 360 - 425.7f * cu * .5f, safeTop + (168 - 73.3f) * cu - 46.1f * cu * .5f + 2, 425.7f * cu, 46.1f * cu, 16, Color.white);
+            Place(modePill, 52, 222, 232, 46);
+            ReviewPlate(modePill, new Color(0, 0, 0, 80 / 255f), 23);
+            var mode = ReviewText(page, SortDifficultyNames[tier] + " MODE", 52, 222, 232, 46, 20, Color.white);
             mode.name = "Snakes.Mode"; mode.alignment = TextAnchor.MiddleCenter; mode.raycastTarget = false;
-            var scoreText = ReviewText(page, "100", 160, safeTop + (168 + 8) * cu - 30, 400, 60, Mathf.RoundToInt(90 * cu * 1.3f), Color.white);
-            scoreText.name = "Snakes.Score"; scoreText.alignment = TextAnchor.MiddleCenter; scoreText.raycastTarget = false;
+            var bigScore = ReviewText(page, "0", 52, 276, 232, 110, 90, Color.white, true);
+            bigScore.name = "Snakes.BigScore"; bigScore.alignment = TextAnchor.MiddleLeft; bigScore.raycastTarget = false;
+            bigScore.resizeTextForBestFit = true; bigScore.resizeTextMinSize = 30; bigScore.resizeTextMaxSize = 90;
 
             // Leaderboard: transparent, grey rows (#B0B0B0), your row highlighted [D style; I position below Restart].
-            float rowH = 45 * cu * 1.3f, boardW = 560 * cu * 1.15f, boardX = 720 - 18 - boardW, boardY = 222;
+            float rowH = 45 * cu * 1.3f, boardW = 560 * cu * 1.15f, boardX = 688 - 14 - boardW, boardY = 222;
             var board = new GameObject("Snakes.Leaderboard", typeof(RectTransform)).GetComponent<RectTransform>();
             board.SetParent(page, false); Place(board, boardX, boardY, boardW, rowH * 6 + 8);
             var boardArrow = FlappyDunkNode(board, "Snakes.Leaderboard.Arrow", 37.2f * cu * 1.3f, 23f * cu * 1.3f, 0, 0);
@@ -257,9 +268,9 @@ namespace PocketArcade
             float boostD = 388.9f * cu;
             var boostShadow = NutsFxImage(page, FlappyDunkSoftDisc(), new Color(0, 0, 0, 96 / 255f), boostX, boostY, 823.3f * cu, 821.7f * cu); boostShadow.name = "Snakes.BoostShadow";
             boostShadow.GetComponent<Image>().raycastTarget = false;
-            var boostGlow = NutsFxImage(page, FlappyDunkSoftDisc(), new Color32(210, 76, 248, 0), boostX, boostY, boostD * 1.9f, boostD * 1.9f); boostGlow.name = "Snakes.BoostGlow"; // Indicator "Alone" #D24CF8
+            var boostGlow = NutsFxImage(page, FlappyDunkSoftDisc(), new Color32(247, 190, 58, 0), boostX, boostY, boostD * 1.9f, boostD * 1.9f); boostGlow.name = "Snakes.BoostGlow"; // Indicator "Alone" #D24CF8
             boostGlow.GetComponent<Image>().raycastTarget = false;
-            var boost = Panel(page, new Color(1, 1, 1, 49 / 255f)); boost.name = "Snakes.Boost";
+            var boost = Panel(page, new Color(PaperAccent.r, PaperAccent.g, PaperAccent.b, .94f)); boost.name = "Snakes.Boost";
             var boostImage = boost.GetComponent<Image>(); boostImage.sprite = FlappyDunkSmoothDisc(); boostImage.raycastTarget = true;
             PlaceCentered(boost, boostX - boostD * .5f, boostY - boostD * .5f, boostD, boostD);
             float[] chevronY = { -68f, 16f, 97.7f };
@@ -269,10 +280,12 @@ namespace PocketArcade
                 for (int side = -1; side <= 1; side += 2)
                 {
                     var bar = FlappyDunkNode(chevron, "Bar", 33.7f * cu, 80 * cu, side * 16.6f * cu, 0);
-                    bar.gameObject.AddComponent<Image>().raycastTarget = false; ReviewPlate(bar, new Color(1, 1, 1, 36 / 255f * 2.2f), 16.8f * cu);
+                    bar.gameObject.AddComponent<Image>().raycastTarget = false; ReviewPlate(bar, new Color(1, 1, 1, .92f), 16.8f * cu);
                     bar.localRotation = Quaternion.Euler(0, 0, side * 45); // "^" [I angle]
                 }
             }
+            var boostLabel = ReviewText(boost, PaperT("Boost", "BOOST").ToUpperInvariant(), 0, boostD * .70f, boostD, boostD * .2f, Mathf.Max(14, Mathf.RoundToInt(boostD * .14f)), PaperOnAccent);
+            boostLabel.alignment = TextAnchor.MiddleCenter; boostLabel.raycastTarget = false;
             var boostInput = UiMotion.Ensure<SnakesBoostInput>(boost.gameObject);
             bool boostHeld = false, keyBoost = false;
             boostInput.Changed = on => { boostHeld = on; };
@@ -294,11 +307,12 @@ namespace PocketArcade
                 int score = Mathf.FloorToInt(game.Player.Score);
                 if (score == shownScore) return;
                 shownScore = score;
-                scoreText.text = score.ToString();
+                scoreText.text = score.ToString(); bigScore.text = score.ToString();
+                bestText.text = Mathf.Max(record.best, score).ToString();
                 if (!sparkled && bestAtStart > 0 && score > bestAtStart)
                 {
                     sparkled = true;
-                    if (!MotionInstant) NumbersSparkle(page, 360, safeTop + 176 * cu, SnakesPurple);
+                    if (!MotionInstant) NumbersSparkle(page, 285, 150, SnakesPurple);
                 }
             };
             Action updateBoard = () =>

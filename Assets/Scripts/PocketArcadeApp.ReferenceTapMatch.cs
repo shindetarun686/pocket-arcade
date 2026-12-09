@@ -30,7 +30,7 @@ namespace PocketArcade
         };
         private static readonly Color TapMatchLocked = new Color32(171, 171, 171, 255);
         private static readonly Color TapMatchTray = new Color32(0, 0, 0, 0);
-        private static readonly Color TapMatchSlot = new Color32(255, 214, 107, 36);
+        private static readonly Color TapMatchSlot = new Color32(62, 38, 27, 255);
         private static readonly Color TapMatchIconPink = new Color32(206, 138, 170, 255);
         private static readonly Color TapMatchPill = new Color32(67, 40, 122, 235);
         private static readonly Color TapMatchBubble = new Color32(255, 225, 158, 255);
@@ -109,11 +109,11 @@ namespace PocketArcade
             {
                 if (session != _screenSession) return;
                 version++;
-                page = ReviewPage(TapMatchChapterColors[Mathf.Clamp(chapter - 1, 0, TapMatchChapterColors.Length - 1)], "Reference.TapMatch");
+                page = BlockPaperPage("Reference.TapMatch");
                 H = ReviewHeight;
                 _back = () => BackToLobby(id);
-                ReviewCircle(page, "TapMatch.Back", "chevron0", null, 18, 112, 96, Color.white, TapMatchIconPink, () => BackToLobby(id));
-                var restart = ReviewCircle(page, "TapMatch.Restart", "restart", null, 605, 112, 97, Color.white, TapMatchIconPink, () =>
+                PaperGameIconButton(page, "TapMatch.Back", "PaperBack", 18, 112, 96, 52, PaperText2, () => BackToLobby(id));
+                var restart = PaperGameIconButton(page, "TapMatch.Restart", "PaperReset", 605, 112, 97, 52, PaperText2, () =>
                 {
                     if (busy || finished) return;
                     Confirm("Restart level?", "Put every card back where it started?", () =>
@@ -123,11 +123,14 @@ namespace PocketArcade
                     });
                 });
                 restart.interactable = !board.AtStart && !finished;
-                ShellLevelHeader(page, SortDifficultyNames[tier], "Level " + level, false, TapMatchPill);
+                var restartIcon = restart.transform.Find("Paper.Icon.PaperReset");
+                if (restartIcon != null && !restart.interactable) { var faded = PaperText2; faded.a = .4f; restartIcon.GetComponent<Image>().color = faded; }
+                BlockPaperTierLabel(page, tier, "");
+                BlockPaperFigures(page, new[] { PaperT("Level", "LEVEL") }, new[] { level.ToString() }, 150);
 
                 // ---- Geometry: APK canvas 1473 wide -> 720 (x .4888). Stack tray
                 // 1172 x 235 with seven 160 x 170 slots (scale .9); powers 218.
-                float powersCy = H - 132;
+                float powersCy = H - 142;
                 trayCy = H - 290;
                 slotX0 = 360 - TapMatchPitch * 3;
                 float boardTop = 236, boardBottom = trayCy - TapMatchTrayH / 2 - 22;
@@ -150,6 +153,16 @@ namespace PocketArcade
 
                 // ---- Board: lower layers first; within a layer upper rows first so
                 // a card's lower lip sits behind the card in front of it.
+                // Felt table behind the cards (decoration only).
+                {
+                    float feltY = boardTop - 14, feltH = boardBottom - boardTop + 28;
+                    var feltDrop = Panel(page, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .22f)); feltDrop.name = "TapMatch.FeltShadow";
+                    feltDrop.GetComponent<Image>().raycastTarget = false;
+                    Place(feltDrop, 8, feltY + 10, 704, feltH); ReviewPlate(feltDrop, feltDrop.GetComponent<Image>().color, 32);
+                    var felt = Panel(page, new Color32(47, 110, 94, 255)); felt.name = "TapMatch.Felt"; felt.GetComponent<Image>().raycastTarget = false;
+                    Place(felt, 8, feltY, 704, feltH); ReviewPlate(felt, new Color32(47, 110, 94, 255), 32);
+                    BlockGridOverlay(page, 18, feltY + 10, 684, feltH - 20, new Color(1, 1, 1, .5f));
+                }
                 var boardLayer = new GameObject("TapMatch.Board", typeof(RectTransform)).GetComponent<RectTransform>();
                 boardLayer.SetParent(page, false); Place(boardLayer, 0, 0, 720, H);
                 var order = new List<int>();
@@ -191,7 +204,15 @@ namespace PocketArcade
                 brighten.Clear(); fromTray.Clear(); shuffled = false;
 
                 // ---- Stack tray (APK LevelStack: #0000003A plate, #FAFFD728 slots).
-                GrapeTray(page, 360 - TapMatchTrayW / 2 + 10, trayCy - TapMatchTrayH / 2 + 8, TapMatchTrayW - 20, TapMatchTrayH - 16, Grape.C(0x1C0A30), Grape.C(0x7B52C0), 12, 40);
+                {
+                    float fx0 = 360 - TapMatchTrayW / 2 - 10, fy0 = trayCy - TapMatchTrayH / 2 - 6, fw = TapMatchTrayW + 20, fh = TapMatchTrayH + 12;
+                    var trayDrop = Panel(page, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .22f)); trayDrop.name = "TapMatch.TrayShadow";
+                    trayDrop.GetComponent<Image>().raycastTarget = false;
+                    Place(trayDrop, fx0, fy0 + 8, fw, fh); ReviewPlate(trayDrop, trayDrop.GetComponent<Image>().color, 34);
+                    var trayFrame = Panel(page, WoodFrame); trayFrame.name = "TapMatch.TrayFrame"; trayFrame.GetComponent<Image>().raycastTarget = false;
+                    Place(trayFrame, fx0, fy0, fw, fh); ReviewPlate(trayFrame, WoodFrame, 34);
+                    WoodGrain(page, fx0 + 8, fy0 + 6, fw - 16, fh - 12, .55f);
+                }
                 var tray = Panel(page, TapMatchTray); tray.name = "TapMatch.Tray";
                 Place(tray, 360 - TapMatchTrayW / 2, trayCy - TapMatchTrayH / 2, TapMatchTrayW, TapMatchTrayH);
                 ReviewPlate(tray, TapMatchTray, 46); tray.GetComponent<Image>().raycastTarget = false;
@@ -219,13 +240,13 @@ namespace PocketArcade
 
                 // ---- Powers (APK order BackPower, CompletePower, ReshufflePower;
                 // shared yellow PowerButtons, labels hidden, count badges).
-                var undoView = ShellPower(page, "TapMatch.Undo", "Undo", null, 199, powersCy, 106, ShellYellow, () => undo(),
+                var undoView = BlockPaperTool(page, "TapMatch.Undo", "Undo", "Undo", 208, powersCy, 96, () => undo(),
                     board.Backs > 0 ? ShellBadge.Count : ShellBadge.Video, board.Backs);
                 undoView.SetActive(board.CanUndo && !finished);
-                var solveView = ShellPower(page, "TapMatch.Hint", "Hint", null, 360, powersCy, 106, ShellYellow, () => solve(),
+                var solveView = BlockPaperTool(page, "TapMatch.Hint", "Hint", "Hint", 360, powersCy, 96, () => solve(),
                     board.Solves > 0 ? ShellBadge.Count : ShellBadge.Video, board.Solves);
                 solveView.SetActive(board.CanSolve && !finished);
-                var shuffleView = ShellPower(page, "TapMatch.Shuffle", "Reshuffle", null, 521, powersCy, 106, ShellYellow, () => shuffle(),
+                var shuffleView = BlockPaperTool(page, "TapMatch.Shuffle", "Reshuffle", "Reshuffle", 512, powersCy, 96, () => shuffle(),
                     board.Shuffles > 0 ? ShellBadge.Count : ShellBadge.Video, board.Shuffles);
                 shuffleView.SetActive(board.CanShuffle && !finished);
 

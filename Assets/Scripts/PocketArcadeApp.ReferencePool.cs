@@ -43,15 +43,15 @@ namespace PocketArcade
         // #02BB48 face lip and #016934 shadow, felt #3D9A49, wood strip
         // #67392A, pocket rim #673829, cue tint you #F2544C / bot #0389D5.
         private static readonly Color PoolPage = new Color32(31, 22, 72, 255);
-        private static readonly Color PoolWood = new Color32(138, 74, 46, 255);
-        private static readonly Color PoolWoodLight = new Color32(106, 54, 30, 255);
-        private static readonly Color PoolRail = new Color32(15, 94, 80, 255);
-        private static readonly Color PoolCushion = new Color32(23, 128, 106, 255);
-        private static readonly Color PoolCushionLip = new Color32(34, 160, 138, 255);
-        private static readonly Color PoolCushionShadow = new Color32(12, 84, 70, 255);
-        private static readonly Color PoolFelt = new Color32(31, 154, 130, 255);
-        private static readonly Color PoolRed = new Color32(255, 79, 120, 255);
-        private static readonly Color PoolBlue = new Color32(47, 200, 245, 255);
+        private static readonly Color PoolWood = new Color32(142, 94, 62, 255);
+        private static readonly Color PoolWoodLight = new Color32(108, 68, 42, 255);
+        private static readonly Color PoolRail = new Color32(31, 80, 54, 255);
+        private static readonly Color PoolCushion = new Color32(30, 110, 66, 255);
+        private static readonly Color PoolCushionLip = new Color32(40, 130, 80, 255);
+        private static readonly Color PoolCushionShadow = new Color32(22, 84, 52, 255);
+        private static readonly Color PoolFelt = new Color32(30, 122, 70, 255);
+        private static readonly Color PoolRed = new Color32(176, 56, 84, 255);
+        private static readonly Color PoolBlue = new Color32(74, 127, 181, 255);
         private static readonly Color PoolCueRed = new Color32(242, 84, 76, 255);
         private static readonly Color PoolCueBlue = new Color32(3, 137, 213, 255);
         private static readonly Color PoolGold = new Color32(255, 196, 64, 255);
@@ -214,7 +214,8 @@ namespace PocketArcade
             var m = PoolLoad(tier, vsBot);
             string tierName = SortDifficultyNames[m.Tier];
 
-            var page = ReviewPage(PoolPage, "Reference.Pool");
+            var page = ReviewPage(PaperPage, "Reference.Pool");
+            ArcPaperPage(page);
             _versusBlendTokens.Clear();
             var v = new PoolView { Session = session, Page = page };
             v.Split = SaveStore.GetInt(GameSettingPoolSplit, 0) != 0;
@@ -280,8 +281,8 @@ namespace PocketArcade
             _back = () => BackToLobby(id);
             if (vsBot)
             {
-                ReviewCircle(page, prefix + ".Back", "chevron0", null, 19, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-                ReviewCircle(page, prefix + ".Restart", "restart", null, 605, 112, 96, Color.white, ReviewPink, () =>
+                ArcBack(page, prefix + ".Back", () => BackToLobby(id));
+                ArcRestart(page, prefix + ".Restart", () =>
                 {
                     if (v.Busy || _poolRef.Over) return;
                     VersusConfirm(prefix, "Restart game?", "The current rack will be lost.", () =>
@@ -293,7 +294,7 @@ namespace PocketArcade
                         AnalyticsRestart("3_POOL");
                     });
                 });
-                v.Scores = VersusScoreBar(page, tierName, m.Score(0), m.Score(1), "YOU", "BOT");
+                v.Scores = ArcVersusBar(page, tierName, m.Score(0), m.Score(1), "YOU", "BOT");
             }
             else v.Scores = VersusFriendHud(page, prefix, 2, 0, m.Score(0), m.Score(1), () => BackToLobby(id));
 
@@ -317,8 +318,10 @@ namespace PocketArcade
             PoolBox(v.Table, "Pool.WoodShadow", new Color(0, 0, 0, .28f), v.Cx + .25f * k, v.Cy + .35f * k, wx + .5f * k, wy + .5f * k, 1.3f * k);
             PoolBox(v.Table, "Pool.Border", new Color32(20, 16, 16, 255), v.Cx, v.Cy, wx + .4f * k, wy + .4f * k, 1.3f * k);
             PoolBox(v.Table, "Pool.Wood", PoolWood, v.Cx, v.Cy, wx, wy, 1.15f * k);
+            ArcLayer(v.Table, "Pool.WoodGrain", ArcWoodGrainSprite(), new Color(1, 1, 1, .55f), v.Cx - wx / 2 + 1.1f * k, v.Cy - wy / 2 + 1.1f * k, wx - 2.2f * k, wy - 2.2f * k, true);
             PoolBox(v.Table, "Pool.Rail", PoolRail, v.Cx, v.Cy, 19.56f * k, 37.17f * k, .5f * k);
             PoolBox(v.Table, "Pool.Felt", PoolFelt, v.Cx, v.Cy, (float)PoolRefTable.FaceX * 2 * k, (float)PoolRefTable.FaceY * 2 * k, 0);
+            ArcLayer(v.Table, "Pool.FeltGrain", ArcGrainSprite(), new Color(1, 1, 1, .45f), v.Cx - (float)PoolRefTable.FaceX * k, v.Cy - (float)PoolRefTable.FaceY * k, (float)PoolRefTable.FaceX * 2 * k, (float)PoolRefTable.FaceY * 2 * k, true);
             var sheen = PoolNode(v.Table, "Pool.Sheen", PoolSoftSprite(), new Color(1, 1, 1, .07f), v.Cx, v.Cy, (float)PoolRefTable.FaceX * 2.4f * k, (float)PoolRefTable.FaceY * 1.6f * k);
             sheen.GetComponent<Image>().raycastTarget = false;
             // Cushions [D]: dark wood strip on the outside, #08A444 body, a 0.18
@@ -350,14 +353,14 @@ namespace PocketArcade
                 for (int sx = -1; sx <= 1; sx += 2)
                 {
                     var c = PoolToPage(v, sx * railMid, i * 4.3);
-                    PoolNode(v.Table, "Pool.Diamond", ReviewDisc(), new Color(1, .94f, .82f, .7f), c.x, c.y, .22f * k, .22f * k);
+                    PoolNode(v.Table, "Pool.Diamond", ReviewDisc(), new Color(1, .94f, .82f, .95f), c.x, c.y, .22f * k, .22f * k);
                 }
             }
             for (int i = -1; i <= 1; i++)
                 for (int sy = -1; sy <= 1; sy += 2)
                 {
                     var c = PoolToPage(v, i * 4.2, sy * (PoolRefTable.RailY - .07));
-                    PoolNode(v.Table, "Pool.Diamond", ReviewDisc(), new Color(1, .94f, .82f, .7f), c.x, c.y, .22f * k, .22f * k);
+                    PoolNode(v.Table, "Pool.Diamond", ReviewDisc(), new Color(1, .94f, .82f, .95f), c.x, c.y, .22f * k, .22f * k);
                 }
         }
 

@@ -100,21 +100,16 @@ namespace PocketArcade
             {
                 if (session != _screenSession) return;
                 page = ReviewPage(CardKitTableColor(id), "Reference.Freecell");
+                CardKitTable(page, CardKitTableGlow(id));
                 _back = () => BackToLobby(id);
-                ReviewCircle(page, "Freecell.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-                ReviewCircle(page, "Freecell.Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink, () =>
+                CardKitBackRestart(page, "Freecell.Back", "Freecell.Restart", () => BackToLobby(id), () =>
                 {
                     if (finished) return;
                     PatienceRestartStreak(id, () => { fresh(); AnalyticsRestart(id); });
                 });
                 int streak = Streak(id), best = Mathf.Max(streak, Mathf.Max(0, Best(id + ".streak")));
-                ShellModeHeader(page, "CURRENT STREAK", streak.ToString(), "ALL TIME", best.ToString(), FreecellPill, FreecellTeal);
+                CardKitStatHeader(page, "CURRENT STREAK", streak.ToString(), "ALL TIME", best.ToString());
 
-                if (board.Slots <= 4)
-                {
-                    GrapeTopBand(page, 8, y0 - 10, 346, h + 24);
-                    GrapeTopBand(page, 366, y0 - 10, 346, h + 24);
-                }
                 layer = PatienceLayer(page);
                 var power = PatiencePowerSpot(0, .22f);
                 float bottom = power.y - power.z / 2 - 18;
@@ -185,8 +180,8 @@ namespace PocketArcade
                 }
 
                 // Undo: unlimited (APK unlimitedUndos), no count badge.
-                var undoView = ShellPower(page, "Freecell.Undo", "Undo", "Undo", power.x, power.y, power.z, ShellYellow, () => undo());
-                undoView.SetActive(board.CanUndo && !finished); undoView.Button.interactable = true;
+                var undoView = CardKitTool(page, "Freecell.Undo", "Undo", "Undo", power.x, power.y, power.z, () => undo());
+                CardKitToolState(undoView, board.CanUndo && !finished); undoView.Button.interactable = true;
 
                 fx.Commit();
                 Debug.Log("ReferenceFreecell tier=" + tier + " cells=" + FreecellRefBoard.CellsPerTier[tier] + " bonus=" + board.BonusUnlocked + " pileRule=" + board.PileSizeRule

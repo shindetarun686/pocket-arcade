@@ -37,11 +37,7 @@ namespace PocketArcade
 
         private void BuildProfile(RectTransform page, float h)
         {
-            HomeGradient(page, Grape.C(0x4A2380), Grape.C(0x2E1A4F), 0, 0, 720, 190);
-            var back = HomeShape(page, "Home.Back", Grape.Octagon, Color.white, 32, 90, 76, 76, () => HomeGo(HomeTabHome));
-            Glyph(back.transform, "chevron0", Grape.DayPrimary, 18, 18, 40, 40);
-            GrapeDrop(back, 6);
-            ReviewText(page, Loc.T("My Profile"), 132, 90, 540, 76, 44, Color.white);
+            PaperMeHeader(page, Loc.T("My Profile"), "Home.Back", () => HomeGo(HomeTabHome));
 
             var viewport = Panel(page, Color.clear); viewport.name = "Profile.Viewport";
             Place(viewport, 0, 190, 720, h - 190);
@@ -52,57 +48,67 @@ namespace PocketArcade
             var body = new GameObject("Profile.Content", typeof(RectTransform)).GetComponent<RectTransform>();
             body.SetParent(viewport, false); scroll.content = body;
 
-            // Nothing is saved until SAVE is pressed.
+            // Nothing is saved until Save is pressed.
             int chosen = ProfileGrape;
-            var glow = Panel(body, Grape.C(0xB58CFF, 140)); Place(glow, 150, -20, 420, 340);
-            glow.GetComponent<Image>().sprite = HomeGlow(); glow.GetComponent<Image>().raycastTarget = false;
-            ProfileDisc(body, 234, 24, 252, Grape.C(0xFFC23D));
-            ProfileDisc(body, 246, 36, 228, Color.white);
-            var big = HomeArt(body, "Avatar_" + chosen, 248, 38, 224, 224);
+            PaperDisc(body, 250, 6, 220, PaperHair2);
+            PaperDisc(body, 252, 8, 216, PaperPage);
+            PaperDisc(body, 260, 16, 200, PaperAccent);
+            PaperDisc(body, 264, 20, 192, PaperSurface);
+            var big = HomeArt(body, "Avatar_" + chosen, 264, 20, 192, 192);
 
-            ReviewText(body, Loc.T("PICK YOUR GRAPE"), 40, 290, 640, 40, 26, HomeAccent);
-            var board = HomePlate(body, 32, 336, 656, 512, HomeCard, 0, 36);
-            Color picked = Grape.C(ReferenceDarkMode ? 0x4A3A22 : 0xFFF1CC);
-            var mark = HomePlate(board, 0, 0, 118, 118, picked, 0, 30);
-            System.Action<int> showMark = i => Place(mark, 17 + (i % 5) * 126, 9 + (i / 5) * 124, 118, 118);
+            PaperMeLabel(body, PaperMeSentence(Loc.T("PICK YOUR GRAPE")), 32, 264, 640, 32, 24, PaperText3, TextAnchor.MiddleLeft);
+            var board = PaperCard(body, 32, 312, 656, 528);
+            var mark = PaperMeRingHolder(board, 108, 108, 24, 4, PaperPage);
+            System.Action<int> showMark = i => Place(mark, 24 + (i % 5) * 125, 24 + (i / 5) * 124, 108, 108);
             showMark(chosen);
             for (int i = 0; i < ProfileGrapes; i++)
             {
                 int index = i;
-                var face = HomeShape(board, "Profile.Grape." + i, null, Color.clear, 17 + (i % 5) * 126, 9 + (i / 5) * 124, 118, 118, () =>
+                var face = HomeShape(board, "Profile.Grape." + i, null, Color.clear, 24 + (i % 5) * 125, 24 + (i / 5) * 124, 108, 108, () =>
                 {
                     chosen = index; showMark(index);
                     big.sprite = Art.ReferenceIcon("Avatar_" + index);
                 });
-                HomeArt(face.transform, "Avatar_" + i, 5, 5, 108, 108);
+                HomeArt(face.transform, "Avatar_" + i, 14, 14, 80, 80);
             }
 
-            ReviewText(body, Loc.T("WHAT SHOULD WE CALL YOU?"), 40, 868, 640, 40, 26, HomeAccent);
-            HomePlate(body, 32, 912, 656, 100, Grape.C(0x8A4FD6), 0, 32);
-            var box = Panel(body, HomeCard); box.name = "Profile.NameBox"; Place(box, 38, 918, 644, 88);
-            ReviewPlate(box, HomeCard, 27);
-            var hint = ReviewText(box, Loc.T("Player"), 30, 8, 540, 72, 40, Grape.C(0x9A8CB5));
-            var typed = ReviewText(box, "", 30, 8, 540, 72, 40, ReviewInk);
+            PaperMeLabel(body, PaperMeSentence(Loc.T("WHAT SHOULD WE CALL YOU?")), 32, 880, 640, 32, 24, PaperText3, TextAnchor.MiddleLeft);
+            var edge = Panel(body, PaperHair2); edge.name = "Profile.NameEdge"; Place(edge, 32, 928, 656, 96);
+            ReviewPlate(edge, PaperHair2, 20); edge.GetComponent<Image>().raycastTarget = false;
+            var box = Panel(body, PaperSurface); box.name = "Profile.NameBox"; Place(box, 34, 930, 652, 92);
+            ReviewPlate(box, PaperSurface, 18);
+            var hint = ReviewText(box, Loc.T("Player"), 26, 6, 540, 80, 32, PaperText3, false);
+            hint.raycastTarget = false;
+            var typed = ReviewText(box, "", 26, 6, 540, 80, 32, PaperText, false);
             typed.supportRichText = false;
             var input = box.gameObject.AddComponent<InputField>();
             input.textComponent = typed; input.placeholder = hint; input.targetGraphic = box.GetComponent<Image>();
             input.characterLimit = ProfileNameLength;
             input.text = PlayerPrefs.GetString(ProfileNameKey, "");
-            ProfilePencil(box, 575, 17, 54);
-            ReviewText(body, Loc.T("Up to 12 letters. Stays on this phone only."), 40, 1024, 640, 36, 23, HomeMuted, false);
+            PaperIcon(box, "PaperPencil", 586, 28, 36, PaperText3);
+            PaperMeLabel(body, Loc.T("Up to 12 letters. Stays on this phone only."), 32, 1040, 656, 32, 24, PaperText3, TextAnchor.MiddleLeft);
 
-            var save = HomeShape(body, "Profile.Save", GrapeBevel, Grape.C(0x3FB46A), 60, 1120, 600, 104, () =>
+            PaperPrimaryButton(body, "Profile.Save", PaperMeSentence(Loc.T("SAVE")), 32, 1120, 656, 96, () =>
             {
                 PlayerPrefs.SetString(ProfileNameKey, input.text.Trim());
                 PlayerPrefs.SetInt(ProfileGrapeKey, chosen);
                 PlayerPrefs.Save();
                 HomeGo(HomeTabHome);
-            });
-            GrapeDrop(save, 10);
-            ReviewText(save.transform, Loc.T("SAVE"), 0, 0, 600, 104, 40, Color.white).alignment = TextAnchor.MiddleCenter;
+            }, 34, 20);
 
-            Place(body, 0, 0, 720, Mathf.Max(1280, h - 190));
+            Place(body, 0, 0, 720, Mathf.Max(1290, h - 190));
             Canvas.ForceUpdateCanvases(); scroll.verticalNormalizedPosition = 1;
+        }
+
+        // Movable selection tile: burgundy ring around a paper centre.
+        private RectTransform PaperMeRingHolder(Transform parent, float w, float h, float radius, float width, Color inside)
+        {
+            var ring = Panel(parent, PaperAccent); ring.name = "Profile.Selected";
+            Place(ring, 0, 0, w, h); ReviewPlate(ring, PaperAccent, radius); ring.GetComponent<Image>().raycastTarget = false;
+            var core = Panel(ring, inside);
+            Place(core, width, width, w - width * 2, h - width * 2); ReviewPlate(core, inside, radius - width);
+            core.GetComponent<Image>().raycastTarget = false;
+            return ring;
         }
 
         private void ProfileDisc(Transform parent, float x, float y, float size, Color fill)

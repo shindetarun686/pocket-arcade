@@ -47,17 +47,18 @@ namespace PocketArcade
         // (SpideretteCardVariant: #8045A4 inset + navy spider).
         public enum CardKitBack { Standard, Spider, Spiderette }
 
-        public static readonly Color CardKitModernRed = new Color32(214, 48, 74, 255);
-        public static readonly Color CardKitModernBlack = new Color32(43, 29, 69, 255);
+        public static readonly Color CardKitModernRed = new Color32(192, 26, 52, 255);
+        public static readonly Color CardKitModernBlack = new Color32(20, 14, 26, 255);
+        public static readonly Color CardKitFaceCream = new Color32(250, 245, 232, 255);
         public static readonly Color CardKitClassicRed = new Color32(183, 0, 6, 255);
         public static readonly Color CardKitClassicBlack = new Color32(0, 33, 64, 255);
-        public static readonly Color CardKitModernBorder = new Color32(74, 52, 120, 255);
+        public static readonly Color CardKitModernBorder = new Color32(206, 194, 170, 255);
         public static readonly Color CardKitClassicBorder = new Color32(1, 33, 64, 255);
-        public static readonly Color CardKitBackDecal = new Color32(107, 47, 179, 255);
+        public static readonly Color CardKitBackDecal = new Color32(142, 28, 66, 255);
         public static readonly Color CardKitHighlightFace = new Color32(255, 250, 165, 255);
         public static readonly Color CardKitHighlightBorder = new Color32(255, 252, 0, 255);
         public static readonly Color CardKitTableauSlot = new Color32(0, 0, 0, 25);
-        public static readonly Color CardKitTargetSlot = new Color32(0, 0, 0, 80);
+        public static readonly Color CardKitTargetSlot = new Color32(0, 0, 0, 46);
         public static readonly Color CardKitTargetIcon = new Color32(255, 214, 107, 110);
         public static readonly Color CardKitStockRing = new Color32(231, 194, 90, 255);
 
@@ -109,17 +110,27 @@ namespace PocketArcade
             set { SaveStore.SetInt("cards.style.v2", value ? 1 : 0); SaveStore.Flush(); }
         }
 
-        // Table colours: camera colours of each game's DarkModeToggler (light /
-        // dark). Unknown ids fall back to the Solitaire green.
+        // Table (baize) colours: the dark edge colour of each game's table; CardKitTableGlow is the lighter
+        // centre. Unknown ids fall back to the Solitaire green.
         public static Color CardKitTableColor(string id)
         {
             bool dark = ReferenceDarkMode;
             switch (id)
             {
-                case "93_FREECELL": return dark ? (Color)new Color32(13, 30, 56, 255) : (Color)new Color32(23, 64, 110, 255);
-                case "109_SPIDERSOLITAIRE": return dark ? (Color)new Color32(18, 9, 42, 255) : (Color)new Color32(34, 21, 66, 255);
-                case "109_SPIDERETTE": return dark ? (Color)new Color32(15, 27, 54, 255) : (Color)new Color32(28, 47, 86, 255);
-                default: return dark ? (Color)new Color32(9, 52, 44, 255) : (Color)new Color32(15, 90, 76, 255);
+                case "93_FREECELL": return dark ? (Color)new Color32(10, 34, 42, 255) : (Color)new Color32(17, 56, 66, 255);
+                case "109_SPIDERETTE": return dark ? (Color)new Color32(22, 40, 20, 255) : (Color)new Color32(36, 60, 30, 255);
+                default: return dark ? (Color)new Color32(9, 34, 25, 255) : (Color)new Color32(17, 58, 43, 255);
+            }
+        }
+
+        public static Color CardKitTableGlow(string id)
+        {
+            bool dark = ReferenceDarkMode;
+            switch (id)
+            {
+                case "93_FREECELL": return dark ? (Color)new Color32(28, 72, 84, 230) : (Color)new Color32(40, 100, 112, 235);
+                case "109_SPIDERETTE": return dark ? (Color)new Color32(44, 74, 34, 230) : (Color)new Color32(66, 100, 48, 235);
+                default: return dark ? (Color)new Color32(26, 78, 58, 230) : (Color)new Color32(46, 116, 86, 235);
             }
         }
 
@@ -170,85 +181,45 @@ namespace PocketArcade
             view.Border = root.GetComponent<Image>(); view.Border.color = view.BorderColor; CardKitRound(view.Border, radius);
             view.Border.raycastTarget = true;
 
-            // Face.
-            view.Front = CardKitImage(rect, "Front", null, Color.white, false); CardKitRound(view.Front, radius - edge);
+            // Face (cream paper).
+            view.FrontColor = CardKitFaceCream;
+            view.Front = CardKitImage(rect, "Front", null, CardKitFaceCream, false); CardKitRound(view.Front, radius - edge);
             var front = view.Front.rectTransform; front.anchorMin = Vector2.zero; front.anchorMax = Vector2.one;
             front.offsetMin = new Vector2(edge, edge); front.offsetMax = new Vector2(-edge, -edge);
             Color ink = CardKitIsRed(suit) ? (classic ? CardKitClassicRed : CardKitModernRed) : (classic ? CardKitClassicBlack : CardKitModernBlack);
-            // Measured from the original preview card (26.3 x 36.6): rank glyph
-            // 8.5 at (-5.9, +11.5), small suit 7.2 at (+7.2, +11.9), centre
-            // symbol 19.2 at (0, -5.2); face head 18.3, classic picture 21.8.
-            if (!classic)
-            {
-                var trim = GrapeImage(view.Front.rectTransform, "Grape.Trim", GrapeRing, Grape.C(0xE7C25A, 170));
-                trim.type = Image.Type.Sliced; trim.pixelsPerUnitMultiplier = 40f / Mathf.Max(1, radius - edge);
-                Stretch(trim.rectTransform);
-                trim.rectTransform.offsetMin = new Vector2(edge, edge); trim.rectTransform.offsetMax = new Vector2(-edge, -edge);
-                GrapeDrop(view.Border, Mathf.Max(2, w * .05f));
-            }
+            if (!classic) GrapeDrop(view.Border, Mathf.Max(2, w * .05f));
+            // Index (rank, then the small suit under it) at the top left; pips or the picture to the right.
             view.Number = CardKitImage(rect, "Number", CardKitSprite("Solitaire_Numbers_" + (rank + 1)), ink, true);
-            CardKitAt(view.Number.rectTransform, w * .2757f, h * .1858f, w * .3232f, w * .3232f);
-            string suitSprite = "Solitaire_" + CardKitSuitNames[suit] + (classic ? "" : "_Light");
-            view.SuitSmall = CardKitImage(rect, "SuitSmall", CardKitSprite(suitSprite), Color.white, true);
-            CardKitAt(view.SuitSmall.rectTransform, w * .7738f, h * .1749f, w * .2738f, w * .2738f);
+            CardKitAt(view.Number.rectTransform, w * .20f, h * .12f, w * .32f, w * .32f);
+            view.SuitSmall = CardKitImage(rect, "SuitSmall", CardKitSprite("Solitaire_" + CardKitSuitNames[suit] + "_White"), ink, true);
+            CardKitAt(view.SuitSmall.rectTransform, w * .47f, h * .12f, w * .22f, w * .22f);
             if (rank >= 10)
             {
-                if (classic)
-                {
-                    view.SuitCenter = CardKitImage(rect, "Picture", CardKitSprite("Solitaire_" + CardKitSuitLetters[suit] + CardKitFaceLetters[rank - 10]), Color.white, true);
-                    CardKitAt(view.SuitCenter.rectTransform, w * .5f, h * .6421f, w * .829f, w * .829f);
-                }
-                else
-                {
-                    view.SuitCenter = CardKitImage(rect, "Head", CardKitSprite("Solitaire_" + CardKitFaceNames[rank - 10] + "_Head"), ink, true);
-                    CardKitAt(view.SuitCenter.rectTransform, w * .5f, h * .6421f, w * .696f, w * .696f);
-                }
-            }
-            else
-            {
-                view.SuitCenter = CardKitImage(rect, "SuitCenter", CardKitSprite(suitSprite), Color.white, true);
-                CardKitAt(view.SuitCenter.rectTransform, w * .5f, h * .6421f, w * .73f, w * .73f);
+                view.SuitCenter = CardKitImage(rect, "Picture", CardKitSprite("Solitaire_" + CardKitSuitLetters[suit] + CardKitFaceLetters[rank - 10]), Color.white, true);
+                CardKitAt(view.SuitCenter.rectTransform, w * .64f, h * .52f, w * .62f, w * .62f);
             }
 
-            // Back: white with the cyan inset (scale .8 of the face).
+            // Back: white card stock, burgundy panel with a fine lattice and a centre diamond.
             view.Back = CardKitImage(rect, "Back", null, Color.white, false); CardKitRound(view.Back, radius - edge);
             var back = view.Back.rectTransform; back.anchorMin = Vector2.zero; back.anchorMax = Vector2.one;
             back.offsetMin = new Vector2(edge, edge); back.offsetMax = new Vector2(-edge, -edge);
-            Color decalColor = backStyle == CardKitBack.Spider ? (Color)new Color32(185, 58, 106, 255) : backStyle == CardKitBack.Spiderette ? (Color)new Color32(107, 47, 179, 255) : CardKitBackDecal;
-            float inset = (w - 2 * edge) * (backStyle == CardKitBack.Standard ? .1f : .055f);
-            view.Decal = CardKitImage(back, "Decal", null, decalColor, false); CardKitRound(view.Decal, Mathf.Max(1, radius - edge - inset * .5f));
+            float inset = (w - 2 * edge) * .055f;
+            view.Decal = CardKitImage(back, "Decal", null, CardKitBackDecal, false); CardKitRound(view.Decal, Mathf.Max(1, radius - edge - inset * .5f));
             var decal = view.Decal.rectTransform; decal.anchorMin = Vector2.zero; decal.anchorMax = Vector2.one;
             decal.offsetMin = new Vector2(inset, inset); decal.offsetMax = new Vector2(-inset, -inset);
+            var lattice = CardKitImage(view.Decal.rectTransform, "Lattice", CardKitLatticeSprite(), Color.white, false);
+            Stretch(lattice.rectTransform);
+            lattice.rectTransform.offsetMin = new Vector2(radius * .3f, radius * .3f); lattice.rectTransform.offsetMax = new Vector2(-radius * .3f, -radius * .3f);
             if (backStyle != CardKitBack.Standard)
             {
                 var spider = CardKitSprite("Spider");
-                Color body = backStyle == CardKitBack.Spider ? (Color)new Color32(74, 16, 48, 212) : (Color)new Color32(30, 12, 52, 255);
-                Color shade = backStyle == CardKitBack.Spider ? (Color)new Color32(74, 16, 48, 72) : (Color)new Color32(90, 55, 150, 72);
-                float sw = (w - 2 * edge) * .62f, sh = sw * 308f / 241f, bw = w - 2 * edge, bh = h - 2 * edge;
+                Color body = backStyle == CardKitBack.Spider ? (Color)new Color32(250, 238, 214, 235) : (Color)new Color32(231, 194, 90, 245);
+                Color shade = new Color32(40, 8, 24, 90);
+                float sw = (w - 2 * edge) * .5f, sh = sw * 308f / 241f, bw = w - 2 * edge, bh = h - 2 * edge;
                 var shadow = CardKitImage(view.Decal.rectTransform, "Spider.Shadow", spider, shade, true);
-                CardKitAt(shadow.rectTransform, bw / 2 - inset + w * .05f, bh / 2 - inset + w * .055f, sw, sh);
+                CardKitAt(shadow.rectTransform, bw / 2 - inset + w * .03f, bh / 2 - inset + w * .035f, sw, sh);
                 var icon = CardKitImage(view.Decal.rectTransform, "Spider", spider, body, true);
                 CardKitAt(icon.rectTransform, bw / 2 - inset, bh / 2 - inset, sw, sh);
-            }
-
-            if (!classic)
-            {
-                GrapeGloss(view.Decal, Mathf.Max(1, radius - edge));
-                var line = GrapeImage(view.Decal.rectTransform, "Grape.Trim", GrapeRing, Grape.C(0xFFD66B));
-                line.type = Image.Type.Sliced; line.pixelsPerUnitMultiplier = 40f / Mathf.Max(1, radius - edge);
-                Stretch(line.rectTransform);
-                if (backStyle == CardKitBack.Standard)
-                {
-                    float bw = w - 2 * edge - 2 * inset, bh = h - 2 * edge - 2 * inset;
-                    Color[] rings = { Grape.C(0xFFD66B), CardKitBackDecal, Grape.C(0xFFD66B) };
-                    float[] sizes = { .42f, .28f, .13f };
-                    for (int i = 0; i < 3; i++)
-                    {
-                        var diamond = GrapeImage(view.Decal.rectTransform, "Grape.Diamond", null, rings[i]);
-                        CardKitAt(diamond.rectTransform, bw / 2, bh / 2, w * sizes[i], w * sizes[i]);
-                        diamond.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
-                    }
-                }
             }
 
             CardKitSetFaceUp(rect, faceUp);
@@ -263,7 +234,70 @@ namespace PocketArcade
             view.FaceUp = faceUp;
             view.Front.enabled = faceUp; view.Number.enabled = faceUp; view.SuitSmall.enabled = faceUp;
             if (view.SuitCenter != null) view.SuitCenter.enabled = faceUp;
+            if (faceUp && view.Pips == null && view.Rank < 10) CardKitBuildPips(card, view);
+            if (view.Pips != null) view.Pips.gameObject.SetActive(faceUp);
             view.Back.gameObject.SetActive(!faceUp);
+        }
+
+        // Pip layout of the number cards (built the first time a card shows its face). Columns 0 / 1 / 2 =
+        // left / middle / right, rows 0..1 from the top to the bottom pip line.
+        private static void CardKitBuildPips(RectTransform card, CardKitView view)
+        {
+            float w = card.sizeDelta.x, h = card.sizeDelta.y;
+            bool classic = view.Classic, red = CardKitIsRed(view.Suit);
+            Color ink = red ? (classic ? CardKitClassicRed : CardKitModernRed) : (classic ? CardKitClassicBlack : CardKitModernBlack);
+            var holder = new GameObject("Pips", typeof(RectTransform)).GetComponent<RectTransform>();
+            holder.SetParent(card, false); holder.anchorMin = Vector2.zero; holder.anchorMax = Vector2.one; holder.offsetMin = holder.offsetMax = Vector2.zero;
+            view.Pips = holder;
+            var sprite = CardKitSprite("Solitaire_" + CardKitSuitNames[view.Suit] + "_White");
+            int n = view.Rank + 1;
+            var cols = new List<int>(); var rows = new List<float>();
+            Action<int, float> add = (c, r) => { cols.Add(c); rows.Add(r); };
+            if (n == 1) add(1, .5f);
+            else if (n == 2) { add(1, 0); add(1, 1); }
+            else if (n == 3) { add(1, 0); add(1, .5f); add(1, 1); }
+            else if (n <= 8 && n != 3)
+            {
+                if (n == 4 || n == 5) { add(0, 0); add(2, 0); add(0, 1); add(2, 1); if (n == 5) add(1, .5f); }
+                else { add(0, 0); add(2, 0); add(0, .5f); add(2, .5f); add(0, 1); add(2, 1); if (n >= 7) add(1, .25f); if (n == 8) add(1, .75f); }
+            }
+            else
+            {
+                for (int i = 0; i < 4; i++) { add(0, i / 3f); add(2, i / 3f); }
+                if (n == 9) add(1, .5f); else { add(1, 1f / 6f); add(1, 5f / 6f); }
+            }
+            float[] colX = { .47f, .64f, .81f };
+            float size = n == 1 ? w * .5f : w * .19f;
+            for (int i = 0; i < cols.Count; i++)
+            {
+                var pip = CardKitImage(holder, "Pip", sprite, ink, true);
+                float y = n == 1 ? h * .52f : h * (.26f + .58f * rows[i]);
+                CardKitAt(pip.rectTransform, w * colX[cols[i]], y, size, size);
+                if (n > 1 && rows[i] > .5f) pip.rectTransform.localRotation = Quaternion.Euler(0, 0, 180);
+            }
+        }
+
+        // Burgundy back pattern: fine diagonal lattice with a diamond in the middle (cream lines, drawn once).
+        private static Sprite _cardKitLattice;
+        private static Sprite CardKitLatticeSprite()
+        {
+            if (_cardKitLattice != null) return _cardKitLattice;
+            const int W = 104, H = 144;
+            var pixels = new Color32[W * H];
+            for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                float fx = x + .5f, fy = y + .5f;
+                float r1 = Mathf.Repeat(fx + fy, 16f), r2 = Mathf.Repeat(fx - fy + 1024f, 16f);
+                float line = Mathf.Max(Mathf.Clamp01(1.5f - Mathf.Min(r1, 16f - r1)), Mathf.Clamp01(1.5f - Mathf.Min(r2, 16f - r2)));
+                float alpha = line * .30f;
+                float m = Mathf.Abs(fx - W / 2f) + Mathf.Abs(fy - H / 2f);
+                if (m < 22f) alpha = .16f;
+                float ring = Mathf.Clamp01(1.7f - Mathf.Abs(m - 25f)) * .9f;
+                alpha = Mathf.Max(alpha, ring);
+                pixels[y * W + x] = new Color32(255, 240, 222, (byte)(255 * Mathf.Clamp01(alpha)));
+            }
+            return _cardKitLattice = GrapeSprite(pixels, W, H, 0, TextureWrapMode.Clamp, "Card lattice");
         }
 
         // Original selection state: face #FFFAA5, border #FFFC00.
@@ -279,7 +313,7 @@ namespace PocketArcade
         private static void CardKitDim(RectTransform card, float brightness)
         {
             var view = CardKitViewOf(card); if (view == null) return;
-            view.FrontColor = new Color(brightness, brightness, brightness, 1);
+            view.FrontColor = new Color(CardKitFaceCream.r * brightness, CardKitFaceCream.g * brightness, CardKitFaceCream.b * brightness, 1);
             if (!view.Highlighted) view.Front.color = view.FrontColor;
         }
 
@@ -426,12 +460,11 @@ namespace PocketArcade
             var image = slot.GetComponent<Image>(); CardKitRound(image, radius);
             if (kind == CardKitSlotKind.Foundation || kind == CardKitSlotKind.FreeCell)
             {
-                var line = GrapeImage(slot, "Grape.Trim", GrapeRing, Grape.C(0xFFD66B, 190)); line.type = Image.Type.Sliced;
-                line.pixelsPerUnitMultiplier = 40f / Mathf.Max(1, radius); Stretch(line.rectTransform);
+                var dash = GrapeImage(slot, "Card.Dash", CardKitDashSprite(w, h, radius), new Color(1f, .96f, .88f, .5f)); Stretch(dash.rectTransform);
             }
             if (kind == CardKitSlotKind.Foundation && suit >= 0 && suit <= 3)
             {
-                var icon = CardKitImage(slot, "Icon", CardKitSprite("Solitaire_" + CardKitSuitNames[suit]), CardKitTargetIcon, true);
+                var icon = CardKitImage(slot, "Icon", CardKitSprite("Solitaire_" + CardKitSuitNames[suit] + "_White"), new Color(1f, .96f, .88f, .22f), true);
                 CardKitAt(icon.rectTransform, w / 2, h / 2, w * .55f, w * .55f);
             }
             if (kind == CardKitSlotKind.Stock)
@@ -444,6 +477,204 @@ namespace PocketArcade
                 CardKitAt(arrow.rectTransform, w / 2, h / 2, w * .34f, w * .34f);
             }
             return slot;
+        }
+
+        // Dashed rounded outline for empty free-cell / foundation places, drawn once per size (2 texels per unit).
+        private static readonly Dictionary<int, Sprite> _cardKitDash = new Dictionary<int, Sprite>();
+        private static Sprite CardKitDashSprite(float w, float h, float radius)
+        {
+            int key = Mathf.RoundToInt(w * 10) * 1000 + Mathf.RoundToInt(h);
+            Sprite cached;
+            if (_cardKitDash.TryGetValue(key, out cached) && cached != null) return cached;
+            int W = Mathf.Max(8, Mathf.RoundToInt(w * 2)), H = Mathf.Max(8, Mathf.RoundToInt(h * 2));
+            float r = Mathf.Min(radius * 2, Mathf.Min(W, H) / 2f - 1), thick = 3f, hx = W / 2f, hy = H / 2f, sx = hx - r, sy = hy - r;
+            var pixels = new Color32[W * H];
+            for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                float ax = Mathf.Abs(x + .5f - hx), ay = Mathf.Abs(y + .5f - hy);
+                float qx = ax - sx, qy = ay - sy;
+                float d = new Vector2(Mathf.Max(qx, 0), Mathf.Max(qy, 0)).magnitude + Mathf.Min(Mathf.Max(qx, qy), 0) - r;
+                float alpha = Mathf.Clamp01(thick / 2 + .5f - Mathf.Abs(d + thick / 2));
+                if (alpha <= 0) continue;
+                float t;
+                if (qx > 0 && qy > 0) t = sx + r * Mathf.Atan2(qx, qy);
+                else if (qy > 0) t = ax;
+                else t = sx + r * Mathf.PI / 2 + (sy - ay);
+                float phase = Mathf.Repeat(t, 16f);
+                float on = Mathf.Clamp01(Mathf.Min(phase, 9f - phase) + .5f);
+                alpha *= on;
+                pixels[y * W + x] = new Color32(255, 255, 255, (byte)(255 * alpha));
+            }
+            var sprite = GrapeSprite(pixels, W, H, 0, TextureWrapMode.Clamp, "Card dash");
+            _cardKitDash[key] = sprite;
+            return sprite;
+        }
+
+        // ------------------------------------------------------------------
+        // Card table dressing shared by the card games (decoration only).
+        // ------------------------------------------------------------------
+
+        private static Sprite _cardKitWood, _cardKitFelt;
+
+        // Wood rim around the screen, 9-sliced (rim 14 units at pixelsPerUnitMultiplier 2).
+        private static Sprite CardKitWoodSprite()
+        {
+            if (_cardKitWood != null) return _cardKitWood;
+            const int S = 192, rim = 28, border = 80; const float inner = 48f;
+            var pixels = new Color32[S * S];
+            for (int y = 0; y < S; y++)
+            for (int x = 0; x < S; x++)
+            {
+                int ex = Mathf.Min(x, S - 1 - x), ey = Mathf.Min(y, S - 1 - y);
+                // Inner (transparent) rounded rectangle: distance below 0 means inside the window.
+                float qx = rim + inner - Mathf.Min(x + .5f, S - x - .5f), qy = rim + inner - Mathf.Min(y + .5f, S - y - .5f);
+                float d;
+                if (qx > 0 && qy > 0) d = new Vector2(qx, qy).magnitude - inner;
+                else d = Mathf.Max(rim - Mathf.Min(x + .5f, S - x - .5f), rim - Mathf.Min(y + .5f, S - y - .5f));
+                // d < 0: inside the window (hole); window edge at d = 0.
+                if (d <= 0)
+                {
+                    float shade = Mathf.Clamp01(1f + d / 16f);                       // soft shadow cast onto the baize
+                    pixels[y * S + x] = new Color32(0, 0, 0, (byte)(255 * shade * shade * .42f));
+                    continue;
+                }
+                // Grain runs along the strip: by y in the top / bottom strips, by x in the side strips.
+                float along = ex < ey ? y : x;
+                float v = ex < ey ? x : y;
+                float g = Mathf.Sin(v * .55f + Mathf.Sin(along * .09f) * 1.6f) * .5f + Mathf.Sin(v * 1.9f + 1.3f) * .22f + Mathf.Sin(v * .21f) * .3f;
+                float tone = .5f + g * .45f;
+                var dark = new Color(.36f, .21f, .13f); var light = new Color(.55f, .36f, .24f);
+                var c = Color.Lerp(dark, light, Mathf.Clamp01(tone));
+                if (d < 2.5f) c = Color.Lerp(c, new Color(.17f, .09f, .06f), .55f);    // dark lip beside the baize
+                int outer = Mathf.Min(ex, ey);
+                if (outer < 2) c = Color.Lerp(c, new Color(.74f, .52f, .36f), .4f);    // lit outer edge
+                pixels[y * S + x] = (Color32)c;
+            }
+            return _cardKitWood = GrapeSprite(pixels, S, S, border, TextureWrapMode.Clamp, "Card table wood");
+        }
+
+        // Fine felt grain, tiled over the baize.
+        private static Sprite CardKitFeltSprite()
+        {
+            if (_cardKitFelt != null) return _cardKitFelt;
+            const int S = 64;
+            var pixels = new Color32[S * S];
+            var random = new System.Random(4711);
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                int n = random.Next(0, 100);
+                pixels[i] = n < 50 ? new Color32(255, 255, 255, (byte)random.Next(0, 9)) : new Color32(0, 0, 0, (byte)random.Next(0, 14));
+            }
+            return _cardKitFelt = GrapeSprite(pixels, S, S, 0, TextureWrapMode.Repeat, "Card table felt");
+        }
+
+        // Baize (dark edge colour is the page colour, a lighter pool in the middle, felt grain) and the wood rim.
+        // Call right after ReviewPage; everything it adds sits behind the game and ignores input.
+        private void CardKitTable(RectTransform page, Color glow)
+        {
+            if (page == null) return;
+            var backdrop = page.Find("Grape.Backdrop");
+            if (backdrop != null) backdrop.gameObject.SetActive(false);
+            var layer = new GameObject("CardTable", typeof(RectTransform)).GetComponent<RectTransform>();
+            layer.SetParent(page, false); Place(layer, 0, 0, 720, ReviewHeight);
+            var pool = GrapeImage(layer, "CardTable.Pool", Art.Glow, glow);
+            Place(pool.rectTransform, -220, ReviewHeight * .46f - 600, 1160, 1200);
+            var felt = GrapeImage(layer, "CardTable.Felt", CardKitFeltSprite(), Color.white);
+            felt.type = Image.Type.Tiled; felt.pixelsPerUnitMultiplier = 2f; Stretch(felt.rectTransform);
+            var wood = GrapeImage(layer, "CardTable.Wood", CardKitWoodSprite(), Color.white);
+            wood.type = Image.Type.Sliced; wood.pixelsPerUnitMultiplier = 2f; Stretch(wood.rectTransform);
+            layer.SetSiblingIndex(backdrop != null ? backdrop.GetSiblingIndex() + 1 : 0);
+        }
+
+        // Back and restart: plain white line icons on the table, same names, rects and actions as before.
+        private void CardKitBackRestart(RectTransform page, string backName, string restartName, Action back, Action restart)
+        {
+            PaperGameIconButton(page, backName, "PaperBack", 18, 112, 96, 48, Color.white, back);
+            PaperGameIconButton(page, restartName, "PaperReset", 606, 112, 96, 48, Color.white, restart);
+        }
+
+        // Header figures on a paper plate: small muted label over a bold figure. One or two columns
+        // (rightLabel null = one). Returns the figure texts.
+        private Text[] CardKitStatHeader(RectTransform page, string leftLabel, string leftValue, string rightLabel, string rightValue)
+        {
+            bool two = rightLabel != null;
+            float colW = 180, plateW = two ? colW * 2 + 24 : colW + 40, x0 = 360 - plateW / 2;
+            var plate = PaperGameStatPlate(page, x0, 110, plateW, 92);
+            var values = new Text[two ? 2 : 1];
+            for (int i = 0; i < values.Length; i++)
+            {
+                float cx = (two ? 12 : 20) + i * colW;
+                var label = ReviewText(plate, Loc.T(i == 0 ? leftLabel : rightLabel), cx, 8, colW, 28, 20, PaperText2, false);
+                label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false;
+                label.horizontalOverflow = HorizontalWrapMode.Overflow;
+                float labelWidth = label.preferredWidth;
+                if (labelWidth > colW - 12) label.fontSize = Mathf.Max(12, Mathf.FloorToInt(20 * (colW - 12) / labelWidth));
+                values[i] = ReviewText(plate, i == 0 ? leftValue : rightValue, cx, 32, colW, 54, 42, PaperText, true);
+                values[i].alignment = TextAnchor.MiddleCenter; values[i].raycastTarget = false;
+                values[i].resizeTextForBestFit = true; values[i].resizeTextMinSize = 20; values[i].resizeTextMaxSize = 42;
+            }
+            if (two)
+            {
+                var rule = Panel(plate, PaperHair2); rule.name = "Paper.StatRule"; Place(rule, plateW / 2 - 1, 18, 2, 56); rule.GetComponent<Image>().raycastTarget = false;
+            }
+            return values;
+        }
+
+        // Bold tool button (Undo, Redo, Add column, Hint ...): paper face with an accent ring, line icon, caption
+        // and optional count dot. The real transparent Button sits over it with the same rect. Returns a
+        // ShellPowerButton so callers keep .Button / .BadgeText; use CardKitToolState instead of SetActive.
+        private ShellPowerButton CardKitTool(RectTransform parent, string name, string icon, string label, float cx, float cy, float size,
+            Action action, ShellBadge badge = ShellBadge.None, int count = 0)
+        {
+            float face = Mathf.Min(104f, size), x = cx - face / 2, y = cy - face / 2;
+            var group = new GameObject(name + ".Tool", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
+            group.SetParent(parent, false); Stretch(group);
+            var plate = PaperGameToolFace(group, x, y, face);
+            float iconSize = face * .5f;
+            PaperIcon(plate, icon, (face - 6 - iconSize) / 2, (face - 6 - iconSize) / 2, iconSize, PaperGameToolInk);
+            var button = ReviewButton(group, name, "", Color.clear, action, x, y, face, face);
+            var captionText = button.GetComponentInChildren<Text>();
+            if (captionText != null) UnityEngine.Object.Destroy(captionText.gameObject);
+            if (label != null) PaperGameToolCaption(group, Loc.T(label), x, y + face + 8, face);
+            var state = new GameObject("Tool.State", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            state.transform.SetParent(group, false); state.raycastTarget = false; state.gameObject.SetActive(false);
+            var view = new ShellPowerButton { Button = button, Circle = state, Fill = PaperAccent, CaptionInk = PaperText };
+            if (badge == ShellBadge.Count)
+            {
+                float d = 38;
+                var dot = Panel(group, PaperAccent); dot.name = name + ".Badge"; dot.GetComponent<Image>().sprite = ReviewDisc(); dot.GetComponent<Image>().raycastTarget = false;
+                Place(dot, x + face - d * .7f, y - d * .3f, d, d);
+                view.Badge = dot;
+                view.BadgeText = ReviewText(dot, count.ToString(), 0, -1, d, d, Mathf.RoundToInt(d * .56f), Color.white);
+                view.BadgeText.alignment = TextAnchor.MiddleCenter; view.BadgeText.raycastTarget = false;
+            }
+            else if (badge == ShellBadge.Video || badge == ShellBadge.Free)
+            {
+                float d = 38;
+                var disc = Panel(group, new Color32(49, 163, 84, 255)); disc.name = name + (badge == ShellBadge.Video ? ".Video" : ".Free");
+                disc.GetComponent<Image>().sprite = ReviewDisc(); disc.GetComponent<Image>().raycastTarget = false;
+                Place(disc, x + face - d * .7f, y - d * .3f, d, d);
+                view.Badge = disc;
+                var clap = Art.ReferenceIcon("WatchAdIcon");
+                if (clap != null)
+                {
+                    var img = new GameObject("WatchAd", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                    img.transform.SetParent(disc, false); img.sprite = clap; img.preserveAspect = true; img.raycastTarget = false;
+                    Place(img.rectTransform, d * .2f, d * .2f, d * .6f, d * .6f);
+                }
+                if (badge == ShellBadge.Video && AdsEnabled) UiMotion.Ensure<RewardedAdAvailability>(disc.gameObject);
+            }
+            return view;
+        }
+
+        // Same as ShellPowerButton.SetActive plus the dimmed look of the paper tool (face, icon, caption).
+        private static void CardKitToolState(ShellPowerButton view, bool active)
+        {
+            if (view == null) return;
+            view.SetActive(active);
+            var group = view.Button != null && view.Button.transform.parent != null ? view.Button.transform.parent.GetComponent<CanvasGroup>() : null;
+            if (group != null) group.alpha = active ? 1f : .45f;
         }
 
         // Bright stars + glow over a card (win cascade / completed run).

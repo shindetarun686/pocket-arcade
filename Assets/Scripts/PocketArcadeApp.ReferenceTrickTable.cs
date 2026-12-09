@@ -121,7 +121,7 @@ namespace PocketArcade
             // Escape route (UI/UX): a popup that waits for input (e.g. the Spades bid)
             // keeps the round Back button reachable above its cover.
             if (keepBack && previousBack != null)
-                ReviewCircle(layer, name + ".Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => previousBack());
+                PaperGameIconButton(layer, name + ".Back", "PaperBack", 18, 112, 96, 48, Color.white, () => previousBack());
             close = () => { if (overlay != null) { overlay.gameObject.SetActive(false); Destroy(overlay.gameObject); } _back = previousBack; };
             if (!MotionInstant) UiMotion.Fade(overlay, .2f);
             return layer;

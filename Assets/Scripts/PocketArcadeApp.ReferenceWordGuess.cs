@@ -25,22 +25,22 @@ namespace PocketArcade
     {
         private static readonly Color WordPage = new Color32(239, 233, 255, 255);     // APK camera #FFECCE
         private static readonly Color WordPill = new Color32(107, 63, 176, 255);        // independent (dark pill on a cream page)
-        private static readonly Color WordRefGreen = new Color32(47, 190, 122, 255);   // APK tutorial #32B744
-        private static readonly Color WordRefYellow = new Color32(245, 178, 46, 255); // APK tutorial #FFBF2F
-        private static readonly Color WordRefGray = new Color32(106, 90, 140, 255);     // APK tutorial #565758
-        private static readonly Color WordKeyInk = new Color32(58, 32, 102, 255);      // APK key text #424952
-        private static readonly Color WordInvalid = new Color32(229, 53, 55, 255);    // APK #E53537
+        private static readonly Color WordRefGreen = new Color32(92, 168, 138, 255);   // APK tutorial #32B744
+        private static readonly Color WordRefYellow = new Color32(172, 130, 42, 255); // APK tutorial #FFBF2F
+        private static readonly Color WordRefGray = new Color32(96, 86, 104, 255);     // APK tutorial #565758
+        private static readonly Color WordKeyInk = new Color32(36, 26, 38, 255);      // APK key text #424952
+        private static readonly Color WordInvalid = new Color32(196, 72, 52, 255);    // APK #E53537
         private static readonly Color WordTileOutline = new Color32(201, 184, 240, 255); // APK emptyState outline #F8E8D1
-        private static readonly Color WordTyped = new Color32(230, 220, 255, 255);     // APK occupiedState fill #F1D7B7
-        private static readonly Color WordTypedOutline = new Color32(106, 90, 140, 255); // APK occupiedState outline #565758
-        private static readonly Color WordKeyFill = new Color32(255, 255, 255, 255);   // APK key image / emptyState #F1D7B9
-        private static readonly Color WordAbsentKeyInk = new Color32(207, 196, 234, 255); // APK incorrectState keyboard text #A9AEB4
+        private static readonly Color WordTyped = new Color32(251, 245, 232, 255);     // APK occupiedState fill #F1D7B7
+        private static readonly Color WordTypedOutline = new Color32(122, 31, 61, 255); // APK occupiedState outline #565758
+        private static readonly Color WordKeyFill = new Color32(251, 245, 232, 255);   // APK key image / emptyState #F1D7B9
+        private static readonly Color WordAbsentKeyInk = new Color32(244, 240, 247, 255); // APK incorrectState keyboard text #A9AEB4
         private static readonly Color WordTeal = new Color32(54, 199, 181, 255);
         // APK SubmitButton lightModeScheme.
-        private static readonly Color WordSubmitReady = new Color32(47, 190, 122, 255);  // #76CA3E
-        private static readonly Color WordSubmitWait = new Color32(185, 172, 220, 255);  // #AEB4BC
-        private static readonly Color WordSubmitWaitInk = new Color32(238, 238, 238, 255); // #EEEEEE
-        private static readonly Color WordSubmitInvalid = new Color32(255, 95, 87, 255); // #FF5F57
+        private static readonly Color WordSubmitReady = new Color32(122, 31, 61, 255);  // #76CA3E
+        private static readonly Color WordSubmitWait = new Color32(184, 166, 176, 255);  // #AEB4BC
+        private static readonly Color WordSubmitWaitInk = new Color32(250, 246, 240, 255); // #EEEEEE
+        private static readonly Color WordSubmitInvalid = new Color32(196, 72, 52, 255); // #FF5F57
         // APK Wordle settings: startHints per tier (tiers 3-4 independent).
         private static readonly int[] WordStartHints = { 4, 2, 0, 0, 0 };
 
@@ -89,17 +89,16 @@ namespace PocketArcade
             render = () =>
             {
                 if (session != _screenSession) return;
-                var page = ReviewPage(WordPage, "Reference.WordGuess");
+                var page = WordKitPage(PaperPage, "Reference.WordGuess");
                 _back = () => BackToLobby(id);
                 float H = ReviewHeight;
 
                 // ---- Header: Back, streak pills, language flag (hasLanguage) ----
-                ReviewCircle(page, "WordGuess.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
+                PaperGameIconButton(page, "WordGuess.Back", "PaperBack", 8, 64, 96, 44, PaperText, () => BackToLobby(id));
                 int streak = Streak(id), best = Mathf.Max(streak, Mathf.Max(0, Best(id + ".streak")));
-                var pills = ShellModeHeader(page, "CURRENT STREAK", streak.ToString(), "ALL TIME", best.ToString(), WordPill, WordTeal);
-                foreach (var label in pills[1].transform.parent.GetComponentsInChildren<Text>())
-                    if (label.text == "ALL TIME") label.color = WordTeal;
-                ReviewCircle(page, "WordGuess.Language", "ref:Flag_UK", null, 606, 112, 96, Color.white, Color.white,
+                WordKitHeader(page, new[] { PaperT("Current streak", "CURRENT STREAK"), PaperT("All time", "ALL TIME") },
+                    new[] { streak.ToString(), best.ToString() }, new[] { PaperText, PaperText }, new[] { 220f, 170f });
+                ReviewCircle(page, "WordGuess.Language", "ref:Flag_UK", null, 626, 68, 80, Color.white, Color.white,
                     () => Toast("Offline word list: English"));
 
                 // ---- Vertical layout from the bottom (APK Submit 430 x 80 at 257 above the bottom) ----
@@ -117,6 +116,7 @@ namespace PocketArcade
                 var guesses = game.Guesses;
                 var keyState = new int[26]; for (int k = 0; k < 26; k++) keyState[k] = -1;
                 foreach (char absent in startAbsent) keyState[absent - 'A'] = 0;
+                WordKitFrame(page, "WordGuess.Frame", boardX - 18, boardY - 18, boardW + 36, boardH + 36, WordKitWoodRim, new Color32(38, 29, 33, 255), 36, 16);
                 var boardRect = new GameObject("WordGuess.Board", typeof(RectTransform)).GetComponent<RectTransform>();
                 boardRect.SetParent(page, false); Place(boardRect, boardX, boardY, boardW, boardH);
                 for (int row = 0; row < rows; row++)
@@ -128,18 +128,19 @@ namespace PocketArcade
                         int state = feedback == null ? -1 : feedback[col];
                         bool typed = feedback == null && col < word.Length;
                         bool hinted = row == guesses.Length && !game.IsOver && (_wordHintMask & (1 << col)) != 0 && col >= word.Length;
-                        Color fill = state == 2 ? WordRefGreen : state == 1 ? WordRefYellow : state == 0 ? WordRefGray : typed ? WordTyped : Color.white;
-                        Color edge = state >= 0 ? fill : typed ? WordTypedOutline : WordTileOutline;
+                        Color slot = new Color32(31, 24, 28, 255);
+                        Color fill = state == 2 ? WordRefGreen : state == 1 ? WordRefYellow : state == 0 ? WordRefGray : typed ? WordTyped : slot;
+                        Color edge = state >= 0 ? Color.Lerp(fill, Color.black, .24f) : typed ? WordTypedOutline : slot;
                         var cell = Panel(boardRect, edge); cell.name = "WordGuess.Cell." + (row * 5 + col);
                         cell.GetComponent<Image>().raycastTarget = false;
                         PlaceCentered(cell, col * (tile + 10), row * (tile + 10), tile, tile); ReviewPlate(cell, edge, tile * .12f);
                         var face = Panel(cell, fill); face.GetComponent<Image>().raycastTarget = false;
-                        Place(face, 3, 3, tile - 6, tile - 6); ReviewPlate(face, fill, tile * .12f - 3);
+                        Place(face, 3, 3, tile - 6, state >= 0 ? tile - 10 : tile - 6); ReviewPlate(face, fill, tile * .12f - 3);
                         GrapeGem(cell, tile * .12f, 5);
                         string shown = col < word.Length ? word[col].ToString() : hinted ? game.Target[col].ToString() : "";
                         if (shown.Length > 0)
                         {
-                            Color ink = state >= 0 ? Color.white : hinted ? new Color(WordKeyInk.r, WordKeyInk.g, WordKeyInk.b, .35f) : WordKeyInk;
+                            Color ink = state >= 0 ? Color.white : hinted ? new Color(1, 1, 1, .35f) : WordKeyInk;
                             var letter = ReviewText(cell, shown, 0, 2, tile, tile, Mathf.RoundToInt(tile * .6f), ink);
                             letter.alignment = TextAnchor.MiddleCenter;
                         }
@@ -181,17 +182,14 @@ namespace PocketArcade
                         char letter = keyRows[r][k];
                         int s = keyState[letter - 'A'];
                         Color fill = s == 2 ? WordRefGreen : s == 1 ? WordRefYellow : s == 0 ? WordRefGray : WordKeyFill;
-                        var key = ReviewButton(page, "WordKey_" + letter, "", fill, () => type(letter), x + k * (keyW + 7), y, keyW, keyH);
-                        ReviewPlate(key.GetComponent<RectTransform>(), fill, 12);
-                        GrapeDrop(key, 5);
+                        var key = WordKitKey(page, "WordKey_" + letter, fill, () => type(letter), x + k * (keyW + 7), y, keyW, keyH);
                         var text = ReviewText(key.transform, letter.ToString(), 0, 1, keyW, keyH, 40, s == 0 ? WordAbsentKeyInk : s > 0 ? Color.white : WordKeyInk);
                         text.alignment = TextAnchor.MiddleCenter;
                     }
                     if (r == 2)
                     {
                         float dx = x + count * (keyW + 7);
-                        var del = ReviewButton(page, "WordKey_DEL", "", WordKeyFill, () => erase(), dx, y, keyW * 1.5f, keyH);
-                        ReviewPlate(del.GetComponent<RectTransform>(), WordKeyFill, 12);
+                        var del = WordKitKey(page, "WordKey_DEL", WordKeyFill, () => erase(), dx, y, keyW * 1.5f, keyH);
                         var arrow = Glyph(del.transform, "arrow0", WordKeyInk, keyW * .75f - 22, keyH / 2 - 22, 44, 44); arrow.Weight = 6; arrow.raycastTarget = false;
                     }
                 }
@@ -199,15 +197,15 @@ namespace PocketArcade
                 // ---- Submit (APK 430 x 80 at x -34 from centre) and pink Hint (x +250) ----
                 bool fullRow = !game.IsOver && entry.Length == 5, validRow = fullRow && ArcadeWords.Contains(entry);
                 Color submitFill = !fullRow ? WordSubmitWait : validRow ? WordSubmitReady : WordSubmitInvalid;
-                var lip = Panel(page, Color.Lerp(submitFill, Color.black, .16f)); Place(lip, 111, submitCy - 40 + 5, 430, 80); ReviewPlate(lip, lip.GetComponent<Image>().color, 20);
+                var lip = Panel(page, Color.Lerp(submitFill, Color.black, .2f)); Place(lip, 32, submitCy - 48 + 5, 520, 96); ReviewPlate(lip, lip.GetComponent<Image>().color, 24);
                 lip.GetComponent<Image>().raycastTarget = false;
-                var submitButton = ReviewButton(page, "WordEnter", "", submitFill, () => submit(), 111, submitCy - 40, 430, 75);
-                ReviewPlate(submitButton.GetComponent<RectTransform>(), submitFill, 20);
-                var submitText = ReviewText(submitButton.transform, Loc.T("SUBMIT"), 0, 0, 430, 75, 40, fullRow ? Color.white : WordSubmitWaitInk);
-                submitText.alignment = TextAnchor.MiddleCenter;
+                var submitButton = ReviewButton(page, "WordEnter", "", submitFill, () => submit(), 32, submitCy - 48, 520, 96);
+                ReviewPlate(submitButton.GetComponent<RectTransform>(), submitFill, 24);
+                var submitText = ReviewText(submitButton.transform, Loc.T("SUBMIT"), 0, 0, 520, 96, 40, fullRow ? Color.white : WordSubmitWaitInk);
+                submitText.alignment = TextAnchor.MiddleCenter; submitText.raycastTarget = false;
                 int hintsLeft = hintPool();
-                var hintView = ShellPower(page, "WordGuess.Hint", "Hint", null, 610, submitCy, 100, ShellPink, () => hint(),
-                    hintsLeft > 0 ? ShellBadge.Count : ShellBadge.Video, hintsLeft);
+                var hintView = WordKitTool(page, "WordGuess.Hint", "Hint", null, 576, submitCy - 52, 104, () => hint(),
+                    hintsLeft > 0 ? hintsLeft : -1, hintsLeft <= 0);
                 hintView.SetActive(!game.IsOver);
 
                 Debug.Log("ReferenceWordGuess tier=" + tier + " limit=" + game.GuessLimit + " row=" + guesses.Length + " entry=" + entry + " hints=" + hintsLeft + " absent=" + startAbsent

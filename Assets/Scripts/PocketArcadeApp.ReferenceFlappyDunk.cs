@@ -35,22 +35,22 @@ namespace PocketArcade
         private FlappyDunkRefRun _flappyDunkRef;
         private const string FlappyDunkRefGameId = "72_FLAPPYDUNK";
 
-        private static readonly Color FlappyDunkSky = new Color32(39, 21, 92, 255);      // Quad #E3E0C4
-        private static readonly Color FlappyDunkCloud = new Color32(78, 58, 134, 255);    // #F1EFD9
-        private static readonly Color FlappyDunkSand = new Color32(106, 46, 102, 255);     // #D3CAA5
-        private static readonly Color FlappyDunkGround = new Color32(51, 26, 78, 255);     // #93462E
+        private static readonly Color FlappyDunkSky = new Color32(176, 70, 90, 255);      // Quad #E3E0C4
+        private static readonly Color FlappyDunkCloud = new Color32(196, 100, 118, 255);    // #F1EFD9
+        private static readonly Color FlappyDunkSand = new Color32(160, 58, 80, 255);     // #D3CAA5
+        private static readonly Color FlappyDunkGround = new Color32(206, 166, 110, 255);     // #93462E
         private static readonly int[] FlappyDunkSkyScores = { 50, 100, 150, 200, 250, 300, 350 };
-        private static readonly Color[] FlappyDunkSkyColors = { new Color32(46, 26, 102, 255), new Color32(64, 30, 108, 255), new Color32(85, 32, 106, 255), new Color32(106, 36, 98, 255), new Color32(53, 32, 110, 255), new Color32(32, 32, 98, 255), new Color32(24, 14, 72, 255) };
-        private static readonly Color FlappyDunkHoopRed = new Color32(255, 79, 120, 255);    // #FF5F57
-        private static readonly Color FlappyDunkHoopCyan = new Color32(47, 200, 245, 255);   // _colorInverted #00C2F0
-        private static readonly Color FlappyDunkShieldTint = new Color32(0, 255, 223, 255); // #00FFDF
-        private static readonly Color FlappyDunkShieldText = new Color32(0, 255, 188, 255); // #00FFBC
-        private static readonly Color FlappyDunkBallOrange = new Color32(255, 139, 54, 255); // #FF8B36
+        private static readonly Color[] FlappyDunkSkyColors = { new Color32(176, 70, 90, 255), new Color32(168, 64, 98, 255), new Color32(160, 60, 106, 255), new Color32(150, 58, 100, 255), new Color32(140, 56, 90, 255), new Color32(126, 50, 80, 255), new Color32(104, 42, 66, 255) };
+        private static readonly Color FlappyDunkHoopRed = new Color32(255, 168, 178, 255);    // #FF5F57, lightened for contrast on the crimson wall
+        private static readonly Color FlappyDunkHoopCyan = new Color32(74, 127, 181, 255);   // _colorInverted #00C2F0
+        private static readonly Color FlappyDunkShieldTint = new Color32(79, 155, 124, 255); // #00FFDF
+        private static readonly Color FlappyDunkShieldText = new Color32(120, 200, 164, 255); // #00FFBC
+        private static readonly Color FlappyDunkBallOrange = new Color32(255, 178, 56, 255); // #FF8B36, brightened for contrast on the crimson wall
         private static readonly Color FlappyDunkBallPink = new Color32(255, 66, 163, 255);   // swishBallColor1
         private static readonly Color FlappyDunkBallNavy = new Color32(44, 78, 120, 255);    // swishBallColor2
         private static readonly Color FlappyDunkLine = new Color32(247, 152, 119, 255);      // LineRenderer #F79877
         private static readonly Color FlappyDunkFailed = new Color32(192, 55, 55, 165);      // #C03737A5
-        private static readonly Color FlappyDunkPill = new Color32(67, 40, 122, 255);        // [I] darker floor tone
+        private static readonly Color FlappyDunkPill = new Color32(206, 166, 110, 255);        // [I] darker floor tone
 
         // Backdrop pattern (one 13.4-unit period, world units, y up) [D].
         private static readonly float[] FlappyDunkDunes = { -6.70f, -5.11f, -1.49f, -5.36f, 1.88f, -6.10f, 6.70f, -5.11f }; // circles d 9.39
@@ -98,7 +98,8 @@ namespace PocketArcade
             Func<float, float> py = y => centerY - y * ppu;
 
             // ---- Page and desert backdrop ----
-            var page = ReviewPage(FlappyDunkSky, "Reference.FlappyDunk");
+            var page = ReviewPage(PaperPage, "Reference.FlappyDunk");
+            ArcPaperPage(page);
             _back = leave;
             Func<string, RectTransform> layerOf = name =>
             {
@@ -106,7 +107,7 @@ namespace PocketArcade
                 r.SetParent(page, false); Place(r, 0, 0, 720, H); return r;
             };
             var sky = Panel(page, FlappyDunkSky); sky.name = "FlappyDunk.Sky"; Place(sky, -10, -10, 740, H + 20); sky.GetComponent<Image>().raycastTarget = false;
-            GrapeGlow(sky, -250, H * .45f, 1240, H * .8f, Grape.C(0xF5917A, 215));   // dusk light along the horizon
+            ArcLayer(sky, "FlappyDunk.Bricks", ArcBrickSprite(), new Color(1, 1, 1, .9f), 0, 0, 740, H + 20, true);   // dusk light along the horizon
             // Each layer: three copies of the 13.4-unit pattern, moved as one.
             Func<string, Action<RectTransform>, RectTransform[]> backdrop = (name, build) =>
             {
@@ -258,10 +259,13 @@ namespace PocketArcade
             }
 
             // ---- Header (shell) ----
-            ReviewCircle(page, "FlappyDunk.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, leave);
-            ReviewCircle(page, "FlappyDunk.Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink,
+            // Band stops at the roof edge so the ceiling and its danger pulse stay visible on short screens.
+            var headerBand = Panel(page, PaperPage); headerBand.name = "FlappyDunk.HeaderBand";
+            Place(headerBand, 0, 0, 720, Mathf.Max(0, Mathf.Min(198, H * .13f))); headerBand.GetComponent<Image>().raycastTarget = false;
+            ArcBack(page, "FlappyDunk.Back", leave);
+            ArcRestart(page, "FlappyDunk.Restart",
                 () => { if (!finished) Confirm(Loc.T("New run?"), Loc.T("Start a new run? Your best score is kept."), () => { fresh(); AnalyticsRestart(id); }); });
-            var pills = ShellModeHeader(page, SortDifficultyNames[tier] + " MODE", "0", "ALL TIME", record.best.ToString(), FlappyDunkPill);
+            var pills = ArcSoloBar(page, PaperT("Score", "SCORE"), "0", PaperT("Best", "ALL TIME"), record.best.ToString(), SortDifficultyNames[tier]);
             // Swish / combo / shield texts (canvas 915 x 1931, match width [D]).
             float cu = 720f / 915f;
             Func<string, float, Color, Text> bannerText = (name, canvasY, tint) =>
@@ -480,7 +484,7 @@ namespace PocketArcade
                 if (swishClock >= 0) { swishClock += dt; if (swishClock > .8f) { swishText.gameObject.SetActive(false); swishClock = -1; } }
                 if (comboClock >= 0) { comboClock += dt; if (comboClock > .8f) { comboText.gameObject.SetActive(false); comboClock = -1; } }
                 if (shieldClock >= 0) { shieldClock += dt; if (shieldClock > 1.2f) { shieldText.gameObject.SetActive(false); shieldClock = -1; } }
-                Color wallTint = run.WallsDeadly ? Color.Lerp(FlappyDunkGround, new Color32(214, 60, 60, 255), MotionInstant ? .5f : .35f + .25f * Mathf.Sin(Time.unscaledTime * 8)) : FlappyDunkGround;
+                Color wallTint = run.WallsDeadly ? Color.Lerp(FlappyDunkGround, new Color32(210, 20, 30, 255), MotionInstant ? .8f : .6f + .3f * Mathf.Sin(Time.unscaledTime * 8)) : FlappyDunkGround;
                 roof.GetComponent<Image>().color = floor.GetComponent<Image>().color = wallTint;
             };
 

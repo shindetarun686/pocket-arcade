@@ -16,6 +16,11 @@ namespace PocketArcade
     {
         private static readonly Color TrisNeutral = new Color32(42, 22, 96, 255);   // #414A53
         private static readonly Color TrisBlue = new Color32(51, 196, 255, 255);     // #01ADF5
+        // Paper look: chalkboard, chalk, and the two chalk colours.
+        private static readonly Color TrisBoard = new Color32(42, 72, 68, 255);
+        private static readonly Color TrisChalk = new Color32(232, 228, 214, 255);
+        private static readonly Color TrisPink = new Color32(244, 160, 178, 255);
+        private static readonly Color TrisYellow = new Color32(244, 214, 126, 255);
 
         private void ShowReferenceTicTacToe()
         {
@@ -30,9 +35,9 @@ namespace PocketArcade
             Func<int, bool> isRed = value => vsBot ? value == save.humanPlayer : value == 1;
             Func<bool> humanTurn = () => !vsBot || board.CurrentPlayer == save.humanPlayer;
 
-            var page = ReviewPage(TrisNeutral, "Reference.TicTacToe");
+            var page = ReviewPage(PaperPage, "Reference.TicTacToe.Paper");
             _versusBlendTokens.Clear();
-            var paint = VersusPagePaint(page, prefix + ".Page", TrisNeutral);
+            var paint = VersusPagePaint(page, prefix + ".Page", PaperPage);
 
             // Grid: x 128-591, y 574-1037 at 1612 (centred), bars 25 px, pitch 161.
             float top = ReviewHeight * .5f - 231.5f;
@@ -40,11 +45,29 @@ namespace PocketArcade
             float[] cy = { top + 70, top + 231.5f, top + 392 };
             Action<float, float, float, float> bar = (x, y, w, h) =>
             {
-                var piece = Panel(page, Grape.C(0x9A72E8)); piece.name = prefix + ".GridBar";
+                var piece = Panel(page, TrisChalk); piece.name = prefix + ".GridBar";
                 piece.GetComponent<Image>().raycastTarget = false; Place(piece, x, y, w, h);
-                ReviewPlate(piece, Grape.C(0x9A72E8), 12); GrapeGem(piece, 12, 6);
+                ReviewPlate(piece, TrisChalk, 12);
             };
-            GrapeTray(page, 118, top - 10, 484, 484, Grape.C(0x1B0E40), Grape.C(0x7B52C0), 16, 36);
+            // Wooden frame with the chalkboard, a faint chalk smudge and the chalk tray (decoration only).
+            PaperVersusWood(page, prefix + ".Frame", 80, top - 48, 560, 560, 36);
+            var chalkboard = Panel(page, TrisBoard); chalkboard.name = prefix + ".Chalkboard";
+            Place(chalkboard, 102, top - 26, 516, 516); ReviewPlate(chalkboard, TrisBoard, 22); chalkboard.GetComponent<Image>().raycastTarget = false;
+            var smudgeA = Panel(page, new Color(1, 1, 1, .07f)); smudgeA.GetComponent<Image>().sprite = ReviewDisc(); smudgeA.GetComponent<Image>().raycastTarget = false;
+            Place(smudgeA, 120, top - 6, 260, 200);
+            var smudgeB = Panel(page, new Color(1, 1, 1, .06f)); smudgeB.GetComponent<Image>().sprite = ReviewDisc(); smudgeB.GetComponent<Image>().raycastTarget = false;
+            Place(smudgeB, 360, top + 270, 250, 190);
+            PaperVersusWood(page, prefix + ".Tray", 92, top + 494, 536, 36, 12);
+            Action<float, float, Color> chalk = (stickX, stickW, stickColor) =>
+            {
+                var stick = Panel(page, stickColor); stick.name = prefix + ".Chalk"; stick.GetComponent<Image>().raycastTarget = false;
+                Place(stick, stickX, top + 474, stickW, 20); ReviewPlate(stick, stickColor, 9);
+            };
+            chalk(120, 92, TrisPink); chalk(228, 66, TrisChalk); chalk(310, 90, TrisYellow);
+            var eraser = Panel(page, new Color32(70, 110, 160, 255)); eraser.name = prefix + ".Eraser"; eraser.GetComponent<Image>().raycastTarget = false;
+            Place(eraser, 478, top + 458, 126, 24); ReviewPlate(eraser, new Color32(70, 110, 160, 255), 6);
+            var eraserFelt = Panel(page, new Color32(236, 228, 208, 255)); eraserFelt.GetComponent<Image>().raycastTarget = false;
+            Place(eraserFelt, 478, top + 480, 126, 20); ReviewPlate(eraserFelt, new Color32(236, 228, 208, 255), 6);
             bar(267, top, 25, 464); bar(428, top, 25, 464);
             bar(128, top + 139, 464, 25); bar(128, top + 300, 464, 25);
 
@@ -60,12 +83,12 @@ namespace PocketArcade
                 {
                     var image = new GameObject(prefix + ".Mark." + cell, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
                     image.transform.SetParent(markLayer, false); image.sprite = sprite; image.preserveAspect = true; image.raycastTarget = false;
-                    image.color = red ? VersusRed : TrisBlue;
+                    image.color = red ? TrisPink : TrisYellow;
                     rect = image.rectTransform;
                 }
                 else
                 {
-                    var glyph = Glyph(markLayer, red ? "cross" : "ring", red ? VersusRed : TrisBlue, 0, 0, size, size);
+                    var glyph = Glyph(markLayer, red ? "cross" : "ring", red ? TrisPink : TrisYellow, 0, 0, size, size);
                     glyph.Weight = 26; glyph.name = prefix + ".Mark." + cell; rect = glyph.rectTransform;
                 }
                 PlaceCentered(rect, cx[cell % 3] - size / 2, cy[cell / 3] - size / 2, size, size);
@@ -82,10 +105,13 @@ namespace PocketArcade
             _back = () => BackToLobby(id);
             int[] totals = VersusTotals(key, save);
             Text[] scores;
+            PaperVersusStatus status = null;
             if (vsBot)
             {
-                ReviewCircle(page, prefix + ".Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-                scores = VersusScoreBar(page, tier, totals[0], totals[1], "YOU", "BOT");
+                scores = PaperVersusHeader(page, prefix, tier, totals[0], totals[1], "YOU", "BOT", () => BackToLobby(id), null);
+                status = PaperVersusStatusCard(page, prefix,
+                    (parent, mx, my) => { var m = Glyph(parent, "cross", PvCrimson, mx - 22, my - 22, 44, 44); m.Weight = 9; },
+                    (parent, mx, my) => { var m = Glyph(parent, "ring", PvGoldRim, mx - 22, my - 22, 44, 44); m.Weight = 9; });
             }
             else scores = VersusFriendHud(page, prefix, 1, 1, totals[0], totals[1], () => BackToLobby(id));
 
@@ -107,17 +133,19 @@ namespace PocketArcade
                 bool human = humanTurn();
                 bool redTurn = vsBot ? human : board.CurrentPlayer == 1;
                 // First turn blends over 0.5 s after the neutral pause; later turns 0.3 s.
-                VersusBlend(session, paint, redTurn ? VersusPlayerPage : VersusBotPage, first ? .5f : .3f);
+                VersusBlend(session, paint, PaperPage, first ? .5f : .3f);
                 first = false;
                 if (human)
                 {
-                    VersusYourTurn(session, page, redTurn ? VersusArcCoral : VersusArcBlue, .18f, !redTurn);
+                    if (vsBot) PaperVersusSetTurn(status, 1, Loc.T("Your turn"));
+                    else VersusYourTurn(session, page, redTurn ? VersusArcCoral : VersusArcBlue, .18f, !redTurn);
                     accept = true;
                     return;
                 }
                 // Pill fades in over the second half of the blend; the bot moves
                 // ~0.47 s after it is fully shown (recorded 0.42-0.50 s).
-                pill = VersusBotThinking(session, page, VersusPillOnPage, .15f, .13f);
+                if (vsBot) PaperVersusSetTurn(status, 2, Loc.T("Bot thinking"));
+                else pill = VersusBotThinking(session, page, VersusPillOnPage, .15f, .13f);
                 VersusAfter(session, .13f + .15f + .47f, () =>
                 {
                     if (over || board.Result != 0 || humanTurn()) return;
@@ -168,6 +196,7 @@ namespace PocketArcade
             {
                 if (over) return;
                 over = true; accept = false;
+                PaperVersusSetTurn(status, 0, "");
                 VersusDropTurnArc(session, page, .2f);
                 if (pill != null) { VersusEndThinking(session, pill, .1f, 0); pill = null; }
                 int result = board.Result;

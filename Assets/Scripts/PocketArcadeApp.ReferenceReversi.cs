@@ -23,9 +23,9 @@ namespace PocketArcade
         private static readonly Color ReversiNeutral = new Color32(18, 66, 63, 255);
         private static readonly Color ReversiTurnBot = new Color32(97, 172, 212, 255);
         private static readonly Color ReversiTurnPlayer = new Color32(244, 151, 120, 255);
-        private static readonly Color ReversiCellGreen = new Color32(31, 154, 110, 255);
-        private static readonly Color ReversiHintGreen = new Color32(127, 214, 180, 255);
-        private static readonly Color ReversiGridSlate = new Color32(20, 102, 76, 255);
+        private static readonly Color ReversiCellGreen = new Color32(48, 124, 92, 255);
+        private static readonly Color ReversiHintGreen = new Color32(176, 212, 196, 255);
+        private static readonly Color ReversiGridSlate = new Color32(26, 78, 58, 255);
         // New save track (the v1 board had the player on black). Scoped per
         // difficulty by SaveStore because it starts with "duel.Reversi.".
         private const string ReversiSaveKey = "duel.Reversi.v2";
@@ -67,8 +67,8 @@ namespace PocketArcade
                 ShowReferenceReversi();
             };
 
-            var page = ReviewPage(ReversiNeutral, "Reference.Reversi");
-            var backdrop = Panel(page, ReversiNeutral); backdrop.name = "Reversi.PageColour";
+            var page = ReviewPage(PaperPage, "Reference.Reversi.Paper");
+            var backdrop = Panel(page, PaperPage); backdrop.name = "Reversi.PageColour";
             Place(backdrop, 0, 0, 720, ReviewHeight);
             GrapeOverPaint(page, backdrop);
             var backdropImage = backdrop.GetComponent<Image>(); backdropImage.raycastTarget = false;
@@ -78,12 +78,14 @@ namespace PocketArcade
             // (pvpScorePosition=2, pvpExitPosition=0); white = RED, black = BLUE.
             _back = () => BackToLobby(id);
             Text[] scores;
+            PaperVersusStatus status = null;
             if (vsBot)
             {
-                ReviewCircle(page, "Reversi.Back", "chevron0", null, 18, 111, 97, Color.white, ReviewPink, () => BackToLobby(id));
-                ReviewCircle(page, "Reversi.Restart", "restart", null, 605, 112, 95, Color.white, ReviewPink,
+                scores = PaperVersusHeader(page, "Reversi", StrengthNames[strength], board.Count(ReversiYouSide), board.Count(ReversiBotSide), "YOU", "BOT", () => BackToLobby(id),
                     () => VersusConfirm("Reversi", "Restart game?", "You will lose all your progress!", () => { restart(); AnalyticsRestart(id); }));
-                scores = VersusScoreBar(page, StrengthNames[strength], board.Count(ReversiYouSide), board.Count(ReversiBotSide), "YOU", "BOT");
+                status = PaperVersusStatusCard(page, "Reversi",
+                    (parent, cx, cy) => PaperVersusDisc(parent, cx, cy, 46, new Color32(246, 242, 230, 255), new Color32(176, 166, 144, 255)),
+                    (parent, cx, cy) => PaperVersusDisc(parent, cx, cy, 46, new Color32(52, 46, 58, 255), new Color32(20, 18, 24, 255)));
             }
             else scores = VersusFriendHud(page, "Reversi", 2, 0, board.Count(ReversiYouSide), board.Count(ReversiBotSide), () => BackToLobby(id));
 
@@ -92,18 +94,19 @@ namespace PocketArcade
             const float frameSize = 656, inner = 614, border = 21;
             const float cell = inner / 8f;
             float top = ReviewHeight / 2 - 328;
-            var frame = Panel(page, Grape.C(0x6B46B8)); frame.name = "Reversi.Board";
-            Place(frame, 32, top, frameSize, frameSize); ReviewPlate(frame, Grape.C(0x6B46B8), 30); frame.GetComponent<Image>().raycastTarget = false;
-            GrapeGem(frame, 30, 10); GrapeTrim(frame, 30, 9);
+            var frame = PaperVersusWood(page, "Reversi.Board", 32, top, frameSize, frameSize, 30);
             var field = Panel(frame, ReversiCellGreen); field.name = "Reversi.Field";
             Place(field, border, border, inner, inner); ReviewPlate(field, ReversiCellGreen, 6); field.GetComponent<Image>().raycastTarget = false;
 
             var hints = new RectTransform[64];
             for (int i = 0; i < 64; i++)
             {
-                var hint = Panel(field, ReversiHintGreen); hint.name = "Reversi.Hint." + i;
-                hint.GetComponent<Image>().raycastTarget = false;
-                Place(hint, (i % 8) * cell, (i / 8) * cell, cell, cell);
+                // Legal-move hint: a small ring dot in the cell centre (same object, same on/off use).
+                var hint = Panel(field, ReversiGridSlate); hint.name = "Reversi.Hint." + i;
+                hint.GetComponent<Image>().sprite = ReviewDisc(); hint.GetComponent<Image>().raycastTarget = false;
+                Place(hint, (i % 8) * cell + cell / 2 - 17, (i / 8) * cell + cell / 2 - 17, 34, 34);
+                var hintFace = Panel(hint, ReversiHintGreen); hintFace.GetComponent<Image>().sprite = ReviewDisc(); hintFace.GetComponent<Image>().raycastTarget = false;
+                Place(hintFace, 6, 6, 22, 22);
                 hint.gameObject.SetActive(false);
                 hints[i] = hint;
             }
@@ -128,16 +131,16 @@ namespace PocketArcade
             Action<int, int> paint = (i, player) =>
             {
                 bool black = player == ReversiBotSide;
-                if (rims[i] != null) rims[i].color = black ? Grape.C(0x12081F) : Grape.C(0xB9A8E0);
-                if (faces[i] != null) faces[i].color = black ? Grape.C(0x33224F) : Grape.C(0xFBF8FF);
-                if (rings[i] != null) rings[i].color = black ? Grape.C(0x4D3874) : Grape.C(0xE3C77A);
+                if (rims[i] != null) rims[i].color = black ? new Color32(18, 16, 22, 255) : new Color32(176, 166, 144, 255);
+                if (faces[i] != null) faces[i].color = black ? new Color32(50, 44, 56, 255) : new Color32(246, 242, 230, 255);
+                if (rings[i] != null) rings[i].color = black ? new Color32(96, 88, 106, 255) : new Color32(206, 196, 172, 255);
             };
             Func<int, int, RectTransform> makeDisc = (i, player) =>
             {
                 var holder = new GameObject("Reversi.Disc." + i, typeof(RectTransform)).GetComponent<RectTransform>();
                 holder.SetParent(discLayer, false);
                 PlaceCentered(holder, (i % 8 + .5f) * cell - 33.5f, (i / 8 + .5f) * cell - 33.5f, 67, 67);
-                var shadow = Panel(holder, new Color32(18, 100, 36, 110)); shadow.name = "Shadow";
+                var shadow = Panel(holder, new Color32(8, 40, 24, 120)); shadow.name = "Shadow";
                 shadow.GetComponent<Image>().sprite = ReviewDisc(); shadow.GetComponent<Image>().raycastTarget = false; Place(shadow, 3, 5, 67, 67);
                 var rim = Panel(holder, Color.black); rim.name = "Rim";
                 rim.GetComponent<Image>().sprite = ReviewDisc(); rim.GetComponent<Image>().raycastTarget = false; Place(rim, 0, 0, 67, 67);
@@ -180,7 +183,7 @@ namespace PocketArcade
             {
                 if (pageColor == colour) return false;
                 Color from = backdropImage.color; pageColor = colour; int ticket = ++blendTicket;
-                ReversiDotsTween(session, 0, .28f, t => { if (ticket == blendTicket && backdropImage != null) backdropImage.color = Color.Lerp(from, colour, t); }, null);
+                ReversiDotsTween(session, 0, .28f, t => { if (ticket == blendTicket && backdropImage != null) backdropImage.color = PaperPage; }, null);
                 return true;
             };
             Action hideHints = () => { for (int i = 0; i < 64; i++) if (hints[i] != null) hints[i].gameObject.SetActive(false); };
@@ -208,7 +211,7 @@ namespace PocketArcade
                 {
                     // Pill fades in over ~0.12 s about 0.18 s into the page blend (131.22-131.34 s).
                     float pillIn = changed ? .18f : 0;
-                    if (pill == null) pill = VersusBotThinking(session, page, VersusPillOnPage, .12f, pillIn);
+                    PaperVersusSetTurn(status, 2, Loc.T("Bot thinking"));
                     // First bot move 1.09 s after the blend starts; later ones about
                     // 1.05 s after the player's disc (recording 134.50 -> 135.59).
                     float wait = lastHumanMove < 0 ? 1.09f : Mathf.Max(.12f, lastHumanMove + 1.05f - Time.unscaledTime);
@@ -232,7 +235,8 @@ namespace PocketArcade
                     // Arc grows ~0.13 s from the start of the blend (133.21-133.34 s);
                     // between friends BLUE (black) gets the arc turned to the top.
                     bool redSeat = mover == ReversiYouSide;
-                    if (changed) ReversiDotsAfter(session, .04f, () =>
+                    if (vsBot) PaperVersusSetTurn(status, 1, Loc.T("Your turn"));
+                    if (changed && !vsBot) ReversiDotsAfter(session, .04f, () =>
                     {
                         if (session == _screenSession && board.Result == 0 && board.CurrentPlayer == mover)
                             VersusYourTurn(session, page, redSeat ? VersusArcCoral : VersusArcBlue, .13f, !vsBot && !redSeat);
@@ -315,7 +319,7 @@ namespace PocketArcade
                 int outcome = board.Result == 3 ? 3 : board.Result == ReversiYouSide ? 1 : 2;
                 if (outcome == 3) AnalyticsDraw(id, you); else if (outcome == 1) AnalyticsWin(id, you); else AnalyticsLoss(id, you);
                 Debug.Log("ReferenceReversi end outcome=" + outcome + " you=" + you + " bot=" + bot + " " + state());
-                dropArc(); dropPill();
+                dropArc(); dropPill(); PaperVersusSetTurn(status, 0, "");
                 VersusRoundEnd("Reversi", outcome, vsBot, () => { restart(); AnalyticsNextLevel(id); }, () => BackToLobby(id));
             };
 

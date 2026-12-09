@@ -89,14 +89,11 @@ namespace PocketArcade
 
         private void BuildVineyard(RectTransform page, float h)
         {
-            HomeGradient(page, Grape.C(0x4A2380), Grape.C(0x2E1A4F), 0, 0, 720, 190);
-            var back = HomeShape(page, "Home.Back", Grape.Octagon, Color.white, 32, 90, 76, 76, () => HomeGo(HomeTabHome));
-            Glyph(back.transform, "chevron0", Grape.DayPrimary, 18, 18, 40, 40);
-            GrapeDrop(back, 6);
-            ReviewText(page, Loc.T("My Vineyard"), 132, 90, 540, 76, 44, Color.white);
+            PaperMeHeader(page, Loc.T("My Vineyard"), "Home.Back", () => HomeGo(HomeTabHome));
+            PaperMeTabs(page, 190, _vineyardTab, "Statistics", "Badges", "Vineyard.Tab.", tab => { _vineyardTab = tab; ShowLauncher(); });
 
             var viewport = Panel(page, Color.clear); viewport.name = "Vineyard.Viewport";
-            Place(viewport, 0, 190, 720, h - 190);
+            Place(viewport, 0, 262, 720, h - 262);
             viewport.gameObject.AddComponent<RectMask2D>();
             var scroll = viewport.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false; scroll.viewport = viewport;
@@ -104,79 +101,83 @@ namespace PocketArcade
             var body = new GameObject("Vineyard.Content", typeof(RectTransform)).GetComponent<RectTransform>();
             body.SetParent(viewport, false); scroll.content = body;
 
-            HomeTabs(body, 28, _vineyardTab, "Statistics", "Badges", "Vineyard.Tab.", tab => { _vineyardTab = tab; ShowLauncher(); });
             float end = _vineyardTab == 0 ? BuildStatistics(body) : BuildBadges(body);
-            Place(body, 0, 0, 720, Mathf.Max(end, h - 190));
+            Place(body, 0, 0, 720, Mathf.Max(end, h - 262));
             Canvas.ForceUpdateCanvases(); scroll.verticalNormalizedPosition = 1;
         }
 
         private float BuildStatistics(RectTransform body)
         {
             var all = PlayableGames();
-            var hero = HomePlate(body, 32, 140, 656, 260, Grape.C(0x8A4FD6), 12);
-            ReviewText(hero, Loc.T("PLAY STREAK"), 36, 28, 300, 40, 25, Grape.C(0xFFD25A));
-            var count = ReviewText(hero, HomeStreak().ToString(), 36, 72, 200, 130, 112, Color.white);
+
+            // Play streak: big figure, seven weekday dots and the player's grape.
+            var hero = PaperCard(body, 32, 32, 656, 296);
+            PaperMeLabel(hero, PaperMeSentence(Loc.T("PLAY STREAK")), 32, 28, 300, 32, 24, PaperText3, TextAnchor.MiddleLeft);
+            var count = ReviewText(hero, HomeStreak().ToString(), 32, 68, 300, 96, 88, PaperAccent);
+            count.alignment = TextAnchor.MiddleLeft; count.raycastTarget = false;
             count.horizontalOverflow = HorizontalWrapMode.Overflow;
-            ReviewText(hero, Loc.T("days in a row"), 44 + count.text.Length * 66, 138, 260, 40, 28, Grape.C(0xEADFFF), false);
-            HomeArt(hero, "DifficultyMedium", 398, -18, 280, 280);
+            float countWidth = Mathf.Max(count.preferredWidth, 50);
+            Place(count.rectTransform, 32, 68, countWidth + 4, 96);
+            PaperMeLabel(hero, Loc.T("days in a row"), 32 + countWidth + 16, 108, 250, 56, 28, PaperText2, TextAnchor.MiddleLeft);
             var days = HomeDays();
             var monday = DateTime.Today.AddDays(-(((int)DateTime.Today.DayOfWeek + 6) % 7));
             for (int i = 0; i < 7; i++)
             {
                 bool played = days.Contains(HomeDay(monday.AddDays(i)));
-                var dot = Panel(hero, played ? Grape.C(0xFFC23D) : new Color(1, 1, 1, .2f)); Place(dot, 32 + i * 54, 196, 44, 44);
-                dot.GetComponent<Image>().sprite = ReviewDisc(); dot.GetComponent<Image>().raycastTarget = false;
-                ReviewText(dot, "MTWTFSS".Substring(i, 1), 0, 0, 44, 44, 20, played ? Grape.C(0x3A1E00) : Color.white).alignment = TextAnchor.MiddleCenter;
+                float x = 32 + i * 52;
+                if (played) PaperDisc(hero, x, 192, 40, PaperAccent);
+                else { PaperDisc(hero, x, 192, 40, PaperHair2); PaperDisc(hero, x + 2, 194, 36, PaperSurface); }
+                PaperMeLabel(hero, "MTWTFSS".Substring(i, 1), x - 6, 236, 52, 28, 20, PaperText3, TextAnchor.MiddleCenter);
             }
+            HomeArt(hero, "Avatar_" + ProfileGrape, 480, 76, 144, 144);
 
             int[] numbers = {
                 all.Sum(g => HomePlays(g.Id)), all.Count(g => HomePlays(g.Id) > 0),
                 all.Where(g => HomeHasLevels(g.Id)).Sum(g => HomeLevel(g.Id) - 1), all.Count(g => IsFavourite(g.Id)) };
             string[] captions = { "games played", "of 60 tried", "levels cleared", "favourites" };
-            int[] colours = { 0xF0467C, 0x2F9BE8, 0x2FB67C, 0xFF7A45 };
             for (int i = 0; i < 4; i++)
             {
-                var tile = HomePlate(body, 32 + (i % 2) * 336, 436 + (i / 2) * 160, 320, 138, Grape.C(colours[i]), 9);
-                ReviewText(tile, numbers[i].ToString(), 0, 14, 320, 76, 62, Color.white).alignment = TextAnchor.MiddleCenter;
-                ReviewText(tile, Loc.T(captions[i]), 0, 90, 320, 34, 23, Color.white, false).alignment = TextAnchor.MiddleCenter;
+                var tile = PaperCard(body, 32 + (i % 2) * 340, 352 + (i / 2) * 168, 316, 144);
+                PaperMeLabel(tile, numbers[i].ToString(), 32, 20, 252, 68, 56, PaperText, TextAnchor.MiddleLeft, true);
+                PaperMeLabel(tile, PaperMeCap(Loc.T(captions[i]).Replace("60", all.Length.ToString())), 32, 88, 252, 36, 24, PaperText3, TextAnchor.MiddleLeft);
             }
 
-            float y = 770;
-            ReviewText(body, Loc.T("Most played"), 36, y, 500, 44, 32, ReviewInk);
-            y += 58;
+            float y = 704;
+            PaperMeLabel(body, Loc.T("Most played"), 32, y, 500, 44, 32, PaperText, TextAnchor.MiddleLeft, true);
+            y += 56;
             var most = all.Where(g => HomePlays(g.Id) > 0).OrderByDescending(g => HomePlays(g.Id)).Take(3).ToArray();
             if (most.Length == 0)
             {
-                ReviewText(body, Loc.T("Play a game to start your vineyard."), 36, y, 650, 50, 26, HomeMuted, false);
+                PaperMeLabel(body, Loc.T("Play a game to start your vineyard."), 32, y, 656, 50, 26, PaperText2, TextAnchor.MiddleLeft);
                 y += 70;
             }
-            foreach (var game in most)
+            for (int i = 0; i < most.Length; i++)
             {
-                var row = SettingsBox(body, "Vineyard.Most", 32, y, 656, 104, HomeCard, 30, 4);
-                HomeThumb(row, game.Id, 14, 10, 76, 84, 20);
-                ReviewText(row, Loc.T(game.Title), 108, 14, 440, 40, 29, ReviewInk);
-                Color rail = Grape.C(ReferenceDarkMode ? 0x463663 : 0xE4DBF6);
-                HomePlate(row, 108, 66, 420, 18, rail, 0, 9);
-                HomePlate(row, 108, 66, 420f * HomePlays(game.Id) / HomePlays(most[0].Id), 18, Grape.C(0x8A4FD6), 0, 9);
-                var plays = ReviewText(row, HomePlays(game.Id) + " " + Loc.T("plays"), 536, 60, 104, 30, 21, HomeMuted, false);
-                plays.alignment = TextAnchor.MiddleRight;
-                y += 118;
+                var game = most[i];
+                HomeThumb(body, game.Id, 32, y + 16, 80, 80, 20);
+                PaperMeLabel(body, Loc.T(game.Title), 136, y + 12, 380, 40, 30, PaperText, TextAnchor.MiddleLeft);
+                PaperMeLabel(body, HomePlays(game.Id) + " " + Loc.T("plays"), 528, y + 12, 160, 40, 24, PaperText3, TextAnchor.MiddleRight);
+                var rail = Panel(body, PaperHair); rail.name = "Vineyard.Rail"; Place(rail, 136, y + 66, 552, 6);
+                ReviewPlate(rail, PaperHair, 3); rail.GetComponent<Image>().raycastTarget = false;
+                var bar = Panel(body, PaperAccent); bar.name = "Vineyard.Bar";
+                Place(bar, 136, y + 66, Mathf.Max(6, 552f * HomePlays(game.Id) / HomePlays(most[0].Id)), 6);
+                ReviewPlate(bar, PaperAccent, 3); bar.GetComponent<Image>().raycastTarget = false;
+                if (i < most.Length - 1) PaperLine(body, 32, y + 111, 656);
+                y += 112;
             }
 
             var scored = all.Where(g => HomeRecord(g.Id) != null && HomeRecord(g.Id).StartsWith("Best ", StringComparison.Ordinal))
                 .OrderByDescending(g => HomePlays(g.Id)).Take(3).ToArray();
             if (scored.Length > 0)
             {
-                y += 14;
-                ReviewText(body, Loc.T("Best scores"), 36, y, 500, 44, 32, ReviewInk);
-                y += 58;
+                y += 24;
+                PaperMeLabel(body, Loc.T("Best scores"), 32, y, 500, 44, 32, PaperText, TextAnchor.MiddleLeft, true);
+                y += 64;
                 for (int i = 0; i < scored.Length; i++)
                 {
-                    var tile = SettingsBox(body, "Vineyard.Best", 32 + i * 224, y, 208, 120, HomeCard, 30, 4);
-                    HomeThumb(tile, scored[i].Id, 12, 12, 76, 96, 18);
-                    var value = ReviewText(tile, HomeRecord(scored[i].Id).Substring(5), 94, 36, 108, 48, 30, ReviewInk);
-                    value.alignment = TextAnchor.MiddleCenter;
-                    value.resizeTextForBestFit = true; value.resizeTextMinSize = 16; value.resizeTextMaxSize = 30;
+                    var tile = PaperCard(body, 32 + i * 227, y, 202, 120);
+                    HomeThumb(tile, scored[i].Id, 16, 24, 72, 72, 18);
+                    PaperMeLabel(tile, HomeRecord(scored[i].Id).Substring(5), 96, 30, 96, 60, 28, PaperText, TextAnchor.MiddleCenter, true);
                 }
                 y += 120;
             }
@@ -206,16 +207,41 @@ namespace PocketArcade
             string[] how = { "Play 1 game", "Try 10 games", "Try all 7 categories", "3 day streak", "7 day streak", "Clear 25 levels",
                 "Clear 100 levels", "5 favourites", "Play on Hard", "Play on Ultra Hard", "Play 100 games", "Earn all others" };
 
-            ReviewText(body, got.Count(b => b) + " " + Loc.T("of 12 grapes ripened"), 0, 136, 720, 48, 34, ReviewInk).alignment = TextAnchor.MiddleCenter;
-            HomeArt(body, "Vine", 20, 188, 680, 60);
+            // "N of 12" in the title face, the rest of the sentence beside it.
+            int earned = got.Count(b => b);
+            string sentence = Loc.T("of 12 grapes ripened");
+            int cut = sentence.IndexOf("12", StringComparison.Ordinal);
+            string figure = earned + " " + sentence, rest = "";
+            if (cut >= 0 && cut + 2 < sentence.Length) { figure = earned + " " + sentence.Substring(0, cut + 2); rest = sentence.Substring(cut + 2).Trim(); }
+            var big = ReviewText(body, figure, 32, 32, 400, 56, 40, PaperText, true);
+            big.alignment = TextAnchor.MiddleLeft; big.raycastTarget = false; big.horizontalOverflow = HorizontalWrapMode.Overflow;
+            float bigWidth = Mathf.Max(big.preferredWidth, 80);
+            Place(big.rectTransform, 32, 32, bigWidth + 4, 56);
+            if (rest.Length > 0) PaperMeLabel(body, rest, 32 + bigWidth + 16, 32, 656 - bigWidth - 16, 56, 28, PaperText2, TextAnchor.MiddleLeft);
+            var rail = Panel(body, PaperHair); rail.name = "Vineyard.Progress"; Place(rail, 32, 104, 656, 6);
+            ReviewPlate(rail, PaperHair, 3); rail.GetComponent<Image>().raycastTarget = false;
+            var fill = Panel(body, PaperAccent); fill.name = "Vineyard.ProgressFill";
+            Place(fill, 32, 104, Mathf.Max(6, 656f * earned / 12), 6);
+            ReviewPlate(fill, PaperAccent, 3); fill.GetComponent<Image>().raycastTarget = false;
+            if (earned == 0) fill.gameObject.SetActive(false);
+
+            int[] faces = { 2, 1, 0, 4, 5, 6, 7, 3, 9, 8, 10, 11 };
+            Color locked = ReferenceDarkMode ? new Color(.6f, .6f, .6f, .45f) : new Color(.45f, .45f, .45f, .45f);
             for (int i = 0; i < names.Length; i++)
             {
-                float x = 140 + (i % 3) * 220, y = 304 + (i / 3) * 268;
-                HomeArt(body, got[i] ? "Badge_" + i : i == 11 ? "Badge_SleepKing" : "Badge_Sleep", x - 90, y - 130, 180, 220);
-                ReviewText(body, Loc.T(names[i]), x - 108, y + 92, 216, 40, 27, ReviewInk).alignment = TextAnchor.MiddleCenter;
-                ReviewText(body, Loc.T(how[i]), x - 108, y + 130, 216, 32, 20, HomeMuted, false).alignment = TextAnchor.MiddleCenter;
+                float cell = 656f / 3 - 8, x = 32 + (i % 3) * (cell + 12), y = 150 + (i / 3) * 274;
+                float tileX = x + (cell - 152) / 2;
+                var edge = Panel(body, PaperHair); edge.name = "Badge.Edge." + i; Place(edge, tileX, y, 152, 152);
+                ReviewPlate(edge, PaperHair, 40); edge.GetComponent<Image>().raycastTarget = false;
+                var tile = Panel(body, PaperSurface); tile.name = "Badge." + i; Place(tile, tileX + 2, y + 2, 148, 148);
+                ReviewPlate(tile, PaperSurface, 38); tile.GetComponent<Image>().raycastTarget = false;
+                var face = HomeArt(body, "Avatar_" + faces[i], tileX + 24, y + 24, 104, 104);
+                if (!got[i]) face.color = locked;
+                else PaperSeal(body, tileX + 138, y - 6, 20);
+                PaperMeLabel(body, Loc.T(names[i]), x, y + 168, cell, 36, 28, got[i] ? PaperText : PaperText3, TextAnchor.MiddleCenter);
+                PaperMeLabel(body, Loc.T(how[i]), x, y + 204, cell, 30, 22, PaperText3, TextAnchor.MiddleCenter);
             }
-            return 304 + 3 * 268 + 200;
+            return 150 + 3 * 274 + 240;
         }
 
         // ---- Shared pieces -----------------------------------------------------

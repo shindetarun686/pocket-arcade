@@ -28,17 +28,18 @@ namespace PocketArcade
         private BackgammonRefGame _backgammonRef;
         private const string BackgammonRefKey = "backgammon.v1";
 
-        private static Color BgPage { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0x3D2A63); } }
-        // Warm wood frame, peach face, ivory / grey points: the APK's colour
-        // mood (frame #90331B-ish, face #FFC48E-ish, "White" / "Gray" points); own values.
-        private static readonly Color BgFrame = Grape.C(0x6E2F78);
-        private static readonly Color BgFace = Grape.C(0xE9DCFA);
-        private static readonly Color BgPointDark = Grape.C(0x8A6FC4);
-        private static readonly Color BgPointLight = Grape.C(0xFFFFFF);
-        private static readonly Color BgBarFill = Grape.C(0x6E2F78);
-        private static readonly Color BgSelect = Grape.C(0x46D39A);
+        private static Color BgPage { get { return PaperPage; } }
+        // Paper look: walnut frame, green felt, crimson and sand points, cream and charcoal checkers.
+        private static readonly Color BgFrame = new Color32(92, 60, 42, 255);
+        private static readonly Color BgFace = new Color32(48, 100, 78, 255);
+        private static readonly Color BgPointDark = new Color32(168, 72, 90, 255);
+        private static readonly Color BgPointLight = new Color32(224, 192, 122, 255);
+        private static readonly Color BgBarFill = new Color32(94, 58, 40, 255);
+        private static readonly Color BgSelect = new Color32(247, 190, 58, 255);
         private static readonly Color[] BgChecker = {
-            Grape.C(0xFF6F59), Grape.C(0x1FA9C9) };
+            new Color32(242, 234, 210, 255), new Color32(62, 50, 56, 255) };
+        private static readonly Color BgDieBody = new Color32(250, 244, 230, 255);
+        private static readonly Color BgDiePip = new Color32(38, 28, 40, 255);
 
         // For the lead: PLAY VS. BOT / PLAY VS. FRIEND.
         private void SetReferenceBackgammonMode(bool vsBot) { SaveStore.SetInt(BackgammonRefKey + ".mode", vsBot ? 1 : 0); }
@@ -77,17 +78,16 @@ namespace PocketArcade
 
             float H = ReviewHeight;
             var page = ReviewPage(BgPage, "Reference.Backgammon");
-            var backdrop = VersusPagePaint(page, "Backgammon.PageColour", BgPage);
+            var backdrop = BoardPaperBackdrop(page, "Backgammon.PageColour");
             _back = () => BackToLobby(id);
             Text[] scores;
             if (vsBot)
             {
-                ReviewCircle(page, "Backgammon.Back", "chevron0", null, 18, 111, 97, Color.white, ReviewPink, () => BackToLobby(id));
-                DiceKitIcon(page, "Backgammon.Restart", "restart", 652, 160, 96, Color.white, ReviewPink,
-                    () => VersusConfirm("Backgammon", "Restart game?", "You will lose all your progress!", () => { restart(); AnalyticsRestart(id); }));
-                scores = VersusScoreBar(page, StrengthNames[tier], game.BorneOff(0), game.BorneOff(1), "YOU", "BOT");
+                scores = BoardPaperBar(page, "Backgammon", () => BackToLobby(id),
+                    () => VersusConfirm("Backgammon", "Restart game?", "You will lose all your progress!", () => { restart(); AnalyticsRestart(id); }),
+                    Loc.T("YOU"), game.BorneOff(0).ToString(), Loc.T(StrengthNames[tier].ToUpperInvariant()), "VS", Loc.T("BOT"), game.BorneOff(1).ToString());
             }
-            else scores = VersusFriendHud(page, "Backgammon", 2, 0, game.BorneOff(0), game.BorneOff(1), () => BackToLobby(id));
+            else { scores = VersusFriendHud(page, "Backgammon", 2, 0, game.BorneOff(0), game.BorneOff(1), () => BackToLobby(id)); BoardPaperFriendSwatches(page, "Backgammon", 2, BgChecker[0], BgChecker[1]); }
 
             // ---- geometry: APK prefab 87_BACKGAMMON decoded to world units [D] ----
             // Camera 12.8 units wide. The board lies across the screen: 12
@@ -112,9 +112,8 @@ namespace PocketArcade
             float barX = 360;
 
             var boardLayer = VersusLayer(page, "Backgammon.Board");
-            DiceKitPlate(boardLayer, "Backgammon.Shadow", new Color(0, 0, 0, .28f), wx(-6.6f) + 3, wy(5.96f) + 10, 13.2f * u, 11.93f * u, .5f * u);
-            GrapeGem(DiceKitPlate(boardLayer, "Backgammon.Frame", BgFrame, wx(-6.6f), wy(5.96f), 13.2f * u, 11.93f * u, .5f * u), .6f * u, 10);
-            DiceKitPlate(boardLayer, "Backgammon.Trim", Grape.Reward, wx(-6.39f), wy(5.725f), 12.78f * u, 11.45f * u, .34f * u);
+            BoardPaperWood(boardLayer, "Backgammon.Frame", wx(-6.6f), wy(5.96f), 13.2f * u, 11.93f * u, .5f * u, 0);
+            DiceKitPlate(boardLayer, "Backgammon.Trim", new Color32(54, 34, 26, 255), wx(-6.39f), wy(5.725f), 12.78f * u, 11.45f * u, .34f * u);
             DiceKitPlate(boardLayer, "Backgammon.Face", BgFace, wx(-6.33f), wy(5.665f), 12.66f * u, 11.33f * u, .3f * u);
             var highlights = new Image[26];
             for (int a = 1; a <= 24; a++)
@@ -204,7 +203,7 @@ namespace PocketArcade
             float dieSize = 1.15f * u;
             for (int i = 0; i < 2; i++)
             {
-                diceViews[i] = DiceKitDie(page, "Backgammon.Die." + i, diceAt[i].x, diceAt[i].y, dieSize, DiceKitIvory, DiceKitInk, i == 0 ? Mathf.Max(1, game.Die1) : Mathf.Max(1, game.Die2));
+                diceViews[i] = DiceKitDie(page, "Backgammon.Die." + i, diceAt[i].x, diceAt[i].y, dieSize, BgDieBody, BgDiePip, i == 0 ? Mathf.Max(1, game.Die1) : Mathf.Max(1, game.Die2));
                 UiMotion.Ensure<CanvasGroup>(diceViews[i].gameObject).alpha = game.Phase == BackgammonRefGame.PhaseMove ? 1 : 0;
             }
             var doubleBadge = ReviewText(page, "", 0, 0, 120, 34, 24, Color.white);
@@ -223,7 +222,7 @@ namespace PocketArcade
                 {
                     float sx = wx(-5.6f + k * 1.15f), sy = trayY(s);
                     DiceKitDisc(boardLayer, "Backgammon.DiceSlot." + s + "." + k, new Color(0, 0, 0, .25f), sx, sy, .95f * u);
-                    usedSlots[s, k] = DiceKitDie(boardLayer, "Backgammon.DiceSlotDie." + s + "." + k, sx, sy, .78f * u, DiceKitIvory, DiceKitInk, 1);
+                    usedSlots[s, k] = DiceKitDie(boardLayer, "Backgammon.DiceSlotDie." + s + "." + k, sx, sy, .78f * u, BgDieBody, BgDiePip, 1);
                     foreach (var g in usedSlots[s, k].GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
                     usedCover[s, k] = DiceKitDisc(boardLayer, "Backgammon.DiceSlotUsed." + s + "." + k, new Color(.26f, .29f, .32f, .84f), sx, sy, .74f * u);
                     usedSlots[s, k].gameObject.SetActive(false); usedCover[s, k].enabled = false;
@@ -243,7 +242,8 @@ namespace PocketArcade
                 string suffix = vsBot ? "" : (s == 0 ? ".Red" : ".Blue");
                 rollButtons[s] = DiceKitPill(holder, "Backgammon.Roll" + suffix, "ROLL", BgChecker[s], 360 - pillW / 2, 65 - pillH / 2 - 4, pillW, pillH, () => { if (rollTap != null) rollTap(); });
                 completeButtons[s] = DiceKitPill(holder, "Backgammon.Complete" + suffix, "DONE", DiceKitGreen, 360 - pillW / 2, 65 - pillH / 2 - 4, pillW, pillH, () => { if (completeTap != null) completeTap(); });
-                undoButtons[s] = DiceKitIcon(holder, "Backgammon.Undo" + suffix, "undo", 360 + 5.09f * u, 65, undoD, Color.white, ShellPurpleButton, () => { if (undoTap != null) undoTap(); });
+                BoardPaperPrimary(rollButtons[s], "Roll", "ROLL"); BoardPaperPrimary(completeButtons[s], "Done", "DONE");
+                undoButtons[s] = BoardPaperTool(holder, "Backgammon.Undo" + suffix, "undo", null, 360 + 5.09f * u, 65, undoD, () => { if (undoTap != null) undoTap(); });
                 DiceKitEnable(rollButtons[s], false, false); DiceKitEnable(completeButtons[s], false, false); DiceKitEnable(undoButtons[s], false, false);
             }
             Func<int, int> ctl = seat => vsBot ? 0 : seat;
@@ -332,7 +332,7 @@ namespace PocketArcade
                         highlights[code].enabled = true;
                         Vector2 p = slot(code, 0, 1);
                         // A die tag at the point's DiceIndicatorPosition, just outside the board edge (y +-5.93) [D].
-                        var tag = DiceKitDie(fxLayer, "Backgammon.Tag." + code, wx(pointX(code)), wy(sideSign(code) * 5.93f), .62f * u, Color.white, DiceKitInk, st.Die);
+                        var tag = DiceKitDie(fxLayer, "Backgammon.Tag." + code, wx(pointX(code)), wy(sideSign(code) * 5.93f), .62f * u, BgDieBody, BgDiePip, st.Die);
                         tag.name = "Backgammon.Tag." + code;
                     }
                 }

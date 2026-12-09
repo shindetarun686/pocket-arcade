@@ -27,16 +27,16 @@ namespace PocketArcade
         private WordFinderRefGame _wordFinderRef;
         private const string WordFinderRefKey = "wordfinder.ref.v1.";
         private static readonly Color WordFinderPage = new Color32(15, 62, 74, 255);        // camera light colour #935B98 [D DarkModeToggler]
-        private static readonly Color WordFinderCircle = new Color32(10, 42, 54, 255);     // CircleImage #CE8AAA [D]
-        private static readonly Color WordFinderCircleRim = new Color32(47, 166, 160, 255);  // CircleImage (1) #CE8AAAC9 [D]
+        private static readonly Color WordFinderCircle = new Color32(243, 236, 222, 255);     // CircleImage #CE8AAA [D]
+        private static readonly Color WordFinderCircleRim = new Color32(206, 196, 182, 255);  // CircleImage (1) #CE8AAAC9 [D]
         private static readonly Color WordFinderPower = new Color32(47, 166, 160, 255);      // power button Pink #DE669E [D]
         private static readonly Color WordFinderPlum = new Color32(20, 108, 112, 255);        // GameInfo gameColor #935B97 [F]
-        private static readonly Color WordFinderInk = new Color32(16, 52, 60, 255);           // lightScheme text #433A4D [D]
-        private static readonly Color WordFinderGold = new Color32(255, 122, 89, 255);        // highlighted fill #FFBF2F [D]
-        private static readonly Color WordFinderGreen = new Color32(118, 202, 62, 255);       // filledState #76CA3E [D]
-        private static readonly Color WordFinderDark = new Color32(66, 73, 82, 255);          // #424952 [D]
-        private static readonly Color WordFinderHintInk = new Color32(255, 95, 87, 255);      // notFilledState text #FF5F57 [D]
-        private static readonly Color WordFinderEmptyTile = new Color32(234, 251, 248, 255);
+        private static readonly Color WordFinderInk = new Color32(36, 26, 38, 255);           // lightScheme text #433A4D [D]
+        private static readonly Color WordFinderGold = new Color32(122, 31, 61, 255);        // highlighted fill #FFBF2F [D]
+        private static readonly Color WordFinderGreen = new Color32(92, 168, 138, 255);       // filledState #76CA3E [D]
+        private static readonly Color WordFinderDark = new Color32(36, 26, 38, 255);          // #424952 [D]
+        private static readonly Color WordFinderHintInk = new Color32(122, 31, 61, 255);      // notFilledState text #FF5F57 [D]
+        private static readonly Color WordFinderEmptyTile = new Color32(248, 244, 234, 255);
         // Canvas 915 x 1931, Expand: canvas units -> page units.
         private float WordFinderUnit { get { return Mathf.Min(720f / 915f, ReviewHeight / 1931f); } }
         private const float WordFinderBulge = .15f, WordFinderBulgePause = .03f, WordFinderShakeDist = 12 * 720f / 915f,
@@ -67,10 +67,14 @@ namespace PocketArcade
             var random = new System.Random(MotionInstant ? 75 : Environment.TickCount);
 
             float H = ReviewHeight;
-            var page = ReviewPage(WordFinderPage, "Reference.WordFinder");
+            var page = WordKitPage(PaperPage, "Reference.WordFinder");
             _back = () => BackToLobby(id);
-            ReviewCircle(page, "WordFinder.Back", "chevron0", null, 18, 111, 97, Color.white, ReviewPink, () => BackToLobby(id));
-            ShellLevelHeader(page, WordFinderRefGame.TierNames[tier], "Level " + game.Level, false);
+            PaperGameIconButton(page, "WordFinder.Back", "PaperBack", 8, 64, 96, 44, PaperText, () => BackToLobby(id));
+            var headFigures = WordKitHeader(page, new[] { PaperT("Level", "LEVEL"), PaperT("Words", "WORDS") },
+                new[] { game.Level.ToString(), game.FoundCount + " " + PaperT("of", "OF") + " " + board.Words.Count }, new[] { PaperText, PaperText }, new[] { 150f, 200f });
+            // The level transition reads the figure by this name from the page.
+            headFigures[0].transform.SetParent(page, true); headFigures[0].name = "Shell.Level";
+            var wordsFigure = headFigures[1];
 
             // ---- geometry ----
             // [D] Canvas 915 x 1931 (Expand): grid 900 u square centred 292 u above the
@@ -89,15 +93,19 @@ namespace PocketArcade
             float gridX = 360 - gridW / 2, gridY = gridCY - gridH / 2;
 
             // ---- crossword ----
+            WordKitFrame(page, "WordFinder.Frame", gridX - 28, gridY - 28, gridW + 56, gridH + 56, new Color32(88, 141, 190, 255), new Color32(58, 106, 152, 255), 40, 22);
             var gridLayer = new GameObject("WordFinder.Grid", typeof(RectTransform)).GetComponent<RectTransform>();
             gridLayer.SetParent(page, false); Place(gridLayer, 0, 0, 720, H);
-            var tiles = new Dictionary<int, Image>(); var letters = new Dictionary<int, Text>();
+            var tiles = new Dictionary<int, Image>(); var lips = new Dictionary<int, Image>(); var letters = new Dictionary<int, Text>();
             Func<int, Vector2> tileCentre = c => new Vector2(gridX + (c % board.Width + .5f) * tile, gridY + (c / board.Width + .5f) * tile);
             for (int c = 0; c < board.Cells.Length; c++)
             {
                 if (board.Cells[c] == '\0') continue;
                 var at = tileCentre(c); float s = tile - gap;
                 // [D] Tile: Cerchio_1024 sliced, pixelsPerUnitMultiplier 32 -> 16 u corners on a 135 u tile.
+                var lip = Panel(gridLayer, Color.Lerp(WordFinderEmptyTile, Color.black, .2f)); lip.name = "WordFinder.CellLip." + c;
+                PlaceCentered(lip, at.x - s / 2, at.y - s / 2 + 5, s, s); ReviewPlate(lip, lip.GetComponent<Image>().color, s * 16f / 135f);
+                lip.GetComponent<Image>().raycastTarget = false; lips[c] = lip.GetComponent<Image>();
                 var cell = Panel(gridLayer, WordFinderEmptyTile); cell.name = "WordFinder.Cell." + c;
                 PlaceCentered(cell, at.x - s / 2, at.y - s / 2, s, s); ReviewPlate(cell, WordFinderEmptyTile, s * 16f / 135f);
                 cell.GetComponent<Image>().raycastTarget = false;
@@ -113,8 +121,9 @@ namespace PocketArcade
                     if (game.IsFound(w)) for (int k = 0; k < board.Words[w].Text.Length && !found; k++) found = board.Words[w].Cell(k, board.Width) == c;
                 bool shown = game.IsRevealed(c);
                 img.color = found ? WordFinderGreen : WordFinderEmptyTile;
+                Image lipImage; if (lips.TryGetValue(c, out lipImage)) lipImage.color = Color.Lerp(img.color, Color.black, .2f);
                 letters[c].text = shown ? board.Cells[c].ToString() : "";
-                letters[c].color = found ? WordFinderDark : WordFinderHintInk;
+                letters[c].color = found ? Color.white : WordFinderHintInk;
             };
             Action paintAll = () => { foreach (int c in tiles.Keys) paintTile(c); };
             paintAll();
@@ -126,7 +135,7 @@ namespace PocketArcade
             ReviewPlate(bubble.GetComponent<RectTransform>(), WordFinderGold, pillH / 2);       // [D] BackgroundImage #FFBF2F pill
             bubble.transition = Selectable.Transition.None;
             var bubbleRect = bubble.GetComponent<RectTransform>();
-            var guessText = bubble.GetComponentInChildren<Text>(); guessText.color = WordFinderDark; guessText.fontSize = Mathf.RoundToInt(50 * u);   // [D] #424952, 50 u
+            var guessText = bubble.GetComponentInChildren<Text>(); guessText.color = Color.white; guessText.fontSize = Mathf.RoundToInt(50 * u);   // [D] #424952, 50 u
             if (Art.ReferenceMenuFont != null) guessText.font = Art.ReferenceMenuFont;
             bubble.gameObject.SetActive(false);
             Vector2 bubbleHome = bubbleRect.anchoredPosition;
@@ -134,11 +143,17 @@ namespace PocketArcade
             // ---- letter circle ----
             var wheel = new GameObject("WordFinder.Wheel", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
             wheel.SetParent(page, false); PlaceCentered(wheel, 360 - wheelR, wheelCY - wheelR, wheelR * 2, wheelR * 2);
-            var wheelImage = wheel.GetComponent<Image>(); wheelImage.sprite = Grape.Octagon; wheelImage.color = new Color(0, 0, 0, 0);
-            var rim = Panel(wheel, WordFinderCircleRim); rim.GetComponent<Image>().sprite = Grape.Octagon; rim.GetComponent<Image>().raycastTarget = false;
+            var wheelImage = wheel.GetComponent<Image>(); wheelImage.sprite = ReviewDisc(); wheelImage.color = new Color(0, 0, 0, 0);
+            var wheelShadow = Panel(wheel, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .16f)); wheelShadow.GetComponent<Image>().sprite = ReviewDisc(); wheelShadow.GetComponent<Image>().raycastTarget = false;
+            PlaceCentered(wheelShadow, wheelR - rimR, wheelR - rimR + 8, rimR * 2, rimR * 2);
+            var rim = Panel(wheel, WordFinderCircleRim); rim.GetComponent<Image>().sprite = ReviewDisc(); rim.GetComponent<Image>().raycastTarget = false;
             PlaceCentered(rim, wheelR - rimR, wheelR - rimR, rimR * 2, rimR * 2);
-            var inner = Panel(wheel, WordFinderCircle); inner.GetComponent<Image>().sprite = Grape.Octagon; inner.GetComponent<Image>().raycastTarget = false;
+            var inner = Panel(wheel, WordFinderCircle); inner.GetComponent<Image>().sprite = ReviewDisc(); inner.GetComponent<Image>().raycastTarget = false;
             PlaceCentered(inner, 0, 0, wheelR * 2, wheelR * 2);
+            var goldRing = Panel(wheel, new Color32(222, 196, 140, 255)); goldRing.GetComponent<Image>().sprite = ReviewDisc(); goldRing.GetComponent<Image>().raycastTarget = false;
+            PlaceCentered(goldRing, wheelR * .07f, wheelR * .07f, wheelR * 1.86f, wheelR * 1.86f);
+            var goldInner = Panel(wheel, WordFinderCircle); goldInner.GetComponent<Image>().sprite = ReviewDisc(); goldInner.GetComponent<Image>().raycastTarget = false;
+            PlaceCentered(goldInner, wheelR * .07f + 3, wheelR * .07f + 3, wheelR * 1.86f - 6, wheelR * 1.86f - 6);
             var lineLayer = new GameObject("WordFinder.Lines", typeof(RectTransform)).GetComponent<RectTransform>();
             lineLayer.SetParent(wheel, false); Stretch(lineLayer);
             int n = board.Letters.Length;
@@ -155,7 +170,7 @@ namespace PocketArcade
             {
                 int at = slot;
                 var b = ReviewButton(wheel, "WordFinder.Key." + slot, "", new Color(1, 1, 1, 0), () => { if (tapKey != null) tapKey(at); }, 0, 0, keySize, keySize);
-                b.transition = Selectable.Transition.None; b.image.raycastTarget = false; b.image.sprite = Grape.Octagon; b.image.type = Image.Type.Simple;
+                b.transition = Selectable.Transition.None; b.image.raycastTarget = false; b.image.sprite = ReviewDisc(); b.image.type = Image.Type.Simple; GrapeDrop(b, 4);
                 var r = b.GetComponent<RectTransform>(); r.anchorMin = r.anchorMax = r.pivot = new Vector2(.5f, .5f);
                 r.anchoredPosition = slotLocal(slot); r.sizeDelta = new Vector2(keySize, keySize);
                 var label = b.GetComponentInChildren<Text>(); label.fontSize = Mathf.RoundToInt(80 * u); label.color = WordFinderInk;   // [D] key letter 80 u
@@ -167,9 +182,9 @@ namespace PocketArcade
                 for (int s = 0; s < n; s++)
                 {
                     bool on = chain.Contains(s);
-                    keyFills[s].color = on ? WordFinderGold : new Color(1, 1, 1, 0);
+                    keyFills[s].color = on ? WordFinderGold : new Color32(252, 249, 243, 255);
                     keyTexts[s].text = game.WheelLetter(s).ToString();
-                    keyTexts[s].color = WordFinderInk;
+                    keyTexts[s].color = on ? Color.white : WordFinderInk;
                 }
             };
             Vector2? finger = null;
@@ -203,16 +218,17 @@ namespace PocketArcade
             };
 
             // ---- power buttons ----
-            ShellPowerButton hint = null;
+            WordKitToolView hint = null;
             bool busy = false;
             Func<string> state = () => "tier=" + tier + " level=" + game.Level + " letters=" + board.Letters + " wheel=" + game.Spell(new List<int>(WordFinderRange(n)))
                 + " found=" + game.FoundCount + "/" + board.Words.Count + " hints=" + game.Hints + " grid=" + board.Width + "x" + board.Height + " guess=" + game.Spell(chain);
             Action refreshProgress = () =>
             {
-                if (hint != null) { hint.SetActive(game.Hints > 0 && !game.IsComplete); if (hint.BadgeText != null) hint.BadgeText.text = game.Hints.ToString(); }
+                if (wordsFigure != null) wordsFigure.text = game.FoundCount + " " + PaperT("of", "OF") + " " + board.Words.Count;
+                if (hint != null) { hint.SetActive(game.Hints > 0 && !game.IsComplete); if (hint.Count != null) hint.Count.text = game.Hints.ToString(); }
             };
             float powerSize = 218 * .6f * u, powerY = mid + 354 * u;
-            ShellPower(page, "WordFinder.Shuffle", "Reshuffle", null, 360 - 337 * u, powerY, powerSize, WordFinderPower, () =>
+            WordKitTool(page, "WordFinder.Shuffle", "Reshuffle", PaperT("Shuffle", "RESHUFFLE"), 360 - 337 * u - 52, powerY - 52, 104, () =>
             {
                 if (session != _screenSession || busy || game.IsComplete) return;
                 var from = new Vector2[n]; for (int s = 0; s < n; s++) from[s] = keyRects[s].anchoredPosition;
@@ -233,7 +249,7 @@ namespace PocketArcade
                 Debug.Log("ReferenceWordFinder shuffle " + state());
             });
             Action finishLevel = null, hintTap = null;
-            hint = ShellPower(page, "WordFinder.Hint", "Hint", null, 360 + 337 * u, powerY, powerSize, WordFinderPower, () => { if (hintTap != null) hintTap(); }, ShellBadge.Count, game.Hints);
+            hint = WordKitTool(page, "WordFinder.Hint", "Hint", PaperT("Hint", "HINT"), 360 + 337 * u - 52, powerY - 52, 104, () => { if (hintTap != null) hintTap(); }, game.Hints);
             hintTap = () =>
             {
                 if (session != _screenSession || busy) return;

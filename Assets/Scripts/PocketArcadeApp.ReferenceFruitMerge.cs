@@ -32,13 +32,14 @@ namespace PocketArcade
 
         private static readonly Color FruitRefPage = new Color32(31, 74, 82, 255);     // Main Camera background #C0DDBE [D]
         private static readonly Color FruitRefPill = new Color32(67, 40, 122, 255);     // [I] shell pills, darker sage
-        private static readonly Color FruitRefArena = new Color32(241, 232, 255, 255);    // Arena #FFEAB0 [D]
-        private static readonly Color FruitRefBand = new Color32(138, 99, 216, 36);      // grid bands #FFC57838 [D]
-        private static readonly Color FruitRefWall = new Color32(192, 102, 58, 255);      // WallBottom / Bar #CA6442 [D]
-        private static readonly Color FruitRefShadow = new Color32(42, 22, 80, 70);     // Shadow #E27C583C [D]
-        private static readonly Color FruitRefDash = new Color32(240, 80, 138, 255);      // Lline #E37A58 [D]
-        private static readonly Color FruitRefSage = new Color32(107, 75, 184, 255);     // OuterRing #AFD4AF [D]
-        private static readonly Color FruitRefSageFill = new Color32(138, 106, 208, 255); // evolution Background #D1E7CF [D]
+        private static readonly Color FruitRefArena = new Color32(252, 245, 228, 255);    // glass jar interior (paper theme)
+        private static readonly Color FruitRefBand = new Color32(214, 186, 130, 20);      // faint warm bands
+        private static readonly Color FruitRefWall = new Color32(228, 218, 200, 255);     // glass wall (dark outline added)
+        private static readonly Color FruitRefFloor = new Color32(107, 70, 48, 255);      // wooden base
+        private static readonly Color FruitRefShadow = new Color32(120, 90, 60, 40);      // inner shadows
+        private static readonly Color FruitRefDash = new Color32(176, 64, 88, 255);       // limit line
+        private static readonly Color FruitRefSage = new Color32(206, 190, 160, 255);     // preview ring / evolution rim
+        private static readonly Color FruitRefSageFill = new Color32(250, 246, 236, 255); // evolution strip fill
         private static readonly Color FruitRefPinkButton = new Color32(222, 102, 158, 255); // PowerButton Pink #DE669E [D]
         private static readonly Color FruitRefDanger = new Color32(235, 64, 52, 255);
 
@@ -103,7 +104,7 @@ namespace PocketArcade
             Action fresh = () => { newGame(); ShowReferenceFruitMerge(); };
             float H = ReviewHeight;
 
-            var page = ReviewPage(FruitRefPage, "Reference.FruitMerge");
+            var page = BlockPaperPage("Reference.FruitMerge");
             var v = new FruitRefView { Page = page, H = H, K = Mathf.Min(720f / 17.25f, H / (17.25f / .465f)) };
             float K = v.K;
             var world = new GameObject("FruitMerge.World", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -136,8 +137,11 @@ namespace PocketArcade
                 var bar = FruitRefRect(world, side < 0 ? "FruitMerge.WallL" : "FruitMerge.WallR", FruitRefWall, rounded,
                     X(side < 0 ? -wallOut : inner), Y(8.05), X(side < 0 ? -inner : wallOut), Y(floorY - .5));
                 bar.GetComponent<Image>().type = Image.Type.Sliced; bar.GetComponent<Image>().pixelsPerUnitMultiplier = 40f / Mathf.Max(1, .4f * K);
+                var wallOutline = bar.gameObject.AddComponent<Outline>(); wallOutline.effectColor = new Color32(42, 31, 38, 255); wallOutline.effectDistance = new Vector2(2, -2);
             }
-            FruitRefRect(world, "FruitMerge.Floor", FruitRefWall, null, X(-wallOut - 1), Y(floorY), X(wallOut + 1), Y(floorY - 1.0));
+            var floorBar = FruitRefRect(world, "FruitMerge.Floor", FruitRefFloor, null, X(-wallOut - 1), Y(floorY), X(wallOut + 1), Y(floorY - 1.0));
+            var floorOutline = floorBar.gameObject.AddComponent<Outline>(); floorOutline.effectColor = new Color32(42, 31, 38, 255); floorOutline.effectDistance = new Vector2(2, -2);
+            WoodGrain(world, X(-wallOut - 1), Y(floorY) + 3, X(wallOut + 1) - X(-wallOut - 1), Y(floorY - 1.0) - Y(floorY) - 6, .6f);
 
             // ---- dotted top line (DashedLineShowingTop: 13 rounded dashes 1.2 apart [D]) ----
             double lineY = game.Line / FruitMergeRefGame.Unit + floorY;
@@ -177,16 +181,18 @@ namespace PocketArcade
 
             // ---- shell header ----
             _back = () => { save(); BackToLobby(id); };
-            ReviewCircle(page, "FruitMerge.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => { save(); BackToLobby(id); });
-            ReviewCircle(page, "FruitMerge.Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink,
+            PaperGameIconButton(page, "FruitMerge.Back", "PaperBack", 18, 112, 96, 52, PaperText2, () => { save(); BackToLobby(id); });
+            PaperGameIconButton(page, "FruitMerge.Restart", "PaperReset", 606, 112, 96, 52, PaperText2,
                 () => { if (!finished) Confirm(Loc.T("New game?"), Loc.T("Empty the box and start again? Your best score is kept."), () => { fresh(); AnalyticsRestart(id); }); });
-            var pills = ShellModeHeader(page, SortDifficultyNames[tier] + " MODE", game.Score.ToString(), "ALL TIME", Mathf.Max(game.Score, bestAtStart).ToString(), FruitRefPill);
+            BlockPaperTierLabel(page, tier, " MODE");
+            var pills = BlockPaperFigures(page, new[] { PaperT("Score", "SCORE"), PaperT("All time", "ALL TIME") },
+                new[] { game.Score.ToString(), Mathf.Max(game.Score, bestAtStart).ToString() }, 150);
 
             // ---- power buttons (PowerButtonSweep / PowerButtonUndo, pink, 2.49 units [D]) ----
             Action sweep = null, undo = null;
             float power = 2.49f * K, rowCy = Mathf.Max(Y(10.7f), 214 + power / 2 + 6);
-            var sweepView = ShellPower(page, "FruitMerge.Sweep", "Broom", null, X(-6.53), rowCy, power, FruitRefPinkButton, () => sweep(), ShellBadge.Count, game.SweepsLeft);
-            var undoView = ShellPower(page, "FruitMerge.Undo", "Undo", null, X(-2.64), rowCy, power, FruitRefPinkButton, () => undo(), ShellBadge.Count, game.UndosLeft);
+            var sweepView = BlockPaperTool(page, "FruitMerge.Sweep", "Broom", "Sweep", X(-6.53), rowCy, power, () => sweep(), ShellBadge.Count, game.SweepsLeft);
+            var undoView = BlockPaperTool(page, "FruitMerge.Undo", "Undo", "Undo", X(-2.64), rowCy, power, () => undo(), ShellBadge.Count, game.UndosLeft);
 
             // ---- glass preview rings (PreviewArea: Glas / InnerRing / OuterRing / highlight [D]) ----
             int previews = FruitMergeRefGame.PreviewCount[tier];
@@ -247,7 +253,7 @@ namespace PocketArcade
                 if (game.Score > Best(bestKey)) RecordBest(bestKey, game.Score, false);
                 pills[0].text = game.Score.ToString();
                 pills[1].text = Mathf.Max(0, Best(bestKey)).ToString();
-                if (!sparkled && bestAtStart > 0 && game.Score > bestAtStart) { sparkled = true; if (!calm && !stepMode) NumbersSparkle(page, 468, 176, new Color32(54, 199, 181, 255)); }
+                if (!sparkled && bestAtStart > 0 && game.Score > bestAtStart) { sparkled = true; if (!calm && !stepMode) NumbersSparkle(page, 447, 172, new Color32(54, 199, 181, 255)); }
                 sweepView.SetActive(game.CanSweep && !finished);
                 undoView.SetActive(game.CanUndo && !finished);
                 if (sweepView.BadgeText != null) sweepView.BadgeText.text = game.SweepsLeft.ToString();

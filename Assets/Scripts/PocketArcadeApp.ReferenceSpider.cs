@@ -105,22 +105,20 @@ namespace PocketArcade
             {
                 if (session != _screenSession) return;
                 page = ReviewPage(CardKitTableColor(id), single ? "Reference.Spiderette" : "Reference.Spider");
+                CardKitTable(page, CardKitTableGlow(id));
                 _back = () => BackToLobby(id);
-                ReviewCircle(page, game + ".Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-                ReviewCircle(page, game + ".Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink, () =>
+                CardKitBackRestart(page, game + ".Back", game + ".Restart", () => BackToLobby(id), () =>
                 {
                     if (finished) return;
                     PatienceRestartStreak(id, () => { fresh(); AnalyticsRestart(id); });
                 });
                 int streak = Streak(id), best = Mathf.Max(streak, Mathf.Max(0, Best(id + ".streak")));
-                ShellModeHeader(page, "CURRENT STREAK", streak.ToString(), "ALL TIME", best.ToString(), single ? new Color32(55, 41, 85, 235) : SpiderPill, SpiderTeal);
+                CardKitStatHeader(page, "CURRENT STREAK", streak.ToString(), "ALL TIME", best.ToString());
 
                 layer = PatienceLayer(page);
                 var undoSpot = PatiencePowerSpot(-97, .18f); var redoSpot = PatiencePowerSpot(-33, .18f); var addSpot = PatiencePowerSpot(97, .18f);
                 float bottom = undoSpot.y - undoSpot.z / 2 - 18;
                 float w = columnW(), h = w * CardKitAspect;
-
-                GrapeTopBand(layer, 8, y0 - 10, 704, topW * CardKitAspect + 22);
 
                 // Completed runs (king on top of each finished pile).
                 for (int k = 0; k < board.Runs; k++)
@@ -173,13 +171,13 @@ namespace PocketArcade
 
                 // Powers: Undo / Redo (unlimited), Add Column (video badge: a rewarded ad in
                 // AdMob builds, granted directly where there are no ads).
-                var undoView = ShellPower(page, game + ".Undo", "Undo", "Undo", undoSpot.x, undoSpot.y, undoSpot.z, ShellYellow, () => undo());
-                undoView.SetActive(board.CanUndo && !finished); undoView.Button.interactable = true;
-                var redoView = ShellPower(page, game + ".Redo", "Cards/Redo", "Redo", redoSpot.x, redoSpot.y, redoSpot.z, ShellYellow, () => redo());
-                redoView.SetActive(board.CanRedo && !finished); redoView.Button.interactable = true;
-                var addView = ShellPower(page, game + ".AddColumn", "Add", "Add Column", addSpot.x, addSpot.y, addSpot.z, ShellYellow, () => addColumn(),
+                var undoView = CardKitTool(page, game + ".Undo", "Undo", "Undo", undoSpot.x, undoSpot.y, undoSpot.z, () => undo());
+                CardKitToolState(undoView, board.CanUndo && !finished); undoView.Button.interactable = true;
+                var redoView = CardKitTool(page, game + ".Redo", "Cards/Redo", "Redo", redoSpot.x, redoSpot.y, redoSpot.z, () => redo());
+                CardKitToolState(redoView, board.CanRedo && !finished); redoView.Button.interactable = true;
+                var addView = CardKitTool(page, game + ".AddColumn", "Add", "Add Column", addSpot.x, addSpot.y, addSpot.z, () => addColumn(),
                     board.ExtraColumn ? ShellBadge.None : ShellBadge.Video);
-                addView.SetActive(!board.ExtraColumn && !finished); addView.Button.interactable = true;
+                CardKitToolState(addView, !board.ExtraColumn && !finished); addView.Button.interactable = true;
 
                 fx.Commit();
                 Debug.Log("Reference" + game + " tier=" + tier + " suits=" + board.Suits + " columns=" + board.ActiveColumns + " deals=" + board.DealsLeft

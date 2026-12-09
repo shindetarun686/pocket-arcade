@@ -126,7 +126,7 @@ namespace PocketArcade
         {
             if (framed && !string.IsNullOrEmpty(level))
             {
-                Color frameFill = pillColor ?? Grape.C(0x43287A);
+                Color frameFill = pillColor ?? Grape.DayPrimary;
                 var levelPlate = Panel(page, frameFill); levelPlate.name = "Shell.LevelPlate"; Place(levelPlate, 206, 120, 308, 86); ReviewPlate(levelPlate, frameFill, 24);
                 levelPlate.GetComponent<Image>().raycastTarget = false; GrapeGem(levelPlate, 24, 8);
             }
@@ -193,7 +193,7 @@ namespace PocketArcade
         // cap y 164-191; "VS" white at x 338-385; tier word in the tab, y 125-137.
         private Text[] ShellVersusBar(RectTransform page, string tier, int you, int bot, string leftName = "YOU", string rightName = "BOT")
         {
-            Color fill = Grape.C(0x372955, 235);
+            Color fill = Grape.C(0x3A2433, 235);
             Color youInk = new Color32(255, 95, 87, 255), botInk = new Color32(0, 194, 240, 255);
             // An older wrapper drew its own tab before calling this; keep one tab.
             var oldTab = page.Find("Versus.BarTab"); if (oldTab != null) { oldTab.gameObject.SetActive(false); Destroy(oldTab.gameObject); }
@@ -328,8 +328,8 @@ namespace PocketArcade
             return button;
         }
 
-        // Recorded failure flow: "Level Failed" extra-life offer, then the final
-        // "LEVEL FAILED" screen. In AdMob builds SAVE ME plays a rewarded ad
+        // Failure flow: "Level failed" extra-life offer (paper dialog over the dimmed game), then the
+        // final "Level failed" dialog with Home / Play again. In AdMob builds Save me plays a rewarded ad
         // first (WithRewardedAd); elsewhere it grants the extra life directly.
         // onNoThanks runs before the final screen (e.g.
         // Hangman reveals the word, Cross Sums resets the board).
@@ -344,63 +344,51 @@ namespace PocketArcade
             build = final =>
             {
                 if (final) AnalyticsSharedLevelEnd(GameOutcome.Loss);
-                var overlay = Panel(_root, Grape.C(0x150E22, 242)); overlay.name = "Shell.LevelFailed";
+                var overlay = Panel(_root, PaperGameDim); overlay.name = "Shell.LevelFailed";
                 Stretch(overlay); overlay.GetComponent<Image>().raycastTarget = true;
-                // [O] Cross Sums 0.28 s / Minesweeper 0.21 s: the plum dim fades in
-                // together with the modal (it used to appear instantly).
+                // The dim fades in together with the dialog.
                 if (!MotionInstant) UiMotion.Fade(overlay, .25f);
                 var layer = new GameObject("Shell.LevelFailed.Layer", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
                 layer.SetParent(overlay, false); Place(layer, 0, 0, 720, ReviewHeight); layer.localScale = Vector3.one * (ScreenW / 720f);
-                float shift = (ReviewHeight - 1612) * .35f;
-                // Recorded widths ("Level Failed" x 113-606, "LEVEL FAILED" x 92-630)
-                // give font ~79 in the traced Cocogoose Narrow (APK 30 u).
-                var title = ReviewText(layer, Loc.T(final ? "LEVEL FAILED" : "Level Failed"), 20, 380 + shift, 680, 100, 79, Color.white);
-                title.alignment = TextAnchor.MiddleCenter;
-                title.resizeTextForBestFit = true; title.resizeTextMinSize = 36; title.resizeTextMaxSize = 79;
+                float cardH = final ? 424 : 592;
+                float cardY = Mathf.Max(24, (ReviewHeight - cardH) / 2 + (final ? 0 : 36));
+                var card = PaperCard(layer, 48, cardY, 624, cardH, 32);
+                // Heart in a paper circle, then the slab title.
+                var disc = PaperDisc(card, 256, 48, 112, PaperPage);
+                PaperIcon(disc, "PaperHeart", 36, 36, 40, PaperAccent);
+                var title = ReviewText(card, PaperT("Level failed", final ? "LEVEL FAILED" : "Level Failed"), 48, 184, 528, 56, 48, PaperText);
+                title.alignment = TextAnchor.MiddleCenter; title.raycastTarget = false;
+                title.resizeTextForBestFit = true; title.resizeTextMinSize = 28; title.resizeTextMaxSize = 48;
                 var previousBack = _back;
                 Action close = () => { if (overlay != null) { overlay.gameObject.SetActive(false); Destroy(overlay.gameObject); } _back = previousBack; };
                 if (!final)
                 {
-                    string offer = Loc.T("Tap 'Save Me' to receive an\nextra life to finish the level");
-                    var body = ReviewText(layer, offer, 20, 790 + shift, 680, 110, 33, Color.white);
-                    body.resizeTextForBestFit = true; body.resizeTextMinSize = 22; body.resizeTextMaxSize = 33;
-                    body.alignment = TextAnchor.MiddleCenter; body.lineSpacing = 1.1f;
-                    var noThanks = ShellLipButton(layer, "Shell.NoThanks", "NO\nTHANKS", ShellPurpleButton, new Color32(138, 85, 144, 255), 27, 1069 + shift, 241, 119, () =>
+                    var body = ReviewText(card, PaperT("Tap Save me to get an extra life and finish the level", "Tap 'Save Me' to receive an\nextra life to finish the level"), 48, 256, 528, 80, 28, PaperText2, false);
+                    body.alignment = TextAnchor.UpperCenter; body.raycastTarget = false; body.lineSpacing = 1.1f;
+                    body.resizeTextForBestFit = true; body.resizeTextMinSize = 20; body.resizeTextMaxSize = 28;
+                    // SAVE ME is a rewarded ad in AdMob builds (greyed with no ad loaded).
+                    var save = PaperPrimaryButton(card, "Shell.SaveMe", PaperT("Save me", "SAVE ME!"), 48, 384, 528, 88,
+                        () => WithRewardedAd(true, () => { close(); saveMe(); }), 32, 20);
+                    MarkRewardedButton(save.gameObject);
+                    var noThanks = ReviewButton(card, "Shell.NoThanks", PaperT("No thanks", "NO\nTHANKS"), Color.clear, () =>
                     {
                         close();
                         if (onNoThanks != null) onNoThanks();
                         StartCoroutine(ResultAfter(session, MotionInstant ? 0 : finalDelay, () => build(true)));
-                    }, 43);
-                    // Recorded "NO" / "THANKS": x 59-233, y 1091-1164 (two tight lines).
-                    var noThanksText = noThanks.GetComponentInChildren<Text>(); if (noThanksText != null) noThanksText.lineSpacing = .72f;
-                    // SAVE ME is a rewarded ad in AdMob builds (greyed with no ad loaded).
-                    var save = ShellLipButton(layer, "Shell.SaveMe", "", ShellGreen, new Color32(30, 146, 56, 255), 303, 1069 + shift, 389, 119,
-                        () => WithRewardedAd(true, () => { close(); saveMe(); }));
-                    MarkRewardedButton(save.gameObject);
-                    var saveText = ReviewText(save.transform, Loc.T("SAVE ME!"), 120, 0, 260, 114, 43, Color.white); saveText.alignment = TextAnchor.MiddleCenter; saveText.raycastTarget = false;
-                    saveText.resizeTextForBestFit = true; saveText.resizeTextMinSize = 18; saveText.resizeTextMaxSize = 43;
-                    var disc = Panel(save.transform, Color.white); disc.GetComponent<Image>().sprite = ReviewDisc(); disc.GetComponent<Image>().raycastTarget = false;
-                    Place(disc, 19, 15, 84, 84);
-                    var heart = Art.ReferenceIcon("HeartPower") != null ? Art.ReferenceIcon("HeartPower") : Art.ReferenceIcon("Heart");
-                    if (heart != null)
+                    }, 48, 488, 528, 56);
+                    var noThanksText = noThanks.GetComponentInChildren<Text>();
+                    if (noThanksText != null)
                     {
-                        var img = new GameObject("Heart", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                        img.transform.SetParent(disc, false); img.sprite = heart; img.preserveAspect = true; img.color = Grape.DangerMid; img.raycastTarget = false;
-                        Place(img.rectTransform, 16, 18, 52, 50);
+                        noThanksText.color = PaperText3; noThanksText.fontSize = 28; noThanksText.alignment = TextAnchor.MiddleCenter;
+                        if (Art.BodyFont != null) { noThanksText.font = Art.BodyFont; noThanksText.fontStyle = FontStyle.Normal; }
                     }
                     _back = () => { close(); if (onNoThanks != null) onNoThanks(); build(true); };
                 }
                 else
                 {
-                    var homeButton = ShellLipButton(layer, "Shell.Home", "", ShellCoral, new Color32(211, 106, 89, 255), 88, 1069 + shift, 119, 119, () => { close(); home(); });
-                    var house = Art.ReferenceIcon("Home");
-                    if (house != null)
-                    {
-                        var img = new GameObject("HomeIcon", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                        img.transform.SetParent(homeButton.transform, false); img.sprite = house; img.preserveAspect = true; img.raycastTarget = false;
-                        Place(img.rectTransform, 28, 26, 63, 60);
-                    }
-                    ShellLipButton(layer, "Shell.PlayAgain", "PLAY AGAIN", ShellGreen, new Color32(34, 157, 58, 255), 242, 1069 + shift, 390, 119, () => { close(); playAgain(); }, 44);
+                    var homeButton = PaperSecondaryButton(card, "Shell.Home", Loc.T("Home"), 48, 288, 252, 88, PaperSurface, () => { close(); home(); }, 32, 20);
+                    PaperGameRegularCaption(homeButton);
+                    PaperPrimaryButton(card, "Shell.PlayAgain", PaperT("Play again", "PLAY AGAIN"), 324, 288, 252, 88, () => { close(); playAgain(); }, 32, 20);
                     _back = () => { close(); home(); };
                 }
                 Play(Sfx.Lose);

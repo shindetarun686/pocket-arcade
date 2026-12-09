@@ -175,7 +175,8 @@ namespace PocketArcade
         }
 
         // Full-bleed HD poster over the code-drawn artwork, when one is bundled.
-        private static bool AddPoster(Transform card, string id)
+        // cardAspect is width / height of the card; focusY is how far down the poster a taller crop sits (0 top, 1 bottom).
+        private static bool AddPoster(Transform card, string id, float cardAspect = 624f / 800f, float focusY = .5f)
         {
             var texture = Art.Poster(id);
             if (texture == null) return false;
@@ -183,8 +184,8 @@ namespace PocketArcade
             poster.transform.SetParent(card, false); poster.texture = texture; poster.raycastTarget = false;
             var rect = poster.rectTransform; Stretch(rect);
             // Cover-fit: crop the poster to the card's aspect.
-            float cardAspect = 624f / 800f, imageAspect = texture.width / (float)texture.height;
-            poster.uvRect = imageAspect > cardAspect ? new Rect((1 - cardAspect / imageAspect) / 2, 0, cardAspect / imageAspect, 1) : new Rect(0, (1 - imageAspect / cardAspect) / 2, 1, imageAspect / cardAspect);
+            float imageAspect = texture.width / (float)texture.height;
+            poster.uvRect = imageAspect > cardAspect ? new Rect((1 - cardAspect / imageAspect) / 2, 0, cardAspect / imageAspect, 1) : new Rect(0, (1 - imageAspect / cardAspect) * (1 - focusY), 1, imageAspect / cardAspect);
             // Reference art already has the recorded palette; no dark title scrim.
             if (Art.ReferencePoster(id) != null) return true;
             var fade = new GameObject("Poster.Fade", typeof(RectTransform), typeof(Image)).GetComponent<Image>();

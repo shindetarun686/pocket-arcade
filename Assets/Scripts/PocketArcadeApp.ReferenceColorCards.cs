@@ -33,15 +33,15 @@ namespace PocketArcade
 
         // CardPartyCardSettings._suits (Red, Yellow, Green, Blue) and the
         // CardPartySuitColorField._suitColors table tints.
-        private static readonly Color[] CcSuitColor = { new Color32(240, 68, 108, 255), new Color32(255, 181, 32, 255), new Color32(39, 181, 115, 255), new Color32(47, 123, 232, 255) };
-        private static readonly Color[] CcFieldColor = { new Color32(163, 42, 85, 255), new Color32(168, 106, 20, 255), new Color32(23, 113, 76, 255), new Color32(40, 80, 168, 255) };
-        private static readonly Color CcFieldDefault = Grape.C(0x6E35AE);
-        private static readonly Color CcPage = Grape.C(0x2E1658);        // GameInfo.gameColor
-        private static readonly Color CcTurnDisc = Grape.C(0xFFD66B);
-        private static readonly Color CcStroke = Grape.C(0x5A2C94);
-        private static readonly Color CcArrow = Grape.C(0xFFD66B);
-        private static readonly Color CcOutline = new Color32(12, 10, 10, 255);
-        private static readonly Color CcBackBrown = Grape.C(0x4A2288);
+        private static readonly Color[] CcSuitColor = { new Color32(200, 66, 88, 255), new Color32(228, 172, 54, 255), new Color32(76, 160, 122, 255), new Color32(70, 128, 194, 255) };
+        private static readonly Color[] CcFieldColor = { new Color32(112, 40, 62, 255), new Color32(128, 94, 36, 255), new Color32(30, 92, 72, 255), new Color32(36, 72, 120, 255) };
+        private static readonly Color CcFieldDefault = new Color32(30, 62, 98, 255);
+        private static readonly Color CcPage = new Color32(18, 44, 72, 255);        // GameInfo.gameColor
+        private static readonly Color CcTurnDisc = new Color32(231, 194, 90, 255);
+        private static readonly Color CcStroke = new Color32(60, 98, 138, 255);
+        private static readonly Color CcArrow = new Color32(231, 194, 90, 255);
+        private static readonly Color CcOutline = new Color32(250, 245, 232, 255);
+        private static readonly Color CcBackBrown = new Color32(142, 28, 66, 255);
         private static readonly Color CcBackText = Grape.C(0xFFD66B);
         private static readonly Color CcWildNeutral = new Color32(66, 73, 82, 255);
         private static readonly Color CcCover = new Color32(34, 34, 34, 163);
@@ -71,6 +71,7 @@ namespace PocketArcade
         {
             public RectTransform Page, Cards, Hud, Fx, TurnPivot, ArrowsCw, ArrowsCcw;
             public Image Field;
+            public Text HandCount;
             public readonly Dictionary<int, RectTransform> UserCards = new Dictionary<int, RectTransform>();
             public float Cy;
         }
@@ -109,13 +110,13 @@ namespace PocketArcade
             Action home = () => BackToLobby(id);
 
             var page = ReviewPage(CcPage, "Reference.ColorCards");
+            CardKitTable(page, new Color32(40, 92, 140, 235));
             var v = new CcViews(); v.Page = page; v.Cy = ReviewHeight / 2 + 24;
             float cy = v.Cy;
             _back = home;
-            ReviewCircle(page, "ColorCards.Back", "chevron0", null, 18, 111, 97, Color.white, ReviewPink, home);
-            ReviewCircle(page, "ColorCards.Restart", "restart", null, 605, 112, 95, Color.white, ReviewPink,
+            CardKitBackRestart(page, "ColorCards.Back", "ColorCards.Restart", home,
                 () => VersusConfirm("ColorCards", "Restart game?", "You will lose all your progress!", () => { restart(); AnalyticsRestart(id); }));
-            ShellLevelHeader(page, StrengthNames[tier], "", false, (Color)new Color32(110, 52, 34, 255));
+            v.HandCount = CardKitStatHeader(page, PaperT("Your cards", "Your cards"), game.Hands[0].Count.ToString(), null, null)[0];
 
             CcBuildTable(v);
             v.Cards = CcLayer(page, "ColorCards.CardLayer");
@@ -160,6 +161,7 @@ namespace PocketArcade
             {
                 if (session != _screenSession) return;
                 CcClear(v.Cards); CcClear(v.Hud); v.UserCards.Clear(); picker = null;
+                if (v.HandCount != null) v.HandCount.text = game.Hands[0].Count.ToString();
                 // Turn indicator and current colour.
                 CcTurnTo(session, v, game.IsOver ? game.Winner : game.Current, game.Direction, false);
                 v.Field.color = game.CurrentSuit >= 0 && game.CurrentSuit < 4 ? CcFieldColor[game.CurrentSuit] : CcFieldDefault;
@@ -245,7 +247,7 @@ namespace PocketArcade
                 for (int p = 0; p < 4; p++)
                 {
                     var at = seatName(p);
-                    Color pillFill = p == 0 ? Grape.Reward : Grape.C(0x43287A);
+                    Color pillFill = p == 0 ? (Color)new Color32(231, 194, 90, 255) : (Color)new Color32(10, 26, 44, 190);
                     var namePill = Panel(v.Hud, pillFill); namePill.name = "Grape.NamePill." + p; namePill.GetComponent<Image>().raycastTarget = false;
                     Place(namePill, at.x - 66, at.y - 23, 132, 46); ReviewPlate(namePill, pillFill, 23); GrapeGem(namePill, 23, 5);
                     var label = ReviewText(v.Hud, Loc.T(names[p]), at.x - 120, at.y - 26, 240, 52, 30, p == 0 ? Grape.C(0x4A2C00) : Color.white);
@@ -258,7 +260,7 @@ namespace PocketArcade
                     outline.effectDistance = new Vector2(2.2f, -2.2f);
                     if (p > 0)
                     {
-                        var pill = CcBox(v.Hud, new Color32(74, 30, 18, 200), at.x, at.y + 38, 56, 30, 15); pill.name = "ColorCards.Count." + p;
+                        var pill = CcBox(v.Hud, new Color32(10, 26, 44, 200), at.x, at.y + 38, 56, 30, 15); pill.name = "ColorCards.Count." + p;
                         var num = ReviewText(pill, game.Hands[p].Count.ToString(), 0, -1, 56, 30, 22, Color.white); num.alignment = TextAnchor.MiddleCenter;
                     }
                 }
@@ -588,16 +590,13 @@ namespace PocketArcade
             var root = Panel(parent, CcOutline); root.name = card >= 0 && faceUp ? "ColorCards.Face." + ColorCardsRefGame.Label(card) : "ColorCards.Back";
             root.sizeDelta = new Vector2(w, h); ReviewPlate(root, CcOutline, w * .142f); root.GetComponent<Image>().raycastTarget = false;
             float cx = w / 2, cy = h / 2;
-            var white = CcBox(root, Color.white, cx, cy, w * .925f, h * .948f, w * .106f); white.name = "Front";
+            var white = CcBox(root, CardKitFaceCream, cx, cy, w * .925f, h * .948f, w * .106f); white.name = "Front";
             if (!faceUp || card < 0)
             {
                 if (shadowed) white.GetComponent<Image>().color = CcBackBrown;
                 var decal = CcBox(root, CcBackBrown, cx, cy, w * .867f, h * .906f, w * .1f); decal.name = "Decal";
-                GrapeGloss(decal, w * .1f);
-                var line = GrapeImage(decal, "Grape.Trim", GrapeRing, Grape.C(0xFFD66B)); line.type = Image.Type.Sliced;
-                line.pixelsPerUnitMultiplier = 40f / Mathf.Max(1, w * .1f); Stretch(line.rectTransform);
-                var text = CcCardText(root, Loc.T(backText ?? "Color\nCards"), cx, cy, w, h * .5f, Mathf.RoundToInt(h * .14f), CcBackText, false);
-                text.lineSpacing = .8f;
+                var lattice = GrapeImage(decal, "Lattice", CardKitLatticeSprite(), Color.white); Stretch(lattice.rectTransform);
+                lattice.rectTransform.offsetMin = new Vector2(w * .03f, w * .03f); lattice.rectTransform.offsetMax = new Vector2(-w * .03f, -w * .03f);
                 return root;
             }
             int suit = ColorCardsRefGame.SuitOf(card), rank = ColorCardsRefGame.RankOf(card);
@@ -610,7 +609,7 @@ namespace PocketArcade
             }
             else { var body = CcBox(root, tint, cx, cy, w * .87f, h * .912f, w * .097f); body.name = "Body"; GrapeGloss(body, w * .097f); }
             var halo = CcBox(root, new Color(1, 1, 1, .28f), cx, cy, w * .78f, h * .53f, w * .3f); halo.name = "Halo";
-            var plate = CcBox(root, Color.white, cx, cy, w * .687f, h * .453f, w * .26f); plate.name = "Plate";
+            var plate = CcBox(root, CardKitFaceCream, cx, cy, w * .687f, h * .453f, w * .26f); plate.name = "Plate";
             string corner = rank <= 9 ? rank.ToString() : rank == ColorCardsRefGame.DrawTwo ? "+1" : rank == ColorCardsRefGame.DrawFour ? "+4" : null;
             float hx = w * .246f, hy = h * .336f;
             if (rank <= 9 || rank == ColorCardsRefGame.DrawTwo || rank == ColorCardsRefGame.DrawFour)
@@ -684,7 +683,7 @@ namespace PocketArcade
             var tab = Panel(v.TurnPivot, CcTurnDisc); tab.name = "ColorCards.TurnTab"; tab.GetComponent<Image>().raycastTarget = false;
             tab.anchorMin = tab.anchorMax = new Vector2(.5f, .5f); tab.pivot = new Vector2(.5f, .5f); tab.anchoredPosition = new Vector2(0, 257); tab.sizeDelta = new Vector2(196, 147);
             ReviewPlate(tab, CcTurnDisc, 25);
-            GrapeGlow(table, 360 - 360, cy - 360, 720, 720, Grape.C(0xC27CFF, 120));   // light around the table
+            GrapeGlow(table, 360 - 360, cy - 360, 720, 720, new Color32(120, 170, 230, 70));   // light around the table
             CcBox(table, CcTurnDisc, 360, cy, 503, 503, -1).name = "ColorCards.TurnDisc";
             var field = CcBox(table, CcFieldDefault, 360, cy, 488, 488, -1); field.name = "ColorCards.SuitField";
             v.Field = field.GetComponent<Image>();

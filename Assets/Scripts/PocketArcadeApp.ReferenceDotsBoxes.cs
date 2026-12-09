@@ -26,11 +26,12 @@ namespace PocketArcade
         // APK DotsBoxesController colours (recording within a few units):
         // _redLineColor #FF746D, _blueLineColor #0DD1FF, _lineStaticColor
         // #434343, _redBoxColor #FF5F57, _blueBoxColor #00C2F0.
-        private static readonly Color DotsLinePlayer = new Color32(255, 79, 120, 255);
-        private static readonly Color DotsLineBot = new Color32(47, 200, 245, 255);
+        // Paper look: pen lines in the owner's colour (crimson / blue), tinted boxes.
+        private static readonly Color DotsLinePlayer = new Color32(182, 64, 90, 255);
+        private static readonly Color DotsLineBot = new Color32(72, 132, 190, 255);
         private static readonly Color DotsLineOld = new Color32(74, 44, 134, 255);
-        private static readonly Color DotsBoxPlayer = new Color32(255, 79, 120, 255);
-        private static readonly Color DotsBoxBot = new Color32(47, 200, 245, 255);
+        private static readonly Color DotsBoxPlayer = new Color32(190, 62, 90, 70);
+        private static readonly Color DotsBoxBot = new Color32(72, 132, 190, 70);
         // The APK prefab holds one static 5 x 5 board (25 BoardBox, 60 BoardLine,
         // _numberOfBoxesToEndgame=25; recorded MEDIUM 5 x 5). Difficulty only
         // changes the bot (DotsBoxesCPU): Easy / Normal / Hard.
@@ -73,8 +74,8 @@ namespace PocketArcade
             var random = new System.Random();
             int n = board.Size, horizontal = board.HorizontalCount;
 
-            var page = ReviewPage(DotsNeutralPage, "Reference.DotsBoxes");
-            var backdrop = Panel(page, DotsNeutralPage); backdrop.name = "DotsBoxes.PageColour";
+            var page = ReviewPage(PaperPage, "Reference.DotsBoxes.Paper");
+            var backdrop = Panel(page, PaperPage); backdrop.name = "DotsBoxes.PageColour";
             Place(backdrop, 0, 0, 720, ReviewHeight);
             GrapeOverPaint(page, backdrop);
             var backdropImage = backdrop.GetComponent<Image>(); backdropImage.raycastTarget = false;
@@ -97,18 +98,25 @@ namespace PocketArcade
             // PLAY VS. FRIEND: APK PvP layout (pvpScorePosition=2, pvpExitPosition=0);
             // EXIT keeps the quit confirmation (closeNeedsConfirmation=1).
             Text[] scores;
+            PaperVersusStatus status = null;
             if (vsBot)
             {
-                ReviewCircle(page, "DotsBoxes.Back", "chevron0", null, 19, 112, 96, Color.white, ReviewPink, () => requestBack());
-                scores = VersusScoreBar(page, tier, board.Score(1), board.Score(2), "YOU", "BOT");
+                scores = PaperVersusHeader(page, "DotsBoxes", tier, board.Score(1), board.Score(2), "YOU", "BOT", () => requestBack(), null);
+                status = PaperVersusStatusCard(page, "DotsBoxes",
+                    (parent, cx, cy) => PaperVersusSquare(parent, cx, cy, 44, new Color32(232, 196, 204, 255), DotsLinePlayer),
+                    (parent, cx, cy) => PaperVersusSquare(parent, cx, cy, 44, new Color32(200, 216, 232, 255), DotsLineBot));
             }
             else scores = VersusFriendHud(page, "DotsBoxes", 2, 0, board.Score(1), board.Score(2), () => requestBack());
 
             // Band x 0-720, y 389-1223 on the 1612 page (centred); dots span
             // x 37-682 / y 483-1128 (pitch 129 for 5 x 5).
             float bandTop = ReviewHeight / 2 - 417;
-            var band = Panel(page, new Color(1, 1, 1, .88f)); band.name = "DotsBoxes.Board";
-            Place(band, 0, bandTop, 720, 834); ReviewPlate(band, new Color(1, 1, 1, .88f), 22); band.GetComponent<Image>().raycastTarget = false;
+            // Squared-paper sheet (decoration; the dot and line geometry below is unchanged).
+            var band = PaperCard(page, 12, bandTop, 696, 834, 30); band.name = "DotsBoxes.Board";
+            band.GetComponent<Image>().raycastTarget = false;
+            var sheetGrid = new GameObject("DotsBoxes.Grid", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            sheetGrid.transform.SetParent(band, false); sheetGrid.sprite = PaperVersusGridSprite(); sheetGrid.type = Image.Type.Tiled; sheetGrid.raycastTarget = false;
+            Place(sheetGrid.rectTransform, 10, 10, 676, 814);
             const float span = 645f, left = 37.5f;
             float pitch = span / n, top = bandTop + 94;
             float dot = Mathf.Min(41, pitch * .34f), slot = Mathf.Min(21, pitch * .17f), thick = Mathf.Min(20, slot - 1);
@@ -133,13 +141,13 @@ namespace PocketArcade
             for (int e = 0; e < board.EdgeCount; e++)
             {
                 var a = edgeStart(e);
-                var bar = Panel(slotLayer, Color.white); bar.name = "DotsBoxes.Slot." + e; bar.GetComponent<Image>().raycastTarget = false;
+                var bar = Panel(slotLayer, new Color32(222, 214, 202, 190)); bar.name = "DotsBoxes.Slot." + e; bar.GetComponent<Image>().raycastTarget = false;
                 if (e < horizontal) Place(bar, a.x, a.y - slot / 2, pitch, slot); else Place(bar, a.x - slot / 2, a.y, slot, pitch);
             }
             for (int row = 0; row <= n; row++)
             for (int col = 0; col <= n; col++)
             {
-                var d = Panel(dotLayer, Color.black); d.GetComponent<Image>().sprite = ReviewDisc(); d.GetComponent<Image>().raycastTarget = false;
+                var d = Panel(dotLayer, PvInk); d.GetComponent<Image>().sprite = ReviewDisc(); d.GetComponent<Image>().raycastTarget = false;
                 PlaceCentered(d, left + col * pitch - dot / 2, top + row * pitch - dot / 2, dot, dot);
             }
 
@@ -167,7 +175,7 @@ namespace PocketArcade
             {
                 int owner = board.EdgeOwner(e);
                 if (owner == 0) continue;
-                var image = makeLine(e, e == board.LastEdge ? (owner == 1 ? DotsLinePlayer : DotsLineBot) : DotsLineOld);
+                var image = makeLine(e, owner == 1 ? DotsLinePlayer : DotsLineBot);
                 if (e == board.LastEdge) lastColoured = image;
             }
             for (int i = 0; i < n * n; i++)
@@ -197,7 +205,7 @@ namespace PocketArcade
             {
                 if (pageColor == colour) return false;
                 Color from = backdropImage.color; pageColor = colour; int ticket = ++blendTicket;
-                ReversiDotsTween(session, 0, .5f, t => { if (ticket == blendTicket && backdropImage != null) backdropImage.color = Color.Lerp(from, colour, t); }, null);
+                ReversiDotsTween(session, 0, .5f, t => { if (ticket == blendTicket && backdropImage != null) backdropImage.color = PaperPage; }, null);
                 return true;
             };
             Action dropArc = () => VersusDropTurnArc(session, page, .3f);
@@ -223,7 +231,7 @@ namespace PocketArcade
                 if (botTurn)
                 {
                     // Pill fades in over 0.16 s, 0.05 s into the blend (84.64-84.80 s).
-                    if (changed && pill == null) pill = VersusBotThinking(session, page, VersusPillOnPage, .16f, .05f);
+                    PaperVersusSetTurn(status, 2, Loc.T("Bot thinking"));
                     // Bot line DotsBoxesCPU _delayToStartTurn after the turn starts
                     // (Easy 1.2, Normal 1.1, Hard 1.0 s; recorded MEDIUM 1.13 s from the
                     // blend start); the pill starts fading 0.08 s before it.
@@ -240,7 +248,8 @@ namespace PocketArcade
                 {
                     // First turn: the arc starts 0.2 s into the blend (grows 0.27 s);
                     // later at once (0.17 s). Between friends BLUE's arc is at the top.
-                    if (changed) ReversiDotsAfter(session, first ? .2f : 0, () =>
+                    if (vsBot) PaperVersusSetTurn(status, 1, Loc.T("Your turn"));
+                    if (changed && !vsBot) ReversiDotsAfter(session, first ? .2f : 0, () =>
                     {
                         if (session == _screenSession && !board.IsComplete && board.CurrentPlayer == mover)
                             VersusYourTurn(session, page, mover == 1 ? VersusArcCoral : VersusArcBlue, first ? .27f : .17f, !vsBot && mover == 2);
@@ -260,7 +269,7 @@ namespace PocketArcade
                 SaveStore.Write("dotsboxes.v1", board.ExportSave());
                 // The score changes on the tap frame (recording 90.585 s).
                 scores[0].text = board.Score(1).ToString(); scores[1].text = board.Score(2).ToString();
-                if (lastColoured != null) lastColoured.color = DotsLineOld;
+                // Paper look: every line keeps its owner's colour.
                 var line = makeLine(edge, mover == 1 ? DotsLinePlayer : DotsLineBot); lastColoured = line;
                 bool horizontalLine = edge < horizontal;
                 var lineRect = line.rectTransform;
@@ -301,6 +310,7 @@ namespace PocketArcade
             finish = () =>
             {
                 if (session != _screenSession || !board.IsComplete) return;
+                PaperVersusSetTurn(status, 0, "");
                 Streak(id, board.Winner == 1);
                 int outcome = board.Winner == 0 ? 3 : board.Winner;
                 if (outcome == 3) AnalyticsDraw(id, board.Score(1)); else if (outcome == 1) AnalyticsWin(id, board.Score(1)); else AnalyticsLoss(id, board.Score(1));

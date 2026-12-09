@@ -22,29 +22,31 @@ namespace PocketArcade
         private SandFallRefGame _sandFallRef;
         private static Sprite _sandRefRainbowIcon;
 
-        private static readonly Color SandRefPage = new Color32(29, 20, 72, 255);        // Camera background #2D2F37 [D]
-        private static readonly Color SandRefStage = new Color32(28, 21, 80, 255);       // Stage/CanvasBack/Background #2C365D [D]
-        private static readonly Color SandRefRim = new Color32(122, 95, 208, 255);        // Stage Frame / Preview Frame #2C3E73 [D]
-        private static readonly Color SandRefShadow = new Color32(29, 37, 68, 34);       // InnerShadow #1D254422 [D]
-        private static readonly Color SandRefPreview = new Color32(18, 12, 56, 255);     // Preview Background #121D46 [D]
-        private static readonly Color SandRefLimitLine = new Color32(74, 58, 154, 255);  // LongLine #2B3E73 [D]
-        private static readonly Color SandRefLimitDash = new Color32(181, 244, 242, 255); // dashes #B5F4F2 [D]
-        private static readonly Color SandRefPink = new Color32(138, 79, 214, 255);     // PowerButton Pink #DE669E [D]
-        private static readonly Color SandRefPill = new Color32(67, 40, 122, 255);        // [I] shell pills on the charcoal page
-        private static readonly Color SandRefDanger = new Color32(255, 95, 87, 255);     // GameOverBar #FF5F57 [D]
+        // Paper look (approved mock-up 13): cream stage striped like wallpaper, plum frame, muted sand.
+        private static readonly Color SandRefPage = new Color32(243, 238, 228, 255);
+        private static readonly Color SandRefStage = new Color32(250, 244, 232, 255);
+        private static readonly Color SandRefRim = new Color32(74, 53, 69, 255);
+        private static readonly Color SandRefRimDark = new Color32(42, 31, 44, 255);
+        private static readonly Color SandRefShadow = new Color32(80, 50, 40, 18);
+        private static readonly Color SandRefPreview = new Color32(250, 244, 232, 255);
+        private static readonly Color SandRefLimitLine = new Color32(122, 140, 170, 46);
+        private static readonly Color SandRefLimitDash = new Color32(122, 160, 198, 190);
+        private static readonly Color SandRefPink = new Color32(122, 31, 61, 255);
+        private static readonly Color SandRefPill = new Color32(67, 40, 122, 255);
+        private static readonly Color SandRefDanger = new Color32(220, 70, 70, 255);
+        private static readonly Color SandRefMaroon = new Color32(122, 31, 61, 255);
 
-        // SandFallStageWritter.Colors [D]: Default, Alternate1, Alternate2, Border per colour
-        // (yellow, green, pink, purple, blue, orange, brown).
+        // Muted sand colours (yellow, green, pink, purple, blue, orange, brown): Default, Alternate1, Alternate2, Border.
         private static readonly Color32[,] SandRefColors =
         {
             { new Color32(0, 0, 0, 0), new Color32(0, 0, 0, 0), new Color32(0, 0, 0, 0), new Color32(0, 0, 0, 0) },
-            { new Color32(250, 241, 0, 255), new Color32(255, 248, 59, 255), new Color32(250, 217, 2, 255), new Color32(255, 248, 59, 255) },
-            { new Color32(81, 232, 1, 255), new Color32(88, 248, 0, 255), new Color32(78, 214, 3, 255), new Color32(87, 248, 2, 255) },
-            { new Color32(255, 0, 99, 255), new Color32(255, 42, 125, 255), new Color32(233, 0, 90, 255), new Color32(254, 43, 125, 255) },
-            { new Color32(120, 52, 235, 255), new Color32(138, 68, 253, 255), new Color32(107, 33, 229, 255), new Color32(138, 68, 253, 255) },
-            { new Color32(0, 167, 235, 255), new Color32(0, 181, 255, 255), new Color32(1, 156, 219, 255), new Color32(2, 181, 255, 255) },
-            { new Color32(255, 158, 1, 255), new Color32(255, 168, 28, 255), new Color32(255, 148, 0, 255), new Color32(255, 181, 36, 255) },
-            { new Color32(154, 81, 80, 255), new Color32(173, 93, 92, 255), new Color32(144, 68, 67, 255), new Color32(173, 93, 92, 255) }
+            { new Color32(201, 162, 74, 255), new Color32(214, 176, 92, 255), new Color32(186, 148, 62, 255), new Color32(222, 190, 115, 255) },
+            { new Color32(79, 154, 122, 255), new Color32(96, 170, 138, 255), new Color32(66, 138, 108, 255), new Color32(110, 180, 150, 255) },
+            { new Color32(176, 71, 90, 255), new Color32(192, 88, 106, 255), new Color32(160, 60, 78, 255), new Color32(205, 110, 125, 255) },
+            { new Color32(122, 90, 160, 255), new Color32(140, 108, 176, 255), new Color32(106, 76, 144, 255), new Color32(158, 130, 192, 255) },
+            { new Color32(79, 134, 184, 255), new Color32(98, 150, 198, 255), new Color32(66, 118, 168, 255), new Color32(120, 166, 210, 255) },
+            { new Color32(210, 128, 79, 255), new Color32(222, 144, 98, 255), new Color32(192, 114, 66, 255), new Color32(232, 160, 120, 255) },
+            { new Color32(138, 106, 74, 255), new Color32(154, 122, 88, 255), new Color32(122, 92, 62, 255), new Color32(170, 138, 104, 255) }
         };
         // RainbowColors [D]
         private static readonly Color32[] SandRefRainbowBand =
@@ -123,27 +125,42 @@ namespace PocketArcade
             Action fresh = () => { newGame(); ShowReferenceSandFall(); };
             float H = ReviewHeight;
 
-            var page = ReviewPage(SandRefPage, "Reference.SandFall");
+            var page = ReviewPage(PaperPage, "Reference.SandFall");
+            // Paper look: no night-sky backdrop behind the cream board.
+            var oldBackdrop = page.Find("Grape.Backdrop"); if (oldBackdrop != null) oldBackdrop.gameObject.SetActive(false);
+            _grapeDarkPage = false;
             _back = () => { save(); BackToLobby(id); };
-            ReviewCircle(page, "SandFall.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => { save(); BackToLobby(id); });
-            ReviewCircle(page, "SandFall.Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink,
+            PaperGameIconButton(page, "SandFall.Back", "PaperBack", 15, 72, 80, 44, PaperText2, () => { save(); BackToLobby(id); });
+            PaperGameIconButton(page, "SandFall.Restart", "PaperReset", 625, 72, 80, 44, PaperText2,
                 () => { if (!finished) Confirm(Loc.T("New game?"), Loc.T("Clear the sand and start again? Your best score is kept."), () => { fresh(); AnalyticsRestart(id); }); });
-            var pills = ShellModeHeader(page, SortDifficultyNames[tier] + " MODE", game.Score.ToString(), "ALL TIME", Mathf.Max(game.Score, bestAtStart).ToString(), SandRefPill);
+            var pills = SandRefHeader(page, PaperT("Score", "SCORE"), game.Score.ToString(), PaperT("Best", "ALL TIME"), Mathf.Max(game.Score, bestAtStart).ToString());
 
-            // ---- stage: Canvas 915 x 1931 matched on height; Stage 560 x 1344 at (-81, +28) from the centre [D] ----
-            float cs = H / 1931f;
+            // ---- stage: same 560 x 1344 proportions, scaled to fit between the header and the tool row ----
+            float toolTop = H - 187;
+            float availTop = 168, availBottom = toolTop - 14;
+            float cs = Mathf.Min((availBottom - availTop - 24) / 1344f, .8f);
             float stageW = 560 * cs, stageH = 1344 * cs;
-            float stageX = 360 - 81 * cs - stageW / 2, stageY = H / 2 - 28 * cs - stageH / 2;
-            stageY = Mathf.Max(stageY, 214);   // keep clear of the shell header on short screens
+            float rimW = 12 * cs;
+            float pvW = 170 * cs, pvH = 163 * cs, gap = 22;
+            float blockW = stageW + 2 * rimW + gap + pvW;
+            float stageX = (720 - blockW) / 2 + rimW;
+            float stageY = availTop + (availBottom - availTop - stageH) / 2;
             var v = new SandRefView { Page = page, StageW = stageW, StageH = stageH, Grain = stageW / SandFallRefGame.W };
-            float rimW = 13 * cs;
             var rim = Panel(page, SandRefRim); rim.name = "SandFall.Rim"; Place(rim, stageX - rimW, stageY - rimW, stageW + 2 * rimW, stageH + 2 * rimW);
             ReviewPlate(rim, SandRefRim, 30 * cs); rim.GetComponent<Image>().raycastTarget = false;
+            var rimInner = Panel(page, SandRefRimDark); rimInner.name = "SandFall.RimInner"; Place(rimInner, stageX - 3, stageY - 3, stageW + 6, stageH + 6);
+            ReviewPlate(rimInner, SandRefRimDark, 21 * cs); rimInner.GetComponent<Image>().raycastTarget = false;
             var stage = Panel(page, SandRefStage); stage.name = "SandFall.Stage"; Place(stage, stageX, stageY, stageW, stageH);
             ReviewPlate(stage, SandRefStage, 18 * cs); v.Stage = stage;
+            // Wallpaper stripes (decoration only).
+            for (int i = 1; i < 9; i += 2)
+            {
+                var band = Panel(stage, new Color32(214, 190, 160, 34)); band.name = "SandFall.Stripe"; band.GetComponent<Image>().raycastTarget = false;
+                Place(band, stageW * i / 9f, 0, stageW / 9f, stageH);
+            }
             var inner = Panel(stage, SandRefShadow); inner.name = "SandFall.InnerShadow"; Stretch(inner); inner.GetComponent<Image>().raycastTarget = false;
             inner.offsetMin = new Vector2(0, 0); inner.offsetMax = new Vector2(0, 0); ReviewPlate(inner, SandRefShadow, 18 * cs);
-            // Limit bar: LongLine #2B3E73 10 units tall with #B5F4F2 30 x 10 dashes every 40, 218 below the top [D].
+            // Limit bar: faint line with dashes, 218 below the top [D].
             float limitY = SandFallRefGame.LimitRow * (stageH / SandFallRefGame.H);
             var limit = new GameObject("SandFall.Limit", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
             limit.SetParent(stage, false); Place(limit, 0, limitY - 5 * cs, stageW, 10 * cs);
@@ -161,11 +178,8 @@ namespace PocketArcade
             v.Fx = new GameObject("SandFall.Fx", typeof(RectTransform)).GetComponent<RectTransform>();
             v.Fx.SetParent(page, false); Place(v.Fx, stageX, stageY, stageW, stageH);
 
-            // ---- right column (PowerButtonsOnRight [D]): Preview (346, 396), Rainbow / Sweep / Erase / Undo at
-            //      (346, 174 / -6 / -186 / -366), scale 0.6 of 218 units, all pink ----
-            float colX = 360 + 346 * cs, powerSize = 218 * .6f * cs;
-            Func<float, float> rowY = y => H / 2 - y * cs;
-            float pvW = 170 * cs, pvH = 163 * cs, pvY = rowY(396);
+            // ---- next-piece preview beside the stage ----
+            float colX = stageX + stageW + rimW + gap + pvW / 2, pvY = stageY + pvH / 2;
             var previewFrame = Panel(page, SandRefRim); previewFrame.name = "SandFall.NextFrame"; Place(previewFrame, colX - pvW / 2, pvY - pvH / 2, pvW, pvH);
             ReviewPlate(previewFrame, SandRefRim, 34 * cs); previewFrame.GetComponent<Image>().raycastTarget = false;
             var previewBox = Panel(page, SandRefPreview); previewBox.name = "SandFall.Next"; Place(previewBox, colX - 79 * cs, pvY - 73 * cs, 158 * cs, 146 * cs);
@@ -176,14 +190,12 @@ namespace PocketArcade
             v.Next.transform.SetParent(previewBox, false); v.Next.texture = v.NextTex; v.Next.raycastTarget = false;
             Place(v.Next.rectTransform, 24 * cs, 18 * cs, 110 * cs, 110 * cs);
 
+            // ---- tool row under the stage: outlined rounded squares, line icon, caption, count dot ----
             Action rainbow = null, sweep = null, erase = null, undo = null;
-            var rainbowView = ShellPower(page, "SandFall.Rainbow", "SandRef.NoIcon", null, colX, rowY(174), powerSize, SandRefPink, () => rainbow(), ShellBadge.Count, game.RainbowsLeft);
-            var rIcon = new GameObject("Icon.Rainbow", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            rIcon.transform.SetParent(rainbowView.Button.transform, false); rIcon.sprite = SandRefRainbowIcon(); rIcon.preserveAspect = true; rIcon.raycastTarget = false;
-            Place(rIcon.rectTransform, powerSize * .1f, powerSize * .1f, powerSize * .8f, powerSize * .8f); rainbowView.Icon = rIcon;
-            var sweepView = ShellPower(page, "SandFall.Clear", "Broom", null, colX, rowY(-6), powerSize, SandRefPink, () => sweep(), ShellBadge.Count, game.SweepsLeft);
-            var eraseView = ShellPower(page, "SandFall.Erase", "Erase", null, colX, rowY(-186), powerSize, SandRefPink, () => erase(), ShellBadge.Count, game.ErasesLeft);
-            var undoView = ShellPower(page, "SandFall.Undo", "Undo", null, colX, rowY(-366), powerSize, SandRefPink, () => undo(), ShellBadge.Count, game.UndosLeft);
+            var rainbowView = SandRefTool(page, "SandFall.Rainbow", SandRefRainbowIcon(), PaperT("Rainbow", "Rainbow"), 132, toolTop, () => rainbow(), game.RainbowsLeft);
+            var sweepView = SandRefTool(page, "SandFall.Clear", Art.ReferenceIcon("Broom"), PaperT("Broom", "Clear"), 284, toolTop, () => sweep(), game.SweepsLeft);
+            var eraseView = SandRefTool(page, "SandFall.Erase", Art.ReferenceIcon("Erase"), PaperT("Erase", "Erase"), 436, toolTop, () => erase(), game.ErasesLeft);
+            var undoView = SandRefTool(page, "SandFall.Undo", Art.ReferenceIcon("Undo"), PaperT("Undo", "Undo"), 588, toolTop, () => undo(), game.UndosLeft);
 
             Func<bool> alive = () => session == _screenSession && page != null;
 
@@ -226,7 +238,7 @@ namespace PocketArcade
                         {
                             if (grid[y * W + x] != 0) continue;
                             float t = (y - y0 - ph) / (float)Mathf.Max(1, land - y0);
-                            px[(Hh - 1 - y) * W + x] = new Color32(255, 255, 255, (byte)(10 + 26 * t));
+                            px[(Hh - 1 - y) * W + x] = new Color32(90, 130, 175, (byte)(18 + 40 * t));
                         }
                     for (int py = 0; py < ph; py++)
                     {
@@ -265,12 +277,11 @@ namespace PocketArcade
                 if (game.Score > Best(bestKey)) RecordBest(bestKey, game.Score, false);
                 pills[0].text = game.Score.ToString();
                 pills[1].text = Mathf.Max(0, Best(bestKey)).ToString();
-                if (!sparkled && bestAtStart > 0 && game.Score > bestAtStart) { sparkled = true; if (!calm && !stepMode) NumbersSparkle(page, 468, 176, new Color32(54, 199, 181, 255)); }
+                if (!sparkled && bestAtStart > 0 && game.Score > bestAtStart) { sparkled = true; if (!calm && !stepMode) NumbersSparkle(page, 437, 127, new Color32(201, 162, 74, 255)); }
                 rainbowView.SetActive(game.CanRainbow && !finished); sweepView.SetActive(game.CanSweep && !finished);
                 eraseView.SetActive(game.CanErase && !finished); undoView.SetActive(game.CanUndo && !finished);
                 rainbowView.BadgeText.text = game.RainbowsLeft.ToString(); sweepView.BadgeText.text = game.SweepsLeft.ToString();
                 eraseView.BadgeText.text = game.ErasesLeft.ToString(); undoView.BadgeText.text = game.UndosLeft.ToString();
-                if (rIcon != null) rIcon.color = game.CanRainbow && !finished ? Color.white : new Color(1, 1, 1, .35f);
             };
 
             Action log = () =>
@@ -454,15 +465,15 @@ namespace PocketArcade
         {
             float y = (c.MinY + c.MaxY) / 2f * v.Grain;
             string word = c.BoardCleared ? Loc.T("Stage clear!") : c.Grains >= 1400 ? Loc.T("Amazing!") : c.Grains >= 800 ? Loc.T("Great!") : Loc.T("Nice!");
-            var label = ReviewText(v.Fx, word, 0, y - 70, v.StageW, 70, 54, Color.white); label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false;
+            var label = ReviewText(v.Fx, word, 0, y - 70, v.StageW, 70, 54, SandRefMaroon); label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false;
             label.resizeTextForBestFit = true; label.resizeTextMinSize = 26; label.resizeTextMaxSize = 54;
-            var outline = label.gameObject.AddComponent<Outline>(); outline.effectColor = new Color(.1f, .1f, .25f, .8f); outline.effectDistance = new Vector2(3, -3);
+            var outline = label.gameObject.AddComponent<Outline>(); outline.effectColor = new Color(1, .97f, .92f, .85f); outline.effectDistance = new Vector2(2, -2);
             var fx = label.gameObject.AddComponent<NutsFxParticle>(); fx.Velocity = new Vector2(0, 50); fx.Life = c.BoardCleared ? 1.75f : 1.0f; fx.FadeIn = .08f; fx.FadeOut = .35f;
-            NumbersFlyText(v.Fx, "+" + c.Points, new Vector2(v.StageW / 2, -(y + 10)), new Color32(255, 230, 120, 255), 40);
+            NumbersFlyText(v.Fx, "+" + c.Points, new Vector2(v.StageW / 2, -(y + 10)), new Color32(160, 118, 30, 255), 40);
             if (c.Combo >= 2)
             {
-                var combo = ReviewText(v.Fx, Loc.T("Combo") + " x" + c.Combo, 0, y + 30, v.StageW, 50, 38, new Color32(255, 177, 120, 255)); combo.alignment = TextAnchor.MiddleCenter;
-                var co = combo.gameObject.AddComponent<Outline>(); co.effectColor = new Color(.1f, .1f, .25f, .8f); co.effectDistance = new Vector2(2, -2);
+                var combo = ReviewText(v.Fx, Loc.T("Combo") + " x" + c.Combo, 0, y + 30, v.StageW, 50, 38, SandRefMaroon); combo.alignment = TextAnchor.MiddleCenter;
+                var co = combo.gameObject.AddComponent<Outline>(); co.effectColor = new Color(1, .97f, .92f, .85f); co.effectDistance = new Vector2(2, -2);
                 var cf = combo.gameObject.AddComponent<NutsFxParticle>(); cf.Life = 1.45f; cf.FadeOut = .4f; cf.Velocity = new Vector2(0, 30);
             }
             if (calm) return;
@@ -481,13 +492,13 @@ namespace PocketArcade
         // Erase colour picker (SandFallColorPicker: cover + a column of colour buttons [D]; own wording).
         private RectTransform SandRefPicker(SandRefView v, List<int> colors, Action<int> pick, Action close)
         {
-            var cover = Panel(v.Page, new Color(.05f, .06f, .14f, .72f)); cover.name = "SandFall.Picker";
+            var cover = Panel(v.Page, PaperGameDim); cover.name = "SandFall.Picker";
             Place(cover, 0, 0, 720, ReviewHeight);
             var closeButton = cover.gameObject.AddComponent<Button>(); closeButton.transition = Selectable.Transition.None; closeButton.onClick.AddListener(() => close());
             float boxH = 150 + colors.Count * 96;
-            var box = Panel(cover, new Color32(36, 44, 80, 255)); box.name = "SandFall.Picker.Box";
-            Place(box, 160, (ReviewHeight - boxH) / 2, 400, boxH); ReviewPlate(box, new Color32(36, 44, 80, 255), 36);
-            var title = ReviewText(box, Loc.T("Pick a colour to wipe out"), 20, 22, 360, 90, 34, Color.white); title.alignment = TextAnchor.MiddleCenter;
+            var box = Panel(cover, PaperSurface); box.name = "SandFall.Picker.Box";
+            Place(box, 160, (ReviewHeight - boxH) / 2, 400, boxH); ReviewPlate(box, PaperSurface, 36);
+            var title = ReviewText(box, Loc.T("Pick a colour to wipe out"), 20, 22, 360, 90, 34, PaperText); title.alignment = TextAnchor.MiddleCenter;
             title.resizeTextForBestFit = true; title.resizeTextMinSize = 20; title.resizeTextMaxSize = 34;
             for (int i = 0; i < colors.Count; i++)
             {
@@ -501,38 +512,91 @@ namespace PocketArcade
             return cover;
         }
 
-        // Rainbow power icon: a plus-shaped mosaic of rainbow squares with a white
-        // outline (own drawing of the RainbowIcon idea [D]).
+        // Rainbow tool icon: two concentric arcs drawn as a white line icon (tinted by the caller).
         private static Sprite SandRefRainbowIcon()
         {
             if (_sandRefRainbowIcon != null) return _sandRefRainbowIcon;
-            const int size = 140, cell = 20;
+            const int size = 128;
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "SandFall.RainbowIcon", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             var px = new Color32[size * size];
-            // 5 x 5 grid, plus shape (centre 3 x 3 + arms), offset so the mosaic is centred
-            int[,] map = { { 0, 0, 1, 0, 0 }, { 0, 1, 1, 1, 0 }, { 1, 1, 1, 1, 1 }, { 0, 1, 1, 1, 0 }, { 0, 0, 1, 0, 0 } };
-            Color32[] cols = { SandRefRainbowBand[0], SandRefRainbowBand[4], SandRefRainbowBand[2], SandRefRainbowBand[6], SandRefRainbowBand[5], SandRefRainbowBand[1], SandRefRainbowBand[3] };
-            int o = (size - 5 * cell) / 2;
-            Func<int, int, bool> on = (cx, cy) => cx >= 0 && cy >= 0 && cx < 5 && cy < 5 && map[cy, cx] == 1;
+            float cx = size / 2f, cy = size * .36f, stroke = 8f;
+            float[] radii = { 50f, 30f };
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
                 {
-                    int gx = (x - o) >= 0 ? (x - o) / cell : -1, gy = (y - o) >= 0 ? (y - o) / cell : -1;
-                    bool inside = on(gx, gy);
-                    // white outline: within 5 px of a filled cell
-                    bool near = false;
-                    for (int dy = -5; dy <= 5 && !near; dy += 5) for (int dx = -5; dx <= 5 && !near; dx += 5)
+                    float dx = x + .5f - cx, dy = y + .5f - cy;
+                    float cover = 0;
+                    if (dy >= -stroke / 2)
                     {
-                        int qx = x + dx - o, qy = y + dy - o;
-                        if (qx >= 0 && qy >= 0 && on(qx / cell, qy / cell)) near = true;
+                        float d = Mathf.Sqrt(dx * dx + dy * dy);
+                        for (int r = 0; r < radii.Length; r++) cover = Mathf.Max(cover, Mathf.Clamp01(stroke / 2 + .5f - Mathf.Abs(d - radii[r])));
+                        if (dy < 0) cover *= Mathf.Clamp01(1 + dy / (stroke / 2));
                     }
-                    Color32 c = new Color32(0, 0, 0, 0);
-                    if (inside) { c = cols[(gx + gy * 2) % cols.Length]; int lx = (x - o) % cell, ly = (y - o) % cell; if (lx < 2 || ly < 2) c = Color32.Lerp(c, new Color32(255, 255, 255, 255), .25f); }
-                    else if (near) c = new Color32(255, 255, 255, 255);
-                    px[y * size + x] = c;
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)(255 * cover));
                 }
             tex.SetPixels32(px); tex.Apply(false, true);
             return _sandRefRainbowIcon = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(.5f, .5f), size);
+        }
+
+        // Header: back and restart sit at the sides; Score and Best are two centred figures. Returns {score, best}.
+        private Text[] SandRefHeader(RectTransform page, string leftLabel, string leftValue, string rightLabel, string rightValue)
+        {
+            var texts = new Text[2];
+            string[] labels = { leftLabel, rightLabel }, values = { leftValue, rightValue };
+            float[] centres = { 272, 437 };
+            PaperGameStatPlate(page, 172, 62, 365, 96);
+            for (int i = 0; i < 2; i++)
+            {
+                var label = ReviewText(page, labels[i], centres[i] - 90, 68, 180, 36, 24, PaperText2, false);
+                label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false;
+                label.resizeTextForBestFit = true; label.resizeTextMinSize = 14; label.resizeTextMaxSize = 24;
+                texts[i] = ReviewText(page, values[i], centres[i] - 90, 98, 180, 58, 46, PaperText);
+                texts[i].alignment = TextAnchor.MiddleCenter; texts[i].raycastTarget = false;
+                texts[i].resizeTextForBestFit = true; texts[i].resizeTextMinSize = 24; texts[i].resizeTextMaxSize = 46;
+            }
+            return texts;
+        }
+
+        private sealed class SandRefToolView
+        {
+            public Button Button;
+            public Image Face, Icon;
+            public Text Label, BadgeText;
+            public Color FaceColor;
+            public CanvasGroup Group;
+            public void SetActive(bool active)
+            {
+                Button.interactable = active;
+                if (Group != null) Group.alpha = active ? 1f : .45f;
+            }
+        }
+
+        // One tool: bold paper face (104) with accent ring, tinted line icon, caption under it and a count dot on the corner.
+        private SandRefToolView SandRefTool(RectTransform page, string name, Sprite icon, string caption, float cx, float top, Action action, int count)
+        {
+            const float size = 104;
+            var view = new SandRefToolView { FaceColor = Color.clear };
+            view.Button = ReviewButton(page, name, "", Color.clear, action, cx - size / 2, top, size, size);
+            var oldLabel = view.Button.GetComponentInChildren<Text>();
+            if (oldLabel != null) UnityEngine.Object.Destroy(oldLabel.gameObject);
+            view.Group = view.Button.gameObject.AddComponent<CanvasGroup>();
+            view.Face = view.Button.image;
+            PaperGameToolFace(view.Button.transform, 0, 0, size);
+            if (icon != null)
+            {
+                view.Icon = new GameObject("Icon." + name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                view.Icon.transform.SetParent(view.Button.transform, false); view.Icon.sprite = icon; view.Icon.preserveAspect = true;
+                view.Icon.color = PaperGameToolInk; view.Icon.raycastTarget = false;
+                Place(view.Icon.rectTransform, size * .27f, size * .27f, size * .46f, size * .46f);
+            }
+            view.Label = PaperGameToolCaption(view.Button.transform, caption, 0, size + 8, size);
+            const float d = 34;
+            var dot = Panel(view.Button.transform, PaperAccent); dot.name = name + ".Badge";
+            dot.GetComponent<Image>().sprite = ReviewDisc(); dot.GetComponent<Image>().raycastTarget = false;
+            Place(dot, size - d + 10, -12, d, d);
+            view.BadgeText = ReviewText(dot, count.ToString(), 0, -1, d, d, 22, Color.white);
+            view.BadgeText.alignment = TextAnchor.MiddleCenter; view.BadgeText.raycastTarget = false;
+            return view;
         }
     }
 }

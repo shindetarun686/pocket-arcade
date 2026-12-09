@@ -41,10 +41,11 @@ namespace PocketArcade
         private static readonly Color SoundPage = new Color32(27, 22, 80, 255);       // #375874
         private static readonly Color SoundPill = new Color32(67, 40, 122, 255);        // #121F2C
         private static readonly Color SoundTeal = new Color32(61, 221, 185, 255);      // #3DDDB9
-        private static readonly Color SoundFlash = new Color32(252, 233, 8, 255);      // #FCE908
-        // Four-pad order: top-left cyan, top-right green, bottom-left yellow, bottom-right red.
-        private static readonly Color[] SoundPads4 = { new Color32(47, 200, 245, 255), new Color32(63, 208, 138, 255), new Color32(255, 194, 61, 255), new Color32(255, 79, 120, 255) };
-        private static readonly Color[] SoundLit4 = { new Color32(210, 243, 250, 255), new Color32(225, 243, 219, 255), new Color32(252, 242, 212, 255), new Color32(253, 218, 216, 255) };
+        private static readonly Color SoundFlash = new Color32(122, 31, 61, 255);        // score flash on the cream centre (paper burgundy)
+        private static readonly Color SoundInk = new Color32(36, 26, 38, 255);
+        // Four-pad order (paper theme): top-left green, top-right pink, bottom-left gold, bottom-right blue.
+        private static readonly Color[] SoundPads4 = { new Color32(95, 174, 138, 255), new Color32(224, 114, 138, 255), new Color32(216, 174, 69, 255), new Color32(91, 143, 201, 255) };
+        private static readonly Color[] SoundLit4 = { new Color32(201, 234, 217, 255), new Color32(248, 211, 220, 255), new Color32(246, 230, 181, 255), new Color32(207, 224, 242, 255) };
         // Easy (APK prefab "Easy"): Blue upper-left, Green upper-right, Red bottom.
         private static readonly Color[] SoundPads3 = { SoundPads4[0], SoundPads4[1], SoundPads4[3] };
         private static readonly Color[] SoundLit3 = { SoundLit4[0], SoundLit4[1], SoundLit4[3] };
@@ -74,19 +75,33 @@ namespace PocketArcade
             save();
             Action fresh = () => { _soundRef = new SoundMemoryRefGame(Environment.TickCount, tier); SaveStore.Write("soundmemory.v2", _soundRef.Save()); ShowReferenceSoundMemory(); };
 
-            var page = ReviewPage(SoundPage, "Reference.SoundMemory");
+            var page = BlockPaperPage("Reference.SoundMemory");
             _back = () => BackToLobby(id);
-            ReviewCircle(page, "SoundMemory.Back", "chevron0", null, 19, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
+            PaperGameIconButton(page, "SoundMemory.Back", "PaperBack", 19, 112, 96, 52, PaperText2, () => BackToLobby(id));
             int bestAtStart = Mathf.Max(0, Best(id + ".score"));
-            var pills = RefScorePills(page, SortDifficultyNames[tier] + " MODE", game.Score, Mathf.Max(bestAtStart, game.Score), SoundPill, SoundTeal);
+            var pills = BlockPaperFigures(page, new[] { PaperT("Score", "SCORE"), PaperT("All time", "ALL TIME") },
+                new[] { game.Score.ToString(), Mathf.Max(bestAtStart, game.Score).ToString() }, 150);
 
             // Wheel centred on the page (360, 806 on the 1612 recording).
             float cy = ReviewHeight * .5f;
+            // Dark console panel behind the wheel with the difficulty name (decoration only).
+            {
+                float panelY = Mathf.Max(cy - 400, 220), panelH = 800;
+                var panelDrop = Panel(page, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .22f)); panelDrop.name = "SoundMemory.PanelShadow";
+                panelDrop.GetComponent<Image>().raycastTarget = false;
+                Place(panelDrop, 24, panelY + 12, 672, panelH); ReviewPlate(panelDrop, panelDrop.GetComponent<Image>().color, 40);
+                var panel = Panel(page, new Color32(47, 40, 52, 255)); panel.name = "SoundMemory.Panel"; panel.GetComponent<Image>().raycastTarget = false;
+                Place(panel, 24, panelY, 672, panelH); ReviewPlate(panel, new Color32(47, 40, 52, 255), 40);
+                var tag = Panel(page, new Color32(66, 58, 72, 255)); tag.name = "SoundMemory.Tier"; tag.GetComponent<Image>().raycastTarget = false;
+                Place(tag, 260, panelY + 22, 200, 54); ReviewPlate(tag, new Color32(66, 58, 72, 255), 27);
+                var tagText = ReviewText(tag, SortDifficultyNames[tier], 0, 0, 200, 54, 30, new Color32(150, 140, 156, 255));
+                tagText.alignment = TextAnchor.MiddleCenter; tagText.raycastTarget = false;
+            }
             var wheel = new GameObject("SoundMemory.Wheel", typeof(RectTransform)).GetComponent<RectTransform>();
             wheel.SetParent(page, false); Place(wheel, 0, 0, 720, ReviewHeight);
-            SoundDisc(wheel, new Color32(46, 74, 96, 255), 360 + 22, cy + 38, 328);
-            SoundDisc(wheel, new Color32(24, 25, 28, 255), 360, cy, 328);
-            SoundDisc(wheel, new Color32(38, 37, 40, 255), 360, cy, 311);
+            SoundDisc(wheel, new Color(0, 0, 0, .22f), 360 + 8, cy + 14, 328);
+            SoundDisc(wheel, new Color32(14, 9, 16, 255), 360, cy, 328);
+            SoundDisc(wheel, new Color32(30, 22, 32, 255), 360, cy, 311);
             int padCount = game.Pads;
             var colors = padCount == 3 ? SoundPads3 : SoundPads4;
             var lit = padCount == 3 ? SoundLit3 : SoundLit4;
@@ -134,10 +149,10 @@ namespace PocketArcade
                 filter.Wheel = wheel; filter.Centre = new Vector2(360, -cy); filter.From = from; filter.To = to; filter.Inner = 118; filter.Outer = 330;
                 pads[i] = image; buttons[i] = button;
             }
-            SoundDisc(wheel, new Color32(29, 29, 31, 255), 360, cy, 122);
-            SoundDisc(wheel, new Color32(40, 40, 42, 255), 360, cy, 110);
-            var heading = ReviewText(wheel, "SCORE:", 240, cy - 49, 240, 46, 37, Color.white); heading.alignment = TextAnchor.MiddleCenter;
-            var score = ReviewText(wheel, game.Score.ToString(), 240, cy - 6, 240, 76, 58, Color.white);
+            SoundDisc(wheel, new Color32(20, 13, 22, 255), 360, cy, 122);
+            SoundDisc(wheel, new Color32(239, 230, 214, 255), 360, cy, 110);
+            var heading = ReviewText(wheel, "SCORE:", 240, cy - 49, 240, 46, 37, SoundInk); heading.alignment = TextAnchor.MiddleCenter;
+            var score = ReviewText(wheel, game.Score.ToString(), 240, cy - 6, 240, 76, 58, SoundInk);
             score.name = "SoundMemory.Score"; score.alignment = TextAnchor.MiddleCenter;
 
             Action log = () => Debug.Log("ReferenceSoundMemory tier=" + tier + " pads=" + game.Pads + " score=" + game.Score + " length=" + game.Length
@@ -254,10 +269,10 @@ namespace PocketArcade
             {
                 time += Time.unscaledDeltaTime;
                 float t = time < .26f ? time / .26f : time < .43f ? 1 : 1 - (time - .43f) / .3f;
-                digit.color = Color.Lerp(Color.white, SoundFlash, Mathf.Clamp01(t));
+                digit.color = Color.Lerp(SoundInk, SoundFlash, Mathf.Clamp01(t));
                 yield return null;
             }
-            if (digit != null) digit.color = Color.white;
+            if (digit != null) digit.color = SoundInk;
         }
 
         // New-record cue on the ALL TIME value: a soft white circle grows from
@@ -267,9 +282,11 @@ namespace PocketArcade
             yield return Wait(.34f);
             if (value == null || session != _screenSession) yield break;
             var box = value.transform.parent;
+            var valueRect = value.rectTransform;
+            float ringX = valueRect.anchoredPosition.x + valueRect.sizeDelta.x / 2, ringY = -valueRect.anchoredPosition.y + valueRect.sizeDelta.y / 2;
             foreach (var pulse in new[] { new Vector3(0, .62f, 23), new Vector3(.75f, .2f, 60), new Vector3(1.08f, .17f, 60) })
             {
-                var ring = NutsFxImage(box, ReviewDisc(), Color.white, 92, 52, pulse.z, pulse.z);
+                var ring = NutsFxImage(box, ReviewDisc(), PaperAccent, ringX, ringY, pulse.z, pulse.z);
                 var fx = ring.gameObject.AddComponent<NutsFxParticle>();
                 fx.Delay = pulse.x; fx.Life = pulse.y; fx.StartAlpha = .35f; fx.FadeIn = .05f; fx.FadeOut = pulse.y * .6f; fx.Grow = 94f / pulse.z - 1;
             }

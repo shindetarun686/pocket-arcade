@@ -26,17 +26,20 @@ namespace PocketArcade
         private SnakeRefBoard _snakeRef;
 
         private static Color SnakePageColor { get { return ReferenceDarkMode ? (Color)new Color32(36, 36, 36, 255) : (Color)new Color32(0, 194, 240, 255); } }
-        private static Color SnakeArena { get { return ReferenceDarkMode ? (Color)new Color32(21, 22, 24, 255) : (Color)new Color32(239, 232, 255, 255); } }
-        private static Color SnakeStripe { get { return ReferenceDarkMode ? (Color)new Color32(70, 70, 70, 27) : (Color)new Color32(138, 99, 216, 52); } }
+        private static Color SnakeArena { get { return ReferenceDarkMode ? (Color)new Color32(46, 76, 54, 255) : (Color)new Color32(160, 199, 144, 255); } }
+        private static Color SnakeStripe { get { return ReferenceDarkMode ? (Color)new Color32(0, 0, 0, 28) : (Color)new Color32(70, 120, 70, 34); } }
+        private static Color SnakeFrameStone { get { return ReferenceDarkMode ? (Color)new Color32(96, 88, 76, 255) : (Color)new Color32(176, 160, 136, 255); } }
+        private static Color SnakeFrameDark { get { return ReferenceDarkMode ? (Color)new Color32(70, 64, 56, 255) : (Color)new Color32(140, 124, 104, 255); } }
+        private static Color SnakeFrameRim { get { return ReferenceDarkMode ? (Color)new Color32(30, 36, 28, 255) : (Color)new Color32(70, 62, 50, 255); } }
         private static Color SnakeWall { get { return ReferenceDarkMode ? (Color)new Color32(14, 15, 17, 255) : (Color)new Color32(107, 70, 184, 255); } }
-        private static readonly Color SnakeSegRim = new Color32(30, 138, 92, 255);    // #498251
-        private static readonly Color SnakeSegFill = new Color32(63, 208, 138, 255);   // #32B744
-        private static readonly Color SnakeDeco = new Color32(255, 214, 107, 255);     // #76CA3E
-        private static readonly Color SnakeHeadRim = new Color32(61, 153, 74, 255);   // #3D994A
+        private static readonly Color SnakeSegRim = new Color32(27, 74, 56, 255);     // dark scale outline
+        private static readonly Color SnakeSegFill = new Color32(47, 143, 104, 255);   // scale green
+        private static readonly Color SnakeDeco = new Color32(120, 192, 150, 120);     // belly stripe
+        private static readonly Color SnakeHeadRim = new Color32(27, 74, 56, 255);    // head outline
         private static readonly Color SnakeEyeWhite = new Color32(247, 239, 214, 255); // poster; Frame #FFFFFF
         private static readonly Color SnakeShadow = new Color32(0, 0, 0, 45);         // #0000002D
-        private static readonly Color SnakeFoodRim = new Color32(158, 30, 72, 255);   // #95413D
-        private static readonly Color SnakeFoodFill = new Color32(240, 50, 106, 255);  // #FF5F57
+        private static readonly Color SnakeFoodRim = new Color32(122, 24, 44, 255);   // apple edge
+        private static readonly Color SnakeFoodFill = new Color32(200, 38, 62, 255);  // apple red
         private static readonly string[] SnakeDirNames = { "Up", "Right", "Down", "Left" };
 
         private sealed class SnakeView
@@ -76,13 +79,14 @@ namespace PocketArcade
             float H = ReviewHeight;
 
             // ---- Page and shell header ----
-            var page = ReviewPage(SnakePageColor, "Reference.Snake");
+            var page = ReviewPage(PaperPage, "Reference.Snake");
+            ArcPaperPage(page);
             _back = leave;
-            ReviewCircle(page, "Snake.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, leave);
-            ReviewCircle(page, "Snake.Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink,
+            ArcBack(page, "Snake.Back", leave);
+            ArcRestart(page, "Snake.Restart",
                 () => { if (!finished) Confirm(Loc.T("New game?"), Loc.T("Start a new run? Your best score is kept."), () => { fresh(); AnalyticsRestart(id); }); });
-            var pills = ShellModeHeader(page, SortDifficultyNames[tier] + " MODE", board.Score.ToString(), "ALL TIME",
-                Mathf.Max(board.Score, bestAtStart).ToString(), SnakeWall);
+            var pills = ArcSoloBar(page, PaperT("Score", "SCORE"), board.Score.ToString(), PaperT("All time", "ALL TIME"),
+                Mathf.Max(board.Score, bestAtStart).ToString(), SortDifficultyNames[tier]);
 
             // ---- Board: walls, arena, stripes ----
             int W = board.Width, R = board.Height;
@@ -90,14 +94,19 @@ namespace PocketArcade
             float c = Mathf.Min((720 - 24) / (W + 2f), (bottom - top) / (R + 2f));
             float bw = (W + 2) * c, bh = (R + 2) * c;
             var v = new SnakeView { C = c, W = W };
-            v.Board = Panel(page, SnakeWall); v.Board.name = "Snake.Board";
+            ArcShadow(page, (720 - bw) / 2, top + (bottom - top - bh) / 2, bw, bh, .8f * c);
+            v.Board = Panel(page, SnakeFrameStone); v.Board.name = "Snake.Board";
             Place(v.Board, (720 - bw) / 2, top + (bottom - top - bh) / 2, bw, bh);
-            ReviewPlate(v.Board, SnakeWall, .8f * c); v.Board.GetComponent<Image>().raycastTarget = false;
-            GrapeGem(v.Board, .8f * c, 10); GrapeTrim(v.Board, .8f * c, c * .7f);
+            ReviewPlate(v.Board, SnakeFrameStone, .8f * c); v.Board.GetComponent<Image>().raycastTarget = false;
+            ArcLayer(v.Board, "Snake.FrameGrain", ArcGrainSprite(), new Color(1, 1, 1, .5f), 0, 0, bw, bh, true);
+            ArcRounded(v.Board, "Snake.FrameInner", SnakeFrameDark, c * .5f, c * .5f, bw - c, bh - c, .5f * c);
+            ArcRounded(v.Board, "Snake.FrameRim", SnakeFrameRim, c * .72f, c * .72f, bw - c * 1.44f, bh - c * 1.44f, .3f * c);
             var arena = Panel(v.Board, SnakeArena); arena.name = "Snake.Arena"; Place(arena, c, c, W * c, R * c);
             arena.GetComponent<Image>().raycastTarget = false;
+            ArcLayer(arena, "Snake.Grain", ArcGrainSprite(), new Color(1, 1, 1, .7f), 0, 0, W * c, R * c, true);
             for (int x = 1; x < W; x += 2) { var s = Panel(arena, SnakeStripe); s.name = "Snake.Stripe.Col." + x; s.GetComponent<Image>().raycastTarget = false; Place(s, x * c, 0, c, R * c); }
             for (int y = 1; y < R; y += 2) { var s = Panel(arena, SnakeStripe); s.name = "Snake.Stripe.Row." + y; s.GetComponent<Image>().raycastTarget = false; Place(s, 0, y * c, W * c, c); }
+            SnakeScenery(arena, W, R, c);
             Func<string, RectTransform> layer = name =>
             {
                 var r = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
@@ -116,10 +125,9 @@ namespace PocketArcade
             {
                 var seg = SnakeNode(v.Body, "Snake.Segment", c, c);
                 SnakeDisc(seg, SnakeSegRim, 1.16f * c, 0, 0);
-                SnakeDisc(seg, SnakeSegFill, .93f * c, 0, 0);
-                SnakePill(seg, SnakeDeco, .11f * c, .5f * c, 0, 0);
-                SnakePill(seg, SnakeDeco, .11f * c, .24f * c, -.27f * c, 0);
-                SnakePill(seg, SnakeDeco, .11f * c, .24f * c, .27f * c, 0);
+                SnakeDisc(seg, SnakeSegFill, .98f * c, 0, 0);
+                SnakeScales(seg, c);
+                SnakePill(seg, SnakeDeco, .2f * c, 1.04f * c, 0, 0);
                 return seg;
             };
             // Tail: pointed cone; the round end lies under the last body segment.
@@ -129,35 +137,41 @@ namespace PocketArcade
             v.Tail = SnakeNode(v.Body, "Snake.Tail", c, c);
             SnakeDrop(v.Tail, SnakeSegRim, .58f * c, .72f * c, -.45f * c);
             SnakeDrop(v.Tail, SnakeSegFill, .46f * c, .72f * c, -.29f * c);
-            SnakePill(v.Tail, SnakeDeco, .1f * c, .34f * c, 0, .12f * c);
+            SnakePill(v.Tail, SnakeDeco, .16f * c, .7f * c, 0, .1f * c);
             // Head: googly eyes at the back looking forward, nostrils at the front.
             v.HeadShadow = SnakeNode(v.Shadows, "Snake.HeadShadow", c, c);
             SnakeDisc(v.HeadShadow, SnakeShadow, 1.32f * c, 0, 0);
             v.Head = SnakeNode(v.Body, "Snake.Head", c, c);
-            SnakeDisc(v.Head, SnakeHeadRim, 1.24f * c, 0, 0);
-            SnakeDisc(v.Head, SnakeDeco, .93f * c, 0, 0);
+            // Head: scaled oval with yellow-ringed eyes, nostrils and a forked tongue in front.
+            var tongue = SnakeNode(v.Head, "Tongue", c, c); tongue.anchorMin = tongue.anchorMax = new Vector2(.5f, .5f); tongue.anchoredPosition = Vector2.zero;
+            SnakePill(tongue, SnakeTongue, .1f * c, .6f * c, 0, .98f * c);
+            SnakePill(tongue, SnakeTongue, .09f * c, .34f * c, -.11f * c, 1.38f * c).transform.localRotation = Quaternion.Euler(0, 0, 28);
+            SnakePill(tongue, SnakeTongue, .09f * c, .34f * c, .11f * c, 1.38f * c).transform.localRotation = Quaternion.Euler(0, 0, -28);
+            SnakeOval(v.Head, SnakeHeadRim, 1.1f * c, 1.42f * c, 0, .08f * c);
+            SnakeOval(v.Head, new Color32(58, 160, 120, 255), .92f * c, 1.24f * c, 0, .08f * c);
+            var headScales = SnakeScales(v.Head, c); headScales.rectTransform.sizeDelta = new Vector2(1.2f * c, 1.2f * c); headScales.rectTransform.anchoredPosition = new Vector2(0, .1f * c);
             for (int side = -1; side <= 1; side += 2)
             {
-                SnakeDisc(v.Head, SnakeSegRim, .14f * c, side * .24f * c, .4f * c).name = "Nostril";
+                SnakeDisc(v.Head, SnakeSegRim, .1f * c, side * .13f * c, .56f * c).name = "Nostril";
                 var eye = SnakeNode(v.Head, "Eye", c, c); eye.anchorMin = eye.anchorMax = new Vector2(.5f, .5f);
-                eye.anchoredPosition = new Vector2(side * .39f * c, -.45f * c);
-                SnakeDisc(eye, new Color32(0, 0, 0, 61), .82f * c, -.12f * c, -.04f * c); // EyeShadow #0000003D
-                SnakeDisc(eye, Color.black, .82f * c, 0, 0);
-                SnakeDisc(eye, SnakeEyeWhite, .6f * c, 0, 0);
-                SnakeDisc(eye, Color.black, .3f * c, 0, .16f * c).name = "Pupil";
+                eye.anchoredPosition = new Vector2(side * .4f * c, .14f * c);
+                SnakeDisc(eye, new Color32(0, 0, 0, 61), .5f * c, -.04f * c, -.04f * c);
+                SnakeDisc(eye, SnakeHeadRim, .5f * c, 0, 0);
+                SnakeDisc(eye, new Color32(244, 200, 70, 255), .4f * c, 0, 0);
+                SnakeDisc(eye, Color.black, .26f * c, 0, .02f * c).name = "Pupil";
+                SnakeDisc(eye, Color.white, .08f * c, -.04f * c, .08f * c);
             }
 
             // ---- Food ----
             Action<int, bool> addFood = (cell, pop) =>
             {
                 var f = SnakeNode(v.FoodLayer, "Snake.Food." + cell, c, c);
-                SnakeDisc(f, SnakeShadow, 1.24f * c, -.3f * c, .12f * c);
-                SnakeDisc(f, SnakeFoodRim, 1.32f * c, 0, 0);
-                SnakeDisc(f, SnakeFoodFill, 1.07f * c, 0, 0);
-                var drop = SnakeNode(f, "Drop", c, c); drop.anchorMin = drop.anchorMax = new Vector2(.5f, .5f);
-                drop.anchoredPosition = new Vector2(-.03f * c, 0); drop.localRotation = Quaternion.Euler(0, 0, -90);
-                SnakeDrop(drop, Color.black, .19f * c, .1f * c, -.3f * c);
-                SnakeDrop(drop, SnakeDeco, .09f * c, .11f * c, -.1f * c);
+                SnakeOval(f, SnakeShadow, .95f * c, .3f * c, 0, -.46f * c);
+                SnakeDisc(f, SnakeFoodRim, 1.0f * c, 0, -.04f * c);
+                SnakeDisc(f, SnakeFoodFill, .88f * c, 0, -.04f * c);
+                SnakeOval(f, new Color(1, 1, 1, .42f), .2f * c, .32f * c, -.2f * c, .02f * c).transform.localRotation = Quaternion.Euler(0, 0, 18);
+                SnakePill(f, new Color32(92, 58, 34, 255), .07f * c, .26f * c, .04f * c, .5f * c);
+                SnakeOval(f, new Color32(70, 150, 90, 255), .3f * c, .16f * c, .22f * c, .54f * c).transform.localRotation = Quaternion.Euler(0, 0, 20);
                 var p = v.Center(cell); f.anchoredPosition = new Vector2(p.x, -p.y);
                 v.Foods[cell] = f;
                 if (pop && !MotionInstant) UiMotion.Pop(f, 0, .25f);
@@ -463,6 +477,62 @@ namespace PocketArcade
             rect.SetParent(parent, false);
             rect.anchorMin = rect.anchorMax = new Vector2(0, 1); rect.pivot = new Vector2(.5f, .5f); rect.sizeDelta = new Vector2(w, h);
             return rect;
+        }
+
+        private static readonly Color SnakeTongue = new Color32(200, 40, 70, 255);
+
+        // Scale pattern over a segment (one cell, masked to a disc). Cheap: one Image from a cached sprite.
+        private static Image SnakeScales(Transform parent, float c)
+        {
+            var image = new GameObject("Scales", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
+            image.transform.SetParent(parent, false); image.sprite = ArcScaleSprite(); image.raycastTarget = false;
+            var r = image.rectTransform; r.anchorMin = r.anchorMax = r.pivot = new Vector2(.5f, .5f);
+            r.anchoredPosition = Vector2.zero; r.sizeDelta = new Vector2(c, c);
+            return image;
+        }
+
+        // Oval (disc stretched to w x h) centred on its parent, offset (x right, y up).
+        private static Image SnakeOval(Transform parent, Color tint, float w, float h, float x, float y)
+        {
+            var image = SnakeDisc(parent, tint, w, x, y);
+            image.rectTransform.sizeDelta = new Vector2(w, h);
+            return image;
+        }
+
+        // Grass tufts, daisies, pebbles: fixed decoration drawn once under the snake (positions in cell units, y down).
+        private static void SnakeScenery(RectTransform arena, int w, int h, float c)
+        {
+            var layer = new GameObject("Snake.Scenery", typeof(RectTransform)).GetComponent<RectTransform>();
+            layer.SetParent(arena, false); Place(layer, 0, 0, w * c, h * c);
+            Color blade = ReferenceDarkMode ? new Color32(70, 110, 76, 255) : new Color32(98, 150, 92, 255);
+            Action<Image, float, float, float> put = (img, x, y, rot) =>
+            {
+                var r = img.rectTransform; r.anchorMin = r.anchorMax = new Vector2(0, 1);
+                r.anchoredPosition = new Vector2(x, -y); r.localRotation = Quaternion.Euler(0, 0, rot);
+            };
+            int count = Mathf.Max(6, w * h / 12);
+            for (int i = 0; i < count; i++)
+            {
+                float cx = ArcHash(i, 11) * w * c, cy = ArcHash(i, 29) * h * c, kind = ArcHash(i, 53);
+                if (kind < .62f)
+                {
+                    put(SnakePill(layer, blade, .06f * c, .3f * c, 0, 0), cx, cy, 0);
+                    put(SnakePill(layer, blade, .06f * c, .28f * c, 0, 0), cx + .09f * c, cy, -20);
+                    put(SnakePill(layer, blade, .06f * c, .28f * c, 0, 0), cx - .09f * c, cy, 20);
+                    if (kind < .22f)
+                    {
+                        put(SnakeDisc(layer, Color.white, .12f * c, 0, 0), cx + .3f * c, cy - .1f * c, 0);
+                        put(SnakeDisc(layer, new Color32(240, 200, 70, 255), .06f * c, 0, 0), cx + .3f * c, cy - .1f * c, 0);
+                    }
+                }
+                else if (kind < .86f)
+                {
+                    var stone = SnakeOval(layer, new Color32(170, 170, 160, 255), .34f * c, .22f * c, 0, 0); put(stone, cx, cy, 0);
+                    var shine = SnakeOval(layer, new Color(1, 1, 1, .35f), .14f * c, .07f * c, 0, 0); put(shine, cx - .06f * c, cy - .04f * c, 0);
+                }
+            }
+            put(SnakeDisc(layer, new Color(0, 0, 0, .06f), 1.3f * c, 0, 0), 1.2f * c, 1.4f * c, 0);
+            put(SnakeDisc(layer, new Color(0, 0, 0, .06f), 1.1f * c, 0, 0), (w - 1.2f) * c, (h - 1.3f) * c, 0);
         }
 
         // Disc centred on its parent's centre, offset (x right, y up).

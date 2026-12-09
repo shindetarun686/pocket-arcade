@@ -28,7 +28,7 @@ namespace PocketArcade
         private const string MemoryModeKey = "memory.mode.friend";
         private static readonly Color MemoryDealPage = new Color32(61, 22, 80, 255);          // #E2936C
         private static readonly Color MemoryTable = new Color(53 / 255f, 48 / 255f, 57 / 255f, .85f); // #353039 @ 85 %
-        private static readonly Color MemoryArc = new Color32(236, 132, 93, 255);                // #EC845D
+        private static readonly Color MemoryArc = new Color32(122, 31, 61, 255);                  // paper burgundy
         private static readonly Color MemoryPill = new Color32(54, 76, 89, 235);                 // #364C59 on the table
         // All 16 original fronts (decoded from the APK). The first five keep their
         // old face indexes so saved games show the same pictures.
@@ -79,14 +79,19 @@ namespace PocketArcade
 
             // Page strips (turn colour) y 0-115 and 1495-1612, black bars
             // 116-129 / 1471-1494, translucent table between them.
-            var page = ReviewPage(MemoryDealPage, "Reference.Memory");
+            var page = BlockPaperPage("Reference.Memory");
             _versusBlendTokens.Clear();
-            var paint = VersusPagePaint(page, prefix + ".Page", MemoryDealPage);
+            var paint = VersusPagePaint(page, prefix + ".Page", PaperPage);
             float tableBottom = ReviewHeight - 141;
-            var topBar = Panel(page, Color.black); topBar.GetComponent<Image>().raycastTarget = false; Place(topBar, 0, 116, 720, 13);
-            var table = Panel(page, MemoryTable); table.name = prefix + ".Table"; table.GetComponent<Image>().raycastTarget = false;
-            Place(table, 0, 129, 720, tableBottom - 129);
-            var bottomBar = Panel(page, Color.black); bottomBar.GetComponent<Image>().raycastTarget = false; Place(bottomBar, 0, tableBottom, 720, 23);
+            // Cream board with a fine grid (decoration only; the page colour no longer changes with the turn).
+            var tableDrop = Panel(page, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .22f)); tableDrop.name = prefix + ".TableShadow";
+            tableDrop.GetComponent<Image>().raycastTarget = false;
+            Place(tableDrop, 24, 218, 672, tableBottom - 208); ReviewPlate(tableDrop, tableDrop.GetComponent<Image>().color, 34);
+            var tableEdge = Panel(page, new Color32(42, 31, 38, 255)); tableEdge.name = prefix + ".TableEdge"; tableEdge.GetComponent<Image>().raycastTarget = false;
+            Place(tableEdge, 21, 205, 678, tableBottom - 202); ReviewPlate(tableEdge, new Color32(42, 31, 38, 255), 37);
+            var table = Panel(page, new Color32(239, 227, 194, 255)); table.name = prefix + ".Table"; table.GetComponent<Image>().raycastTarget = false;
+            Place(table, 24, 208, 672, tableBottom - 208); ReviewPlate(table, new Color32(239, 227, 194, 255), 34);
+            BlockGridOverlay(page, 34, 218, 652, tableBottom - 228, new Color(.62f, .45f, .2f, 1));
 
             // Cards: MEDIUM rows 3/4/4/4/4/3, columns x 117/279/441/603 (pitch 162),
             // rows pitch 161 centred near y 806, cards 128 with an 11 px border.
@@ -144,12 +149,24 @@ namespace PocketArcade
             Text[] scores;
             if (!friend)
             {
-                ReviewCircle(page, prefix + ".Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-                scores = VersusScoreBar(page, tierName, board.YouPairs, board.BotPairs, "YOU", "BOT");
+                PaperGameIconButton(page, prefix + ".Back", "PaperBack", 18, 112, 96, 52, PaperText2, () => BackToLobby(id));
+                var figures = BlockPaperFigures(page, new[] { PaperT("You", "YOU"), PaperT(PzTitleCase(tierName), tierName), PaperT("Bot", "BOT") },
+                    new[] { board.YouPairs.ToString(), "VS", board.BotPairs.ToString() }, 110);
+                figures[1].color = PaperText2; figures[1].resizeTextMaxSize = 30;
+                scores = new[] { figures[0], figures[2] };
             }
             else scores = VersusFriendHud(page, prefix, 2, 0, board.YouPairs, board.BotPairs, () => BackToLobby(id));
 
             RectTransform pill = null;
+            // Decoration only: friend mode shows whose turn it is with a bright strip under that player's side of the header.
+            Image turnStripRed = null, turnStripBlue = null;
+            if (friend)
+            {
+                var sr = Panel(page, MemoryArc); sr.name = prefix + ".TurnStripRed"; sr.GetComponent<Image>().raycastTarget = false;
+                Place(sr, 24, 198, 328, 8); ReviewPlate(sr, MemoryArc, 4); turnStripRed = sr.GetComponent<Image>();
+                var sb = Panel(page, VersusArcBlue); sb.name = prefix + ".TurnStripBlue"; sb.GetComponent<Image>().raycastTarget = false;
+                Place(sb, 368, 198, 328, 8); ReviewPlate(sb, VersusArcBlue, 4); turnStripBlue = sb.GetComponent<Image>();
+            }
             Action log = () => Debug.Log("ReferenceMemory mode=" + (friend ? "friend" : "bot") + " tier=" + tierName + " cards=" + board.Count + " left=" + (board.Count - board.RemovedCount())
                 + " you=" + board.YouPairs + " bot=" + board.BotPairs + " turn=" + (board.IsOver ? "over" : friend ? (board.Current == MemoryDuelBoard.Red ? "red" : "blue") : board.Current == MemoryDuelBoard.You ? "you" : "bot")
                 + " turns=" + board.Turns);
@@ -163,7 +180,12 @@ namespace PocketArcade
                 if (session != _screenSession || over) return;
                 log();
                 bool red = board.Current == MemoryDuelBoard.You;
-                VersusBlend(session, paint, red ? ShellTurnPlayer : ShellTurnBot, blend, delay);
+                if (turnStripRed != null && turnStripBlue != null)
+                {
+                    var onRed = MemoryArc; onRed.a = red ? 1f : .22f; turnStripRed.color = onRed;
+                    var onBlue = VersusArcBlue; onBlue.a = red ? .22f : 1f; turnStripBlue.color = onBlue;
+                }
+                // The page stays paper; the arc and the "Bot thinking" pill show whose turn it is.
                 if (humanTurn())
                 {
                     // Friend mode: coral arc for RED; BLUE's arc (#479ABE) is turned
@@ -407,18 +429,45 @@ namespace PocketArcade
         {
             var root = new GameObject("Back", typeof(RectTransform)).GetComponent<RectTransform>();
             root.SetParent(parent, false); Place(root, 0, 0, size, size);
-            var sprite = Art.ReferenceIcon("M_Icon_Background");
-            if (sprite != null) { MemoryImage(root, sprite, Color.white, size / 2, size / 2, size, size); return root; }
-            var frame = Panel(root, Color.white); frame.GetComponent<Image>().raycastTarget = false; Place(frame, 0, 0, size, size); ReviewPlate(frame, Color.white, size * .09f);
-            var yellow = Panel(root, new Color32(255, 188, 39, 255)); yellow.GetComponent<Image>().raycastTarget = false;
-            Place(yellow, size * .086f, size * .086f, size * .828f, size * .828f); ReviewPlate(yellow, new Color32(255, 188, 39, 255), size * .04f);
+            Color ink = new Color32(42, 26, 34, 255), wine = new Color32(127, 42, 71, 255), line = new Color32(190, 110, 135, 255);
+            var lip = Panel(root, ink); lip.GetComponent<Image>().raycastTarget = false; Place(lip, 0, size * .04f, size, size); ReviewPlate(lip, ink, size * .12f);
+            var edge = Panel(root, ink); edge.GetComponent<Image>().raycastTarget = false; Place(edge, 0, 0, size, size); ReviewPlate(edge, ink, size * .12f);
+            var body = Panel(root, wine); body.GetComponent<Image>().raycastTarget = false;
+            Place(body, size * .025f, size * .025f, size * .95f, size * .95f); ReviewPlate(body, wine, size * .1f);
+            BlockGridOverlay(root, size * .09f, size * .09f, size * .82f, size * .82f, new Color(1, .75f, .85f, .9f));
+            var rim = Panel(root, line); rim.GetComponent<Image>().raycastTarget = false;
+            Place(rim, size * .08f, size * .08f, size * .84f, size * .84f); ReviewPlate(rim, line, size * .06f);
+            var plate = Panel(root, wine); plate.GetComponent<Image>().raycastTarget = false;
+            Place(plate, size * .095f, size * .095f, size * .81f, size * .81f); ReviewPlate(plate, wine, size * .05f);
+            BlockGridOverlay(root, size * .11f, size * .11f, size * .78f, size * .78f, new Color(1, .75f, .85f, .9f));
+            MemoryDot(root, new Color32(244, 232, 205, 255), size / 2, size / 2, size * .24f, 0);
+            MemoryDot(root, wine, size / 2, size / 2, size * .15f, 0);
             return root;
         }
 
         // Card fronts: the five original M_Icon fronts in the APK resources,
         // then ten independently composed fronts in the same style (white
         // frame, coloured square, outlined icon) for the larger tables.
+        // Paper card: teal edge, cream card, the original face art inset inside it.
         private RectTransform MemoryFace(RectTransform parent, int face, float size)
+        {
+            var holder = new GameObject("Face." + face, typeof(RectTransform)).GetComponent<RectTransform>();
+            holder.SetParent(parent, false); Place(holder, 0, 0, size, size);
+            Color ink = new Color32(42, 26, 34, 255), teal = new Color32(74, 154, 122, 255), cream = new Color32(253, 252, 246, 255);
+            var lip = Panel(holder, ink); lip.GetComponent<Image>().raycastTarget = false; Place(lip, 0, size * .04f, size, size); ReviewPlate(lip, ink, size * .12f);
+            var edge = Panel(holder, ink); edge.GetComponent<Image>().raycastTarget = false; Place(edge, 0, 0, size, size); ReviewPlate(edge, ink, size * .12f);
+            var ring = Panel(holder, teal); ring.GetComponent<Image>().raycastTarget = false;
+            Place(ring, size * .02f, size * .02f, size * .96f, size * .96f); ReviewPlate(ring, teal, size * .1f);
+            var card = Panel(holder, cream); card.GetComponent<Image>().raycastTarget = false;
+            Place(card, size * .07f, size * .07f, size * .86f, size * .86f); ReviewPlate(card, cream, size * .06f);
+            float art = size * .72f;
+            var artHolder = new GameObject("Art", typeof(RectTransform)).GetComponent<RectTransform>();
+            artHolder.SetParent(holder, false); Place(artHolder, (size - art) / 2, (size - art) / 2, art, art);
+            MemoryFaceArt(artHolder, face, art);
+            return holder;
+        }
+
+        private RectTransform MemoryFaceArt(RectTransform parent, int face, float size)
         {
             var root = new GameObject("Face." + face, typeof(RectTransform)).GetComponent<RectTransform>();
             root.SetParent(parent, false); Place(root, 0, 0, size, size);

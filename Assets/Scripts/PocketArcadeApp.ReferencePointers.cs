@@ -18,7 +18,11 @@ namespace PocketArcade
         // Columns x rows per tier; Medium is measured from the recording (25 x 21).
         private static readonly int[,] PointerGrid = { { 15, 13 }, { 25, 21 }, { 25, 27 }, { 25, 31 }, { 25, 35 } };
         private const int PointerCoverage = 82;
-        private static Color PointerPage { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0xEFE9FB); } }
+        private static Color PointerPage { get { return PaperPage; } }
+        // Line colours of the paper mock-up (day, night): maroon, blue, green, rose, ink, gold, plum.
+        private static readonly Color[] PointerLineDay = { Grape.C(0x7A1F3D), Grape.C(0x4F86B8), Grape.C(0x4F9A7A), Grape.C(0xB0475A), Grape.C(0x241A26), Grape.C(0xC9A24A), Grape.C(0x6E3B5E) };
+        private static readonly Color[] PointerLineNight = { Grape.C(0xE0A0B2), Grape.C(0x8FB4D6), Grape.C(0x7FC4A4), Grape.C(0xD9788A), Grape.C(0xF1EAE4), Grape.C(0xE0BE6A), Grape.C(0xC79BC0) };
+        private const float PointerBarWidth = 405, PointerBarHeight = 16;
 
         private PointerPathBoard CreatePointerPaths(int level, int difficulty)
         {
@@ -44,64 +48,66 @@ namespace PocketArcade
             Action retry = () => replace(CreatePointerPaths(Level(id), difficulty));
             Action nextLevel = () => { int level = Level(id) + 1; SetLevel(id, level); replace(CreatePointerPaths(level, difficulty)); };
 
-            PointerPathGraphic.Ink = (ReferenceDarkMode ? Grape.C(0xE8E0FA) : Grape.C(0x2E1B52));
+            PointerPathGraphic.Ink = PaperText;
             var page = ReviewPage(PointerPage, "Reference.Pointers");
+            PtrMfPlainPage(page, PointerPage, false);
             _back = () => BackToLobby(id);
-            ReviewCircle(page, "Pointers.Back", "chevron0", null, 20, 112, 96, Color.white, ReviewPink, _back);
-            ReviewCircle(page, "Pointers.Restart", "restart", null, 604, 112, 96, Color.white, ReviewPink,
+            var backButton = ReviewCircle(page, "Pointers.Back", "chevron0", null, 20, 112, 96, Color.white, ReviewPink, _back);
+            var restartButton = ReviewCircle(page, "Pointers.Restart", "restart", null, 604, 112, 96, Color.white, ReviewPink,
                 () => Confirm("Restart level?", "Put every pointer back?", () => { retry(); AnalyticsRestart(id); }));
-            // Recording frame t06.0: pill #9DA3A1, "Level N" #9A577A.
-            GrapeLevelPlate(page);
-            var pill = Panel(page, Grape.C(0x6E5E8A)); Place(pill, 272, 118, 176, 30); ReviewPlate(pill, Grape.C(0x6E5E8A), 15);
-            pill.GetComponent<Image>().raycastTarget = false;
-            var tier = ReviewText(page, SortDifficultyNames[Mathf.Clamp(difficulty, 0, SortDifficultyNames.Length - 1)].ToUpperInvariant(), 272, 117, 176, 32, 19, Color.white);
-            tier.alignment = TextAnchor.MiddleCenter;
-            var levelText = ReviewText(page, "Level " + Level(id), 160, 145, 400, 62, 44, Color.white);
-            levelText.alignment = TextAnchor.MiddleCenter;
+            PtrMfRestyleCircle(backButton, "PaperBack");
+            PtrMfRestyleCircle(restartButton, "PaperReset");
+            // Paper header: muted tier over a bold "Level N" (no plate or pill).
+            PtrMfHeaderTexts(page, SortDifficultyNames[Mathf.Clamp(difficulty, 0, SortDifficultyNames.Length - 1)], "Level " + Level(id));
 
             var hearts = new PointerHeartGraphic[3];
             for (int i = 0; i < 3; i++)
             {
                 var heart = new GameObject("Pointers.Heart." + i, typeof(RectTransform), typeof(CanvasRenderer), typeof(PointerHeartGraphic)).GetComponent<PointerHeartGraphic>();
                 heart.transform.SetParent(page, false); heart.raycastTarget = false;
-                PlaceCentered(heart.rectTransform, 265 + i * 71, 243, 50, 50);
+                PlaceCentered(heart.rectTransform, 38 + i * 51.5f, 248, 34, 34);
                 hearts[i] = heart;
             }
-            // Recording (t06.0, rows 320-343): the track is the page colour, the
-            // fill #A2B6B4 is 12 px tall and a soft 12 px shadow (#C5DCD6 fading
-            // to the page) runs the full width under it.
-            var track = Panel(page, PointerPage); Place(track, 0, 320, 720, 12); track.GetComponent<Image>().raycastTarget = false;
-            var fill = Panel(page, Grape.PrimaryMid); Place(fill, 0, 320, 0, 12); fill.GetComponent<Image>().raycastTarget = false;
-            var shade = Panel(page, (ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xD9CFEF))); Place(shade, 0, 332, 720, 4); shade.GetComponent<Image>().raycastTarget = false;
-            var shadeSoft = Panel(page, (ReferenceDarkMode ? Grape.C(0x1E152F) : Grape.C(0xE4DCF5))); Place(shadeSoft, 0, 336, 720, 8); shadeSoft.GetComponent<Image>().raycastTarget = false;
+            // Paper progress bar: rounded track, green fill and the percentage on the right.
+            var track = Panel(page, ReferenceDarkMode ? Grape.C(0x3A3034) : Grape.C(0xDED6CC)); track.name = "Pointers.Track";
+            Place(track, 208, 240, PointerBarWidth, PointerBarHeight); ReviewPlate(track, track.GetComponent<Image>().color, PointerBarHeight / 2); track.GetComponent<Image>().raycastTarget = false;
+            var fill = Panel(page, Grape.C(0x4F9A7A)); fill.name = "Pointers.Fill";
+            Place(fill, 208, 240, 0, PointerBarHeight); ReviewPlate(fill, Grape.C(0x4F9A7A), PointerBarHeight / 2); fill.GetComponent<Image>().raycastTarget = false;
+            var percent = ReviewText(page, "0%", 628, 232, 80, 32, 22, PaperText2, false);
+            percent.name = "Pointers.Percent"; percent.alignment = TextAnchor.MiddleRight; percent.raycastTarget = false;
             // APK ArrowsProgressBar: tweenDuration 1.0 s, ease 9 (out-cubic).
-            float shownProgress = 720f * (board.Count - board.Remaining) / Mathf.Max(1, board.Count);
-            fill.sizeDelta = new Vector2(shownProgress, 12);
+            float shownProgress = PointerBarWidth * (board.Count - board.Remaining) / Mathf.Max(1, board.Count);
+            fill.sizeDelta = new Vector2(shownProgress, PointerBarHeight);
             int progressToken = 0;
             Action updateHud = () =>
             {
                 int lives = Mathf.Clamp(SaveStore.GetInt("pointers.lives", 3), 0, 3);
-                for (int i = 0; i < 3; i++) hearts[i].color = i < lives ? Grape.C(0xE0426E) : (ReferenceDarkMode ? Grape.C(0x4A4260) : Grape.C(0xFFFFFF));
-                float target = 720f * (board.Count - board.Remaining) / Mathf.Max(1, board.Count);
-                if (MotionInstant || Mathf.Abs(target - fill.sizeDelta.x) < .5f) { fill.sizeDelta = new Vector2(target, 12); return; }
+                for (int i = 0; i < 3; i++) hearts[i].color = i < lives ? (ReferenceDarkMode ? Grape.C(0xE0A0B2) : Grape.C(0x7A1F3D)) : PointerHeartGraphic.LostTint;
+                percent.text = Mathf.RoundToInt(100f * (board.Count - board.Remaining) / Mathf.Max(1, board.Count)) + "%";
+                float target = PointerBarWidth * (board.Count - board.Remaining) / Mathf.Max(1, board.Count);
+                if (MotionInstant || Mathf.Abs(target - fill.sizeDelta.x) < .5f) { fill.sizeDelta = new Vector2(target, PointerBarHeight); return; }
                 StartCoroutine(PointerProgressTween(fill, target, ++progressToken, () => progressToken, session));
             };
             updateHud();
 
             // Board: square cells, centred in the space between header and hint.
-            float top = 360, bottom = ReviewHeight - 285, available = Mathf.Max(200, bottom - top);
-            float cell = Mathf.Min(720f / board.Columns, available / board.Rows);
+            float top = 322, bottom = ReviewHeight - 285, available = Mathf.Max(200, bottom - top);
+            float cell = Mathf.Min(640f / board.Columns, available / board.Rows);
             float boardW = board.Columns * cell, boardH = board.Rows * cell;
             var area = Panel(page, new Color(1, 1, 1, 0)); area.name = "Pointers.Board";
             Place(area, (720 - boardW) / 2, top + (available - boardH) / 2, boardW, boardH);
-            // Board mat (decoration only).
-            var mat = Panel(page, (ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xFFFFFF))); mat.name = "Pointers.Mat";
-            Place(mat, area.anchoredPosition.x - 4, -area.anchoredPosition.y - 10, boardW + 8, boardH + 20); ReviewPlate(mat, (ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xFFFFFF)), 28); mat.GetComponent<Image>().raycastTarget = false;
+            // Board mat (decoration only): paper card with a hairline edge.
+            const float matPad = 14;
+            var matEdge = Panel(page, PaperHair2); matEdge.name = "Pointers.MatEdge";
+            Place(matEdge, area.anchoredPosition.x - matPad - 2, -area.anchoredPosition.y - matPad - 2, boardW + 2 * matPad + 4, boardH + 2 * matPad + 4);
+            ReviewPlate(matEdge, PaperHair2, 38); matEdge.GetComponent<Image>().raycastTarget = false;
+            matEdge.SetSiblingIndex(area.GetSiblingIndex());
+            var mat = Panel(page, PaperSurface); mat.name = "Pointers.Mat";
+            Place(mat, area.anchoredPosition.x - matPad, -area.anchoredPosition.y - matPad, boardW + 2 * matPad, boardH + 2 * matPad); ReviewPlate(mat, PaperSurface, 36); mat.GetComponent<Image>().raycastTarget = false;
             mat.SetSiblingIndex(area.GetSiblingIndex());
-            GrapeDrop(mat, 12); GrapeTrim(mat, 28, 3);
             var dots = new GameObject("Pointers.Dots", typeof(RectTransform), typeof(CanvasRenderer), typeof(PointerDotsGraphic)).GetComponent<PointerDotsGraphic>();
             dots.transform.SetParent(area, false); TopLeft(dots.rectTransform, boardW, boardH);
-            dots.Columns = board.Columns; dots.Rows = board.Rows; dots.Cell = cell; dots.color = (ReferenceDarkMode ? Grape.C(0x4A3D66) : Grape.C(0xC9BCE6)); dots.raycastTarget = false;
+            dots.Columns = board.Columns; dots.Rows = board.Rows; dots.Cell = cell; dots.color = (ReferenceDarkMode ? Grape.C(0x5A4650) : Grape.C(0xDDC6CB)); dots.raycastTarget = false;
 
             var lines = new PointerPathGraphic[board.Count];
             var exits = new float[board.Count];
@@ -113,6 +119,8 @@ namespace PocketArcade
                 var line = new GameObject("Pointers.Line." + p, typeof(RectTransform), typeof(CanvasRenderer), typeof(PointerPathGraphic)).GetComponent<PointerPathGraphic>();
                 line.transform.SetParent(area, false); TopLeft(line.rectTransform, boardW, boardH); line.raycastTarget = false;
                 line.Cell = cell; line.color = Color.white;
+                var inks = ReferenceDarkMode ? PointerLineNight : PointerLineDay;
+                line.Body = inks[p % inks.Length];
                 var path = board.Path(p); var points = new List<Vector2>();
                 foreach (int c in path) points.Add(centre(c));
                 int d = board.Direction(p);
@@ -185,7 +193,7 @@ namespace PocketArcade
                 // Recording 26.6-27.45 s: when the red pointer hits its blocker the
                 // lost heart swells to ~1.55x (.17 s), then floats up ~70 px and
                 // fades (.35 s), leaving a white heart in its slot.
-                Action hit = () => { if (session == _screenSession && hearts[lost] != null) { PointerHeartLoss(page, hearts[lost]); hearts[lost].color = Color.white; } };
+                Action hit = () => { if (session == _screenSession && hearts[lost] != null) { PointerHeartLoss(page, hearts[lost]); hearts[lost].color = PointerHeartGraphic.LostTint; } };
                 if (MotionInstant || line == null) after();
                 else { busy[p] = true; StartCoroutine(PointerBump(line, Mathf.Max(0, board.BlockDistance(p)) * cell + cell * .3f, session, hit, () => { busy[p] = false; after(); })); }
             };
@@ -221,7 +229,7 @@ namespace PocketArcade
             // Recording (Medium Level 1): gold hint, 100 px, centre (625, 1407)
             // with a green rewarded-video badge and no caption. Every hint is a
             // rewarded ad in AdMob builds (granted directly where there are no ads).
-            var hint = ShellPower(page, "Pointers.Hint", "Hint", null, 625, ReviewHeight - 205, 100, ReviewGold, () =>
+            var hint = ShellPower(page, "Pointers.Hint", "Hint", null, 360, ReviewHeight - 205, 100, ReviewGold, () =>
             {
                 if (finished) return;
                 int h = board.Hint();
@@ -237,6 +245,7 @@ namespace PocketArcade
                 });
             }, ShellBadge.Video);
             hint.Button.interactable = true;
+            PtrMfHintSkin(hint, 100, false);
             SaveStore.Write("pointers.v2", board.Save());
             Debug.Log("ReferencePointers level=" + Level(id) + " grid=" + board.Columns + "x" + board.Rows + " pointers=" + board.Count + " remaining=" + board.Remaining
                 + " lives=" + SaveStore.GetInt("pointers.lives", 3) + " cell=" + cell.ToString("0.0"));
@@ -280,10 +289,10 @@ namespace PocketArcade
                 if (fill == null || session != _screenSession || current() != token) yield break;
                 time += Time.unscaledDeltaTime;
                 float t = Mathf.Clamp01(time), e = 1 - (1 - t) * (1 - t) * (1 - t);
-                fill.sizeDelta = new Vector2(Mathf.Lerp(from, target, e), 12);
+                fill.sizeDelta = new Vector2(Mathf.Lerp(from, target, e), PointerBarHeight);
                 yield return null;
             }
-            if (fill != null && current() == token) fill.sizeDelta = new Vector2(target, 12);
+            if (fill != null && current() == token) fill.sizeDelta = new Vector2(target, PointerBarHeight);
         }
 
         // Confetti shower from the top of the board (independently drawn).

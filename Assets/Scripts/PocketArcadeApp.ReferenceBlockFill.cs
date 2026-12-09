@@ -23,9 +23,10 @@ namespace PocketArcade
         private Func<int[], bool> _fillRefDrag;
         private Func<int, int[]> _fillRefSolution;
         private const int FillHintsPerLevel = 2;
-        private static readonly Color FillPage = Grape.C(0x221638);        // #28323B
-        private static readonly Color FillEmpty = Grape.C(0x554278);       // #5E5C5F
-        private static readonly Color FillWaveEdge = Grape.C(0xBE9BFF); // #8D8D85
+        // Paper mock-up: cream page, steel-blue board, cream tiles, green line.
+        private static Color FillPage { get { return PaperPage; } }
+        private static readonly Color FillEmpty = Grape.C(0xF4ECDB);
+        private static readonly Color FillWaveEdge = Grape.C(0xFFFFFF);
 
         private sealed class FillColors
         {
@@ -48,13 +49,13 @@ namespace PocketArcade
         // recorded Medium colours; green comes from Multi-Color Fill; the
         // others and the order are our own.
         private static readonly FillColors[] BlockFillPalette = {
-            FillSet(0x95C863, 0x6DA43C, 0x253312, 0xF0F49D),
-            FillSet(0x7DB8F2, 0x4A8FD8, 0x14304D, 0xDDEEFF),
-            FillSet(0xF393C0, 0xD26FA0, 0x432338, 0xFAE6FA),
-            FillSet(0xFF834D, 0xE56B3C, 0x4A2213, 0xFFE3C4),
-            FillSet(0xB792E6, 0x9068C9, 0x2E1B47, 0xEFE2FF),
-            FillSet(0xF6D04D, 0xDCAE22, 0x4A3A08, 0xFFF7C9),
-            FillSet(0x63D2C3, 0x34AE9D, 0x0F3A34, 0xD9FFF8)
+            FillSet(0xF3DFA3, 0xD1A02E, 0x5A400E, 0xFFF3CC),
+            FillSet(0xBCD6EE, 0x4A86BE, 0x1B3F63, 0xE3F0FB),
+            FillSet(0xEDC0CF, 0xC0527A, 0x5A1E36, 0xFBE3EB),
+            FillSet(0xF3C9B0, 0xD9703F, 0x5E2A12, 0xFFE9DA),
+            FillSet(0xD2C4EB, 0x7D5BB5, 0x33205C, 0xEEE6FA),
+            FillSet(0xB9DDC8, 0x3F9A6C, 0x25664A, 0xE4F6EC),
+            FillSet(0xB5DEDB, 0x2E9490, 0x17504D, 0xDFF5F3)
         };
 
         // UI test path for Block Fill / Multi-Color Fill: presses the first
@@ -111,28 +112,31 @@ namespace PocketArcade
 
             // ---- Header (f00060): Back, pill + "Level N", Restart ----
             var page = ReviewPage(FillPage, "Reference." + game);
+            FillPaperPage(page);
             _back = () => BackToLobby(id);
-            ReviewCircle(page, game + ".Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, _back);
             bool finished = board.IsSolved;
-            var restart = ReviewCircle(page, game + ".Restart", "restart", null, 605, 112, 96, Color.white, ReviewPink, () =>
+            Action restartAction = () =>
             {
                 if (session != _screenSession) return;
                 board.ClearAll(); save(); Play(Sfx.Tap); ShowReferenceFill(multi);
                 AnalyticsRestart(id);
-            });
+            };
+            string tierName = SortDifficultyNames[Mathf.Clamp(tier, 0, SortDifficultyNames.Length - 1)];
+            Button restart = FillPaperHeader(page, game + ".Back", tierName, "Level " + level, _back, game + ".Restart", restartAction);
+            Action<bool> setRestart = on => FillPaperRestartState(restart, on);
             // Recorded: inactive (grey) until a line has been committed.
-            restart.interactable = board.AnyLineDrawn;
-            ShellLevelHeader(page, SortDifficultyNames[Mathf.Clamp(tier, 0, SortDifficultyNames.Length - 1)], "Level " + level, false);
+            setRestart(board.AnyLineDrawn);
 
             // ---- Board: fixed 114-unit tiles at 125.4 pitch, shrunk only to fit ----
             int cols = board.Columns, rows = board.Rows;
-            float top = 250, bottom = Mathf.Max(top + 300, ReviewHeight - 290);
-            float pitch = Mathf.Min(125.4f, Mathf.Min(712f / cols, (bottom - top) / rows));
+            float top = multi ? 250 : 214, bottom = Mathf.Max(top + 300, ReviewHeight - (multi ? 290 : 262));
+            float pitch = Mathf.Min(125.4f, Mathf.Min((multi ? 712f : 616f) / cols, (bottom - top) / rows));
             float k = pitch / 125.4f, tileSize = 114f * k, gap = pitch - tileSize;
             float boardW = cols * pitch - gap, boardH = rows * pitch - gap;
-            float cy = Mathf.Clamp(766 + (ReviewHeight - 1612) * .5f, top + boardH / 2, Mathf.Max(top + boardH / 2, bottom - boardH / 2));
+            float cy = multi ? Mathf.Clamp(766 + (ReviewHeight - 1612) * .5f, top + boardH / 2, Mathf.Max(top + boardH / 2, bottom - boardH / 2)) : (top + bottom) / 2;
             float bx = (720 - boardW) / 2, by = cy - boardH / 2;
-            GrapeTray(page, bx - 10, by - 8, boardW + 20, boardH + 24, Grape.C(0x150C2A), Grape.C(0x7B52C0), 14, 32);
+            // Multi-Color Fill draws its own leather board in MultiFillSkin (it hides this frame).
+            FillPaperFrame(page, bx - 20, by - 20, boardW + 40, boardH + 40);
             var area = Panel(page, new Color(1, 1, 1, 0)); area.name = game + ".Board";
             Place(area, bx, by, boardW, boardH);
             area.GetComponent<Image>().raycastTarget = true;
@@ -154,28 +158,38 @@ namespace PocketArcade
             {
                 if (!board.IsTile(c)) continue;
                 // Raised look: a darker lip under each tile (decoration only).
-                var lip = Panel(tileLayer, Grape.C(0x32244E)); lip.name = game + ".Lip." + c;
-                Place(lip, c % cols * pitch, c / cols * pitch + 8 * k, tileSize, tileSize); ReviewPlate(lip, Grape.C(0x32244E), 13 * k);
+                var lipColor = multi ? Grape.C(0x32244E) : new Color(.1f, .17f, .26f, .55f);
+                var lip = Panel(tileLayer, lipColor); lip.name = game + ".Lip." + c;
+                Place(lip, c % cols * pitch, c / cols * pitch + (multi ? 8 : 7) * k, tileSize, tileSize); ReviewPlate(lip, lipColor, 13 * k);
                 lip.GetComponent<Image>().raycastTarget = false;
                 var tile = Panel(tileLayer, FillEmpty); tile.name = game + ".Cell." + c;
                 Place(tile, c % cols * pitch, c / cols * pitch, tileSize, tileSize); ReviewPlate(tile, FillEmpty, 13 * k);
                 tiles[c] = tile.GetComponent<Image>(); tiles[c].raycastTarget = false;
-                GrapeGloss(tile, 13 * k);
+                if (!multi)
+                {
+                    var gloss = Panel(tile, new Color(1, 1, 1, .8f)); gloss.name = game + ".Gloss." + c;
+                    Place(gloss, tileSize * .16f, tileSize * .09f, tileSize * .5f, Mathf.Max(3, tileSize * .04f));
+                    ReviewPlate(gloss, new Color(1, 1, 1, .8f), 3); gloss.GetComponent<Image>().raycastTarget = false;
+                }
             }
             var hintLine = FillLine(layer(game + ".HintLayer"), game + ".HintLine", boardW, boardH, 45 * k, Color.clear);
             hintLine.gameObject.SetActive(false);
             var lineLayer = layer(game + ".Lines");
             var lines = new FillLineGraphic[board.Lines];
-            for (int l = 0; l < board.Lines; l++) lines[l] = FillLine(lineLayer, game + ".Line." + l, boardW, boardH, 45 * k, colors(l).Line);
+            for (int l = 0; l < board.Lines; l++) { lines[l] = FillLine(lineLayer, game + ".Line." + l, boardW, boardH, 45 * k, colors(l).Line); lines[l].Tube = !multi; }
             var discLayer = layer(game + ".Discs");
             for (int l = 0; l < board.Lines; l++)
             {
                 Vector2 s = centre(board.Start(l));
-                Color startGlow = colors(l).Line; startGlow.a = .6f;
-                GrapeGlow(discLayer, s.x - 95 * k, s.y - 95 * k, 190 * k, 190 * k, startGlow);
+                if (multi)
+                {
+                    Color startGlow = colors(l).Line; startGlow.a = .6f;
+                    GrapeGlow(discLayer, s.x - 95 * k, s.y - 95 * k, 190 * k, 190 * k, startGlow);
+                }
                 NutsFxImage(discLayer, ReviewDisc(), Color.white, s.x, s.y, 102 * k, 102 * k).name = game + ".StartRim." + l;
                 var disc = NutsFxImage(discLayer, ReviewDisc(), colors(l).Line, s.x, s.y, 94 * k, 94 * k);
                 disc.name = game + ".Start." + l;
+                if (!multi) NutsFxImage(discLayer, ReviewDisc(), Color.white, s.x, s.y, 30 * k, 30 * k).name = game + ".StartDot." + l;
             }
             var fxLayer = layer(game + ".Fx");
             var halo = NutsFxImage(area, ReviewDisc(), Color.clear, 0, 0, 135 * k, 135 * k);
@@ -206,6 +220,7 @@ namespace PocketArcade
                     lines[l].SetPoints(points);
                 }
             };
+            if (multi) MultiFillSkin(page, area, tileLayer, lineLayer, discLayer, lines, tiles, colors, board.Lines, pitch, tileSize, k, game, bx, by, boardW, boardH);
             refresh();
 
             Action log = () =>
@@ -223,6 +238,7 @@ namespace PocketArcade
             };
 
             ShellPowerButton hint = null;
+            Action<bool> hintActive = on => FillToolActive(hint, on);
             Action complete = null;
             Action<int, int> flash = (cell, l) =>
             {
@@ -281,7 +297,7 @@ namespace PocketArcade
                 if (session != _screenSession || active < 0) return;
                 active = -1; down = false; halo.gameObject.SetActive(false);
                 refresh(); save();
-                restart.interactable = board.AnyLineDrawn;
+                setRestart(board.AnyLineDrawn);
                 log();
             };
 
@@ -292,8 +308,8 @@ namespace PocketArcade
                 AnalyticsWin(id);
                 refresh(); save(); log();
                 // Recorded: Restart turns active the moment the last tile fills.
-                restart.interactable = true;
-                if (hint != null) hint.SetActive(false);
+                setRestart(true);
+                if (hint != null) hintActive(false);
                 Play(Sfx.Good);
                 Action result = () => ShowResult(true, "Level " + level + " clear!", "Every tile is filled.", null, "NEXT LEVEL", nextLevel);
                 if (MotionInstant) StartCoroutine(ResultAfter(session, .05f, result));
@@ -302,7 +318,7 @@ namespace PocketArcade
 
             // ---- Hint: pink power button at (628, 1407), 100 units, count badge ----
             int hintsLeft = SaveStore.GetInt(hintsKey, FillHintsPerLevel);
-            hint = ShellPower(page, game + ".Hint", "Hint", null, 628, ReviewHeight - 205, 100, ShellYellow, () =>
+            Action hintTap = () =>
             {
                 if (session != _screenSession || finished || active >= 0) return;
                 int left = SaveStore.GetInt(hintsKey, FillHintsPerLevel);
@@ -318,11 +334,12 @@ namespace PocketArcade
                 var tint = colors(line).Line; tint.a = .55f;
                 hintLine.color = tint; hintLine.SetPoints(points); hintLine.gameObject.SetActive(true);
                 if (hint.BadgeText != null) hint.BadgeText.text = (left - 1).ToString();
-                hint.SetActive(left - 1 > 0);
-                restart.interactable = board.AnyLineDrawn;
+                hintActive(left - 1 > 0);
+                setRestart(board.AnyLineDrawn);
                 Play(Sfx.Pop); log();
-            }, ShellBadge.Count, hintsLeft);
-            hint.SetActive(hintsLeft > 0 && !finished);
+            };
+            hint = FillPaperTool(page, game + ".Hint", "Hint", "Hint", 360, ReviewHeight - 170, 104, hintTap, ShellBadge.Count, hintsLeft);
+            hintActive(hintsLeft > 0 && !finished);
 
             var input = area.gameObject.AddComponent<FillDragInput>();
             input.Down = onDown; input.Move = onMove; input.Up = onUp;
@@ -342,6 +359,147 @@ namespace PocketArcade
             if (finished)
                 StartCoroutine(ResultAfter(session, MotionInstant ? .05f : .3f,
                     () => ShowResult(true, "Level " + level + " clear!", "Every tile is filled.", null, "NEXT LEVEL", nextLevel)));
+        }
+
+        // ---- Paper mock-up pieces shared by Block Fill and Maze Paint (presentation only) ----
+
+        // The page registry draws a dark patterned backdrop for these page names; the paper mock-ups are flat cream.
+        private void FillPaperPage(RectTransform page)
+        {
+            var backdrop = page.Find("Grape.Backdrop");
+            if (backdrop != null) { backdrop.gameObject.SetActive(false); Destroy(backdrop.gameObject); }
+            _grapeDarkPage = false;
+        }
+
+        // Back arrow (left), optional restart (right), difficulty over "Level N" in the middle. The level label keeps
+        // its name "Shell.Level" (the level transition reads it). Returns the restart button (null without one).
+        private Button FillPaperHeader(RectTransform page, string backName, string tier, string level, Action back, string restartName, Action restart)
+        {
+            PaperGameIconButton(page, backName, "PaperBack", 7, 64, 96, 44, PaperText2, back);
+            Button restartButton = null;
+            if (restart != null) restartButton = PaperGameIconButton(page, restartName, "PaperReset", 617, 64, 96, 44, PaperText2, restart);
+            PaperGameStatPlate(page, 190, 62, 340, 96);
+            var tierText = ReviewText(page, PaperMeSentence(Loc.T(tier ?? "")), 160, 72, 400, 34, 26, PaperText2, false);
+            tierText.name = "Shell.Tier"; tierText.alignment = TextAnchor.MiddleCenter; tierText.raycastTarget = false;
+            var levelText = ReviewText(page, Loc.T(level), 160, 100, 400, 56, 46, PaperText);
+            levelText.name = "Shell.Level"; levelText.alignment = TextAnchor.MiddleCenter; levelText.raycastTarget = false;
+            return restartButton;
+        }
+
+        // Greyed icon while the button is not usable.
+        private static void FillPaperRestartState(Button button, bool active)
+        {
+            if (button == null) return;
+            button.interactable = active;
+            var ink = PaperText2; ink.a = active ? 1f : .35f;
+            foreach (var image in button.GetComponentsInChildren<Image>(true)) if (image != button.image) image.color = ink;
+        }
+
+        // Bold paper tool button: face with accent ring, tinted line icon, caption below, optional burgundy count dot at the top right.
+        // Returns the same view type as ShellPower so callers keep Button / BadgeText.
+        private ShellPowerButton FillPaperTool(Transform parent, string name, string icon, string label, float cx, float cy, float size,
+            Action action, ShellBadge badge, int count)
+        {
+            var view = new ShellPowerButton { Fill = PaperSurface, CaptionInk = PaperText };
+            float x = cx - size / 2, y = cy - size / 2;
+            view.Button = ReviewButton(parent, name, "", Color.clear, action, x, y, size, size);
+            var old = view.Button.GetComponentInChildren<Text>();
+            if (old != null) UnityEngine.Object.Destroy(old.gameObject);
+            if (view.Button.GetComponent<CanvasGroup>() == null) view.Button.gameObject.AddComponent<CanvasGroup>();
+            view.Circle = view.Button.image;
+            PaperGameToolFace(view.Button.transform, 0, 0, size);
+            view.Icon = PaperIcon(view.Button.transform, icon, size * .27f, size * .27f, size * .46f, PaperGameToolInk);
+            if (label != null) view.Label = PaperGameToolCaption(view.Button.transform, Loc.T(label), 0, size + 8, size);
+            if (badge == ShellBadge.Count)
+            {
+                const float d = 36;
+                view.Badge = Panel(view.Button.transform, PaperAccent); view.Badge.name = name + ".Badge";
+                view.Badge.GetComponent<Image>().sprite = ReviewDisc(); view.Badge.GetComponent<Image>().raycastTarget = false;
+                Place(view.Badge, size / 2 + 42 - d / 2, size / 2 - 41 - d / 2, d, d);
+                view.BadgeText = ReviewText(view.Badge, count.ToString(), 0, -1, d, d, 24, Color.white);
+                view.BadgeText.alignment = TextAnchor.MiddleCenter; view.BadgeText.raycastTarget = false;
+                if (Art.BadgeNumberFont != null) { view.BadgeText.font = Art.BadgeNumberFont; view.BadgeText.fontStyle = FontStyle.Normal; }
+            }
+            return view;
+        }
+
+        private static void FillToolActive(ShellPowerButton view, bool active)
+        {
+            if (view == null || view.Button == null) return;
+            view.Button.interactable = active;
+            var group = view.Button.GetComponent<CanvasGroup>();
+            if (group != null) group.alpha = active ? 1f : .45f;
+        }
+
+        // PoolHintBadge, then the white count badge restyled as the burgundy dot of FillPaperTool.
+        private void FillPaperPoolBadge(Transform button, string name, float size, int hints)
+        {
+            PoolHintBadge(button, name, size, hints);
+            if (hints <= 0) return;
+            // The replaced badge is only destroyed at the end of the frame, so take the newest active one.
+            Transform badge = null;
+            for (int i = button.childCount - 1; i >= 0 && badge == null; i--)
+            {
+                var child = button.GetChild(i);
+                if (child.name == name + ".Badge" && child.gameObject.activeSelf) badge = child;
+            }
+            if (badge == null) return;
+            var ring = badge.GetComponent<Image>(); if (ring != null) ring.color = PaperSurface;
+            Place((RectTransform)badge, size / 2 + 42 - 20, size / 2 - 41 - 20, 40, 40);
+            foreach (var image in badge.GetComponentsInChildren<Image>(true)) if (image.transform != badge) image.color = PaperAccent;
+            foreach (var text in badge.GetComponentsInChildren<Text>(true)) text.color = Color.white;
+        }
+
+        // Steel-blue board frame with a darker outline, a light rim and a darker lower half.
+        private void FillPaperFrame(Transform parent, float x, float y, float w, float h)
+        {
+            var shadow = Panel(parent, new Color(.1f, .12f, .18f, .16f)); shadow.name = "Fill.FrameShadow";
+            Place(shadow, x, y + 7, w, h); ReviewPlate(shadow, new Color(.1f, .12f, .18f, .16f), 28); shadow.GetComponent<Image>().raycastTarget = false;
+            var outline = Panel(parent, Grape.C(0x2B3342)); outline.name = "Fill.FrameOutline";
+            Place(outline, x - 2, y - 2, w + 4, h + 4); ReviewPlate(outline, Grape.C(0x2B3342), 30); outline.GetComponent<Image>().raycastTarget = false;
+            var rim = Panel(parent, Grape.C(0x8CA1B5)); rim.name = "Fill.FrameRim";
+            Place(rim, x, y, w, h); ReviewPlate(rim, Grape.C(0x8CA1B5), 28); rim.GetComponent<Image>().raycastTarget = false;
+            var body = Panel(parent, Grape.C(0x3E6784)); body.name = "Fill.Frame";
+            Place(body, x + 2, y + 2, w - 4, h - 4); ReviewPlate(body, Grape.C(0x3E6784), 26); body.GetComponent<Image>().raycastTarget = false;
+            body.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            var shade = GrapeImage(body, "Fill.FrameShade", FillRampSprite(), new Color(.1f, .2f, .3f, .7f));
+            Stretch(shade.rectTransform);
+        }
+
+        private static Sprite _fillRamp, _fillDashedRing;
+
+        // 1 x 64 vertical ramp: transparent at the top, opaque at the bottom (tinted by the Image colour).
+        private static Sprite FillRampSprite()
+        {
+            if (_fillRamp != null) return _fillRamp;
+            const int height = 64;
+            var texture = new Texture2D(1, height, TextureFormat.RGBA32, false);
+            texture.wrapMode = TextureWrapMode.Clamp; texture.filterMode = FilterMode.Bilinear;
+            var pixels = new Color32[height];
+            for (int i = 0; i < height; i++) pixels[i] = new Color32(255, 255, 255, (byte)(255 * i / (height - 1)));
+            texture.SetPixels32(pixels); texture.Apply(false, true);
+            return _fillRamp = Sprite.Create(texture, new Rect(0, 0, 1, height), new Vector2(.5f, .5f), 100);
+        }
+
+        // Dashed ring (the hint end marker), white artwork tinted by the Image colour.
+        private static Sprite FillDashedRing()
+        {
+            if (_fillDashedRing != null) return _fillDashedRing;
+            const int size = 128;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            texture.wrapMode = TextureWrapMode.Clamp; texture.filterMode = FilterMode.Bilinear;
+            var pixels = new Color32[size * size];
+            for (int py = 0; py < size; py++) for (int px = 0; px < size; px++)
+            {
+                float dx = px + .5f - size / 2f, dy = py + .5f - size / 2f;
+                float distance = Mathf.Sqrt(dx * dx + dy * dy);
+                float angle = Mathf.Atan2(dy, dx) / (Mathf.PI * 2) + .5f;
+                bool dash = ((int)(angle * 28)) % 2 == 0;
+                float alpha = dash ? Mathf.Clamp01(5.5f - Mathf.Abs(distance - 56)) : 0;
+                pixels[py * size + px] = new Color32(255, 255, 255, (byte)(255 * alpha));
+            }
+            texture.SetPixels32(pixels); texture.Apply(false, true);
+            return _fillDashedRing = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), 100);
         }
 
         private FillLineGraphic FillLine(RectTransform parent, string name, float width, float height, float stroke, Color color)
@@ -421,42 +579,53 @@ namespace PocketArcade
         private sealed class FillLineGraphic : MaskableGraphic
         {
             public float Width = 45;
+            public bool Tube;   // Block Fill: lighter outline under the line colour
+            public FillLineGraphic Echo; // optional second line that mirrors this one (Multi-Color Fill centre stripe)
             private readonly List<Vector2> _points = new List<Vector2>();
 
             public void SetPoints(List<Vector2> points)
             {
                 _points.Clear(); _points.AddRange(points); SetVerticesDirty();
+                if (Echo != null) Echo.SetPoints(points);
             }
 
+            // Opaque lines are drawn as a tube: a lighter outline under the line colour.
             protected override void OnPopulateMesh(VertexHelper vh)
             {
                 vh.Clear();
-                float r = Width / 2;
+                if (!Tube || color.a < .99f) { Pass(vh, Width, color); return; }
+                Pass(vh, Width, Color.Lerp(color, Color.white, .5f));
+                Pass(vh, Width * .74f, color);
+            }
+
+            private void Pass(VertexHelper vh, float width, Color tint)
+            {
+                float r = width / 2;
                 for (int i = 0; i < _points.Count; i++)
                 {
                     var a = new Vector2(_points[i].x, -_points[i].y);
-                    Disc(vh, a, r);
+                    Disc(vh, a, r, tint);
                     if (i == 0) continue;
                     var b = new Vector2(_points[i - 1].x, -_points[i - 1].y);
                     var d = a - b;
                     if (d.sqrMagnitude < .01f) continue;
                     var n = new Vector2(-d.y, d.x).normalized * r;
                     int at = vh.currentVertCount;
-                    vh.AddVert(b + n, color, Vector2.zero); vh.AddVert(a + n, color, Vector2.zero);
-                    vh.AddVert(a - n, color, Vector2.zero); vh.AddVert(b - n, color, Vector2.zero);
+                    vh.AddVert(b + n, tint, Vector2.zero); vh.AddVert(a + n, tint, Vector2.zero);
+                    vh.AddVert(a - n, tint, Vector2.zero); vh.AddVert(b - n, tint, Vector2.zero);
                     vh.AddTriangle(at, at + 1, at + 2); vh.AddTriangle(at, at + 2, at + 3);
                 }
             }
 
-            private void Disc(VertexHelper vh, Vector2 c, float r)
+            private static void Disc(VertexHelper vh, Vector2 c, float r, Color tint)
             {
                 const int segments = 20;
                 int at = vh.currentVertCount;
-                vh.AddVert(c, color, Vector2.zero);
+                vh.AddVert(c, tint, Vector2.zero);
                 for (int i = 0; i < segments; i++)
                 {
                     float angle = i * Mathf.PI * 2 / segments;
-                    vh.AddVert(c + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * r, color, Vector2.zero);
+                    vh.AddVert(c + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * r, tint, Vector2.zero);
                 }
                 for (int i = 0; i < segments; i++) vh.AddTriangle(at, at + 1 + i, at + 1 + (i + 1) % segments);
             }

@@ -22,16 +22,16 @@ namespace PocketArcade
     {
         private BlockRefBoard _colorBlocksRef;
         private static Color BlastPage { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0x2E1F52); } }
-        private static readonly Color BlastFrame = Grape.C(0x120A20);
-        private static readonly Color BlastBoard = Grape.C(0x1D1233);
-        private static readonly Color BlastSlot = Grape.C(0x281C44);
+        private static readonly Color BlastFrame = Grape.C(0x4A6680);   // slate rim
+        private static readonly Color BlastBoard = Grape.C(0x1F2D3E);   // dark well
+        private static readonly Color BlastSlot = Grape.C(0x172230);    // empty cell
         private static readonly Color BlastPill = Grape.C(0x1D1233);
         private static readonly Color BlastPreviewGlow = new Color32(255, 254, 210, 255); // RowPreview/Glow #FFFED2
         private static readonly Color BlastNoSpace = new Color32(255, 236, 194, 255);    // NoSpaceLeftLabel #FFECC2
         private static readonly Color BlastOutline = Grape.C(0x1A1030);
         // APK BlocksConfig.blockColorsConfig.
         private static readonly Color[] BlastColors = {
-            Grape.C(0xFFC23D), Grape.C(0xFF8A3D), Grape.C(0xF0436A), Grape.C(0x2FD6E0), Grape.C(0x3F6FD8), Grape.C(0x9A63F0), Grape.C(0x63D68A), Grape.C(0xF265D8) };
+            Grape.C(0xE0A93A), Grape.C(0xE08A3C), Grape.C(0xC9506C), Grape.C(0x3FA3A0), Grape.C(0x4F82C4), Grape.C(0x8A63B8), Grape.C(0x4E9A72), Grape.C(0xD06AA8) };
         // APK InitialLayoutData.cellColors (intro grid, row order assumed top-down).
         private static readonly int[] BlastIntroColors = {
             1, 6, 6, 0, 0, 2, 2, 2, 1, 6, 0, 5, 5, 0, 4, 2, 1, 1, 0, 5, 5, 0, 4, 2, 6, 6, 3, 3, 0, 0, 4, 4,
@@ -98,11 +98,16 @@ namespace PocketArcade
 
         private void BlastBoardBackground(RectTransform boardRoot, float boardW, float pitch, float s)
         {
-            float pad = 12 * s;
+            float pad = 16 * s;
+            var drop = Panel(boardRoot, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .22f)); drop.name = "ColorBlocks.FrameShadow";
+            drop.GetComponent<Image>().raycastTarget = false;
+            Place(drop, -pad, -pad + 10 * s, boardW + pad * 2, boardW + pad * 2); ReviewPlate(drop, drop.GetComponent<Image>().color, 30 * s);
             var frame = Panel(boardRoot, BlastFrame); frame.name = "ColorBlocks.Frame"; frame.GetComponent<Image>().raycastTarget = false;
-            Place(frame, -pad, -pad, boardW + pad * 2, boardW + pad * 2); ReviewPlate(frame, BlastFrame, 20 * s);
+            Place(frame, -pad, -pad, boardW + pad * 2, boardW + pad * 2); ReviewPlate(frame, BlastFrame, 30 * s);
+            var ring = Panel(boardRoot, Grape.C(0x0F1822)); ring.name = "ColorBlocks.BoardRing"; ring.GetComponent<Image>().raycastTarget = false;
+            Place(ring, -8 * s, -8 * s, boardW + 16 * s, boardW + 16 * s); ReviewPlate(ring, Grape.C(0x0F1822), 22 * s);
             var inner = Panel(boardRoot, BlastBoard); inner.name = "ColorBlocks.BoardFill"; inner.GetComponent<Image>().raycastTarget = false;
-            Place(inner, -4 * s, -4 * s, boardW + 8 * s, boardW + 8 * s); ReviewPlate(inner, BlastBoard, 12 * s);
+            Place(inner, -5 * s, -5 * s, boardW + 10 * s, boardW + 10 * s); ReviewPlate(inner, BlastBoard, 18 * s);
         }
 
         private static Sprite _blastGlow;
@@ -321,22 +326,79 @@ namespace PocketArcade
             StartCoroutine(PetdokuTween(alive, last, 0, t => { }, () => { tick(cells.Count); if (done != null) done(); }));
         }
 
+        // Bold paper tool button (shared by the block, memory and fruit games): face, ring, line icon, caption, count dot
+        // or watch-ad dot, and the real transparent Button on top with the same rect. Dimmed when disabled.
+        private sealed class BlastToolView
+        {
+            public Button Button;
+            public RectTransform Visual;
+            public CanvasGroup Group;
+            public Text BadgeText;
+            public void SetActive(bool active)
+            {
+                if (Button != null) Button.interactable = active;
+                if (Group != null) Group.alpha = active ? 1f : .45f;
+            }
+            public void Dispose()
+            {
+                if (Button != null) { Button.gameObject.SetActive(false); UnityEngine.Object.Destroy(Button.gameObject); }
+                if (Visual != null) { Visual.gameObject.SetActive(false); UnityEngine.Object.Destroy(Visual.gameObject); }
+            }
+        }
+
+        private BlastToolView BlockPaperTool(RectTransform page, string name, string icon, string label, float cx, float cy, float size,
+            Action action, ShellBadge badge, int count)
+        {
+            var view = new BlastToolView();
+            float x = cx - size / 2, y = cy - size / 2;
+            // The Button object holds every picture (face, icon, caption, badge) so dimming its CanvasGroup
+            // (and the rewarded-ad grey-out on the same object) is visible.
+            view.Button = ReviewButton(page, name, "", Color.clear, action, x, y, size, size);
+            var text = view.Button.GetComponentInChildren<Text>(); if (text != null) Destroy(text.gameObject);
+            view.Group = view.Button.gameObject.GetComponent<CanvasGroup>();
+            if (view.Group == null) view.Group = view.Button.gameObject.AddComponent<CanvasGroup>();
+            var holder = view.Button.transform;
+            PaperGameToolFace(holder, 0, 0, size);
+            PaperIcon(holder, icon, size * .27f, size * .27f, size * .46f, PaperGameToolInk);
+            PaperGameToolCaption(holder, Loc.T(label), 0, size + 6, size);
+            if (badge == ShellBadge.Count)
+            {
+                float d = 38;
+                var dot = Panel(holder, PaperAccent); dot.name = name + ".Badge";
+                dot.GetComponent<Image>().sprite = ReviewDisc(); dot.GetComponent<Image>().raycastTarget = false;
+                Place(dot, size - d * .7f, -d * .3f, d, d);
+                var number = ReviewText(dot, count.ToString(), 0, -1, d, d, 24, PaperOnAccent);
+                number.alignment = TextAnchor.MiddleCenter; number.raycastTarget = false; view.BadgeText = number;
+            }
+            else if (badge == ShellBadge.Video)
+            {
+                float d = 40;
+                var dot = Panel(holder, new Color32(49, 183, 67, 255)); dot.name = name + ".Video";
+                dot.GetComponent<Image>().sprite = ReviewDisc(); dot.GetComponent<Image>().raycastTarget = false;
+                Place(dot, size - d * .7f, -d * .3f, d, d);
+                var clap = Art.ReferenceIcon("WatchAdIcon");
+                if (clap != null) PaperIcon(dot, "WatchAdIcon", d * .2f, d * .2f, d * .6f, Color.white);
+            }
+            if (badge == ShellBadge.Video) MarkRewardedButton(view.Button.gameObject);
+            return view;
+        }
+
         // Yellow power buttons (APK PowerButtonUndo / PowerButtonReshuffle / PowerButtonHint, 218 x 0.6 canvas units,
         // labels hidden). Counts are designed: at 0 the badge shows the video icon and a tap grants one use (after a rewarded ad in AdMob builds).
         private Action BlastPowerButtons(RectTransform page, BlockRefBoard board, float y, float s, Func<bool> finished, Func<bool> blocked,
             Action afterUndo, Action afterShuffle, Action<int[]> afterHint)
         {
-            var views = new ShellPowerButton[3];
+            var views = new BlastToolView[3];
             Action undo = null, shuffle = null, hint = null, rebuild = null;
             rebuild = () =>
             {
-                foreach (var v in views) if (v != null && v.Button != null) { v.Button.gameObject.SetActive(false); Destroy(v.Button.gameObject); }
-                float size = 109 * s;
-                views[0] = ShellPower(page, "ColorBlocks.Undo", "Undo", null, 124, y, size, ShellYellow, () => undo(), board.Undos > 0 ? ShellBadge.Count : ShellBadge.Video, board.Undos);
+                foreach (var v in views) if (v != null) v.Dispose();
+                float size = 104 * Mathf.Max(.85f, s);
+                views[0] = BlockPaperTool(page, "ColorBlocks.Undo", "Undo", "Undo", 208, y, size, () => undo(), board.Undos > 0 ? ShellBadge.Count : ShellBadge.Video, board.Undos);
                 views[0].SetActive(board.CanUndo && !finished());
-                views[1] = ShellPower(page, "ColorBlocks.Shuffle", "Reshuffle", null, 360, y, size, ShellYellow, () => shuffle(), board.Shuffles > 0 ? ShellBadge.Count : ShellBadge.Video, board.Shuffles);
+                views[1] = BlockPaperTool(page, "ColorBlocks.Shuffle", "Reshuffle", "Reshuffle", 512, y, size, () => shuffle(), board.Shuffles > 0 ? ShellBadge.Count : ShellBadge.Video, board.Shuffles);
                 views[1].SetActive(!finished());
-                views[2] = ShellPower(page, "ColorBlocks.Hint", "Hint", null, 596, y, size, ShellYellow, () => hint(), board.Hints > 0 ? ShellBadge.Count : ShellBadge.Video, board.Hints);
+                views[2] = BlockPaperTool(page, "ColorBlocks.Hint", "Hint", "Hint", 360, y, size, () => hint(), board.Hints > 0 ? ShellBadge.Count : ShellBadge.Video, board.Hints);
                 views[2].SetActive(!finished());
             };
             // At 0 each power plays a rewarded ad in AdMob builds before its one

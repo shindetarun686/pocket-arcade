@@ -21,14 +21,15 @@ namespace PocketArcade
         private Func<int[], bool> _colorConnectDrag;
         private Func<int, int[]> _colorConnectSolution;
         private const int ColorConnectHintsPerLevel = 2;
-        private static readonly Color ColorConnectPage = Grape.C(0x1E1048);  // #2A2E39
-        private static readonly Color ColorConnectCell = Grape.C(0x2D1F55);  // #1D2027
-        // Red, purple, yellow, green, blue, orange are measured; the last three
-        // (needed from Hard upwards) are our own.
+        // Paper theme: slate-navy board and cells on the cream page, muted dot colours.
+        private static readonly Color ColorConnectCell = Grape.C(0x343E56);
+        private static readonly Color ColorConnectCellEdge = Grape.C(0x485270);
+        private static readonly Color ColorConnectBoardRim = Grape.C(0x4A5370);
+        private static readonly Color ColorConnectBoardFill = Grape.C(0x293045);
         private static readonly Color[] ColorConnectDots = {
-            new Color32(255, 79, 120, 255), new Color32(180, 92, 240, 255), new Color32(255, 210, 30, 255),
-            new Color32(47, 208, 122, 255), new Color32(30, 110, 251, 255), new Color32(253, 140, 0, 255),
-            new Color32(0, 194, 204, 255), new Color32(240, 92, 165, 255), new Color32(160, 100, 60, 255)
+            Grape.C(0xB04458), Grape.C(0x8E96CC), Grape.C(0xC9A24A),
+            Grape.C(0x4F9A7A), Grape.C(0x4E86BC), Grape.C(0xC4689E),
+            Grape.C(0x4FA3A8), Grape.C(0xD2804F), Grape.C(0x9A7456)
         };
 
         // UI test path: presses the first cell (row * size + column), drags
@@ -73,27 +74,29 @@ namespace PocketArcade
             Action nextLevel = () => { SetLevel(id, Level(id) + 1); _colorConnectRef = null; ShowReferenceColorConnect(); };
             Func<int, Color> dotColor = c => ColorConnectDots[c % ColorConnectDots.Length];
 
-            // ---- Header (f3815): Back, pill + "Level N", Restart (always active) ----
-            var page = ReviewPage(ColorConnectPage, "Reference.ColorConnect");
+            // ---- Header: Back, small difficulty over "Level N", Restart (always active) ----
+            // The page is built under a plain name so no dark backdrop pattern is drawn, then renamed.
+            var page = ReviewPage(PaperPage, "Reference.ColorConnect.Paper");
+            page.name = "Reference.ColorConnect";
             _back = () => BackToLobby(id);
-            ReviewCircle(page, "ColorConnect.Back", "chevron0", null, 19, 111, 96, Color.white, ReviewPink, _back);
+            PaperGameIconButton(page, "ColorConnect.Back", "PaperBack", 15, 71, 80, 44, PaperText2, _back);
             bool finished = board.IsSolved;
-            ReviewCircle(page, "ColorConnect.Restart", "restart", null, 604, 111, 96, Color.white, ReviewPink, () =>
+            PaperGameIconButton(page, "ColorConnect.Restart", "PaperReset", 625, 71, 80, 44, PaperText, () =>
             {
                 if (session != _screenSession || finished) return;
                 board.ClearAll(); save(); Play(Sfx.Tap); ShowReferenceColorConnect();
                 AnalyticsRestart(id);
             });
-            ShellLevelHeader(page, SortDifficultyNames[Mathf.Clamp(tier, 0, SortDifficultyNames.Length - 1)], "Level " + level, false);
+            ColorConnectHeader(page, SortDifficultyNames[Mathf.Clamp(tier, 0, SortDifficultyNames.Length - 1)], "Level " + level);
 
             // ---- Board: 107-unit cells at 118 pitch (Medium 6 x 6 spans x 12-708) ----
             int n = board.Size;
             float top = 250, bottom = Mathf.Max(top + 300, ReviewHeight - 290);
-            float pitch = Mathf.Min(118f, Mathf.Min(708f / n, (bottom - top) / n));
+            float pitch = Mathf.Min(108f, Mathf.Min(640f / n, (bottom - top) / n));
             float k = pitch / 118f, cellSize = 107f * k, gap = pitch - cellSize, side = n * pitch - gap;
             float cy = Mathf.Clamp(766 + (ReviewHeight - 1612) * .5f, top + side / 2, Mathf.Max(top + side / 2, bottom - side / 2));
             float bx = (720 - side) / 2, by = cy - side / 2;
-            GrapeTray(page, bx - 10, by - 10, side + 20, side + 20, Grape.C(0x120A26), Grape.C(0x5A46B0), 16, 34);
+            ColorConnectBoardPlate(page, bx - 9, by - 9, side + 18, side + 18);
             var area = Panel(page, new Color(1, 1, 1, 0)); area.name = "ColorConnect.Board";
             Place(area, bx, by, side, side);
             area.GetComponent<Image>().raycastTarget = true;
@@ -113,17 +116,29 @@ namespace PocketArcade
             var cellLayer = layer("ColorConnect.Cells");
             for (int c = 0; c < n * n; c++)
             {
+                var cellEdge = Panel(cellLayer, ColorConnectCellEdge); cellEdge.name = "ColorConnect.CellEdge." + c;
+                Place(cellEdge, c % n * pitch - 1.5f * k, c / n * pitch - 1.5f * k, cellSize + 3 * k, cellSize + 3 * k);
+                ReviewPlate(cellEdge, ColorConnectCellEdge, 17.5f * k); cellEdge.GetComponent<Image>().raycastTarget = false;
                 var cell = Panel(cellLayer, ColorConnectCell); cell.name = "ColorConnect.Cell." + c;
                 Place(cell, c % n * pitch, c / n * pitch, cellSize, cellSize); ReviewPlate(cell, ColorConnectCell, 16 * k); GrapeGloss(cell, 16 * k);
                 cells[c] = cell.GetComponent<Image>(); cells[c].raycastTarget = false;
             }
             var lineLayer = layer("ColorConnect.Lines");
+            var glows = new FillLineGraphic[board.Pairs];   // soft translucent band behind each path
+            for (int c = 0; c < board.Pairs; c++)
+            {
+                var glowTint = dotColor(c); glowTint.a = .24f;
+                glows[c] = FillLine(lineLayer, "ColorConnect.PathGlow." + c, side, side, 88 * k, glowTint);
+            }
             var paths = new FillLineGraphic[board.Pairs];
             for (int c = 0; c < board.Pairs; c++) paths[c] = FillLine(lineLayer, "ColorConnect.Path." + c, side, side, 40 * k, dotColor(c));
-            for (int c = 0; c < board.Pairs; c++) GrapeDrop(paths[c], 7 * k);
             var stripes = new FillLineGraphic[board.Pairs];   // highlight along each path
             for (int c = 0; c < board.Pairs; c++) stripes[c] = FillLine(lineLayer, "ColorConnect.Stripe." + c, side, side, 10 * k, new Color(1, 1, 1, 1));
-            for (int c = 0; c < board.Pairs; c++) stripes[c].color = Color.Lerp(dotColor(c), Color.white, .5f);
+            for (int c = 0; c < board.Pairs; c++)
+            {
+                var stripeTint = Color.Lerp(dotColor(c), Color.white, .45f); stripeTint.a = .6f;
+                stripes[c].color = stripeTint;
+            }
             var dotLayer = layer("ColorConnect.Dots");
             var rings = new RectTransform[board.Pairs * 2];
             var dots = new RectTransform[board.Pairs * 2];
@@ -136,11 +151,14 @@ namespace PocketArcade
                     // dot colour at ~22% over the tinted cell, ~120 units across).
                     var ring = NutsFxImage(dotLayer, ReviewDisc(), new Color(tint.r, tint.g, tint.b, .22f), at.x, at.y, 120 * k, 120 * k);
                     ring.name = "ColorConnect.Ring." + c + "." + e;
-                    var dot = NutsFxImage(dotLayer, ReviewDisc(), tint, at.x, at.y, 87 * k, 87 * k);
+                    // The dot disc itself is the light rim; the coloured body and the shine are children.
+                    var dot = NutsFxImage(dotLayer, ReviewDisc(), Color.Lerp(tint, Color.white, .55f), at.x, at.y, 87 * k, 87 * k);
                     dot.name = "ColorConnect.Dot." + c + "." + e;
                     GrapeDrop(dot.GetComponent<Image>(), 7 * k);
-                    var shine = GrapeImage(dot, "Shine", ReviewDisc(), new Color(1, 1, 1, .5f));
-                    Place(shine.rectTransform, 87 * k * .2f, 87 * k * .1f, 87 * k * .45f, 87 * k * .28f);
+                    var body = GrapeImage(dot, "Body", ReviewDisc(), tint);
+                    Place(body.rectTransform, 3.5f * k, 3.5f * k, 80 * k, 80 * k); body.raycastTarget = false;
+                    var shine = GrapeImage(dot, "Shine", ReviewDisc(), new Color(1, 1, 1, .6f));
+                    Place(shine.rectTransform, 87 * k * .22f, 87 * k * .15f, 87 * k * .22f, 87 * k * .16f); shine.raycastTarget = false;
                     rings[c * 2 + e] = ring; dots[c * 2 + e] = dot;
                 }
             var halo = NutsFxImage(area, ReviewDisc(), Color.clear, 0, 0, 140 * k, 140 * k);
@@ -163,6 +181,7 @@ namespace PocketArcade
                     var points = new List<Vector2>();
                     foreach (int cell in board.Path(c)) points.Add(centre(cell));
                     paths[c].SetPoints(points);
+                    glows[c].SetPoints(points); glows[c].gameObject.SetActive(points.Count > 1);
                     var raised = new List<Vector2>();
                     foreach (var point in points) raised.Add(point - new Vector2(7 * k, 7 * k));
                     stripes[c].SetPoints(raised);
@@ -253,7 +272,7 @@ namespace PocketArcade
 
             // ---- Hint: yellow power button bottom right (x 575-675, y 1358-1457) ----
             int hintsLeft = SaveStore.GetInt(hintsKey, ColorConnectHintsPerLevel);
-            hint = ShellPower(page, "ColorConnect.Hint", "Hint", null, 625, ReviewHeight - 205, 100, ShellYellow, () =>
+            hint = ColorConnectTool(page, "ColorConnect.Hint", 0, "Hint", 360, ReviewHeight - 175, 100, () =>
             {
                 if (session != _screenSession || finished || active >= 0) return;
                 int left = SaveStore.GetInt(hintsKey, ColorConnectHintsPerLevel);
@@ -289,6 +308,128 @@ namespace PocketArcade
             if (finished)
                 StartCoroutine(ResultAfter(session, MotionInstant ? .05f : .3f,
                     () => ShowResult(true, "Level " + level + " clear!", "Every pair is connected.", null, "NEXT LEVEL", nextLevel)));
+        }
+
+        // ---- Paper look: header, board plate, tool button and line icons (decoration only) ----
+
+        private Text ColorConnectHeader(RectTransform page, string tier, string level)
+        {
+            PaperGameStatPlate(page, 210, 60, 300, 100);
+            var small = ReviewText(page, PaperMeSentence(Loc.T((tier ?? "").ToUpperInvariant())), 160, 70, 400, 40, 24, PaperText2, false);
+            small.name = "Shell.Tier"; small.alignment = TextAnchor.MiddleCenter; small.raycastTarget = false;
+            var big = ReviewText(page, Loc.T(level), 130, 92, 460, 70, 46, PaperText);
+            big.name = "Shell.Level"; big.alignment = TextAnchor.MiddleCenter; big.raycastTarget = false;
+            return big;
+        }
+
+        private static void ColorConnectBoardPlate(Transform parent, float x, float y, float w, float h)
+        {
+            var rim = Panel(parent, ColorConnectBoardRim); rim.name = "ColorConnect.BoardRim";
+            Place(rim, x, y, w, h); ReviewPlate(rim, ColorConnectBoardRim, 30); rim.GetComponent<Image>().raycastTarget = false;
+            GrapeDrop(rim.GetComponent<Image>(), 4);
+            var fill = Panel(parent, ColorConnectBoardFill); fill.name = "ColorConnect.BoardFill";
+            Place(fill, x + 3, y + 3, w - 6, h - 6); ReviewPlate(fill, ColorConnectBoardFill, 27); fill.GetComponent<Image>().raycastTarget = false;
+        }
+
+        // Bold paper tool button with a tinted line icon, a caption underneath and an optional count dot.
+        // Returns a ShellPowerButton so SetActive / BadgeText keep working; dimming is done here.
+        // glyph 0 = light bulb, 1 = undo arrow.
+        private ShellPowerButton ColorConnectTool(Transform parent, string name, int glyph, string caption, float cx, float cy, float size,
+            Action action, ShellBadge badge = ShellBadge.None, int count = 0)
+        {
+            var view = new ShellPowerButton { Fill = Color.clear, CaptionInk = PaperText2 };
+            var button = ReviewButton(parent, name, "", Color.clear, action, cx - size / 2, cy - size / 2, size, size);
+            var oldText = button.GetComponentInChildren<Text>();
+            if (oldText != null) UnityEngine.Object.Destroy(oldText.gameObject);
+            PaperGameToolFace(button.transform, 0, 0, size);
+            var icon = new GameObject(name + ".Glyph", typeof(RectTransform), typeof(CanvasRenderer), typeof(ColorConnectGlyphGraphic)).GetComponent<ColorConnectGlyphGraphic>();
+            icon.transform.SetParent(button.transform, false); icon.raycastTarget = false; icon.color = PaperGameToolInk; icon.Kind = glyph;
+            Place(icon.rectTransform, size * .27f, size * .27f, size * .46f, size * .46f);
+            // ShellPowerButton.SetActive recolours Circle; keep that on an invisible stand-in.
+            var state = new GameObject(name + ".State", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            state.transform.SetParent(button.transform, false); state.raycastTarget = false; state.enabled = false;
+            view.Button = button; view.Circle = state;
+            UiMotion.Ensure<CanvasGroup>(button.gameObject);
+            button.gameObject.AddComponent<ColorConnectToolDim>().Button = button;
+            PaperGameToolCaption(button.transform, Loc.T(caption), 0, size + 8, size);
+            if (badge == ShellBadge.Count)
+            {
+                const float d = 38;
+                view.Badge = PaperDisc(button.transform, size - 10 - d / 2, 8 - d / 2, d, PaperAccent); view.Badge.name = name + ".Badge";
+                view.BadgeText = ReviewText(view.Badge, count.ToString(), 0, -1, d, d, 24, PaperOnAccent, false);
+                view.BadgeText.alignment = TextAnchor.MiddleCenter; view.BadgeText.raycastTarget = false;
+                if (Art.BadgeNumberFont != null) { view.BadgeText.font = Art.BadgeNumberFont; view.BadgeText.fontStyle = FontStyle.Normal; }
+            }
+            else if (badge == ShellBadge.Video)
+            {
+                const float d = 38;
+                view.Badge = PaperDisc(button.transform, size - 10 - d / 2, 8 - d / 2, d, new Color32(49, 183, 67, 255)); view.Badge.name = name + ".Video";
+                var clap = Art.ReferenceIcon("WatchAdIcon");
+                if (clap != null)
+                {
+                    var img = new GameObject("WatchAd", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                    img.transform.SetParent(view.Badge, false); img.sprite = clap; img.preserveAspect = true; img.raycastTarget = false;
+                    Place(img.rectTransform, d * .2f, d * .2f, d * .6f, d * .6f);
+                }
+                MarkRewardedButton(button.gameObject);
+            }
+            return view;
+        }
+
+        // Greys a tool button while it is not interactable.
+        private sealed class ColorConnectToolDim : MonoBehaviour
+        {
+            public Button Button;
+            private CanvasGroup _group;
+            private void Awake() { _group = GetComponent<CanvasGroup>(); }
+            private void Update()
+            {
+                if (Button == null || _group == null) return;
+                float alpha = Button.interactable ? 1f : .4f;
+                if (_group.alpha != alpha) _group.alpha = alpha;
+            }
+        }
+
+        // Light bulb (0) and undo arrow (1) drawn as round-capped strokes in a square rect.
+        private sealed class ColorConnectGlyphGraphic : MaskableGraphic
+        {
+            public int Kind;
+            private void Stroke(VertexHelper vh, Rect r, List<Vector2> points, float radius)
+            {
+                for (int i = 1; i < points.Count; i++) SceMesh.Capsule(vh, r, points[i - 1], points[i], radius, color);
+            }
+            protected override void OnPopulateMesh(VertexHelper vh)
+            {
+                vh.Clear();
+                var r = rectTransform.rect;
+                const float s = .08f;
+                var pts = new List<Vector2>();
+                if (Kind == 0)
+                {
+                    for (int i = 0; i <= 16; i++)
+                    {
+                        float a = (-45f + 270f * i / 16f) * Mathf.Deg2Rad;
+                        pts.Add(new Vector2(.5f + Mathf.Cos(a) * .27f, .62f + Mathf.Sin(a) * .27f));
+                    }
+                    // The arc ends at the lower left; the neck runs from there to the lower right end.
+                    pts.Add(new Vector2(.40f, .28f)); pts.Add(new Vector2(.60f, .28f)); pts.Add(new Vector2(.69f, .43f));
+                    Stroke(vh, r, pts, s);
+                    Stroke(vh, r, new List<Vector2> { new Vector2(.42f, .17f), new Vector2(.58f, .17f) }, s);
+                    Stroke(vh, r, new List<Vector2> { new Vector2(.46f, .07f), new Vector2(.54f, .07f) }, s);
+                }
+                else
+                {
+                    pts.Add(new Vector2(.30f, .22f)); pts.Add(new Vector2(.55f, .22f));
+                    for (int i = 1; i <= 12; i++)
+                    {
+                        float a = (-90f + 180f * i / 12f) * Mathf.Deg2Rad;
+                        pts.Add(new Vector2(.55f + Mathf.Cos(a) * .2f, .42f + Mathf.Sin(a) * .2f));
+                    }
+                    pts.Add(new Vector2(.25f, .62f));
+                    Stroke(vh, r, pts, s);
+                    Stroke(vh, r, new List<Vector2> { new Vector2(.38f, .75f), new Vector2(.25f, .62f), new Vector2(.38f, .49f) }, s);
+                }
+            }
         }
 
         // Recorded end-dot pulse (re-measured 2026-11-27 on the pure dot colour):

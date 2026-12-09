@@ -270,28 +270,16 @@ namespace PocketArcade
             if (backdrop != null) backdrop.SetSiblingIndex(paint.GetSiblingIndex());
         }
 
-        // Bevel and gloss over a panel or tile; follows the host's alpha so hidden hosts stay hidden.
-        private static void GrapeGloss(Component host, float radius)
-        {
-            var image = host.GetComponent<Image>();
-            var gloss = GrapeImage(host.transform, "Grape.Gloss", GrapeBevel, Color.white);
-            gloss.type = Image.Type.Sliced; gloss.pixelsPerUnitMultiplier = 40f / Mathf.Max(1, radius);
-            Stretch(gloss.rectTransform); gloss.transform.SetAsFirstSibling();
-            if (image != null) gloss.gameObject.AddComponent<GrapeGlossFollow>().Bind(image, gloss);
-        }
+        // Paper theme: surfaces are flat. The bevel and gloss overlays were removed; the calls stay so callers do not change.
+        private static void GrapeGloss(Component host, float radius) { }
 
-        private static void GrapeOctagonGloss(Component host)
-        {
-            var image = host.GetComponent<Image>();
-            var gloss = GrapeImage(host.transform, "Grape.Gloss", GrapeBevelOct, Color.white);
-            Stretch(gloss.rectTransform); gloss.transform.SetAsFirstSibling();
-            if (image != null) gloss.gameObject.AddComponent<GrapeGlossFollow>().Bind(image, gloss);
-        }
+        private static void GrapeOctagonGloss(Component host) { }
 
         private static void GrapeDrop(Component target, float depth)
         {
             var shadow = target.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0, 0, 0, .35f); shadow.effectDistance = new Vector2(2, -depth); shadow.useGraphicAlpha = true;
+            // Paper theme: a small, soft, neutral shadow instead of a hard lip.
+            shadow.effectColor = new Color(.14f, .1f, .15f, .16f); shadow.effectDistance = new Vector2(0, -Mathf.Min(depth, 4)); shadow.useGraphicAlpha = true;
         }
 
         // A piece with volume: drop shadow plus bevel.

@@ -21,28 +21,33 @@ namespace PocketArcade
     {
         private NumberDropRefBoard _numberDropRef;
 
-        private static readonly Color DropPage = Grape.C(0x2A1A4E);       // camera/tutorial #2D2F37
-        private static readonly Color DropColumnA = Grape.C(0x2A1B4C);    // Columns/1,3,5 #303437
-        private static readonly Color DropColumnB = Grape.C(0x241643);    // Columns/2,4 #35393E
-        private static readonly Color DropFrame = Grape.C(0x7B52C0);      // Frame #232529
+        private static readonly Color DropColumnA = Grape.C(0x2E1D14);    // dark wood lanes
+        private static readonly Color DropColumnB = Grape.C(0x3A261A);
+        private static readonly Color DropFrame = Grape.C(0x8A5A32);      // wooden frame
         private static readonly Color DropFrameFail = new Color32(144, 47, 48, 255); // cantMoveFrameColor #902F30
+        private static readonly Color DropLaneLine = Grape.C(0xB8892E);   // gold lane separators
         private static readonly Color DropComboValue = new Color32(255, 177, 120, 255); // ComboInfo/Value #FFB178
-        private static readonly Color DropPill = Grape.C(0x43287A);       // designed: header pills on the dark page
 
-        // NumberDropController._types (2 ... 2^24), all with white text.
+        // Paper block palette, 2 ... 2^24: cream, gold, amber, green, blue, rose, burgundy, then more colours.
         private static readonly Color32[] DropTypeColors =
         {
-            new Color32(240, 80, 138, 255), new Color32(154, 99, 240, 255), new Color32(255, 181, 32, 255), new Color32(63, 196, 126, 255),
-            new Color32(51, 168, 238, 255), new Color32(255, 138, 76, 255), new Color32(89, 140, 221, 255), new Color32(170, 131, 100, 255),
-            new Color32(0, 221, 170, 255), new Color32(135, 135, 249, 255), new Color32(119, 250, 255, 255), new Color32(130, 144, 171, 255),
-            new Color32(250, 124, 171, 255), new Color32(189, 255, 119, 255), new Color32(255, 140, 23, 255), new Color32(0, 200, 111, 255),
-            new Color32(250, 119, 255, 255), new Color32(119, 189, 255, 255), new Color32(119, 255, 148, 255), new Color32(255, 250, 119, 255),
-            new Color32(183, 89, 80, 255), new Color32(141, 96, 132, 255), new Color32(110, 141, 174, 255), new Color32(103, 145, 112, 255)
+            new Color32(242, 230, 201, 255), new Color32(230, 200, 119, 255), new Color32(201, 138, 61, 255), new Color32(78, 155, 115, 255),
+            new Color32(74, 125, 181, 255), new Color32(196, 73, 95, 255), new Color32(122, 31, 61, 255), new Color32(63, 143, 149, 255),
+            new Color32(126, 95, 168, 255), new Color32(224, 122, 95, 255), new Color32(138, 154, 63, 255), new Color32(86, 112, 140, 255),
+            new Color32(216, 107, 154, 255), new Color32(138, 90, 58, 255), new Color32(47, 111, 87, 255), new Color32(75, 79, 158, 255),
+            new Color32(184, 150, 46, 255), new Color32(46, 125, 154, 255), new Color32(168, 72, 106, 255), new Color32(107, 142, 78, 255),
+            new Color32(154, 91, 46, 255), new Color32(91, 95, 151, 255), new Color32(58, 107, 117, 255), new Color32(139, 58, 98, 255)
         };
 
         private static Color DropTileColor(int power)
         {
             return DropTypeColors[Mathf.Clamp(power - 1, 0, DropTypeColors.Length - 1)];
+        }
+
+        // Dark ink on light blocks, white on dark ones.
+        private static Color NumGameTileInk(int power)
+        {
+            return DropTileColor(power).grayscale > .55f ? Grape.C(0x2A1B26) : Color.white;
         }
 
         private static string NumbersLabel(int power)
@@ -85,24 +90,27 @@ namespace PocketArcade
             float H = ReviewHeight, k = H / 1931f;
 
             // ---- Page, shell header ----
-            var page = ReviewPage(DropPage, "Reference.NumberDrop");
+            var page = NumGamePage("Reference.NumberDrop");
             _back = () => BackToLobby(id);
-            ReviewCircle(page, "NumberDrop.Back", "chevron0", null, 18, 112, 96, Color.white, ReviewPink, () => BackToLobby(id));
-            ReviewCircle(page, "NumberDrop.Restart", "restart", null, 606, 112, 96, Color.white, ReviewPink,
+            NumGameHeaderButtons(page, "NumberDrop.Back", () => BackToLobby(id), "NumberDrop.Restart",
                 () => { if (!busy) Confirm("New game?", "Start a new board? Your best score is kept.", () => { fresh(); AnalyticsRestart(id); }); });
-            var pills = ShellModeHeader(page, SortDifficultyNames[tier] + " MODE", board.Score.ToString(), "ALL TIME", Mathf.Max(board.Score, bestAtStart).ToString(), DropPill, Grape.Reward);
+            var pills = NumGameStatPlate(page, PaperT(SortDifficultyNames[tier] + " mode", SortDifficultyNames[tier] + " MODE"), board.Score.ToString(),
+                PaperT("All time", "ALL TIME"), Mathf.Max(board.Score, bestAtStart).ToString());
 
-            // ---- Undo (prefab: top-centre anchor, x -320, y -318, scale 0.55, label hidden) and upcoming block (x +310, y -324) ----
-            float powerSize = Mathf.Clamp(218 * .55f * k, 86, 112);
-            float rowCy = Mathf.Max(318 * k, 214 + powerSize / 2);
+            // ---- Upcoming block (top centre) and Undo (bottom centre, paper tool) ----
+            float powerSize = 104;
+            float rowCy = Mathf.Max(318 * k, 232);
+            float toolTop = H - 190;
             Action undo = null;
-            var undoView = ShellPower(page, "NumberDrop.Undo", "Undo", null, Mathf.Max(360 - 320 * k, 20 + powerSize / 2), rowCy, powerSize, ShellYellow, () => undo(), ShellBadge.Count, board.UndosLeft);
+            var undoView = NumGameTool(page, "NumberDrop.Undo", "Undo", "Undo", 308, toolTop, () => undo());
+            NumGameCountDot(undoView.Button.transform, board.UndosLeft, powerSize, out undoView.Badge, out undoView.BadgeText);
 
             // ---- Frame and columns ----
             float pad = Mathf.Clamp(24 * k, 14, 24);
             float frameW = Mathf.Min(822 * k, 704);
+            // frameW is clamped to 704 so the tray never exceeds the 720 page.
             float col = (frameW - 2 * pad) / NumberDropRefBoard.Columns;
-            float topLimit = rowCy + powerSize / 2 + 18, bottomLimit = H - 34;
+            float topLimit = rowCy + powerSize / 2 + 18, bottomLimit = toolTop - 36;
             float frameH = (board.Rows + 1) * col + 2 * pad;
             if (frameH > bottomLimit - topLimit)
             {
@@ -112,10 +120,12 @@ namespace PocketArcade
             float frameTop = Mathf.Clamp(H / 2 + 150 * k - frameH / 2, topLimit, bottomLimit - frameH);
             float frameX = (720 - frameW) / 2;
             var v = new DropView { Page = page, Col = col, Tile = col * .92f, Rows = board.Rows };
+            var frameShadow = Panel(page, new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .20f)); frameShadow.name = "NumberDrop.FrameShadow";
+            Place(frameShadow, frameX, frameTop + 10, frameW, frameH); ReviewPlate(frameShadow, frameShadow.GetComponent<Image>().color, 34);
+            frameShadow.GetComponent<Image>().raycastTarget = false;
             var frame = Panel(page, DropFrame); frame.name = "NumberDrop.Frame"; Place(frame, frameX, frameTop, frameW, frameH);
-            ReviewPlate(frame, DropFrame, 30 * k); frame.GetComponent<Image>().raycastTarget = false;
-            GrapeGem(frame, 30 * k, 10);
-            var trim = Panel(page, Grape.Reward); trim.name = "NumberDrop.Trim"; trim.GetComponent<Image>().raycastTarget = false;
+            ReviewPlate(frame, DropFrame, 34); frame.GetComponent<Image>().raycastTarget = false;
+            var trim = Panel(page, Grape.C(0x24150C)); trim.name = "NumberDrop.Trim"; trim.GetComponent<Image>().raycastTarget = false;
             Place(trim, frameX + pad - 3, frameTop + pad - 3, col * NumberDropRefBoard.Columns + 6, col * (board.Rows + 1) + 6);
             v.FrameRect = frame; v.FrameImage = frame.GetComponent<Image>();
             float areaW = col * NumberDropRefBoard.Columns, areaH = col * (board.Rows + 1);
@@ -125,8 +135,8 @@ namespace PocketArcade
             {
                 var lane = Panel(area, c % 2 == 0 ? DropColumnA : DropColumnB); lane.name = "NumberDrop.ColumnBg." + c;
                 lane.GetComponent<Image>().raycastTarget = false; Place(lane, c * col, 0, col, areaH);
-                var guide = GrapeImage(lane, "Grape.LaneLine", null, new Color(1, 1, 1, .08f));
-                Place(guide.rectTransform, 4 * k, col, Mathf.Max(2, 3 * k), areaH - col - 20 * k);
+                var guide = GrapeImage(lane, "Grape.LaneLine", null, DropLaneLine);
+                Place(guide.rectTransform, 0, 0, Mathf.Max(2, 3 * k), areaH);
             }
             // Top warning (TopWarning: red gradient #FF0000 + thin top bar), pulsing when a column is nearly full.
             var warning = new GameObject("NumberDrop.TopWarning", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
@@ -211,7 +221,7 @@ namespace PocketArcade
                 float size = v.Tile * .7f; // previewBlockScale 0.7
                 var p = NumbersTile(page, board.NextPower, v.Tile, DropTileColor(board.NextPower), Color.white, true); p.name = "NumberDrop.Next";
                 p.anchorMin = p.anchorMax = new Vector2(0, 1); p.pivot = new Vector2(.5f, .5f);
-                p.anchoredPosition = new Vector2(Mathf.Min(360 + 310 * k, 700 - size / 2), -rowCy); p.localScale = Vector3.one * .7f;
+                p.anchoredPosition = new Vector2(360, -rowCy); p.localScale = Vector3.one * .7f;
                 v.Preview = p;
             };
 
@@ -240,9 +250,9 @@ namespace PocketArcade
                 if (!sparkled && board.Score > bestAtStart && bestAtStart > 0)
                 {
                     sparkled = true;
-                    if (!MotionInstant) NumbersSparkle(page, 468, 176, new Color32(54, 199, 181, 255));
+                    if (!MotionInstant) NumbersSparkle(page, 447, 124, PaperAccent);
                 }
-                undoView.SetActive(board.CanUndo && !finished);
+                NumGameToolActive(undoView, board.CanUndo && !finished);
                 if (undoView.BadgeText != null) undoView.BadgeText.text = board.UndosLeft.ToString();
             };
 
@@ -550,26 +560,27 @@ namespace PocketArcade
             return image;
         }
 
-        // Rounded number block (pivot centre, anchored top-left of its parent).
+        // Rounded number block (pivot centre, anchored top-left of its parent): darker lip, face, soft gloss, value.
+        // The ink is chosen from the block colour (dark on light blocks, white on dark ones); the ink argument is kept
+        // for the callers but no longer used.
         private RectTransform NumbersTile(Transform parent, int power, float size, Color face, Color ink, bool outline, Color? lip = null)
         {
+            ink = NumGameTileInk(power);
+            bool lightInk = ink.r > .9f && ink.g > .9f && ink.b > .9f;
             var tile = new GameObject("Tile", typeof(RectTransform)).GetComponent<RectTransform>();
             tile.SetParent(parent, false);
             tile.anchorMin = tile.anchorMax = new Vector2(0, 1); tile.pivot = new Vector2(.5f, .5f); tile.sizeDelta = new Vector2(size, size);
-            if (lip.HasValue)
-            {
-                var under = Panel(tile, lip.Value); under.name = "Lip"; under.GetComponent<Image>().raycastTarget = false;
-                Place(under, 0, size * .06f, size, size); ReviewPlate(under, lip.Value, size * .2f);
-            }
+            Color lipColor = lip.HasValue ? lip.Value : NumGameShade(face, .70f);
+            var under = Panel(tile, lipColor); under.name = "Lip"; under.GetComponent<Image>().raycastTarget = false;
+            Place(under, 0, size * .07f, size, size); ReviewPlate(under, lipColor, size * .2f);
             var plate = Panel(tile, face); plate.name = "Face"; plate.GetComponent<Image>().raycastTarget = false;
             Place(plate, 0, 0, size, size); ReviewPlate(plate, face, size * .2f);
-            GrapeGem(plate, size * .2f, size * .08f);
+            NumGameGloss(plate, size, size, size * .12f);
             string text = NumbersLabel(power);
             float scale = text.Length <= 2 ? .5f : text.Length == 3 ? .4f : text.Length == 4 ? .31f : .26f;
             var label = ReviewText(plate, text, 0, 0, size, size, Mathf.Max(10, Mathf.RoundToInt(size * scale)), ink);
             label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false; label.name = "Value";
-            if (outline) NumbersOutline(label, Mathf.Max(1.5f, size * .022f));
-            else GrapeDrop(label, Mathf.Max(2, size * .035f));
+            if (lightInk) NumbersOutline(label, Mathf.Max(1.5f, size * .022f));
             return tile;
         }
 
@@ -668,13 +679,14 @@ namespace PocketArcade
         private void NumbersGameOver(string prefix, int tier, int score, int best, bool newBest, Action playAgain, Action home)
         {
             var existing = _root.Find(prefix + ".GameOver"); if (existing != null) Destroy(existing.gameObject);
-            var overlay = Panel(_root, new Color(51 / 255f, 42 / 255f, 58 / 255f, 242 / 255f)); overlay.name = prefix + ".GameOver";
+            var overlay = Panel(_root, PaperGameDim); overlay.name = prefix + ".GameOver";
             Stretch(overlay); overlay.GetComponent<Image>().raycastTarget = true;
             var layer = new GameObject(prefix + ".GameOver.Layer", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
             layer.SetParent(overlay, false); Place(layer, 0, 0, 720, ReviewHeight); layer.localScale = Vector3.one * (ScreenW / 720f);
             float shift = (ReviewHeight - 1612) * .5f;
-            Color cream = new Color32(255, 230, 215, 255), creamInk = new Color32(254, 230, 215, 255), plum = new Color32(125, 83, 96, 255);
-            Color peach = new Color32(254, 170, 120, 255), gold = new Color32(243, 181, 42, 255);
+            // Paper look: surface card, page-coloured stats panel, ink text, burgundy accent.
+            Color cream = PaperPage, creamInk = PaperText, plum = PaperSurface;
+            Color peach = PaperAccent, gold = PaperAccent;
             tier = Mathf.Clamp(tier, 0, Mathf.Min(4, SortDifficultyNames.Length - 1));
 
             // Today's / this week's best for this game and tier.
@@ -694,30 +706,25 @@ namespace PocketArcade
             card.GetComponent<Image>().raycastTarget = false;
             var title = ReviewText(layer, Loc.T("Game Over").ToUpperInvariant(), 30, 254 + shift, 660, 120, 74, creamInk); title.alignment = TextAnchor.MiddleCenter;
             title.resizeTextForBestFit = true; title.resizeTextMinSize = 36; title.resizeTextMaxSize = 74;
-            var scoreLabel = ReviewText(layer, Loc.T("Score"), 30, 445 + shift, 660, 80, 63, peach); scoreLabel.alignment = TextAnchor.MiddleCenter;
+            var scoreLabel = ReviewText(layer, Loc.T("Score"), 30, 445 + shift, 660, 80, 63, PaperText2); scoreLabel.alignment = TextAnchor.MiddleCenter;
             var scoreValue = ReviewText(layer, score.ToString(), 30, 513 + shift, 660, 120, 96, peach); scoreValue.alignment = TextAnchor.MiddleCenter;
             scoreValue.name = prefix + ".GameOver.Score";
             scoreValue.resizeTextForBestFit = true; scoreValue.resizeTextMinSize = 40; scoreValue.resizeTextMaxSize = 96;
 
             var panel = Panel(layer, cream); panel.name = prefix + ".GameOver.Panel"; Place(panel, 32, 840 + shift, 656, 369); ReviewPlate(panel, cream, 34);
             panel.GetComponent<Image>().raycastTarget = false;
-            var crownSprite = Art.ReferenceIcon("BackgroundCrown");
-            if (crownSprite != null)
-            {
-                var crown = NumbersImage(layer, crownSprite, creamInk); crown.preserveAspect = true; Place(crown.rectTransform, 328, 759 + shift, 64, 44);
-            }
             var faceBack = Panel(layer, cream); faceBack.GetComponent<Image>().sprite = ReviewDisc(); faceBack.GetComponent<Image>().raycastTarget = false;
-            Place(faceBack, 296, 790 + shift, 128, 128);
+            Place(faceBack, 300, 776 + shift, 120, 120);
             var face = new GameObject("DifficultyFace", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
             face.transform.SetParent(layer, false); face.sprite = Art.ReferenceIcon(new[] { "DifficultyEasy", "DifficultyMedium", "DifficultyHard", "DifficultyExtraHard", "DifficultyUltraHard" }[Mathf.Clamp(tier, 0, 4)]);
-            face.raycastTarget = false; Place(face.rectTransform, 250, 744 + shift, 220, 220);
+            face.raycastTarget = false; Place(face.rectTransform, 300, 776 + shift, 120, 120);
             var mode = ReviewText(layer, Loc.T(SortDifficultyNames[tier]), 37, 849 + shift, 245, 74, 40, gold); mode.alignment = TextAnchor.MiddleRight;
             mode.resizeTextForBestFit = true; mode.resizeTextMinSize = 18; mode.resizeTextMaxSize = 40;
             var modeWord = ReviewText(layer, Loc.T("Mode"), 440, 849 + shift, 245, 74, 40, gold); modeWord.alignment = TextAnchor.MiddleLeft;
 
             string[] rowLabels = { "Today's best", "Week's best", "All-time best" };
             int[] rowValues = { dayBest, weekBest, allTime };
-            Color[] rowInks = { new Color32(255, 206, 31, 255), new Color32(255, 135, 159, 255), new Color32(0, 254, 198, 255) };
+            Color[] rowInks = { PaperAccent, PaperAccent, PaperAccent };
             var trophy = Art.ReferenceIcon("Trophy");
             var rows = new RectTransform[3];
             for (int i = 0; i < 3; i++)
@@ -733,13 +740,13 @@ namespace PocketArcade
             }
 
             Action close = () => { if (overlay != null) { overlay.gameObject.SetActive(false); Destroy(overlay.gameObject); } };
-            var homeButton = ShellLipButton(layer, prefix + ".Home", "", ShellCoral, new Color32(211, 106, 89, 255), 88, 1318 + shift, 121, 121, () => { close(); home(); });
+            var homeButton = PaperSecondaryButton(layer, prefix + ".Home", "", 88, 1318 + shift, 121, 121, PaperSurface, () => { close(); home(); }, 32, 24);
             var house = Art.ReferenceIcon("Home");
             if (house != null)
             {
-                var img = NumbersImage(homeButton.transform, house, Color.white); img.preserveAspect = true; Place(img.rectTransform, 29, 26, 63, 60);
+                var img = NumbersImage(homeButton.transform, house, PaperAccent); img.preserveAspect = true; Place(img.rectTransform, 29, 26, 63, 60);
             }
-            ShellLipButton(layer, prefix + ".PlayAgain", "PLAY AGAIN", ShellGreen, new Color32(34, 157, 58, 255), 241, 1318 + shift, 390, 121, () => { close(); playAgain(); }, 44);
+            PaperPrimaryButton(layer, prefix + ".PlayAgain", "PLAY AGAIN", 241, 1318 + shift, 390, 121, () => { close(); playAgain(); }, 44, 24);
             _back = () => { close(); home(); };
             Play(Sfx.Lose); // gameOverSound "Boing"
             if (!MotionInstant)

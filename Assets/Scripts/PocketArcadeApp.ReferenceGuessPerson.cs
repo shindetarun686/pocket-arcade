@@ -33,17 +33,17 @@ namespace PocketArcade
     {
         private GuessPersonRefGame _guessPersonRef;
         private const string GuessPersonRefKey = "guessperson.ref.v1.";
-        private static readonly Color[] GuessPersonBoardTint = { new Color32(90, 36, 104, 255), new Color32(36, 60, 120, 255) };   // [D] #AD6449 / #317595
-        private static readonly Color[] GuessPersonContour = { new Color32(123, 58, 144, 255), new Color32(52, 84, 154, 255) };     // [D]
-        private static readonly Color[] GuessPersonInner = { new Color32(106, 44, 124, 255), new Color32(44, 72, 136, 255) };       // [D]
-        private static readonly Color[] GuessPersonToast = { new Color32(201, 59, 104, 255), new Color32(58, 116, 196, 255) };       // [D] toast bodies
-        private static readonly Color GuessPersonNameBand = new Color32(67, 40, 122, 255);     // [D] #34383D
-        private static readonly Color GuessPersonYes = new Color32(68, 171, 88, 255);         // [D] YesTick #44AB58
-        private static readonly Color GuessPersonNo = new Color32(254, 94, 87, 255);          // [D] NoTick #FE5E57
-        private static readonly Color GuessPersonGreen = new Color32(69, 171, 88, 255), GuessPersonGreenLip = new Color32(55, 159, 76, 255);   // [D]
-        private static readonly Color GuessPersonWhiteLip = new Color32(156, 156, 156, 87);   // [D] #9C9C9C57
-        private static readonly Color GuessPersonSelect = new Color32(79, 157, 63, 255), GuessPersonSelectBack = new Color32(231, 255, 203, 255);   // [D]
-        private static readonly Color GuessPersonInk = new Color32(47, 29, 82, 255);
+        private static readonly Color[] GuessPersonBoardTint = { new Color32(243, 238, 228, 255), new Color32(243, 238, 228, 255) };   // [D] #AD6449 / #317595
+        private static readonly Color[] GuessPersonContour = { new Color32(122, 31, 61, 255), new Color32(47, 101, 144, 255) };     // [D]
+        private static readonly Color[] GuessPersonInner = { new Color32(133, 40, 72, 255), new Color32(58, 116, 160, 255) };       // [D]
+        private static readonly Color[] GuessPersonToast = { new Color32(122, 31, 61, 255), new Color32(47, 101, 144, 255) };       // [D] toast bodies
+        private static readonly Color GuessPersonNameBand = new Color32(251, 247, 238, 255);     // [D] #34383D
+        private static readonly Color GuessPersonYes = new Color32(62, 140, 108, 255);         // [D] YesTick #44AB58
+        private static readonly Color GuessPersonNo = new Color32(178, 52, 62, 255);          // [D] NoTick #FE5E57
+        private static readonly Color GuessPersonGreen = new Color32(122, 31, 61, 255), GuessPersonGreenLip = new Color32(84, 20, 42, 255);   // [D]
+        private static readonly Color GuessPersonWhiteLip = new Color32(190, 178, 160, 255);   // [D] #9C9C9C57
+        private static readonly Color GuessPersonSelect = new Color32(122, 31, 61, 255), GuessPersonSelectBack = new Color32(246, 232, 236, 255);   // [D]
+        private static readonly Color GuessPersonInk = new Color32(36, 26, 38, 255);
         private const float GuessPersonBlend = .4f, GuessPersonResultDelay = 1f, GuessPersonEndDelay = 2f, GuessPersonFlipHalf = .12f;
 
         // For the lead: PLAY VS. BOT / PLAY VS. FRIEND on the setup screen.
@@ -84,19 +84,26 @@ namespace PocketArcade
             float H = ReviewHeight, k = GuessPersonUnit, mid = H / 2;
             bool choosing = game.Phase == GuessPersonRefGame.Choose;
             int viewer = choosing ? game.Chooser : game.Current;
-            var page = ReviewPage(GuessPersonBoardTint[viewer], "Reference.GuessPerson");
-            var backdrop = VersusPagePaint(page, "GuessPerson.PageColour", GuessPersonBoardTint[viewer]);
+            var page = WordKitPage(PaperPage, "Reference.GuessPerson");
+            var backdrop = VersusPagePaint(page, "GuessPerson.PageColour", PaperPage);
             Action leave = () => BackToLobby(id);
             _back = leave;
 
-            // [D] faint row of question marks across the top.
-            var marks = ReviewText(page, "?   ?   ?   ?   ?   ?   ?   ?", -40, 18, 800, 90, Mathf.RoundToInt(28 * k), new Color(1, 1, 1, .12f));
-            marks.alignment = TextAnchor.MiddleCenter; marks.horizontalOverflow = HorizontalWrapMode.Overflow;
+            // Header: back arrow and a plate each for the two sides and the difficulty (paper look).
+            Func<int, int, Text[]> header = (leftScore, rightScore) =>
+            {
+                PaperGameIconButton(page, "GuessPerson.HeaderBack", "PaperBack", 8, 40, 84, 40, PaperText, leave);
+                string tierWord = PaperMeSentence(Loc.T(SortDifficultyNames[Mathf.Clamp(game.Tier, 0, SortDifficultyNames.Length - 1)]));
+                var figures = WordKitHeader(page, new[] { PaperT(vsBot ? "You" : "Red", vsBot ? "YOU" : "RED"), tierWord, PaperT(vsBot ? "Bot" : "Blue", vsBot ? "BOT" : "BLUE") },
+                    new[] { leftScore.ToString(), "VS", rightScore.ToString() }, new[] { PaperAccent, PaperText2, (Color)new Color32(47, 101, 144, 255) },
+                    new[] { 130f, 130f, 130f }, null, 40, 80);
+                return new[] { figures[0], figures[2] };
+            };
 
             // Friend games hide the board until the right player holds the phone ([D] message screen #DE8E6E).
             if (!vsBot && !passed && !game.IsOver)
             {
-                VersusFriendHud(page, "GuessPerson", 2, 2, save.redWins, save.blueWins, leave);
+                header(save.redWins, save.blueWins);
                 string who = viewer == 0 ? "RED" : "BLUE";
                 string heading = choosing ? (viewer == 0 ? "RED, pick your secret person" : "Pass the phone to BLUE") : "Pass the phone to " + who;
                 string body = choosing ? "Keep the screen hidden from your friend." : "No peeking at the other board!";
@@ -107,9 +114,15 @@ namespace PocketArcade
 
             // ---- board [D GridLayout 64.51 x 100, spacing 5 / -14.3, scale 0.75] ----
             float cardW = 48.15f * k, cardH = 62.5f * k, pitchX = 52.1f * k, pitchY = 64.3f * k;
-            float boardW = pitchX * 4 + cardW, boardX = 360 - boardW / 2, boardY = 46 * k;
+            float boardW = pitchX * 4 + cardW, boardX = 360 - boardW / 2, boardY = Mathf.Max(46 * k, 140);
             if (boardW > 700) { float s = 700 / boardW; cardW *= s; cardH *= s; pitchX *= s; pitchY *= s; boardW = 700; boardX = 10; }
             int boardOwner = viewer;
+            var tray = Panel(page, new Color32(226, 218, 200, 255)); tray.name = "GuessPerson.Tray"; tray.GetComponent<Image>().raycastTarget = false;
+            Place(tray, boardX - 16, boardY - 16, boardW + 32, pitchY * 5 + cardH + 32); ReviewPlate(tray, new Color32(226, 218, 200, 255), 34);
+            var trayEdge = Panel(tray, new Color32(190, 178, 160, 255)); trayEdge.GetComponent<Image>().raycastTarget = false; trayEdge.name = "GuessPerson.TrayEdge";
+            Place(trayEdge, 0, 0, boardW + 32, pitchY * 5 + cardH + 32); ReviewPlate(trayEdge, new Color32(190, 178, 160, 255), 34);
+            var trayFill = Panel(trayEdge, new Color32(226, 218, 200, 255)); trayFill.GetComponent<Image>().raycastTarget = false;
+            Place(trayFill, 3, 3, boardW + 26, pitchY * 5 + cardH + 26); ReviewPlate(trayFill, new Color32(226, 218, 200, 255), 31);
             var cards = new RectTransform[GuessPersonRefGame.Cards];
             int picked = -1;     // choosing / guessing selection
             bool guessMode = false, inputOpen = false;
@@ -136,7 +149,7 @@ namespace PocketArcade
                 GuessPersonCard(page, "GuessPerson.Mine", mine, vsBot ? 0 : viewer, 720 - mw - 12, 6, mw, mh, false, false);
             }
 
-            var scores = VersusFriendHud(page, "GuessPerson", 2, 2, vsBot ? save.youWins : save.redWins, vsBot ? save.botWins : save.blueWins, leave);
+            var scores = header(vsBot ? save.youWins : save.redWins, vsBot ? save.botWins : save.blueWins);
 
             Func<string> state = () => "phase=" + (game.IsOver ? "over" : choosing ? "choose" : "play") + " mode=" + (vsBot ? "bot" : "friend") + " tier=" + game.Tier
                 + " turn=" + (game.IsOver ? "over" : vsBot ? (game.Current == 0 ? "you" : "bot") : (game.Current == 0 ? "red" : "blue"))
@@ -146,9 +159,9 @@ namespace PocketArcade
 
             // ---- message / answer card [D SelectPopup 198 x 63 u at -181.7, AnswerPopup 265 x 63 u at -187] ----
             float infoW = Mathf.Min(700, 265 * k), infoH = 63 * k, infoCY = mid + 187 * k;
-            var info = Panel(page, Color.white); info.name = "GuessPerson.Info"; info.GetComponent<Image>().raycastTarget = false;
-            PlaceCentered(info, 360 - infoW / 2, infoCY - infoH / 2, infoW, infoH); ReviewPlate(info, Color.white, 14 * k);
-            var infoText = ReviewText(info, "", 16, 6, infoW - 32, infoH * .62f, Mathf.RoundToInt(11.5f * k), GuessPersonInk);
+            var info = Panel(page, PaperSurface); info.name = "GuessPerson.Info"; info.GetComponent<Image>().raycastTarget = false;
+            PlaceCentered(info, 360 - infoW / 2, infoCY - infoH / 2, infoW, infoH); ReviewPlate(info, PaperSurface, 14 * k); GrapeDrop(info, 4);
+            var infoText = ReviewText(info, "", 16, 6, infoW - 32, infoH * .62f, Mathf.RoundToInt(11.5f * k), PaperText);
             infoText.alignment = TextAnchor.MiddleCenter; infoText.resizeTextForBestFit = true; infoText.resizeTextMinSize = 16; infoText.resizeTextMaxSize = Mathf.RoundToInt(11.5f * k);
             infoText.name = "GuessPerson.BannerText"; infoText.supportRichText = true;
             var answerRow = new GameObject("GuessPerson.AnswerRow", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -228,7 +241,7 @@ namespace PocketArcade
                 for (int i = 0; i < items.Length; i++)
                 {
                     int category = items[i];
-                    var b = GuessPersonLip(page, "GuessPerson.Category." + category, "", Color.white, GuessPersonWhiteLip,
+                    var b = GuessPersonLip(page, "GuessPerson.Category." + category, "", PaperSurface, GuessPersonWhiteLip,
                         x0 + i * (bw + gap), row == 0 ? row1Y : row2Y, bw, bh, () => { if (openCategory != null) openCategory(category); }, 20);
                     var icon = new GameObject("Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(GuessPersonFaceGraphic)).GetComponent<GuessPersonFaceGraphic>();
                     icon.transform.SetParent(b.transform, false); icon.raycastTarget = false; icon.Person = GuessPersonFaceGraphic.IconCategory + category; icon.color = Color.white;
@@ -241,14 +254,14 @@ namespace PocketArcade
             float aw = 80 * k, ah = 35 * k, sw = 52 * k, sh = 30 * k;
             var passButton = GuessPersonLip(page, "GuessPerson.Pass", "PASS", GuessPersonGreen, GuessPersonGreenLip, 360 - aw / 2, row3Y, aw, ah, () => { if (pass != null) pass(); }, Mathf.RoundToInt(13 * k));
             var confirmButton = GuessPersonLip(page, "GuessPerson.Confirm", "OK", GuessPersonGreen, GuessPersonGreenLip, 360 - aw / 2, row3Y, aw, ah, () => { if (confirm != null) confirm(); }, Mathf.RoundToInt(13 * k));
-            var guessButton = GuessPersonLip(page, "GuessPerson.Guess", "GUESS", Color.white, GuessPersonWhiteLip, 360 - aw / 2 - gap * 2 - sw, row3Y + (ah - sh) / 2, sw, sh, () => { if (guess != null) guess(); }, Mathf.RoundToInt(9 * k));
-            var undoButton = GuessPersonLip(page, "GuessPerson.Undo", "UNDO", Color.white, GuessPersonWhiteLip, 360 + aw / 2 + gap * 2, row3Y + (ah - sh) / 2, sw, sh, () => { if (undo != null) undo(); }, Mathf.RoundToInt(9 * k));
-            foreach (var b in new[] { guessButton, undoButton }) { var t = b.GetComponentInChildren<Text>(); if (t != null) t.color = GuessPersonInk; }
-            cancelGuess = GuessPersonLip(page, "GuessPerson.CancelGuess", "BACK", Color.white, GuessPersonWhiteLip, 360 - aw / 2 - gap * 2 - sw, row3Y + (ah - sh) / 2, sw, sh, () =>
+            var guessButton = GuessPersonLip(page, "GuessPerson.Guess", "GUESS", PaperSurface, GuessPersonWhiteLip, 360 - aw / 2 - gap * 2 - sw, row3Y + (ah - sh) / 2, sw, sh, () => { if (guess != null) guess(); }, Mathf.RoundToInt(9 * k));
+            var undoButton = GuessPersonLip(page, "GuessPerson.Undo", "UNDO", PaperSurface, GuessPersonWhiteLip, 360 + aw / 2 + gap * 2, row3Y + (ah - sh) / 2, sw, sh, () => { if (undo != null) undo(); }, Mathf.RoundToInt(9 * k));
+            foreach (var b in new[] { guessButton, undoButton }) { var t = b.GetComponentInChildren<Text>(); if (t != null) t.color = PaperText; }
+            cancelGuess = GuessPersonLip(page, "GuessPerson.CancelGuess", "BACK", PaperSurface, GuessPersonWhiteLip, 360 - aw / 2 - gap * 2 - sw, row3Y + (ah - sh) / 2, sw, sh, () =>
             {
                 guessMode = false; picked = -1; markPicked(-1); showLast(); refreshButtons();
             }, Mathf.RoundToInt(9 * k));
-            var cancelText = cancelGuess.GetComponentInChildren<Text>(); if (cancelText != null) cancelText.color = GuessPersonInk;
+            var cancelText = cancelGuess.GetComponentInChildren<Text>(); if (cancelText != null) cancelText.color = PaperText;
             Action<Button, bool> enable = (b, on) =>
             {
                 b.interactable = on;
@@ -257,9 +270,9 @@ namespace PocketArcade
             // [D] Pass button: white while no question was asked, green once it can be pressed.
             Action<Button, bool> paintPass = (b, ready) =>
             {
-                b.image.color = ready ? GuessPersonGreen : Color.white;
+                b.image.color = ready ? GuessPersonGreen : PaperSurface;
                 var lip = b.transform.parent.GetChild(0).GetComponent<Image>(); if (lip != null) lip.color = ready ? GuessPersonGreenLip : GuessPersonWhiteLip;
-                var t = b.GetComponentInChildren<Text>(); if (t != null) t.color = ready ? Color.white : GuessPersonInk;
+                var t = b.GetComponentInChildren<Text>(); if (t != null) t.color = ready ? Color.white : PaperText;
             };
             refreshButtons = () =>
             {
@@ -287,9 +300,9 @@ namespace PocketArcade
                 var options = new List<int>();
                 for (int q = 0; q < GuessPersonRefGame.QuestionCount; q++) if (GuessPersonRefGame.Questions[q, 0] == category) options.Add(q);
                 float pw = Mathf.Min(680, 234 * k), ph = 205 * k * (options.Count > 3 ? 1 : .8f);
-                var sheet = Panel(popup, Color.white); sheet.GetComponent<Image>().raycastTarget = true;
-                PlaceCentered(sheet, 360 - pw / 2, mid + 9 * k - ph / 2, pw, ph); ReviewPlate(sheet, Color.white, 16 * k);
-                var head = ReviewText(sheet, Loc.T(GuessPersonRefGame.CategoryNames[category]), 20, 10 * k, pw - 40, 24 * k, Mathf.RoundToInt(13 * k), GuessPersonInk); head.alignment = TextAnchor.MiddleCenter;
+                var sheet = Panel(popup, PaperSurface); sheet.GetComponent<Image>().raycastTarget = true;
+                PlaceCentered(sheet, 360 - pw / 2, mid + 9 * k - ph / 2, pw, ph); ReviewPlate(sheet, PaperSurface, 16 * k);
+                var head = ReviewText(sheet, Loc.T(GuessPersonRefGame.CategoryNames[category]), 20, 10 * k, pw - 40, 24 * k, Mathf.RoundToInt(13 * k), PaperText); head.alignment = TextAnchor.MiddleCenter;
                 int cols = options.Count == 4 ? 2 : Mathf.Min(3, options.Count), rows = (options.Count + cols - 1) / cols;
                 float tile = Mathf.Min((pw - 20 * k) / cols - 8 * k, (ph - 44 * k) / rows - 8 * k);
                 for (int i = 0; i < options.Count; i++)
@@ -297,7 +310,7 @@ namespace PocketArcade
                     int q = options[i]; int col = i % cols, row = i / cols;
                     int inRow = Mathf.Min(cols, options.Count - row * cols);
                     float x = pw / 2 - (inRow * (tile + 8 * k) - 8 * k) / 2 + col * (tile + 8 * k), y = 40 * k + row * (tile + 8 * k);
-                    var b = GuessPersonLip(sheet, "GuessPerson.Option." + q, "", new Color32(240, 242, 245, 255), GuessPersonWhiteLip, x, y, tile, tile, () => { close(); if (ask != null) ask(q); }, 10);
+                    var b = GuessPersonLip(sheet, "GuessPerson.Option." + q, "", new Color32(243, 236, 222, 255), GuessPersonWhiteLip, x, y, tile, tile, () => { close(); if (ask != null) ask(q); }, 10);
                     var icon = new GameObject("Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(GuessPersonFaceGraphic)).GetComponent<GuessPersonFaceGraphic>();
                     icon.transform.SetParent(b.transform, false); icon.raycastTarget = false; icon.Person = GuessPersonFaceGraphic.IconOption + q; icon.color = Color.white;
                     Place(icon.rectTransform, tile * .14f, tile * .06f, tile * .72f, tile * .66f);
@@ -306,7 +319,7 @@ namespace PocketArcade
                 }
                 // [D] ButtonClose: red disc 37 u (x 0.9) with a white X at (+104.5, +79.9).
                 float cd = 33 * k;
-                var closeBtn = ReviewButton(sheet, "GuessPerson.PopupClose", "", new Color32(189, 98, 98, 255), close, pw - cd * .7f, -cd * .3f, cd, cd);
+                var closeBtn = ReviewButton(sheet, "GuessPerson.PopupClose", "", new Color32(122, 31, 61, 255), close, pw - cd * .7f, -cd * .3f, cd, cd);
                 closeBtn.image.sprite = ReviewDisc(); closeBtn.image.type = Image.Type.Simple; closeBtn.transition = Selectable.Transition.None;
                 for (int i = 0; i < 2; i++)
                 {
@@ -527,7 +540,7 @@ namespace PocketArcade
             };
 
             showLast(); refreshButtons();
-            VersusBlend(session, backdrop, GuessPersonBoardTint[viewer], GuessPersonBlend);
+            VersusBlend(session, backdrop, PaperPage, GuessPersonBlend);
             Debug.Log("ReferenceGuessPerson enter " + state());
             if (game.IsOver) finish();
             else VersusAfter(session, MotionInstant ? 0 : .35f, beginTurn);
@@ -549,14 +562,14 @@ namespace PocketArcade
         // [D] MessageScreen: #DE8E6E full screen, text and a white OK button.
         private void GuessPersonPassCard(int session, RectTransform page, string heading, string body, Action next)
         {
-            var cover = Panel(page, new Color32(222, 142, 110, 255)); cover.name = "GuessPerson.PassCard"; Stretch(cover); cover.GetComponent<Image>().raycastTarget = true;
+            var cover = Panel(page, new Color32(122, 31, 61, 255)); cover.name = "GuessPerson.PassCard"; Stretch(cover); cover.GetComponent<Image>().raycastTarget = true;
             float H = ReviewHeight, k = GuessPersonUnit;
             var t = ReviewText(cover, Loc.T(heading), 40, H / 2 - 103 * k - 60, 640, 120, 52, Color.white); t.alignment = TextAnchor.MiddleCenter;
             t.resizeTextForBestFit = true; t.resizeTextMinSize = 28; t.resizeTextMaxSize = 52;
             var b = ReviewText(cover, Loc.T(body), 40, H / 2 - 103 * k + 60, 640, 80, 30, new Color(1, 1, 1, .9f), false); b.alignment = TextAnchor.MiddleCenter;
             float w = 120 * k, h = 45 * k;
             var ok = GuessPersonLip(cover, "GuessPerson.Continue", "OK", Color.white, GuessPersonWhiteLip, 360 - w / 2, H / 2 + 189.6f * k - h / 2, w, h, () => { if (session == _screenSession) next(); }, Mathf.RoundToInt(16 * k));
-            var label = ok.GetComponentInChildren<Text>(); if (label != null) label.color = new Color32(222, 142, 110, 255);
+            var label = ok.GetComponentInChildren<Text>(); if (label != null) label.color = new Color32(122, 31, 61, 255);
             if (!MotionInstant) UiMotion.Fade(cover, .2f);
         }
 
@@ -591,7 +604,7 @@ namespace PocketArcade
             var shadow = Panel(card, new Color(0, 0, 0, 18 / 255f)); shadow.GetComponent<Image>().raycastTarget = false;   // [D] Shadow #00000012
             Place(shadow, w * .085f, w * .014f, w, h); ReviewPlate(shadow, new Color(0, 0, 0, 18 / 255f), radius);
             var front = new GameObject("Front", typeof(RectTransform)).GetComponent<RectTransform>(); front.SetParent(card, false); Place(front, 0, 0, w, h);
-            var white = Panel(front, Color.white); white.GetComponent<Image>().raycastTarget = false; Place(white, 0, 0, w, h); ReviewPlate(white, Color.white, radius);
+            var white = Panel(front, new Color32(251, 248, 242, 255)); white.GetComponent<Image>().raycastTarget = false; Place(white, 0, 0, w, h); ReviewPlate(white, new Color32(251, 248, 242, 255), radius);
             var mask = UiMotion.Ensure<Mask>(white.gameObject); mask.showMaskGraphic = true;
             float band = h * .2f;
             var portrait = GrapeArtSprite("People/" + person.ToString("00"));
@@ -609,13 +622,20 @@ namespace PocketArcade
                 Place(face.rectTransform, w * .02f, h * .02f, w * .96f, h - band - h * .015f);
             }
             var nameBand = Panel(white, GuessPersonNameBand); nameBand.GetComponent<Image>().raycastTarget = false; Place(nameBand, 0, h - band, w, band);
-            var nameText = ReviewText(white, GuessPersonRefGame.People[person].Name, 0, h - band, w, band, Mathf.RoundToInt(Mathf.Clamp(band * .62f, 12, 48)), Color.white);
+            var nameText = ReviewText(white, GuessPersonRefGame.People[person].Name, 0, h - band, w, band, Mathf.RoundToInt(Mathf.Clamp(band * .62f, 12, 48)), GuessPersonInk);
             nameText.alignment = TextAnchor.MiddleCenter; nameText.raycastTarget = false;
             var back = new GameObject("Back", typeof(RectTransform)).GetComponent<RectTransform>(); back.SetParent(card, false); Place(back, 0, 0, w, h);
             var contour = Panel(back, GuessPersonContour[owner]); contour.GetComponent<Image>().raycastTarget = false; Place(contour, 0, 0, w, h); ReviewPlate(contour, GuessPersonContour[owner], radius);
             float inset = w * 5f / 64.2f;
             var inner = Panel(back, GuessPersonInner[owner]); inner.GetComponent<Image>().raycastTarget = false;
             Place(inner, inset, inset, w - inset * 2, h - inset * 2); ReviewPlate(inner, GuessPersonInner[owner], Mathf.Max(2, radius - inset));
+            // Card back: lighter diamond line and a centre dot on the burgundy.
+            var diamond = GrapeImage(back, "Diamond", GrapeRing, new Color(1, 1, 1, .28f));
+            diamond.type = Image.Type.Sliced; diamond.pixelsPerUnitMultiplier = 40f / Mathf.Max(1, radius * .5f);
+            float dm = Mathf.Min(w, h) * .62f; PlaceCentered(diamond.rectTransform, w / 2 - dm / 2, h / 2 - dm / 2, dm, dm);
+            diamond.rectTransform.localRotation = Quaternion.Euler(0, 0, 45); diamond.raycastTarget = false;
+            var dot = Panel(back, new Color(1, 1, 1, .28f)); dot.GetComponent<Image>().sprite = ReviewDisc(); dot.GetComponent<Image>().raycastTarget = false;
+            PlaceCentered(dot, w / 2 - w * .05f, h / 2 - w * .05f, w * .1f, w * .1f);
             front.gameObject.SetActive(!down); back.gameObject.SetActive(down);
             return card;
         }

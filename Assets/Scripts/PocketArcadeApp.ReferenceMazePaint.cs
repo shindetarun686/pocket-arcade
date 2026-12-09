@@ -12,18 +12,10 @@ namespace PocketArcade
     // independently (MazeSlabGraphic.cs) and no original code is used.
     public sealed partial class PocketArcadeApp
     {
-        private static Color ReferenceMazePage { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0x241250); } }
-        private static readonly Color ReferenceMazePill = Grape.C(0x6E5E8A);
-        private static Color ReferenceMazeLevelInk { get { return ReferenceDarkMode ? Grape.NightInk : Grape.DayMuted; } }
-        private static readonly Color ReferenceMazeChevron = Grape.C(0x6B2FB3);
-        private static readonly Color ReferenceMazeHintGold = Grape.C(0x8A4FD6);
-        // APK AmazeController.colorSets (light mode) tileFilledColor, in order:
-        // red, blue, lime, pink, cyan, coral, orange, purple. The recording's
-        // Level 4 (pink) and Level 5 (cyan) are entries 4 and 5, so the set is
-        // (level - 1) mod 8. Pink and cyan use the measured rendered values
-        // (#FE73DE, #2CD6CF); the other six are the APK values.
+        private static Color ReferenceMazePage { get { return PaperPage; } }
+        // Paint colours (one per level, (level - 1) mod 8), tuned for the paper page; crimson is Level 5.
         private static readonly Color[] ReferenceMazePaints = {
-            Grape.C(0xF0436A), Grape.C(0x2FA8FF), Grape.C(0x7ED63A), Grape.C(0xF265D8), Grape.C(0x2FD6C8), Grape.C(0xFF7A4C), Grape.C(0xFFC23D), Grape.C(0x9A4FF0) };
+            Grape.C(0x3F7FB3), Grape.C(0x6C9F4A), Grape.C(0xC05BA0), Grape.C(0xD9A02F), Grape.C(0xBA4569), Grape.C(0x2E9C98), Grape.C(0xD9694A), Grape.C(0x7E5BC0) };
 
         private sealed class MazeView
         {
@@ -97,7 +89,9 @@ namespace PocketArcade
 
             MazeSlabGraphic.Ground = Color.clear;
             var page = ReviewPage(ReferenceMazePage, "VideoReview.MazePaint");
+            FillPaperPage(page);
             view.Page = page;
+            MazeBallGraphic.Core = Color.Lerp(view.Paint, Color.black, .16f); MazeBallGraphic.Rim = Color.Lerp(view.Paint, Color.black, .55f);
             _back = () => BackToLobby(id);
 
             // ---- Board geometry: centred near (360, 820) of a 1612 page and
@@ -114,21 +108,16 @@ namespace PocketArcade
                 minX = Mathf.Min(minX, x); maxX = Mathf.Max(maxX, x); minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y);
             }
             int cols = maxX - minX + 1, rows = maxY - minY + 1;
-            float height = ReviewHeight, centerY = height * (820f / 1612f);
-            float room = 2 * Mathf.Min(centerY - 250, height - 240 - centerY);
-            float pitch = Mathf.Max(48, Mathf.Min(100, Mathf.Min(515f / Mathf.Max(cols, rows), room / (rows * 1.1f + .5f))));
+            // The paper board shows a ring of wall tiles around the floor, so it is (cols + 2) x (rows + 2) cells.
+            float height = ReviewHeight, boardTop = 200, boardBottom = height - 250, centerY = (boardTop + boardBottom) / 2;
+            float pitch = Mathf.Max(40, Mathf.Min(84, Mathf.Min(616f / (cols + 2), (boardBottom - boardTop - 28) / (rows + 2))));
             var projection = new MazeProjection(n, minX, maxX, minY, maxY, pitch, 360, centerY);
             view.Projection = projection;
 
-            Vector2 mazeLow = projection.Project(minX, maxY + 1), mazeHigh = projection.Project(maxX + 1, minY);
-            float mazeLeft = Mathf.Min(mazeLow.x, projection.Project(minX, minY).x), mazeRight = Mathf.Max(mazeHigh.x, projection.Project(maxX + 1, maxY + 1).x);
-            float mazeTop = projection.Project(minX, minY).y;
-            GrapeTray(page, mazeLeft - 14, mazeTop - 14, mazeRight - mazeLeft + 28, mazeLow.y - mazeTop + pitch * .35f + 24,
-                Grape.C(0x150A38), Grape.C(0x8A5FD0), 12, 28);
             view.Slab = ReferenceMazeLayer<MazeSlabGraphic>(page, "MazePaint.Board");
             view.Slab.Projection = projection; view.Slab.Floor = floor; view.Slab.Painted = painted;
             view.Slab.Paint = view.Paint; view.Slab.PaintGrout = ReferenceMazeGroutFor(view.Paint);
-            view.Slab.GroutWidth = Mathf.Clamp(pitch * .06f, 4, 5.5f);
+            view.Slab.GroutWidth = Mathf.Clamp(pitch * .075f, 3.5f, 6f);
 
             // Invisible per-cell markers keep the test contract (one named,
             // non-intercepting Image per floor cell) while the slab draws.
@@ -150,19 +139,19 @@ namespace PocketArcade
             for (int i = 0; i < view.HintSteps.Length; i++)
             {
                 var step = ReferenceMazeLayer<MazeRibbonGraphic>(page, i == 0 ? "MazePaint.HintLine" : "MazePaint.HintLine." + i);
-                step.color = new Color(1, 1, 1, 0); step.HeadWidth = step.TailWidth = Mathf.Max(8, pitch * .13f);
+                var hintInk = Color.Lerp(PaperAccent, Color.white, .3f); step.color = new Color(hintInk.r, hintInk.g, hintInk.b, 0); step.HeadWidth = step.TailWidth = Mathf.Max(8, pitch * .13f);
                 step.HeadAlpha = step.TailAlpha = 1; step.Taper = 1;
                 view.HintSteps[i] = step;
             }
             view.HintLine = view.HintSteps[0];
-            view.HintEnd = NutsFxImage(page, ReviewDisc(), new Color(1, 1, 1, .85f), 0, 0, pitch * .3f, pitch * .3f);
+            view.HintEnd = NutsFxImage(page, FillDashedRing(), PaperAccent, 0, 0, pitch * .66f, pitch * .66f);
             view.HintEnd.name = "MazePaint.HintEnd"; view.HintEnd.gameObject.SetActive(false);
             view.Dots = ReferenceMazeGroup(page, "MazePaint.Dots");
 
             var ballGraphic = new GameObject("MazePaint.Ball", typeof(RectTransform), typeof(CanvasRenderer), typeof(MazeBallGraphic)).GetComponent<MazeBallGraphic>();
             ballGraphic.transform.SetParent(page, false); ballGraphic.raycastTarget = false;
             view.Ball = ballGraphic.rectTransform;
-            var ballLight = GrapeImage(view.Ball, "MazePaint.BallLight", Art.Glow, new Color(1, .88f, .96f, .34f));
+            var ballLight = GrapeImage(view.Ball, "MazePaint.BallLight", Art.Glow, new Color(1, .88f, .96f, 0));
             ballLight.rectTransform.anchorMin = new Vector2(-.6f, -.6f); ballLight.rectTransform.anchorMax = new Vector2(1.6f, 1.6f);
             ballLight.rectTransform.offsetMin = ballLight.rectTransform.offsetMax = Vector2.zero;
             view.Ball.anchorMin = view.Ball.anchorMax = new Vector2(0, 1); view.Ball.pivot = new Vector2(.5f, .5f);
@@ -187,12 +176,8 @@ namespace PocketArcade
                 ReviewButton(gestureArea, "MazePaint.Move.3", "", Color.clear, () => move(3), (areaW - hit) / 2, areaH - hit, hit, hit)
             };
 
-            // ---- Header: white back circle with the pink chevron, #B4ABA7
-            // difficulty pill and #9A5879 "Level N" (no restart in this game).
-            ReviewCircle(page, "TopBar.Back", "chevron0", null, 20, 112, 96, Color.white, ReferenceMazeChevron, () => { if (_back != null) _back(); });
-            var levelText = ShellLevelHeader(page, SortDifficultyNames[difficulty], "Level " + level, false, ReferenceMazePill);
-            levelText.color = Color.white; levelText.fontSize = 44;
-            Place(levelText.rectTransform, 160, 146, 400, 52);
+            // ---- Header (paper mock-up): back arrow, difficulty over "Level N" (no restart in this game).
+            FillPaperHeader(page, "TopBar.Back", SortDifficultyNames[difficulty], "Level " + level, () => { if (_back != null) _back(); }, null, null);
 
             // ---- Bottom: the recorded screen shows only Hint (gold, 100 px,
             // centre 626,1458 of 1612, badge "1", no caption). Undo stays an
@@ -211,7 +196,7 @@ namespace PocketArcade
             // Level 4). At 0 the original shows a video badge: free hints first,
             // then a rewarded ad in AdMob builds (granted directly where there
             // are no ads).
-            view.Hint = ShellPower(page, "MazePaint.Hint", "Hint", null, 626, height - 154, 100, ReferenceMazeHintGold, () =>
+            view.Hint = FillPaperTool(page, "MazePaint.Hint", "Hint", "Hint", 360, height - 150, 104, () =>
             {
                 if (busy || board.IsSolved) return;
                 if (ReferenceMazeHintChain(board).Length == 0) { hintChain = new int[0]; hintDirection = -1; Toast("Undo a move to continue"); Play(Sfx.Bad); return; }
@@ -223,12 +208,12 @@ namespace PocketArcade
                     if (hintDirection < 0) return;
                     AnalyticsHint(id);
                     PoolSpendHint(id);
-                    PoolHintBadge(view.Hint.Button.transform, "MazePaint.Hint", 100, PoolHintsLeft(id));
+                    FillPaperPoolBadge(view.Hint.Button.transform, "MazePaint.Hint", 104, PoolHintsLeft(id));
                     if (PoolHintsLeft(id) <= 0) MarkRewardedButton(view.Hint.Button.gameObject);
                     Play(Sfx.Pop); refresh();
                 });
-            });
-            PoolHintBadge(view.Hint.Button.transform, "MazePaint.Hint", 100, PoolHintsLeft(id));
+            }, ShellBadge.None, 0);
+            FillPaperPoolBadge(view.Hint.Button.transform, "MazePaint.Hint", 104, PoolHintsLeft(id));
             if (PoolHintsLeft(id) <= 0) MarkRewardedButton(view.Hint.Button.gameObject);
 
             controls = () =>

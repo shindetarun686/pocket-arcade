@@ -21,29 +21,20 @@ namespace PocketArcade
     {
         private PetdokuRefBoard _petdokuRef;
         private const string PetdokuSaveKey = "petdoku.v2";
-        private static Color PetPage { get { return ReferenceDarkMode ? Grape.C(0x150E22) : Grape.C(0xF6F1FF); } }
-        private static readonly Color PetIconPink = Grape.C(0x6B2FB3);
-        private static readonly Color PetTierPill = Grape.C(0x6E5E8A);
-        private static Color PetTitle { get { return ReferenceDarkMode ? Grape.C(0xF3EEFC) : Grape.C(0x5C4C75); } }
-        private static readonly Color PetHeart = Grape.C(0xC22A5A);
-        private static readonly Color PetHeartLost = Grape.C(0xD9CFE8);
-        private static Color PetCard { get { return ReferenceDarkMode ? Grape.C(0x2F2250) : Grape.C(0xE9E0FA); } }
-        private static readonly Color PetMiniMarked = Grape.C(0x8A6FC4);
-        private static Color PetMiniEmpty { get { return ReferenceDarkMode ? Grape.C(0x6E5E8A) : Grape.C(0xCDBDEE); } }
-        private static Color PetRuleText { get { return ReferenceDarkMode ? Grape.C(0xE7DCFF) : Grape.C(0x4A2E6B); } }
-        private static readonly Color PetModalText = Grape.C(0x221535);
-        private static readonly Color PetHighlight = Grape.C(0xC93B68);
-        private static readonly Color PetApply = Grape.C(0x8A4FD6);
-        private static readonly Color PetApplyLip = Grape.C(0x52288F);
-        private static readonly Color PetGoldRim = Grape.C(0xFFC23D);
-        private static readonly Color PetBadgeRing = Grape.C(0xBEB2D6);
-        private static readonly Color PetBadgeInk = Grape.C(0x3D2F5C);
-        private static readonly Color PetVideo = Grape.C(0x1D8A60);
-        // Recorded six (largest region first), then independent extras for 7-9.
+        private static Color PetPage { get { return PaperPage; } }
+        private static Color PetHeart { get { return PaperAccent; } }
+        private static readonly Color PetHeartLost = new Color(0, 0, 0, 0);
+        private static Color PetRuleText { get { return PaperText2; } }
+        private static Color PetModalText { get { return PaperText; } }
+        private static readonly Color PetHighlight = Grape.C(0xE98A9B);
+        private static Color PetApply { get { return PaperAccent; } }
+        private static Color PetApplyLip { get { var c = PaperAccent; return new Color(c.r * .7f, c.g * .7f, c.b * .7f, 1f); } }
+        // Cat ink (outline, eyes, whiskers) and X ink stay the same in dark mode: the tiles keep their colours.
+        private static readonly Color32 PetInk = new Color32(43, 27, 46, 255);
+        // Region colours (muted-bright paper palette); index = the game's region number.
         private static readonly Color[] PetRegionColors = {
-            new Color32(112, 157, 56, 255), new Color32(120, 66, 178, 255), new Color32(180, 59, 139, 255),
-            new Color32(35, 88, 168, 255), new Color32(130, 59, 113, 255), new Color32(168, 60, 76, 255),
-            new Color32(202, 118, 40, 255), new Color32(32, 138, 140, 255), new Color32(150, 128, 36, 255), new Color32(110, 80, 56, 255)
+            Grape.C(0x8FC9A4), Grape.C(0xE98A9B), Grape.C(0x8DB4DC), Grape.C(0xF2CB62), Grape.C(0xB9A6D8),
+            Grape.C(0xEBA46A), Grape.C(0x6DC1B4), Grape.C(0xEBD9B4), Grape.C(0xC5D86D), Grape.C(0xCF9FBF)
         };
 
         private PetdokuRefBoard CreatePetdokuRef(int level, int tier)
@@ -80,67 +71,74 @@ namespace PocketArcade
                 ShowReferencePetdoku();
             };
 
-            // ---- Header (recorded: floating white circles, tier pill, level title) ----
-            var page = ReviewPage(PetPage, "Reference.Petdoku");
+            // ---- Header: paper page, back and restart line icons, tier over "Level N" ----
+            var page = NumGamePage("Reference.Petdoku");
             _back = () => BackToLobby(id);
-            ReviewCircle(page, "Petdoku.Back", "chevron0", null, 19, 112, 97, Color.white, PetIconPink, () => BackToLobby(id));
-            ReviewCircle(page, "Petdoku.Restart", "restart", null, 604, 112, 97, Color.white, PetIconPink,
+            NumGameHeaderButtons(page, "Petdoku.Back", () => BackToLobby(id), "Petdoku.Restart",
                 () => { if (!finished && !modalOpen) Confirm("Restart level?", "Clear your cats and X marks? Given cats stay.", () => { retry(); AnalyticsRestart(id); }); });
-            GrapeLevelPlate(page);
-            var pill = Panel(page, PetTierPill); Place(pill, 271, 119, 178, 27); ReviewPlate(pill, PetTierPill, 13.5f);
-            pill.GetComponent<Image>().raycastTarget = false;
-            var tierText = ReviewText(page, SortDifficultyNames[tier].ToUpperInvariant(), 271, 117, 178, 31, 19, Color.white);
-            tierText.alignment = TextAnchor.MiddleCenter;
-            var levelText = ReviewText(page, "Level " + level, 160, 140, 400, 62, 44, Color.white);
-            levelText.alignment = TextAnchor.MiddleCenter;
+            var tierText = ReviewText(page, SortDifficultyNames[tier], 160, 70, 400, 34, 28, PaperText2, false);
+            tierText.alignment = TextAnchor.MiddleCenter; tierText.raycastTarget = false;
+            var levelText = ReviewText(page, "Level " + level, 160, 100, 400, 62, 54, PaperText);
+            levelText.alignment = TextAnchor.MiddleCenter; levelText.raycastTarget = false;
 
-            // ---- Counters: pet pill and hearts pill ----
-            var petPill = Panel(page, Color.white); Place(petPill, 184, 290, 154, 53); ReviewPlate(petPill, Color.white, 26.5f);
-            petPill.GetComponent<Image>().raycastTarget = false;
-            PetdokuCat(page, 213, 316, 58, 52);
-            var countText = ReviewText(page, "", 250, 287, 94, 58, 36, Color.white);
+            // ---- Counters: cat counter and hearts on paper plates ----
+            PaperGameStatPlate(page, 165, 175, 176, 62);
+            PetdokuCat(page, 207, 206, 56, 50);
+            var countText = ReviewText(page, "", 238, 175, 100, 62, 44, PaperText);
             countText.alignment = TextAnchor.MiddleCenter; countText.supportRichText = true; countText.name = "Petdoku.Count";
-            var heartPill = Panel(page, Color.white); Place(heartPill, 408, 290, 173, 53); ReviewPlate(heartPill, Color.white, 26.5f);
-            heartPill.GetComponent<Image>().raycastTarget = false;
-            var hearts = new PointerHeartGraphic[PetdokuRefBoard.MaxLives];
+            countText.raycastTarget = false;
+            int lifeSlots = PetdokuRefBoard.MaxLives;
+            float heartPlateW = 46f * lifeSlots + 46f;
+            PaperGameStatPlate(page, 463 - heartPlateW / 2, 175, heartPlateW, 62);
+            var hearts = new PointerHeartGraphic[lifeSlots];
+            var heartLines = new Image[lifeSlots];
             for (int k = 0; k < hearts.Length; k++)
             {
+                float hx = 463 + (k - (lifeSlots - 1) / 2f) * 46f;
+                heartLines[k] = PaperIcon(page, "PaperHeart", hx - 18, 206 - 18, 36, PaperAccent);
                 var heart = new GameObject("Petdoku.Heart." + k, typeof(RectTransform), typeof(CanvasRenderer), typeof(PointerHeartGraphic)).GetComponent<PointerHeartGraphic>();
                 heart.transform.SetParent(page, false); heart.raycastTarget = false;
-                PlaceCentered(heart.rectTransform, 446 + k * 48.5f - 22, 316 - 22, 44, 44);
+                PlaceCentered(heart.rectTransform, hx - 18, 206 - 18, 36, 36);
                 hearts[k] = heart;
             }
 
-            // ---- Rule legend: three cards with 3 x 3 mini diagrams ----
+            // ---- Rule legend: three paper cards with 3 x 3 mini diagrams ----
             string[] patterns = { "XX.XC....", ".X.XCX.X.", "XXXXCXXXX" };
             string[] rules = { "1 Cat per\ncolor", "1 Cat per\ncolumn\nand row", "Cats\ncannot\ntouch" };
-            float[] cardX = { 32, 253, 473 };
+            float[] cardX = { 33, 258, 481 };
+            Color miniOn = PetRegionColors[1], miniOff = ReferenceDarkMode ? Grape.C(0x4A4048) : Grape.C(0xE8DDDF);
             for (int k = 0; k < 3; k++)
             {
-                var card = Panel(page, PetCard); Place(card, cardX[k], 362, 214, 104); ReviewPlate(card, PetCard, 10);
-                card.GetComponent<Image>().raycastTarget = false; card.name = "Petdoku.Rule." + k;
+                var card = PaperCard(page, cardX[k], 258, 206, 113, 18); card.name = "Petdoku.Rule." + k;
+                card.GetComponent<Image>().raycastTarget = false;
                 for (int m = 0; m < 9; m++)
                 {
                     char kind = patterns[k][m];
-                    var mini = Panel(card, kind == 'X' ? PetMiniMarked : PetMiniEmpty);
-                    Place(mini, 14 + m % 3 * 26.4f, 14 + m / 3 * 26.4f, 24, 24); ReviewPlate(mini, kind == 'X' ? PetMiniMarked : PetMiniEmpty, 3);
+                    Color miniColor = kind == 'X' ? miniOn : (kind == 'C' ? PaperSurface : miniOff);
+                    var mini = Panel(card, miniColor);
+                    Place(mini, 15 + m % 3 * 19.5f, 28 + m / 3 * 19.5f, 17, 17); ReviewPlate(mini, miniColor, 4);
                     mini.GetComponent<Image>().raycastTarget = false;
-                    if (kind == 'X')
+                    if (kind == 'C')
                     {
-                        var x = PetdokuCross(mini); x.Span = .5f; x.Thickness = .12f;
+                        PaperDisc(mini, 3, 3, 11, PaperText);
+                        PaperDisc(mini, 5.5f, 5.5f, 6, PaperSurface);
                     }
-                    else if (kind == 'C') PetdokuCat(mini, 12, 12, 23, 20);
                 }
-                var label = ReviewText(card, rules[k], 97, 0, 117, 104, 22, PetRuleText, false);
+                var label = ReviewText(card, rules[k], 82, 0, 120, 113, 21, PetRuleText, false);
                 label.alignment = TextAnchor.MiddleLeft; label.lineSpacing = .92f; label.horizontalOverflow = HorizontalWrapMode.Overflow;
+                label.raycastTarget = false;
             }
 
-            // ---- Board geometry (recorded: 6 x 6, 101 px tiles, 8.4 px gaps, x 36-683, y 565) ----
-            float controlsY = ReviewHeight - 274, spaceTop = 465, space = controlsY - spaceTop;
-            float boardW = Mathf.Clamp(space - 50, 220, 648);
-            float boardX = (720 - boardW) / 2, boardY = spaceTop + Mathf.Max(6, (space - boardW) * 100f / 227f);
-            float gap = 8.4f * boardW / 648f, pitch = (boardW + gap) / n, tile = pitch - gap;
-            GrapeTray(page, boardX - 8, boardY - 8, boardW + 16, boardW + 16, ReferenceDarkMode ? Grape.C(0x251A3A) : Grape.C(0xFFFFFF), Grape.C(0x8A5FD0), 12, 26);
+            // ---- Board geometry: tiles of one size with an even gap (pitch drives drawing and hit-testing) ----
+            float toolY = ReviewHeight - 200;
+            float controlsY = ReviewHeight - 274;
+            const float cardPad = 14;
+            float cardTop = 392, cardBottom = toolY - 22;
+            float boardW = Mathf.Clamp(cardBottom - cardTop - cardPad * 2, 220, 626);
+            float boardX = (720 - boardW) / 2, boardY = cardTop + cardPad;
+            const float gapRatio = 4f / 45f;
+            float tile = boardW / (n + (n - 1) * gapRatio), gap = tile * gapRatio, pitch = tile + gap;
+            PaperCard(page, boardX - cardPad, boardY - cardPad, boardW + cardPad * 2, boardW + cardPad * 2, 28).GetComponent<Image>().raycastTarget = false;
             var area = Panel(page, new Color(1, 1, 1, 0)); area.name = "Petdoku.Board";
             Place(area, boardX, boardY, boardW, boardW);
             area.GetComponent<Image>().raycastTarget = true;
@@ -151,6 +149,7 @@ namespace PocketArcade
             var busy = new bool[cells];
             var version = new int[cells];
             Action<int> tap = null;
+            float lipH = Mathf.Max(2f, tile * .06f), tileRadius = tile * 8f / 45f;
             for (int i = 0; i < cells; i++)
             {
                 int r = i / n, c = i % n, captured = i;
@@ -159,14 +158,20 @@ namespace PocketArcade
                 var rect = (RectTransform)go.transform;
                 PlaceCentered(rect, c * pitch, r * pitch, tile, tile);
                 Color face = PetRegionColors[board.Region(i) % PetRegionColors.Length];
-                ReviewPlate(rect, face, tile * .08f);
-                GrapeGem(rect, tile * .12f, 4);
+                Color lip = new Color(face.r * .80f, face.g * .80f, face.b * .80f, 1f);
+                ReviewPlate(rect, lip, tileRadius);
+                var top = Panel(rect, face); Place(top, 0, 0, tile, tile - lipH); ReviewPlate(top, face, tileRadius);
+                top.GetComponent<Image>().raycastTarget = false;
+                var shine = Panel(top, new Color(1, 1, 1, .20f)); Place(shine, tile * .08f, tile * .05f, tile * .84f, (tile - lipH) * .30f);
+                ReviewPlate(shine, new Color(1, 1, 1, .20f), tileRadius * .7f); shine.GetComponent<Image>().raycastTarget = false;
                 var button = go.GetComponent<Button>();
                 button.targetGraphic = go.GetComponent<Image>(); button.transition = Selectable.Transition.None;
                 var navigation = button.navigation; navigation.mode = Navigation.Mode.None; button.navigation = navigation;
                 button.onClick.AddListener(() => tap(captured));
                 tiles[i] = rect;
                 var cross = PetdokuCross(rect); cross.name = "Petdoku.X." + i;
+                cross.Span = .5f; cross.Thickness = .085f;
+                cross.color = Color.Lerp(face, (Color)PetInk, .55f);
                 crosses[i] = cross;
             }
             var catLayer = new GameObject("Petdoku.Cats", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -190,37 +195,18 @@ namespace PocketArcade
             };
             for (int i = 0; i < cells; i++) showInstant(i);
 
-            // ---- Bottom controls: yellow 3D Undo / Hint with labels and badge ----
+            // ---- Bottom tools: bold paper Undo / Hint with the hint count dot ----
             Action undo = null; Action openHint = null;
-            var undoRim = Panel(page, PetGoldRim); Place(undoRim, 37, controlsY + 6, 110, 110);
-            undoRim.GetComponent<Image>().sprite = ReviewDisc(); undoRim.GetComponent<Image>().raycastTarget = false;
-            var undoButton = ReviewCircle(page, "Petdoku.Undo", "undo", "Undo", 37, controlsY, 110, ReviewGold, Color.white, () => undo());
-            var hintRim = Panel(page, PetGoldRim); Place(hintRim, 573, controlsY + 6, 110, 110);
-            hintRim.GetComponent<Image>().sprite = ReviewDisc(); hintRim.GetComponent<Image>().raycastTarget = false;
-            var hintButton = ReviewCircle(page, "Petdoku.Hint", "bulb", "Hint", 573, controlsY, 110, ReviewGold, Color.white, () => openHint());
-            foreach (var button in new[] { undoButton, hintButton })
-                foreach (var caption in button.GetComponentsInChildren<Text>())
-                    if (caption.text == "Undo" || caption.text == "Hint") caption.fontSize = 30;
-            // Free-hint count badge (white disc, grey ring) and, once it is
-            // used, the green badge at the lower right (recorded positions).
-            var freeBadge = Panel(hintButton.transform, PetBadgeRing); Place(freeBadge, 71, -10, 44, 44);
-            freeBadge.GetComponent<Image>().sprite = ReviewDisc(); freeBadge.GetComponent<Image>().raycastTarget = false; freeBadge.name = "Petdoku.HintBadge";
-            var freeInner = Panel(freeBadge, Color.white); Place(freeInner, 2.5f, 2.5f, 39, 39);
-            freeInner.GetComponent<Image>().sprite = ReviewDisc(); freeInner.GetComponent<Image>().raycastTarget = false;
-            var freeCount = ReviewText(freeBadge, "1", 0, -1, 44, 44, 28, PetBadgeInk); freeCount.alignment = TextAnchor.MiddleCenter;
-            var moreBadge = Panel(hintButton.transform, PetBadgeRing); Place(moreBadge, 66, 65, 54, 54);
-            moreBadge.GetComponent<Image>().sprite = ReviewDisc(); moreBadge.GetComponent<Image>().raycastTarget = false; moreBadge.name = "Petdoku.HintMore";
-            var moreInner = Panel(moreBadge, Color.white); Place(moreInner, 2.5f, 2.5f, 49, 49);
-            moreInner.GetComponent<Image>().sprite = ReviewDisc(); moreInner.GetComponent<Image>().raycastTarget = false;
-            var moreGreen = Panel(moreBadge, PetVideo); Place(moreGreen, 7, 7, 40, 40);
-            moreGreen.GetComponent<Image>().sprite = ReviewDisc(); moreGreen.GetComponent<Image>().raycastTarget = false;
-            var play = new GameObject("Petdoku.HintMore.Play", typeof(RectTransform), typeof(CanvasRenderer), typeof(PetdokuPlayGraphic)).GetComponent<PetdokuPlayGraphic>();
-            play.transform.SetParent(moreGreen, false); Place(play.rectTransform, 12, 11, 18, 18); play.color = Color.white; play.raycastTarget = false;
+            var undoView = NumGameTool(page, "Petdoku.Undo", "Undo", "Undo", 220, toolY, () => undo());
+            var hintView = NumGameTool(page, "Petdoku.Hint", "Bulb", "Hint", 396, toolY, () => openHint());
+            RectTransform freeBadge, moreBadge; Text freeCount;
+            NumGameCountDot(hintView.Button.transform, 1, 104, out freeBadge, out freeCount); freeBadge.name = "Petdoku.HintBadge";
+            NumGameVideoDot(hintView.Button.transform, 104, out moreBadge); moreBadge.name = "Petdoku.HintMore";
 
             Action updateHud = () =>
             {
-                countText.text = "<color=#1D8A60>" + board.CatsPlaced + "/</color><color=#4A2E6B>" + n + "</color>";
-                for (int k = 0; k < hearts.Length; k++) hearts[k].color = k < board.Lives ? PetHeart : PetHeartLost;
+                countText.text = board.CatsPlaced + "/" + n;
+                for (int k = 0; k < hearts.Length; k++) { hearts[k].color = k < board.Lives ? PetHeart : PetHeartLost; heartLines[k].gameObject.SetActive(k >= board.Lives); }
                 freeCount.text = board.Hints.ToString();
                 freeBadge.gameObject.SetActive(board.Hints > 0);
                 moreBadge.gameObject.SetActive(board.Hints <= 0);
@@ -584,14 +570,15 @@ namespace PocketArcade
             Func<bool> alive = () => session == _screenSession && layer != null;
             if (!MotionInstant) StartCoroutine(PetdokuTween(alive, 0, .21f, t => { if (dimImage != null) dimImage.color = new Color(0, 0, 0, .65f * t); }));
 
-            var panel = Panel(layer, new Color(1, 1, 1, .7f)); Place(panel, 43, 211, 634, 294); ReviewPlate(panel, new Color(1, 1, 1, .7f), 30);
+            Color panelColor = PaperSurface; panelColor.a = .96f;
+            var panel = Panel(layer, panelColor); Place(panel, 43, 211, 634, 294); ReviewPlate(panel, panelColor, 30);
             panel.GetComponent<Image>().raycastTarget = false; panel.name = "Petdoku.HintPanel";
             string message = kind == PetdokuRefBoard.HintWrongCross
                 ? "You've incorrectly marked\nthis square.\nThe highlighted X should\nbe removed."
                 : "This deduction identifies\nthe highlighted move.\nPlace a cat in the\nhighlighted square."; // APK HintDefaultReason + HintActionPlace
-            var text = ReviewText(layer, message, 60, 236, 600, 236, 40, PetModalText);
+            var text = ReviewText(layer, message, 60, 236, 600, 236, 38, PetModalText);
             text.alignment = TextAnchor.MiddleCenter; text.lineSpacing = .95f; text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            ReviewCircle(layer, "Petdoku.HintClose", "cross", null, 631, 175, 70, Color.white, PetIconPink, close);
+            ReviewCircle(layer, "Petdoku.HintClose", "cross", null, 631, 175, 70, PaperSurface, PaperAccent, close);
 
             var holder = new GameObject("Petdoku.HintTile", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
             holder.SetParent(layer, false); PlaceCentered(holder, tileX, tileY, tile, tile);
@@ -679,9 +666,8 @@ namespace PocketArcade
             }
         }
 
-        // Independently drawn black-and-white cat head (own design): dark head
-        // and ears with pink inner ears, white muzzle, cheeks and blaze, big
-        // round eyes, pink nose, mouth and whiskers, soft shadow and gloss.
+        // Independently drawn cream cat face with an ink outline: pink inner ears,
+        // orange forehead stripes, small ink eyes, pink nose, ink mouth and whiskers.
         private sealed class PetdokuCatGraphic : MaskableGraphic
         {
             private Rect _r;
@@ -691,47 +677,47 @@ namespace PocketArcade
             {
                 vh.Clear(); _r = rectTransform.rect;
                 float w = _r.width;
-                Color32 dark = new Color32(74, 50, 116, 255), darker = new Color32(38, 22, 66, 255);
-                Color32 white = new Color32(255, 255, 255, 255), shade = new Color32(214, 214, 224, 255);
-                // Shadow under the head.
-                Ellipse(vh, .5f, .075f, .33f, .055f, T(new Color32(60, 30, 30, 255), .18f), T(new Color32(60, 30, 30, 255), .18f), 1);
-                // Ears.
+                Color32 ink = PetInk;
+                Color32 creamTop = new Color32(255, 249, 236, 255), creamBottom = new Color32(244, 230, 208, 255);
+                Color32 pink = new Color32(241, 160, 178, 255), stripe = new Color32(224, 140, 58, 255);
+                // Ears: ink outline, cream, pink inner.
                 foreach (int side in new[] { -1, 1 })
                 {
-                    PetdokuMesh.Fan(vh, new[] { P(.5f + side * .43f, .48f), P(.5f + side * .37f, .97f), P(.5f + side * .05f, .78f) }, T(dark), T(dark));
-                    PetdokuMesh.Fan(vh, new[] { P(.5f + side * .36f, .62f), P(.5f + side * .33f, .88f), P(.5f + side * .14f, .75f) }, T(new Color32(233, 163, 180, 255)), T(new Color32(214, 130, 152, 255)));
+                    PetdokuMesh.Fan(vh, new[] { P(.5f + side * .465f, .44f), P(.5f + side * .405f, .99f), P(.5f + side * .04f, .76f) }, T(ink), T(ink));
+                    PetdokuMesh.Fan(vh, new[] { P(.5f + side * .425f, .49f), P(.5f + side * .38f, .93f), P(.5f + side * .09f, .765f) }, T(creamTop), T(creamBottom));
+                    PetdokuMesh.Fan(vh, new[] { P(.5f + side * .385f, .575f), P(.5f + side * .355f, .86f), P(.5f + side * .17f, .75f) }, T(pink), T(pink));
                 }
-                // Head.
-                Ellipse(vh, .5f, .45f, .45f, .41f, T(dark), T(darker), 1.04f);
-                // White muzzle, cheeks and blaze.
-                Ellipse(vh, .5f, .25f, .3f, .185f, T(white), T(shade), 1);
-                Ellipse(vh, .31f, .29f, .17f, .15f, T(white), T(shade), 1);
-                Ellipse(vh, .69f, .29f, .17f, .15f, T(white), T(shade), 1);
-                PetdokuMesh.Fan(vh, new[] { P(.41f, .36f), P(.465f, .8f), P(.535f, .8f), P(.59f, .36f) }, T(white), T(white));
-                // Eyes: white, big dark pupils looking slightly inward, highlights.
+                // Head: ink ring, cream face.
+                Ellipse(vh, .5f, .42f, .465f, .41f, T(ink), T(ink), 1f);
+                Ellipse(vh, .5f, .42f, .425f, .37f, T(creamTop), T(creamBottom), 1f);
+                // Forehead stripes.
+                float sw = w * .016f;
+                PetdokuMesh.Capsule(vh, P(.5f, .79f), P(.5f, .66f), sw, T(stripe));
+                foreach (int side in new[] { -1, 1 })
+                    PetdokuMesh.Capsule(vh, P(.5f + side * .085f, .775f), P(.5f + side * .085f, .69f), sw, T(stripe));
+                // Eyes.
                 foreach (int side in new[] { -1, 1 })
                 {
                     float ex = .5f + side * .165f;
-                    Ellipse(vh, ex, .5f, .1f, .118f, T(white), T(new Color32(226, 226, 234, 255)), 1);
-                    Ellipse(vh, ex - side * .01f, .487f, .068f, .08f, T(new Color32(26, 26, 32, 255)), T(new Color32(6, 6, 10, 255)), 1);
-                    Ellipse(vh, ex - side * .01f + .02f, .525f, .022f, .026f, T(white), T(white), 1);
+                    Ellipse(vh, ex, .48f, .047f, .062f, T(ink), T(ink), 1f);
+                    Ellipse(vh, ex + .012f, .505f, .016f, .02f, T(new Color32(255, 255, 255, 255)), T(new Color32(255, 255, 255, 255)), 1f);
                 }
                 // Nose and mouth.
-                PetdokuMesh.Fan(vh, new[] { P(.455f, .365f), P(.545f, .365f), P(.5f, .315f) }, T(new Color32(244, 150, 172, 255)), T(new Color32(226, 120, 148, 255)));
-                Color mouth = T(new Color32(110, 92, 100, 255)); float mw = w * .012f;
-                PetdokuMesh.Capsule(vh, P(.5f, .318f), P(.5f, .28f), mw, mouth);
+                PetdokuMesh.Fan(vh, new[] { P(.465f, .375f), P(.535f, .375f), P(.5f, .335f) }, T(pink), T(pink));
+                float mw = w * .011f;
+                Color mouth = T(ink);
+                PetdokuMesh.Capsule(vh, P(.5f, .335f), P(.5f, .305f), mw, mouth);
+                float ww = w * .0085f;
                 foreach (int side in new[] { -1, 1 })
                 {
-                    PetdokuMesh.Capsule(vh, P(.5f, .28f), P(.5f + side * .04f, .255f), mw, mouth);
-                    PetdokuMesh.Capsule(vh, P(.5f + side * .04f, .255f), P(.5f + side * .07f, .275f), mw, mouth);
+                    PetdokuMesh.Capsule(vh, P(.5f, .305f), P(.5f + side * .05f, .275f), mw, mouth);
+                    PetdokuMesh.Capsule(vh, P(.5f + side * .05f, .275f), P(.5f + side * .09f, .298f), mw, mouth);
                     // Whiskers reach past the cheeks onto the tile.
-                    Color whisker = T(new Color32(232, 232, 238, 255)); float ww = w * .0075f;
-                    PetdokuMesh.Capsule(vh, P(.5f + side * .23f, .3f), P(.5f + side * .49f, .345f), ww, whisker);
-                    PetdokuMesh.Capsule(vh, P(.5f + side * .23f, .27f), P(.5f + side * .5f, .255f), ww, whisker);
-                    PetdokuMesh.Capsule(vh, P(.5f + side * .22f, .24f), P(.5f + side * .47f, .17f), ww, whisker);
+                    Color whisker = T(ink);
+                    PetdokuMesh.Capsule(vh, P(.5f + side * .24f, .345f), P(.5f + side * .52f, .385f), ww, whisker);
+                    PetdokuMesh.Capsule(vh, P(.5f + side * .25f, .305f), P(.5f + side * .53f, .30f), ww, whisker);
+                    PetdokuMesh.Capsule(vh, P(.5f + side * .24f, .265f), P(.5f + side * .50f, .22f), ww, whisker);
                 }
-                // Soft gloss on the crown.
-                Ellipse(vh, .37f, .73f, .12f, .055f, T(white, .12f), T(white, .04f), 1);
             }
             private void Ellipse(VertexHelper vh, float cx, float cy, float rx, float ry, Color top, Color bottom, float lowerWiden)
             {

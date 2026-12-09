@@ -27,20 +27,20 @@ namespace PocketArcade
         private const string YatzySettingMultiple = "pref.yatzy.multiple";   // 1 = extra Yatzies score 100 + joker (default)
         private const string YatzySettingSolo = "pref.yatzy.solo";           // 1 = PLAY starts a solo game (YazySoloMode B)
 
-        private static readonly Color YatzyPage = Grape.C(0x2D1A4C);
-        // Board tones follow the APK's colour mood (dark rim, cream face, peach
-        // bands and guide lines); the values are our own.
-        private static readonly Color YatzyRim = Grape.C(0x6B4BA8);
-        private static readonly Color YatzySheet = Grape.C(0xF6F1FF);
-        private static readonly Color YatzyInner = Grape.C(0xE8DEFB);
-        private static readonly Color YatzyBand = Grape.C(0xE8DEFB);
-        private static readonly Color YatzyLine = Grape.C(0xB7A3E4);
-        private static readonly Color YatzySocket = Grape.C(0x4A3478);
-        private static readonly Color YatzyUsedFace = Grape.C(0xFFFFFF);
-        private static readonly Color YatzyUsedEdge = Grape.C(0xD8CCF2);
-        private static readonly Color YatzyPreviewInk = Grape.C(0x8C7AAE);
-        private static readonly Color YatzyPick = new Color32(118, 202, 62, 255);
-        private static readonly Color[] YatzySeat = { new Color32(242, 99, 90, 255), new Color32(43, 179, 230, 255) };
+        // Paper look: cream score sheet with a hairline edge, red-wood dice tray, burgundy pick colour.
+        private static Color YatzyPage { get { return PaperPage; } }
+        private static readonly Color YatzyRim = new Color32(112, 52, 58, 255);
+        private static readonly Color YatzySheet = new Color32(252, 249, 242, 255);
+        private static readonly Color YatzyInner = new Color32(246, 240, 230, 255);
+        private static readonly Color YatzyBand = new Color32(240, 232, 220, 255);
+        private static readonly Color YatzyLine = new Color32(206, 194, 180, 255);
+        private static readonly Color YatzySheetEdge = new Color32(226, 216, 204, 255);
+        private static readonly Color YatzySocket = new Color32(86, 36, 46, 255);
+        private static readonly Color YatzyUsedFace = new Color32(255, 253, 248, 255);
+        private static readonly Color YatzyUsedEdge = new Color32(226, 216, 204, 255);
+        private static Color YatzyPreviewInk { get { return PaperText2; } }
+        private static Color YatzyPick { get { return PaperAccent; } }
+        private static readonly Color[] YatzySeat = { new Color32(184, 66, 86, 255), new Color32(76, 130, 188, 255) };
         // Our own short tags for the lower-section icon tiles (upper rows show a die).
         private static readonly string[] YatzyRowTags = { "", "", "", "", "", "", "3x", "4x", "3+2", "1-4", "1-5", "5x", "Sum" };
 
@@ -85,27 +85,24 @@ namespace PocketArcade
             };
 
             float H = ReviewHeight;
-            var page = ReviewPage(YatzyPage, "Reference.Yatzy");
-            var backdrop = VersusPagePaint(page, "Yatzy.PageColour", YatzyPage);
+            var page = ReviewPage(PaperPage, "Reference.Yatzy");
+            var backdrop = BoardPaperBackdrop(page, "Yatzy.PageColour");
             _back = () => BackToLobby(id);
             Text[] scores = null; Text soloScore = null;
             bool friend = !vsBot;
             if (!friend)
             {
-                ReviewCircle(page, "Yatzy.Back", "chevron0", null, 18, 111, 97, Color.white, ReviewPink, () => BackToLobby(id));
-                DiceKitIcon(page, "Yatzy.Restart", "restart", 652, 160, 96, Color.white, ReviewPink,
-                    () => VersusConfirm("Yatzy", "Restart game?", "You will lose all your progress!", () => { restart(); AnalyticsRestart(id); }));
+                Action restartAsk = () => VersusConfirm("Yatzy", "Restart game?", "You will lose all your progress!", () => { restart(); AnalyticsRestart(id); });
                 if (solo)
                 {
-                    DiceKitPlate(page, "Yatzy.SoloPill", new Color(0, 0, 0, .22f), 200, 108, 320, 104, 52);
-                    var cap = ReviewText(page, Loc.T("SCORE") + "   " + Loc.T("BEST") + " " + save.best, 200, 112, 320, 34, 22, new Color(1, 1, 1, .8f));
-                    cap.alignment = TextAnchor.MiddleCenter; cap.raycastTarget = false; cap.name = "Yatzy.SoloCaption";
-                    soloScore = ReviewText(page, game.Total(0).ToString(), 200, 142, 320, 64, 52, Color.white);
-                    soloScore.alignment = TextAnchor.MiddleCenter; soloScore.raycastTarget = false; soloScore.name = "Yatzy.SoloScore";
+                    var figures = BoardPaperBar(page, "Yatzy", () => BackToLobby(id), restartAsk,
+                        Loc.T("SCORE"), game.Total(0).ToString(), null, null, Loc.T("BEST"), save.best.ToString());
+                    soloScore = figures[0]; soloScore.name = "Yatzy.SoloScore"; figures[1].name = "Yatzy.SoloCaption";
                 }
-                else scores = VersusScoreBar(page, StrengthNames[tier], game.Total(0), game.Total(1), "YOU", "BOT");
+                else scores = BoardPaperBar(page, "Yatzy", () => BackToLobby(id), restartAsk,
+                    Loc.T("YOU"), game.Total(0).ToString(), null, null, Loc.T("BOT"), game.Total(1).ToString());
             }
-            else scores = VersusFriendHud(page, "Yatzy", 2, 0, game.Total(0), game.Total(1), () => BackToLobby(id));
+            else { scores = VersusFriendHud(page, "Yatzy", 2, 0, game.Total(0), game.Total(1), () => BackToLobby(id)); BoardPaperFriendSwatches(page, "Yatzy", 2, YatzySeat[0], YatzySeat[1]); }
 
             // ---- layout: APK prefab 71_YAZY decoded to world units [D] ----
             // Camera 16.4 units wide (GameScaler). Board panel at (0, 3.04),
@@ -125,8 +122,8 @@ namespace PocketArcade
             Func<int, Vector2> comboAt = c => c <= 5 ? new Vector2(-3.86f, rowYs[c]) : new Vector2(3.86f, c - 6 < 6 ? rowYs[c - 6] : -4.69f);
             Func<int, int, Vector2> cellAt = (seat, c) => { Vector2 r = comboAt(c); return new Vector2(wx(r.x + (seat == 0 ? -.01f : 2.28f)), wy(r.y)); };
             float cellW = 1.98f * u;
-            DiceKitPlate(page, "Yatzy.SheetShadow", new Color(0, 0, 0, .2f), wx(-7.95f) + 3, wy(12.59f) + 8, 15.9f * u, 19.1f * u, .9f * u);
-            GrapeGem(DiceKitPlate(page, "Yatzy.Sheet", YatzyRim, wx(-7.95f), wy(12.59f), 15.9f * u, 19.1f * u, .9f * u), .9f * u, 10);
+            DiceKitPlate(page, "Yatzy.SheetShadow", new Color(.14f, .1f, .15f, ReferenceDarkMode ? 0f : .16f), wx(-7.95f) + 2, wy(12.59f) + 8, 15.9f * u, 19.1f * u, .9f * u);
+            DiceKitPlate(page, "Yatzy.Sheet", YatzySheetEdge, wx(-7.95f), wy(12.59f), 15.9f * u, 19.1f * u, .9f * u);
             DiceKitPlate(page, "Yatzy.SheetFace", YatzySheet, wx(-7.7f), wy(12.36f), 15.4f * u, 18.65f * u, .7f * u);
             DiceKitPlate(page, "Yatzy.SheetInner", YatzyInner, wx(-7.57f), wy(12.28f), 15.14f * u, 18.46f * u, .62f * u);
             for (int r = 1; r < 6; r += 2)
@@ -155,13 +152,13 @@ namespace PocketArcade
                 float ix = wx(r.x - 2.37f), iy = wy(r.y);
                 if (c <= 5)
                 {
-                    DiceKitDisc(page, "Yatzy.RowIconRing." + c, YatzyRim, ix, iy, 1.72f * u);
-                    var mini = DiceKitDie(page, "Yatzy.RowDie." + c, ix, iy, 1.3f * u, Color.white, DiceKitInk, c + 1);
+                    DiceKitDisc(page, "Yatzy.RowIconRing." + c, YatzyLine, ix, iy, 1.72f * u);
+                    var mini = DiceKitDie(page, "Yatzy.RowDie." + c, ix, iy, 1.3f * u, DiceKitIvory, DiceKitInk, c + 1);
                     foreach (var g in mini.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
                 }
                 else
                 {
-                    GrapeGem(DiceKitPlate(page, "Yatzy.RowTile." + c, Grape.PrimaryMid, ix - .9f * u, iy - .85f * u, 1.8f * u, 1.7f * u, .4f * u), .4f * u, 4);
+                    GrapeGem(DiceKitPlate(page, "Yatzy.RowTile." + c, PaperAccent, ix - .9f * u, iy - .85f * u, 1.8f * u, 1.7f * u, .4f * u), .4f * u, 4);
                     int tagSize = Mathf.RoundToInt(.62f * u);
                     var tag = ReviewText(page, Loc.T(YatzyRowTags[c]), ix - .85f * u, iy - .8f * u, 1.7f * u, 1.6f * u, tagSize, Color.white);
                     tag.alignment = TextAnchor.MiddleCenter; tag.raycastTarget = false; tag.resizeTextForBestFit = true; tag.resizeTextMinSize = 11; tag.resizeTextMaxSize = tagSize;
@@ -207,6 +204,8 @@ namespace PocketArcade
             var diceViews = new RectTransform[5]; var keepTags = new GameObject[5]; var keepRings = new Image[5];
             Func<int, Vector2> dieAt = i => new Vector2(dieX(i), diceY);
             Action<int> dieTap = null;
+            // Red-wood tray behind the five sockets (decoration).
+            BoardPaperWood(page, "Yatzy.DiceTray", dieX(0) - sock * .85f, diceY - sock * .78f, dieX(4) - dieX(0) + sock * 1.7f, sock * 1.56f, sock * .5f, 2);
             for (int i = 0; i < 5; i++)
             {
                 int index = i;
@@ -227,11 +226,19 @@ namespace PocketArcade
             float buttonsY = Mathf.Min(H - buttonsH - 26, Mathf.Max(diceY + 1.9f * u, H / 2 + .3833f * H - buttonsH / 2));
             float rollX = Mathf.Max(friend ? 100 : 24, 360 - 137 * frame), rollW = 360 + 47 * frame - rollX;
             float playX = 360 + 56 * frame, playW = 80 * frame;
-            var rollButton = DiceKitPill(page, "Yatzy.Roll", "ROLL", YatzySeat[0], rollX, buttonsY, rollW, buttonsH, null);
-            var playButton = DiceKitPill(page, "Yatzy.Play", "PLAY", Grape.C(0x1D8A60), playX, buttonsY, playW, buttonsH, null);
+            var rollButton = DiceKitPill(page, "Yatzy.Roll", "ROLL", PaperAccent, rollX, buttonsY, rollW, buttonsH, null);
+            var playButton = DiceKitPill(page, "Yatzy.Play", "PLAY", PaperSurface, playX, buttonsY, playW, buttonsH, null);
+            BoardPaperPrimary(rollButton, "Roll", "ROLL"); BoardPaperOutline(playButton);
+            DiceKitSetLabel(playButton, PaperT("Play", "PLAY"));
             // Three roll "chances" in the ROLL button (APK redChances / blueChances).
             var dots = new Image[3];
             for (int k = 0; k < 3; k++) dots[k] = DiceKitDisc(rollButton.transform, "Dot." + k, Color.white, rollW - 40 - k * 24, buttonsH / 2, 15);
+            Image rollSeatDot = null;
+            if (friend)
+            {
+                DiceKitDisc(rollButton.transform, "SeatRing", Color.white, buttonsH * .5f, buttonsH / 2, buttonsH * .46f);
+                rollSeatDot = DiceKitDisc(rollButton.transform, "SeatDot", YatzySeat[0], buttonsH * .5f, buttonsH / 2, buttonsH * .34f);
+            }
             var fx = VersusLayer(page, "Yatzy.Fx");
             float toastY = wy(3.5f) - 52;
 
@@ -283,6 +290,7 @@ namespace PocketArcade
                     bonusText[s].color = game.HasUpperBonus(s) ? DiceKitDarker(YatzyPick, .8f) : DiceKitSlate;
                 }
                 Color seatNow = YatzySeat[Mathf.Min(cur, players - 1)];
+                if (rollSeatDot != null) rollSeatDot.color = seatNow;
                 for (int i = 0; i < 5; i++)
                 {
                     bool kept = game.Held(i) && game.RollsUsed > 0;
@@ -295,8 +303,10 @@ namespace PocketArcade
                 if (soloScore != null) soloScore.text = game.Total(0).ToString();
                 // APK: ROLL wears the player's colour (GameRed / GameBlue), Play is
                 // green; either turns grey while it cannot be used.
-                DiceKitState(rollButton, human && inputOpen && game.CanRoll, seatNow, !game.IsOver);
-                DiceKitState(playButton, human && inputOpen && picked >= 0, Grape.C(0x1D8A60), !game.IsOver);
+                bool rollOn = human && inputOpen && game.CanRoll;
+                DiceKitState(rollButton, rollOn, PaperAccent, !game.IsOver);
+                if (!rollOn) DiceKitRecolor(rollButton, new Color32(128, 120, 114, 255));   // darker grey: white caption stays readable
+                DiceKitEnable(playButton, human && inputOpen && picked >= 0, !game.IsOver);
             };
 
             Action beginTurn = null, finish = null, botStep = null;
@@ -392,7 +402,7 @@ namespace PocketArcade
                 picked = -1; inputOpen = false;
                 if (game.IsOver) { refresh(); VersusAfter(session, MotionInstant ? 0 : 1f, finish); return; }
                 int seat = game.Current;
-                if (!solo) VersusBlend(session, backdrop, Color.Lerp(YatzyPage, YatzySeat[seat], .25f), .5f);
+                if (!solo) VersusBlend(session, backdrop, Color.Lerp(PaperPage, YatzySeat[seat], .25f), .5f);
                 Debug.Log("ReferenceYatzy turn " + state());
                 if (game.IsBot(seat))
                 {

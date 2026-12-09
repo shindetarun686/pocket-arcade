@@ -21,10 +21,10 @@ namespace PocketArcade
         private const float FullLevel = 253, UnitHeight = 61, CupTop = 67;
         private const int MaxPoints = 96;
 
-        private static readonly Color Outline = new Color32(212, 200, 228, 255);       // #D4C8E4
-        private static readonly Color CupOutline = new Color32(211, 200, 223, 255);    // #D3C8DF
-        private static readonly Color Dash = new Color32(56, 47, 73, 255);             // #382F49
-        private static readonly Color Glint = new Color32(158, 154, 167, 255);         // #9E9AA7
+        private static readonly Color Outline = new Color32(246, 241, 232, 255);       // paper white
+        private static readonly Color CupOutline = new Color32(232, 224, 210, 255);    // paper white
+        private static readonly Color Dash = new Color32(226, 214, 192, 220);          // dashes on the wood
+        private static readonly Color Glint = new Color32(236, 228, 214, 255);
         private static readonly Color ShadowTint = new Color32(31, 26, 42, 255);       // #1F1A2A
 
         private readonly Vector2[] _cavity = new Vector2[MaxPoints];
@@ -297,6 +297,8 @@ namespace PocketArcade
             }
             int filled = FilledLayers;
             float total = VisibleUnits;
+            // Faint glass body so empty tubes read as glass on the board.
+            Band(WallLeft, WallRight, CavityTop + 1, new Color(1, 1, 1, .07f));
             _boundaries[0] = low - .001f;
             for (int i = 1; i <= 4; i++)
                 _boundaries[i] = PlaneForArea(UprightArea(Mathf.Min(i, total)), up, low, high);
@@ -309,6 +311,13 @@ namespace PocketArcade
                 int regionCount = Clip(_workA, upperCount, _workB, -up, -_boundaries[layer]);
                 Polygon(_workB, regionCount, Palette[index % Palette.Length]);
             }
+            // Thin dark line between layers (upright glass only).
+            if (Mathf.Abs(_tilt) < .01f)
+                for (int i = 1; i < 4 && i < total; i++)
+                {
+                    float level = LevelY(i);
+                    Line(new Vector2(WallLeft + 1, level), new Vector2(WallRight - 1, level), 3f * _sy, new Color(.16f, .1f, .13f, .85f));
+                }
             // Reflections belong to the glass: a 17 px band at about 15% white
             // on the left (over liquid too) and a faint darker band on the right.
             Band(12.3f, 29.5f, CavityTop + 1, new Color(1, 1, 1, .15f));

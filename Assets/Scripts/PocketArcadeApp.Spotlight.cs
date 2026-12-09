@@ -20,7 +20,7 @@ namespace PocketArcade
         private float _homeStripX;
 
         private static readonly string[] HomeCategoryNames = { "Puzzle", "Logic", "Numbers", "Word", "Cards", "Board", "Arcade" };
-        private static readonly int[] HomeCategoryColors = { 0xF0467C, 0x2F9BE8, 0xFF7A45, 0x2FB67C, 0xD93A4A, 0x9A6B3F, 0xE8A600 };
+        private static readonly int[] HomeCategoryColors = { 0xC2506F, 0x4F86B8, 0xD2804F, 0x4F9A7A, 0xB0475A, 0x8A6A4A, 0xC9A24A };
         private static readonly string[][] HomeCategoryGames = {
             new[] { "60_SLIDINGPUZZLE", "99_WATERSORT", "118_RINGSORT", "141_ARROWS", "125_AMAZE", "92_FLOW", "108_FILL", "108_FILL2", "110_UNBLOCKME", "62_BLOCKPUZZLE", "116_BLOCKBLAST", "64_TAPMATCH" },
             new[] { "154_QUEENS", "158_SHIKAKU", "80_MINESWEEPER", "49_MEMORY", "78_SIMON", "145_GUESS_THE_PERSON" },
@@ -31,9 +31,9 @@ namespace PocketArcade
             new[] { "79_SNAKE2", "132_SLOPE", "139_TOWER", "1_PINGPONG", "105_DARTS", "3_POOL", "82_SOCCERSTARS", "112_ARCHERY2", "95_WATERMELON", "72_FLAPPYDUNK", "121_SANDFALL", "128_ANIMALTOWER", "136_SNAKES" } };
         private static readonly string[] HomeSortNames = { "Classic", "A-Z", "Most played" };
 
-        private static Color HomeCard { get { return ReferenceDarkMode ? Grape.NightSurface : Color.white; } }
-        private static Color HomeMuted { get { return ReferenceDarkMode ? Grape.C(0xBCAED6) : Grape.C(0x5C4C75); } }
-        private static Color HomeAccent { get { return ReferenceDarkMode ? Grape.NightPrimary : Grape.DayPrimary; } }
+        private static Color HomeCard { get { return PaperSurface; } }
+        private static Color HomeMuted { get { return PaperText2; } }
+        private static Color HomeAccent { get { return PaperAccent; } }
 
         // ---- Play history ------------------------------------------------------
 
@@ -85,7 +85,6 @@ namespace PocketArcade
             EnsureReferenceSettingsPreferences();
             float h = ReviewHeight;
             var page = ReviewPage(ReviewCream, "VideoReview.Launcher");
-            HomeGradient(page, Grape.C(ReferenceDarkMode ? 0x150E22 : 0xF6F1FF), Grape.C(ReferenceDarkMode ? 0x150E22 : 0xE8DEFA), 0, 0, 720, h);
             int tab = _homeTab, category = _homeCategory;
             bool inCategory = tab == HomeTabCategories && category != -1;
             _back = null;
@@ -94,7 +93,7 @@ namespace PocketArcade
             if (tab == HomeTabVineyard) { BuildVineyard(page, h); return; }
             if (tab == HomeTabProfile) { BuildProfile(page, h); return; }
 
-            const float headerH = 190, navH = 120;
+            const float headerH = 190, navH = 128;
             var viewport = Panel(page, new Color(1, 1, 1, 0)); viewport.name = "Launcher.Viewport";
             Place(viewport, 0, headerH, 720, h - headerH - navH);
             viewport.gameObject.AddComponent<RectMask2D>();
@@ -115,13 +114,14 @@ namespace PocketArcade
             bool list = PlayerPrefs.GetInt(HomeListKey, 0) != 0;
             var grid = content.GetComponent<GridLayoutGroup>(); grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             var navigation = viewport.gameObject.AddComponent<LauncherNavigation>();
-            navigation.Columns = list ? 1 : 3;
-            navigation.BannerWidth = list ? 656 : 208;
-            navigation.CellAspect = list ? 112f / 656f : 370f / 208f;
-            grid.spacing = list ? new Vector2(0, 14) : new Vector2(16, 24);
+            navigation.Columns = list ? 1 : 2;
+            navigation.BannerWidth = list ? 656 : 316;
+            navigation.CellAspect = list ? 144f / 656f : 408f / 316f;
+            grid.spacing = list ? new Vector2(0, 0) : new Vector2(24, 40);
 
             var all = PlayableGames();
             PlayableGame[] games;
+            Text searchCount = null;
             float y = 0;
             if (categoryList)
             {
@@ -141,16 +141,32 @@ namespace PocketArcade
                 }
                 else if (tab == HomeTabFavourites) { shown = all.Where(g => IsFavourite(g.Id)); heading = "Favourites"; }
                 games = HomeSorted(shown);
-                if (tab == HomeTabSearch) y = 16;
+                if (tab == HomeTabSearch)
+                {
+                    searchCount = ReviewText(top, games.Length + " " + Loc.T(games.Length == 1 ? "result" : "results"), 32, 16, 500, 32, 24, PaperText3, false);
+                    searchCount.raycastTarget = false;
+                    y = 72;
+                }
+                else if (tab == HomeTabFavourites && games.Length == 0)
+                {
+                    // Centred star tile with a short explanation.
+                    var edge = Panel(top, PaperHair); edge.name = "Paper.Edge"; Place(edge, 286, 174, 148, 148); ReviewPlate(edge, PaperHair, 41);
+                    edge.GetComponent<Image>().raycastTarget = false;
+                    var tile = Panel(top, PaperSurface); tile.name = "Paper.Card"; Place(tile, 288, 176, 144, 144); ReviewPlate(tile, PaperSurface, 40);
+                    tile.GetComponent<Image>().raycastTarget = false;
+                    PaperIcon(tile, "PaperStar", 40, 40, 64, PaperAccent);
+                    var emptyTitle = ReviewText(top, Loc.T("No favourites yet"), 40, 360, 640, 56, 40, PaperText);
+                    emptyTitle.alignment = TextAnchor.MiddleCenter; emptyTitle.raycastTarget = false;
+                    var emptyNote = ReviewText(top, Loc.T("Tap the star on a game to keep it here"), 40, 432, 640, 48, 28, PaperText2, false);
+                    emptyNote.alignment = TextAnchor.MiddleCenter; emptyNote.raycastTarget = false;
+                    y = 560;
+                }
                 else
                 {
-                    HomeToolbar(top, y + 14, inCategory ? games.Length + " " + Loc.T("games") : Loc.T(heading) + " (" + games.Length + ")", list);
-                    y += 100;
-                }
-                if (tab == HomeTabFavourites && games.Length == 0)
-                {
-                    var empty = ReviewText(top, "Tap the star on a game to keep it here.", 40, y + 60, 640, 120, 32, HomeMuted);
-                    empty.alignment = TextAnchor.MiddleCenter;
+                    float rowY = tab == HomeTabHome ? y + 40 : y;
+                    if (inCategory || tab == HomeTabFavourites) HomeToolbar(top, rowY, games.Length + " " + Loc.T("games"), list);
+                    else HomeToolbar(top, rowY, Loc.T(heading), list, games.Length.ToString());
+                    y = rowY + 96;
                 }
             }
             top.sizeDelta = new Vector2(720, y);
@@ -162,7 +178,7 @@ namespace PocketArcade
             Canvas.ForceUpdateCanvases(); scroll.verticalNormalizedPosition = _launcherPosition;
             scroll.onValueChanged.AddListener(v => _launcherPosition = scroll.verticalNormalizedPosition);
 
-            if (tab == HomeTabSearch) HomeSearchHeader(page, content, all, list, scroll, navigation, headerH);
+            if (tab == HomeTabSearch) HomeSearchHeader(page, content, all, list, scroll, navigation, headerH, searchCount);
             else
             {
                 string title = tab == HomeTabFavourites ? "Favourites"
@@ -178,43 +194,63 @@ namespace PocketArcade
 
         private void HomeHeader(RectTransform page, string title, bool back, LauncherNavigation navigation, float height)
         {
-            var header = HomeGradient(page, Grape.C(0x4A2380), Grape.C(_homeTab == HomeTabHome ? 0x3F1F6F : 0x2E1A4F), 0, 0, 720, height);
-            header.name = "Reference.Header"; header.GetComponent<Image>().raycastTarget = true;
+            var header = Panel(page, PaperPage);
+            header.name = "Reference.Header"; Place(header, 0, 0, 720, height); header.GetComponent<Image>().raycastTarget = true;
             var toTop = header.gameObject.AddComponent<Button>(); toTop.transition = Selectable.Transition.None;
             toTop.onClick.AddListener(navigation.ScrollToTop);
-            float x = 36;
+            bool home = _homeTab == HomeTabHome;
+            if (home)
+            {
+                // Round grape with a small pencil badge, the wordmark, trophy and search.
+                var open = HomeShape(header, "Home.Profile", null, Color.clear, 32, 88, 80, 80, () => HomeGo(HomeTabProfile));
+                ProfileDisc(open.transform, -2, -2, 84, PaperHair);
+                ProfileDisc(open.transform, 0, 0, 80, PaperSurface);
+                HomeArt(open.transform, "Avatar_" + ProfileGrape, 2, 2, 76, 76);
+                ProfileDisc(open.transform, 48, 48, 40, PaperPage);
+                ProfileDisc(open.transform, 52, 52, 32, PaperText);
+                PaperIcon(open.transform, "PaperPencil", 59, 59, 18, PaperPage);
+                var mark = ReviewText(header, Loc.T("Pocket Arcade"), 136, 100, 380, 56, 36, PaperText);
+                mark.raycastTarget = false; mark.resizeTextForBestFit = true; mark.resizeTextMinSize = 22; mark.resizeTextMaxSize = 36;
+                var trophy = HomeShape(header, "Home.Trophy", null, Color.clear, 524, 88, 80, 80, () => HomeGo(HomeTabVineyard));
+                PaperIcon(trophy.transform, "PaperTrophy", 18, 18, 44, PaperText2);
+                var homeSearch = HomeShape(header, "Home.Search", null, Color.clear, 608, 88, 80, 80, () => HomeGo(HomeTabSearch));
+                PaperIcon(homeSearch.transform, "PaperSearch", 18, 18, 44, PaperText2);
+                return;
+            }
+            float x = 40;
             if (back)
             {
-                ReviewCircle(header, "Home.Back", "chevron0", null, 32, 90, 76, Color.white, Grape.DayPrimary, () => HomeGo(HomeTabCategories));
-                x = 132;
+                var arrow = HomeShape(header, "Home.Back", null, Color.clear, 16, 88, 80, 80, () => HomeGo(HomeTabCategories));
+                PaperIcon(arrow.transform, "PaperBack", 18, 18, 44, PaperText2);
+                x = 112;
             }
-            if (_homeTab == HomeTabHome) HomeGreeting(header);
-            else ReviewText(header, title, x, 90, 500 - x, 76, 44, Color.white);
-            var search = HomeShape(header, "Home.Search", Grape.Octagon, Color.white, 608, 90, 76, 76, () => HomeGo(HomeTabSearch));
-            HomeSprite(search.transform, "search", Grape.DayPrimary, 38, 38);
-            GrapeDrop(search, 6);
-            if (_homeTab == HomeTabHome)
+            var heading = ReviewText(header, title, x, 88, 500 - x, 80, 40, PaperText); heading.raycastTarget = false;
+            heading.resizeTextForBestFit = true; heading.resizeTextMinSize = 24; heading.resizeTextMaxSize = 40;
+            if (_homeTab != HomeTabFavourites)
             {
-                var trophy = HomeShape(header, "Home.Trophy", Grape.Octagon, Grape.C(0xFFC23D), 516, 90, 76, 76, () => HomeGo(HomeTabVineyard));
-                HomeSprite(trophy.transform, "cup", Grape.C(0x5A3600), 38, 38);
-                GrapeDrop(trophy, 6);
+                var search = HomeShape(header, "Home.Search", null, Color.clear, 616, 88, 80, 80, () => HomeGo(HomeTabSearch));
+                PaperIcon(search.transform, "PaperSearch", 18, 18, 44, PaperText2);
             }
         }
 
         private void HomeSearchHeader(RectTransform page, RectTransform content, PlayableGame[] all, bool list,
-            ScrollRect scroll, LauncherNavigation navigation, float height)
+            ScrollRect scroll, LauncherNavigation navigation, float height, Text resultCount = null)
         {
-            var header = HomeGradient(page, Grape.C(0x4A2380), Grape.C(0x2E1A4F), 0, 0, 720, height);
-            header.name = "Reference.Header";
-            ReviewCircle(header, "Home.Back", "chevron0", null, 32, 90, 76, Color.white, Grape.DayPrimary, () => HomeGo(HomeTabHome));
-            var box = Panel(header, Color.white); box.name = "Home.SearchBox"; Place(box, 130, 90, 558, 76);
-            ReviewPlate(box, Color.white, 38);
-            var hint = ReviewText(box, Loc.T("Search 60 games"), 30, 8, 500, 60, 30, Grape.C(0x9A8CB5));
-            var typed = ReviewText(box, "", 30, 8, 500, 60, 30, Grape.DayInk);
+            var header = Panel(page, PaperPage);
+            header.name = "Reference.Header"; Place(header, 0, 0, 720, height);
+            var arrow = HomeShape(header, "Home.Back", null, Color.clear, 16, 88, 80, 80, () => HomeGo(HomeTabHome));
+            PaperIcon(arrow.transform, "PaperBack", 18, 18, 44, PaperText2);
+            var edge = Panel(header, PaperHair2); edge.name = "Home.SearchEdge"; Place(edge, 104, 88, 592, 80); ReviewPlate(edge, PaperHair2, 20);
+            edge.GetComponent<Image>().raycastTarget = false;
+            var box = Panel(header, PaperSurface); box.name = "Home.SearchBox"; Place(box, 106, 90, 588, 76);
+            ReviewPlate(box, PaperSurface, 18);
+            var hint = ReviewText(box, Loc.T("Search 60 games").Replace("60", all.Length.ToString()), 24, 8, 540, 60, 30, PaperText3, false);
+            var typed = ReviewText(box, "", 24, 8, 540, 60, 30, PaperText, false);
             typed.supportRichText = false;
             var input = box.gameObject.AddComponent<InputField>();
             input.textComponent = typed; input.placeholder = hint; input.targetGraphic = box.GetComponent<Image>();
             input.characterLimit = 30;
+            input.customCaretColor = true; input.caretColor = PaperAccent;
 
             Action<string> apply = query =>
             {
@@ -227,6 +263,7 @@ namespace PocketArcade
                 var found = HomeSorted(all.Where(g => q.Length == 0 || Loc.T(g.Title).IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0
                     || g.Title.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0));
                 for (int i = 0; i < found.Length; i++) HomeGameCell(content, found[i], i, list, scroll, navigation);
+                if (resultCount != null) resultCount.text = found.Length + " " + Loc.T(found.Length == 1 ? "result" : "results");
                 navigation.Refresh();
             };
             input.text = _homeQuery;
@@ -234,51 +271,63 @@ namespace PocketArcade
             input.onValueChanged.AddListener(value => apply(value));
         }
 
-        private void HomeToolbar(RectTransform top, float y, string heading, bool list)
+        // Left: the section heading (with a muted count) or just a muted "N games". Right: sort text and the grid/list toggle.
+        private void HomeToolbar(RectTransform top, float y, string heading, bool list, string count = null)
         {
-            var title = ReviewText(top, heading, 36, y, 380, 56, 32, ReviewInk);
-            title.resizeTextForBestFit = true; title.resizeTextMinSize = 20; title.resizeTextMaxSize = 32;
-            var toggle = Panel(top, HomeCard); Place(toggle, 432, y, 128, 56); ReviewPlate(toggle, HomeCard, 18);
+            if (count != null)
+            {
+                var title = ReviewText(top, heading, 32, y + 12, 330, 48, 32, PaperText);
+                title.raycastTarget = false; title.horizontalOverflow = HorizontalWrapMode.Overflow;
+                float after = 32 + Mathf.Min(330f, Mathf.Ceil(title.preferredWidth)) + 16;
+                var number = ReviewText(top, count, after, y + 14, 100, 44, 26, PaperText3, false);
+                number.raycastTarget = false;
+            }
+            else
+            {
+                var note = ReviewText(top, heading, 32, y + 14, 300, 44, 26, PaperText3, false);
+                note.raycastTarget = false;
+            }
             for (int i = 0; i < 2; i++)
             {
                 bool asList = i == 1, active = asList == list;
-                Color fill = active ? Grape.DayPrimary : HomeCard, ink = active ? Color.white : HomeMuted;
-                var button = HomeShape(toggle, asList ? "Home.List" : "Home.Grid", GrapeBevel, fill, 4 + i * 64, 4, 56, 48, () =>
+                var button = HomeShape(top, asList ? "Home.List" : "Home.Grid", null, Color.clear, 552 + i * 72, y + 4, 64, 64, () =>
                 {
                     PlayerPrefs.SetInt(HomeListKey, asList ? 1 : 0); PlayerPrefs.Save(); _launcherPosition = 1; ShowLauncher();
                 });
-                HomeSprite(button.transform, asList ? "list" : "grid", ink, 28, 24);
+                if (active) ReviewPlate(button.GetComponent<RectTransform>(), PaperHair, 16);
+                PaperIcon(button.transform, asList ? "PaperList" : "PaperGrid", 14, 14, 36, active ? PaperText : PaperText2);
             }
             int sort = Mathf.Clamp(PlayerPrefs.GetInt(HomeSortKey, 0), 0, HomeSortNames.Length - 1);
-            var sorter = ReviewButton(top, "Home.Sort", Loc.T(HomeSortNames[sort]), HomeCard, () =>
+            var sorter = HomeShape(top, "Home.Sort", null, Color.clear, 328, y + 4, 200, 64, () =>
             {
                 PlayerPrefs.SetInt(HomeSortKey, (sort + 1) % HomeSortNames.Length); PlayerPrefs.Save(); _launcherPosition = 1; ShowLauncher();
-            }, 572, y, 120, 56);
-            ReviewPlate(sorter.GetComponent<RectTransform>(), HomeCard, 18);
-            var label = sorter.GetComponentInChildren<Text>();
-            label.color = ReviewInk; label.rectTransform.offsetMax = new Vector2(-30, 0);
-            HomeSprite(sorter.transform, "down", ReviewInk, 100, 28);
-            label.resizeTextForBestFit = true; label.resizeTextMinSize = 16; label.resizeTextMaxSize = 26;
+            });
+            var label = PaperHomeLabel(sorter.transform, Loc.T(HomeSortNames[sort]), 0, 8, 162, 48, 26, PaperText2, false, 16);
+            label.alignment = TextAnchor.MiddleRight;
+            PaperIcon(sorter.transform, "PaperDown", 168, 18, 28, PaperText2);
         }
 
-        private void HomeNav(RectTransform page, int tab, float h, float navH)
+        // activeIndex >= 0 forces that bar item to show as active (Settings has no tab of its own);
+        // -1 keeps the usual rule from "tab".
+        private void HomeNav(RectTransform page, int tab, float h, float navH, int activeIndex = -1)
         {
-            var bar = Panel(page, HomeCard); bar.name = "Home.Nav"; Place(bar, 0, h - navH, 720, navH);
-            string[] names = { "Home", "Categories", "Favourites", "Settings" }, icons = { "home", "cats", "star", "gear" };
+            var bar = Panel(page, PaperSurface); bar.name = "Home.Nav"; Place(bar, 0, h - navH, 720, navH);
+            PaperLine(bar, 0, 0, 720, 2);
+            string[] names = { "Home", "Categories", "Favourites", "Settings" }, icons = { "PaperHome", "PaperCats", "PaperStar", "PaperSettings" };
             for (int i = 0; i < names.Length; i++)
             {
                 int index = i;
-                bool active = i == tab || (tab == HomeTabSearch && i == 0);
-                Color ink = active ? HomeAccent : Grape.C(0x9A8CB5);
+                bool active = activeIndex >= 0 ? i == activeIndex : (i == tab || (tab == HomeTabSearch && i == 0));
+                Color ink = active ? PaperAccent : PaperText3;
                 var button = HomeShape(bar, i == 3 ? "Launcher.Settings" : "Home.Tab." + names[i], null, Color.clear, i * 180, 0, 180, navH, () =>
                 {
                     if (index == 3) { _referenceSettingsReturn = null; ShowSettings(); return; }
                     if (index == HomeTabHome) _homeFilter = -1;
                     HomeGo(index);
                 });
-                HomeSprite(button.transform, icons[i], ink, 90, 34);
-                var text = ReviewText(button.transform, Loc.T(names[i]), 0, 62, 180, 40, 21, ink);
-                text.alignment = TextAnchor.MiddleCenter;
+                PaperIcon(button.transform, icons[i], 68, 16, 44, ink);
+                var text = ReviewText(button.transform, Loc.T(names[i]), 0, 68, 180, 36, 22, ink, false);
+                text.alignment = TextAnchor.MiddleCenter; text.raycastTarget = false;
             }
         }
 
@@ -286,28 +335,35 @@ namespace PocketArcade
 
         private float HomeSpotlight(RectTransform top, PlayableGame[] all, ScrollRect scroll)
         {
-            HomeGradient(top, Grape.C(0x3F1F6F), Grape.C(0x2E1A4F), 0, 0, 720, 280);
-
             // Today's pick: one game per calendar day.
             var today = DateTime.Now;
             var pick = all[(today.Year * 367 + today.DayOfYear) % all.Length];
-            var card = HomeShape(top, "Home.TodaysPick", GrapeBevel, Grape.C(0x8A4FD6), 32, 6, 656, 340, () => HomeOpen(pick, scroll));
-            GrapeDrop(card, 12);
-            var glow = Panel(card.transform, Grape.C(0xFFD25A, 140)); Place(glow, 268, 4, 380, 330);
-            glow.GetComponent<Image>().sprite = HomeGlow(); glow.GetComponent<Image>().raycastTarget = false;
-            ReviewText(card.transform, Loc.T("TODAY'S PICK"), 36, 26, 360, 40, 26, Grape.C(0xFFD25A));
-            var name = ReviewText(card.transform, Loc.T(pick.Title), 36, 76, 360, 84, 58, Color.white);
-            name.resizeTextForBestFit = true; name.resizeTextMinSize = 28; name.resizeTextMaxSize = 58;
-            var about = ReviewText(card.transform, (Loc.Current == "en" ? RewordedDescription(pick.Id) : null) ?? Loc.T(pick.Summary), 36, 142, 360, 62, 23, Grape.C(0xEADFFF), false);
-            about.verticalOverflow = VerticalWrapMode.Truncate;
-            var play = Panel(card.transform, Grape.C(0xFFC23D)); Place(play, 36, 226, 210, 76); GrapeDrop(play.GetComponent<Image>(), 8);
-            var playImage = play.GetComponent<Image>(); playImage.sprite = GrapeBevel; playImage.type = Image.Type.Sliced; playImage.raycastTarget = false;
-            ReviewText(play, Loc.T("PLAY"), 0, 0, 210, 76, 38, Grape.C(0x3A1E00)).alignment = TextAnchor.MiddleCenter;
-            HomeThumb(card.transform, pick.Id, 408, 34, 216, 272, 30);
+            var card = PaperCard(top, 32, 16, 656, 368, 24);
+            var inset = Panel(card, PaperHair); inset.name = "Paper.Inset"; Place(inset, 8, 8, 640, 352); ReviewPlate(inset, PaperHair, 16);
+            inset.GetComponent<Image>().raycastTarget = false;
+            var insetFill = Panel(card, PaperSurface); insetFill.name = "Paper.InsetFill"; Place(insetFill, 10, 10, 636, 348); ReviewPlate(insetFill, PaperSurface, 14);
+            insetFill.GetComponent<Image>().raycastTarget = false;
+            HomeShape(card, "Home.TodaysPick", null, Color.clear, 0, 0, 656, 368, () => HomeOpen(pick, scroll));
+            PaperSeal(card, 40, 48, 16);
+            ReviewText(card, Loc.T("Today's pick"), 72, 40, 300, 32, 24, PaperText3, false);
+            var name = ReviewText(card, Loc.T(pick.Title), 40, 88, 320, 64, 56, PaperText);
+            name.resizeTextForBestFit = true; name.resizeTextMinSize = 28; name.resizeTextMaxSize = 56;
+            string sentence = (Loc.Current == "en" ? RewordedDescription(pick.Id) : null) ?? Loc.T(pick.Summary);
+            sentence = sentence.TrimEnd('.', '!');
+            var about = ReviewText(card, sentence, 40, 160, 320, 84, 26, PaperText2, false);
+            about.verticalOverflow = VerticalWrapMode.Truncate; about.lineSpacing = 1.3f;
+            var play = PaperPrimaryButton(card, "Home.TodaysPick.Play", Loc.T("Play"), 40, 256, 192, 72, () => HomeOpen(pick, scroll), 28, 16);
+            // The caption is the last child; the stock button text is still waiting to be destroyed.
+            var playCaption = play.transform.GetChild(play.transform.childCount - 1).GetComponent<Text>();
+            if (playCaption != null) { playCaption.alignment = TextAnchor.MiddleLeft; Place(playCaption.rectTransform, 92, 0, 92, 72); }
+            PaperIcon(play.transform, "PaperPlay", 48, 24, 24, PaperOnAccent);
+            PaperHomeShadow(card, 392, 72, 224, 224, 20);
+            PaperHomeThumb(card, pick.Id, 392, 72, 224, 20);
 
-            // Category filters (swipe sideways).
-            float y = 376;
-            var strip = Panel(top, new Color(1, 1, 1, 0)); strip.name = "Home.Filters"; Place(strip, 0, y, 720, 76);
+            // Category tabs: plain text, burgundy underline on the active one, fading out at the right edge.
+            float y = 432;
+            PaperLine(top, 0, y + 62, 720, 2);
+            var strip = Panel(top, new Color(1, 1, 1, 0)); strip.name = "Home.Filters"; Place(strip, 0, y, 720, 64);
             strip.gameObject.AddComponent<RectMask2D>();
             var row = new GameObject("Filters", typeof(RectTransform)).GetComponent<RectTransform>();
             row.SetParent(strip, false);
@@ -315,66 +371,67 @@ namespace PocketArcade
             for (int i = -1; i < HomeCategoryNames.Length; i++)
             {
                 int index = i;
-                string label = Loc.T(i < 0 ? "All" : HomeCategoryNames[i]);
+                string tabName = Loc.T(i < 0 ? "All" : HomeCategoryNames[i]);
                 bool active = _homeFilter == i;
-                float width = 74 + label.Length * 17;
-                Color fill = active ? Grape.DayPrimary : HomeCard;
-                var chip = ReviewButton(row, "Home.Filter." + (i + 1), "", fill, () => { _homeFilter = index; ShowLauncher(); }, x, 4, width, 66);
-                ReviewPlate(chip.GetComponent<RectTransform>(), fill, 33);
-                if (i >= 0)
+                var tab = HomeShape(row, "Home.Filter." + (i + 1), null, Color.clear, x, 0, 120, 64, () => { _homeFilter = index; ShowLauncher(); });
+                var tabText = ReviewText(tab.transform, tabName, 0, 0, 400, 58, 26, active ? PaperText : PaperText3, false);
+                tabText.raycastTarget = false; tabText.horizontalOverflow = HorizontalWrapMode.Overflow;
+                float width = Mathf.Ceil(tabText.preferredWidth) + 4;
+                Place(tab.GetComponent<RectTransform>(), x, 0, width, 64); Place(tabText.rectTransform, 0, 0, width, 58);
+                if (active)
                 {
-                    var dot = Panel(chip.transform, Grape.C(HomeCategoryColors[i])); Place(dot, 20, 24, 18, 18);
-                    var image = dot.GetComponent<Image>(); image.sprite = ReviewDisc(); image.raycastTarget = false;
+                    var underline = Panel(tab.transform, PaperAccent); underline.name = "Paper.Underline";
+                    Place(underline, 0, 58, width, 4); underline.GetComponent<Image>().raycastTarget = false;
                 }
-                var text = ReviewText(chip.transform, label, i < 0 ? 0 : 36, 0, i < 0 ? width : width - 40, 66, 27, active ? Color.white : ReviewInk);
-                text.alignment = TextAnchor.MiddleCenter;
-                x += width + 12;
+                x += width + 40;
             }
-            Place(row, 0, 0, x + 20, 76);
+            Place(row, 0, 0, x, 64);
             var side = strip.gameObject.AddComponent<HomeSideScroll>();
             side.content = row; side.viewport = strip; side.vertical = false; side.Outer = scroll;
             row.anchoredPosition = new Vector2(_homeStripX, 0);
             side.onValueChanged.AddListener(v => _homeStripX = row.anchoredPosition.x);
-            y += 100;
+            PaperHomeFadeRight(strip, 630, 0, 90, 62);
+            y += 64;
 
             // Continue playing and recently played appear after the first game.
             var recent = HomeRecent().Select(id => all.FirstOrDefault(g => g.Id == id)).Where(g => g != null).ToList();
             if (recent.Count == 0) return y;
             var last = recent[0];
-            var resume = HomeShape(top, "Home.Continue", null, HomeCard, 32, y, 656, 156, () => HomeOpen(last, scroll));
-            ReviewPlate(resume.GetComponent<RectTransform>(), HomeCard, 36);
-            HomeThumb(resume.transform, last.Id, 18, 16, 108, 124, 22);
-            ReviewText(resume.transform, Loc.T("CONTINUE PLAYING"), 152, 18, 380, 32, 21, HomeAccent);
-            var lastName = ReviewText(resume.transform, Loc.T(last.Title), 152, 52, 380, 52, 36, ReviewInk);
-            lastName.resizeTextForBestFit = true; lastName.resizeTextMinSize = 22; lastName.resizeTextMaxSize = 36;
+            y += 48;
+            var resume = HomeShape(top, "Home.Continue", null, Color.clear, 32, y, 656, 128, () => HomeOpen(last, scroll));
+            PaperHomeThumb(resume.transform, last.Id, 0, 8, 112, 28);
+            PaperHomeLabel(resume.transform, Loc.T(last.Title), 136, 12, 424, 44, 32, PaperText, true, 20);
+            string resumeLine = Loc.T("Continue");
             var setup = SetupInfoFor(last.Id);
             if (setup != null && setup.LevelLine)
             {
                 int tier = ReferenceDifficultyFor(last.Id);
                 string track = last.Id == "99_WATERSORT" || last.Id == "118_RINGSORT" ? SortTrack(last.Id, tier) : last.Id;
                 int level = Level(track);
+                resumeLine += " · " + Loc.Numbered("Level", level);
                 // The bar shows progress through the current set of ten levels.
-                Color rail = Grape.C(ReferenceDarkMode ? 0x463663 : 0xE4DBF6);
-                var empty = Panel(resume.transform, rail); Place(empty, 152, 114, 300, 16); ReviewPlate(empty, rail, 8);
-                var filled = Panel(resume.transform, Grape.C(0x3FB46A)); Place(filled, 152, 114, 30 * ((level - 1) % 10 + 1), 16);
-                ReviewPlate(filled, Grape.C(0x3FB46A), 8);
-                empty.GetComponent<Image>().raycastTarget = filled.GetComponent<Image>().raycastTarget = false;
-                ReviewText(resume.transform, Loc.Numbered("Level", level), 472, 104, 90, 36, 21, HomeMuted);
+                var rail = Panel(resume.transform, PaperHair); Place(rail, 136, 106, 424, 6); ReviewPlate(rail, PaperHair, 3);
+                var filled = Panel(resume.transform, PaperAccent); Place(filled, 136, 106, 42.4f * ((level - 1) % 10 + 1), 6);
+                ReviewPlate(filled, PaperAccent, 3);
+                rail.GetComponent<Image>().raycastTarget = filled.GetComponent<Image>().raycastTarget = false;
             }
-            var go = Panel(resume.transform, Grape.C(0x3FB46A)); Place(go, 560, 42, 72, 72);
-            go.GetComponent<Image>().sprite = Grape.Octagon; go.GetComponent<Image>().raycastTarget = false;
-            GrapeDrop(go.GetComponent<Image>(), 6);
-            HomeSprite(go, "play", Color.white, 37, 36);
-            y += 180;
+            var resumeText = ReviewText(resume.transform, resumeLine, 136, 58, 424, 34, 24, PaperText3, false);
+            resumeText.raycastTarget = false;
+            PaperDisc(resume.transform, 584, 28, 72, PaperAccent);
+            PaperIcon(resume.transform, "PaperPlay", 610, 52, 24, PaperOnAccent);
+            y += 128 + 48;
 
-            ReviewText(top, Loc.T("Recently played"), 36, y, 500, 44, 32, ReviewInk);
+            var recentTitle = ReviewText(top, Loc.T("Recently played"), 32, y, 500, 48, 32, PaperText);
+            recentTitle.raycastTarget = false;
+            y += 72;
             for (int i = 0; i < Mathf.Min(5, recent.Count); i++)
             {
                 var game = recent[i];
-                var tile = HomeShape(top, "Home.Recent." + game.Id, null, Color.clear, 32 + i * 134, y + 54, 120, 120, () => HomeOpen(game, scroll));
-                HomeThumb(tile.transform, game.Id, 0, 0, 120, 120, 36);
+                var tile = HomeShape(top, "Home.Recent." + game.Id, null, Color.clear, 32 + i * 136, y, 112, 148, () => HomeOpen(game, scroll));
+                PaperHomeThumb(tile.transform, game.Id, 0, 0, 112, 28);
+                PaperHomeLabel(tile.transform, Loc.T(game.Title), 0, 118, 112, 30, 22, PaperText2, false, 14);
             }
-            return y + 184;
+            return y + 148;
         }
 
         private float HomeCategoryCards(RectTransform top, PlayableGame[] all)
@@ -383,25 +440,22 @@ namespace PocketArcade
             {
                 bool everything = i == HomeCategoryNames.Length;
                 int index = everything ? -2 : i;
-                float x = 32 + (i % 2) * 336, y = 24 + (i / 2) * 308;
-                Color fill = everything ? Grape.DayPrimary : Grape.C(HomeCategoryColors[i]);
+                float x = 32 + (i % 2) * 340, y = 16 + (i / 2) * 436;
                 // -2 means "all games" inside the Categories tab.
-                var card = HomeShape(top, "Home.Category." + i, GrapeBevel, fill, x, y, 320, 286, () => HomeGo(HomeTabCategories, index));
-                GrapeDrop(card, 10);
-                if (everything)
-                {
-                    ReviewText(card.transform, all.Length.ToString(), 0, 50, 320, 120, 96, Grape.C(0xFFC23D)).alignment = TextAnchor.MiddleCenter;
-                    ReviewText(card.transform, Loc.T("All games"), 0, 190, 320, 56, 38, Color.white).alignment = TextAnchor.MiddleCenter;
-                    continue;
-                }
-                var ids = HomeCategoryGames[i];
-                HomeThumb(card.transform, ids[1 % ids.Length], 26, 40, 104, 124, 20);
-                HomeThumb(card.transform, ids[0], 190, 40, 104, 124, 20);
-                HomeThumb(card.transform, ids[2 % ids.Length], 103, 22, 114, 150, 20);
-                ReviewText(card.transform, Loc.T(HomeCategoryNames[i]), 28, 190, 270, 50, 38, Color.white);
-                ReviewText(card.transform, ids.Length + " " + Loc.T("games"), 28, 242, 270, 32, 23, Color.white, false);
+                var card = PaperCard(top, x, y, 316, 412, 24);
+                HomeShape(card, "Home.Category." + i, null, Color.clear, 0, 0, 316, 412, () => HomeGo(HomeTabCategories, index));
+                string[] ids = everything
+                    ? new[] { HomeCategoryGames[0][0], HomeCategoryGames[2][3], HomeCategoryGames[4][0], HomeCategoryGames[6][0] }
+                    : HomeCategoryGames[i];
+                for (int k = 0; k < 4; k++) PaperHomeThumb(card, ids[k % ids.Length], 20 + (k % 2) * 142, 20 + (k / 2) * 142, 134, 16);
+                string title = everything ? "All games" : HomeCategoryNames[i];
+                int total = everything ? all.Length : ids.Length;
+                Color dot = everything ? PaperAccent : Grape.C(HomeCategoryColors[i]);
+                PaperHomeLabel(card, Loc.T(title), 20, 316, 276, 40, 30, PaperText, true, 18);
+                PaperDisc(card, 20, 370, 12, dot);
+                PaperHomeLabel(card, total + " " + Loc.T("games"), 44, 360, 250, 32, 24, PaperText3, false, 16);
             }
-            return 24 + 4 * 308;
+            return 16 + 4 * 436;
         }
 
         // ---- Game cards --------------------------------------------------------
@@ -413,61 +467,57 @@ namespace PocketArcade
             var banner = new GameObject("Banner", typeof(RectTransform)).GetComponent<RectTransform>();
             banner.SetParent(cell, false);
             banner.anchorMin = banner.anchorMax = banner.pivot = new Vector2(.5f, .5f);
-            banner.sizeDelta = list ? new Vector2(656, 112) : new Vector2(208, 370);
+            banner.sizeDelta = list ? new Vector2(656, 144) : new Vector2(316, 408);
             banner.anchoredPosition = Vector2.zero;
 
-            Color frameColor = HomeCard;
-            var frame = Panel(banner, frameColor); frame.name = "Frame"; Stretch(frame);
-            ReviewPlate(frame, frameColor, list ? 30 : 28); frame.GetComponent<Image>().raycastTarget = false;
-            if (!list) GrapeDrop(frame.GetComponent<Image>(), 8);
-            var card = ReviewButton(banner, "Launch_" + game.Id, "", frameColor, () => HomeOpen(game, scroll), 0, 0, 1, 1);
-            var cardRect = card.GetComponent<RectTransform>();
-            if (list) Place(cardRect, 12, 11, 70, 90); else Place(cardRect, 8, 8, 192, 248);
-            ReviewPlate(cardRect, frameColor, list ? 18 : 22);
+            if (!list) PaperHomeShadow(banner, 0, 0, 316, 316, 28);
+            var card = ReviewButton(banner, "Launch_" + game.Id, "", PaperSurface, () => HomeOpen(game, scroll), 0, list ? 16 : 0, list ? 112 : 316, list ? 112 : 316);
+            ReviewPlate(card.GetComponent<RectTransform>(), PaperSurface, 28);
             card.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-            if (!AddPoster(card.transform, game.Id))
+            if (!AddPoster(card.transform, game.Id, 1f, .58f))
             {
                 var art = new GameObject("Fallback illustration", typeof(RectTransform), typeof(CanvasRenderer), typeof(LauncherArtwork)).GetComponent<LauncherArtwork>();
                 art.transform.SetParent(card.transform, false); Stretch(art.rectTransform); art.SetGame(game.Id);
                 AddLauncherNumbers(card.transform, game.Id);
             }
 
+            // Genre dot, genre and the saved stat; the seal marks a game that has been played.
+            int c = Array.FindIndex(HomeCategoryGames, ids => ids.Contains(game.Id));
+            string stat = HomeCardLine(game.Id);
+            bool played = stat != null;
+            string meta = "";
+            if (c >= 0) meta = Loc.T(HomeCategoryNames[c]);
+            if (stat != null) meta = meta.Length > 0 ? meta + " · " + stat : stat;
+            Color genreColor = Grape.C(c >= 0 ? HomeCategoryColors[c] : 0x8A6A4A);
+
             if (list)
             {
                 // The whole row opens the game.
-                HomeShape(banner, "Row", null, Color.clear, 0, 0, 656, 112, () => HomeOpen(game, scroll));
-                var name = ReviewText(banner, Loc.T(game.Title), 106, 14, 450, 48, 31, ReviewInk);
-                name.resizeTextForBestFit = true; name.resizeTextMinSize = 20; name.resizeTextMaxSize = 31;
-                int c = Array.FindIndex(HomeCategoryGames, ids => ids.Contains(game.Id));
-                if (c >= 0) ReviewText(banner, Loc.T(HomeCategoryNames[c]), 106, 64, 300, 32, 22, Grape.C(HomeCategoryColors[c]));
-                if (IsFavourite(game.Id)) HomeSprite(banner, "star", Grape.C(0xE8A600), 600, 56);
+                HomeShape(banner, "Row", null, Color.clear, 120, 0, 536, 144, () => HomeOpen(game, scroll));
+                float textWidth = (played ? 576 : 620) - 24 - 136;
+                PaperHomeLabel(banner, Loc.T(game.Title), 136, 34, textWidth, 40, 30, PaperText, true, 18);
+                if (c >= 0) PaperDisc(banner, 136, 88, 12, genreColor);
+                PaperHomeLabel(banner, meta, c >= 0 ? 160 : 136, 78, textWidth - (c >= 0 ? 24 : 0), 32, 24, PaperText3, false, 16);
+                if (played) PaperSeal(banner, 576, 62, 20);
+                PaperIcon(banner, "PaperChevron", 620, 54, 36, PaperText3);
+                PaperLine(banner, 0, 142, 656, 2);
             }
-            if (!list)
+            else
             {
                 // The whole card opens the game, not only the poster.
-                HomeShape(banner, "Row", null, Color.clear, 0, 256, 208, 114, () => HomeOpen(game, scroll));
-                int c = Array.FindIndex(HomeCategoryGames, ids => ids.Contains(game.Id));
-                if (c >= 0)
+                HomeShape(banner, "Row", null, Color.clear, 0, 316, 316, 92, () => HomeOpen(game, scroll));
+                if (_homeTab == HomeTabFavourites)
                 {
-                    float width = 30 + HomeCategoryNames[c].Length * 13;
-                    var pill = HomePlate(banner, 16, 222, width, 36, Grape.C(HomeCategoryColors[c]), 0, 18);
-                    ReviewText(pill, Loc.T(HomeCategoryNames[c]), 0, 0, width, 36, 19, Color.white).alignment = TextAnchor.MiddleCenter;
+                    var badgeColor = PaperSurface; badgeColor.a = .92f;
+                    var badge = Panel(banner, badgeColor); badge.name = "Paper.FavBadge";
+                    badge.GetComponent<Image>().sprite = ReviewDisc(); badge.GetComponent<Image>().raycastTarget = false;
+                    Place(badge, 244, 16, 56, 56);
+                    PaperIcon(badge, "PaperStarFill", 12, 12, 32, PaperAccent);
                 }
-                var title = ReviewText(banner, Loc.T(game.Title), 8, 270, 192, 44, 27, ReviewInk);
-                title.alignment = TextAnchor.MiddleCenter;
-                title.resizeTextForBestFit = true; title.resizeTextMinSize = 16; title.resizeTextMaxSize = 27;
-                string line = HomeCardLine(game.Id);
-                if (line != null)
-                {
-                    var info = HomePlate(banner, 20, 318, 168, 38, Grape.C(ReferenceDarkMode ? 0x372955 : 0xF0EAFB), 0, 19);
-                    var cupIcon = HomeArt(info, "Home_cup", 8, 1, 36, 36); cupIcon.color = Grape.C(0xE8A600);
-                    ReviewText(info, line, 40, 0, 124, 38, 21, HomeMuted, false).alignment = TextAnchor.MiddleCenter;
-                }
-                else
-                {
-                    ReviewText(banner, Loc.T("Not played yet"), 8, 318, 192, 38, 20, Grape.C(0x9A8CB5), false).alignment = TextAnchor.MiddleCenter;
-                    HomeArt(banner, "Home_ribbon", 138, -8, 76, 48);
-                }
+                PaperHomeLabel(banner, Loc.T(game.Title), 0, 332, played ? 262 : 316, 40, 30, PaperText, true, 18);
+                if (played) PaperSeal(banner, 290, 342, 20);
+                if (c >= 0) PaperDisc(banner, 0, 386, 12, genreColor);
+                PaperHomeLabel(banner, meta, c >= 0 ? 24 : 0, 376, c >= 0 ? 292 : 316, 32, 24, PaperText3, false, 16);
             }
             card.gameObject.AddComponent<LauncherCardFocus>().Initialize(navigation, index);
         }

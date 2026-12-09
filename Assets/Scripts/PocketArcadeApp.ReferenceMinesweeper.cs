@@ -26,20 +26,18 @@ namespace PocketArcade
         // setup shows three tiers).
         private static readonly int[,] MinesTiers = { { 8, 8, 8 }, { 9, 10, 15 }, { 9, 14, 27 }, { 10, 15, 35 }, { 11, 16, 42 } };
         private const string MinesSolvedSinceGiftKey = "minesweeper.giftcount", MinesGiftEveryKey = "minesweeper.giftevery";
-        private static readonly Color MinesPage = new Color32(36, 28, 82, 255);          // #414A53
-        private static readonly Color MinesPill = new Color32(67, 40, 122, 255);          // #1A191F
-        private static readonly Color MinesTeal = new Color32(65, 216, 183, 255);        // #41D8B7
-        private static readonly Color MinesCounter = new Color32(107, 75, 184, 255);    // #76849F
-        private static readonly Color MinesDigSelected = new Color32(47, 190, 122, 255); // #78C63F
-        private static readonly Color MinesModeIdle = new Color32(92, 74, 140, 255);     // #50596A
-        private static readonly Color MinesFrame = new Color32(57, 36, 110, 255);         // #282B30
+        private static Color MinesCounter { get { return ReferenceDarkMode ? Grape.C(0x4A3F52) : Grape.C(0x2B2230); } }
+        private static Color MinesDigSelected { get { return PaperAccent; } }
+        private static Color MinesModeIdle { get { return PaperSurface; } }
+        private static readonly Color MinesGrass = new Color32(0x72, 0xB0, 0x78, 255);
+        private static readonly Color MinesSand = new Color32(0xEE, 0xDE, 0xB8, 255);
+        private static readonly Color MinesSandLip = new Color32(0xC4, 0xAE, 0x82, 255);
         private static readonly Color MinesHint = new Color32(253, 192, 50, 255);        // #FDC032
         private static readonly Color MinesExploded = new Color(1f, .004f, 0f, 1f);      // TileMine tinted to ~#FD0100
         // Digits 4-8 are not in the recordings or the APK sprites; independent colours.
-        private static readonly Color MinesCover = new Color32(230, 220, 255, 255);     // lavender tint over the tile picture
         private static readonly Color[] MinesDigitColors = {
-            new Color32(95, 216, 255, 255), new Color32(87, 224, 138, 255), new Color32(255, 122, 143, 255),
-            new Color32(255, 206, 92, 255), new Color32(207, 196, 234, 255) };
+            new Color32(0x24, 0x40, 0x7A, 255), new Color32(0x8A, 0x25, 0x40, 255), new Color32(0x2F, 0x83, 0x7F, 255),
+            new Color32(0x2A, 0x1E, 0x2E, 255), new Color32(0x6F, 0x63, 0x72, 255) };
 
         private MinesweeperBoard MinesNewBoard(int tier)
         {
@@ -70,10 +68,11 @@ namespace PocketArcade
             save();
             Action newBoard = () => { _minesweeper = MinesNewBoard(tier); SaveStore.Write("minesweeper.v1", _minesweeper.Save()); ShowReferenceMinesweeper(); };
 
-            var page = ReviewPage(MinesPage, "Reference.Minesweeper");
+            var page = ReviewPage(PaperPage, "Reference.Minesweeper");
+            PzClearBackdrop(page);
             _back = () => BackToLobby(id);
-            ReviewCircle(page, "Minesweeper.Back", "chevron0", null, 18, 110, 97, Color.white, ReviewPink, () => BackToLobby(id));
-            ReviewCircle(page, "Minesweeper.Restart", "restart", null, 604, 110, 97, Color.white, ReviewPink, () =>
+            PzHeaderBack(page, "Minesweeper.Back", () => BackToLobby(id));
+            PzHeaderRestart(page, "Minesweeper.Restart", () =>
             {
                 // Shared restart strings of the original streak games: a restart mid-board counts as a loss.
                 if (board.Started && !board.Lost && !board.Won)
@@ -81,16 +80,29 @@ namespace PocketArcade
                         () => { Streak(id, false); newBoard(); AnalyticsRestart(id); });
                 else { newBoard(); if (board.Lost || board.Won) AnalyticsNextLevel(id); else AnalyticsRestart(id); }
             });
+            var modeText = ReviewText(page, PzTitleCase(SortDifficultyNames[Mathf.Clamp(tier, 0, SortDifficultyNames.Length - 1)]), 160, 36, 400, 30, 24, PaperText2, false);
+            modeText.alignment = TextAnchor.MiddleCenter; modeText.raycastTarget = false;
+            var gameTitle = ReviewText(page, "Minesweeper", 130, 62, 460, 64, 46, PaperText);
+            gameTitle.alignment = TextAnchor.MiddleCenter; gameTitle.raycastTarget = false;
             int streak = Streak(id), best = Mathf.Max(streak, Mathf.Max(0, Best(id + ".streak")));
-            var pills = RefScorePills(page, "CURRENT STREAK", streak, best, MinesPill, MinesTeal);
+            var pills = PzFigures(page, PaperT("Current streak", "CURRENT STREAK"), streak.ToString(), PaperT("All time", "ALL TIME"), best.ToString(), 138);
 
             // Board: full width (x 3-717 at 9 columns, pitch 80.3, 7 px gaps).
             float shift = ReviewHeight - 1612, top = 290, bottom = 1347 + shift;
             int width = board.Width, height = board.Height, count = width * height;
-            float pitch = Mathf.Min(721f / width, (bottom - top + 7) / height), gap = pitch * .091f, tile = pitch - gap;
+            float pitch = Mathf.Min(650f / width, (bottom - top + 7) / height), gap = pitch * .091f, tile = pitch - gap;
             float boardW = pitch * width - gap, boardH = pitch * height - gap;
+            float areaX = (720 - boardW) / 2, areaY = top + Mathf.Max(0, bottom - top - boardH) / 2;
+            PzFrame(page, areaX - 22, areaY - 22, boardW + 44, boardH + 44, new Color32(0x8A, 0x60, 0x38, 255), new Color32(0x62, 0x42, 0x28, 255), new Color32(0x3A, 0x2A, 0x22, 255), 38, 17);
             var area = new GameObject("Minesweeper.Board", typeof(RectTransform)).GetComponent<RectTransform>();
-            area.SetParent(page, false); Place(area, (720 - boardW) / 2, top + Mathf.Max(0, bottom - top - boardH) / 2, boardW, boardH);
+            area.SetParent(page, false); Place(area, areaX, areaY, boardW, boardH);
+            // Sand under every square: it shows once a cover is gone.
+            for (int i = 0; i < count; i++)
+            {
+                float sx = i % width * pitch, sy = i / width * pitch;
+                var lip = Panel(area, MinesSandLip); Place(lip, sx, sy + 3, tile, tile); ReviewPlate(lip, MinesSandLip, tile * .16f); lip.GetComponent<Image>().raycastTarget = false;
+                var sand = Panel(area, MinesSand); Place(sand, sx, sy, tile, tile - 3); ReviewPlate(sand, MinesSand, tile * .16f); sand.GetComponent<Image>().raycastTarget = false;
+            }
 
             var covers = new Image[count]; var faces = new GameObject[count]; var cells = new Button[count];
             bool flagMode = false, busy = false, showMines = board.Lost && SaveStore.GetInt("minesweeper.resolved", 0) != 0;
@@ -101,15 +113,15 @@ namespace PocketArcade
                 bool revealed = board.Revealed[i], mine = board.Mines[i];
                 if (revealed && !mine)
                 {
-                    cover.enabled = false;
+                    cover.enabled = false; MinesFlagMark(cover.transform, false, tile);
                     if (faces[i] == null) faces[i] = MinesDigit(cells[i].transform, board.AdjacentMines(i), tile);
                     return;
                 }
                 cover.enabled = true; cover.color = Color.white;
-                if (revealed) { cover.sprite = Art.ReferenceIcon("TileMine"); cover.color = MinesExploded; }
+                if (revealed) { cover.sprite = Art.ReferenceIcon("TileMine"); cover.color = MinesExploded; MinesFlagMark(cover.transform, false, tile); }
                 else if (board.Flags[i])
                 {
-                    cover.sprite = Art.ReferenceIcon("TileFlag"); cover.color = MinesCover;
+                    cover.sprite = Art.ReferenceIcon("TileUnknown"); cover.color = MinesGrass; MinesFlagMark(cover.transform, true, tile);
                     if (showMines && !mine && cover.transform.Find("WrongFlag") == null)
                     {
                         var cross = new GameObject("WrongFlag", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
@@ -117,25 +129,37 @@ namespace PocketArcade
                         cross.raycastTarget = false; cross.preserveAspect = true; Place(cross.rectTransform, tile * .2f, tile * .18f, tile * .6f, tile * .6f);
                     }
                 }
-                else { cover.sprite = Art.ReferenceIcon(showMines && mine ? "TileMine" : "TileUnknown"); cover.color = MinesCover; }
+                else
+                {
+                    cover.sprite = Art.ReferenceIcon(showMines && mine ? "TileMine" : "TileUnknown"); cover.color = showMines && mine ? Color.white : MinesGrass;
+                    MinesFlagMark(cover.transform, false, tile);
+                }
             };
 
-            // Bottom controls (y 1377-1504 on the 1612 recording).
-            var counter = HangPlate(page, MinesCounter, 28, 1402 + shift, 151, 77, 38); counter.name = "Minesweeper.MineCounter";
-            MinesMineIcon(counter, 37, 38.5f, 46, new Color32(44, 47, 54, 255));
-            var countText = ReviewText(counter, "", 60, 0, 80, 77, 52, Color.white); countText.alignment = TextAnchor.MiddleCenter;
+            // Bottom row: mine counter, dig / flag switch, hint.
+            float rowY = ReviewHeight - 176;
+            var counter = HangPlate(page, MinesCounter, 36, rowY, 168, 112, 30); counter.name = "Minesweeper.MineCounter";
+            MinesMineIcon(counter, 44, 56, 50, Color.white, MinesCounter);
+            var countText = ReviewText(counter, "", 76, 0, 84, 112, 56, Color.white); countText.alignment = TextAnchor.MiddleCenter;
             Action updateCounter = () => { countText.text = (board.MineCount - board.FlagCount).ToString(); };
             updateCounter();
-            HangPlate(page, MinesFrame, 225, 1377 + shift, 268, 127, 16);
-            Image digFill = null, flagFill = null;
-            Action paintMode = () => { digFill.color = flagMode ? MinesModeIdle : MinesDigSelected; flagFill.color = flagMode ? MinesDigSelected : MinesModeIdle; };
-            var dig = ReviewButton(page, "Minesweeper.Reveal", "", MinesDigSelected, () => { flagMode = false; paintMode(); }, 233, 1385 + shift, 122, 111);
-            var flag = ReviewButton(page, "Minesweeper.Mode", "", MinesModeIdle, () => { flagMode = true; paintMode(); }, 363, 1385 + shift, 122, 111);
+            HangPlate(page, PaperHair2, 252, rowY - 4, 272, 120, 40);
+            Image digFill = null, flagFill = null, digIcon = null, flagIcon = null;
+            Action paintMode = () =>
+            {
+                digFill.color = flagMode ? MinesModeIdle : MinesDigSelected; flagFill.color = flagMode ? MinesDigSelected : MinesModeIdle;
+                if (digIcon != null) digIcon.color = flagMode ? PaperText : PaperOnAccent;
+                if (flagIcon != null) flagIcon.color = flagMode ? PaperOnAccent : PaperText;
+            };
+            var dig = ReviewButton(page, "Minesweeper.Reveal", "", MinesDigSelected, () => { flagMode = false; paintMode(); }, 262, rowY + 6, 120, 100);
+            var flag = ReviewButton(page, "Minesweeper.Mode", "", MinesModeIdle, () => { flagMode = true; paintMode(); }, 394, rowY + 6, 120, 100);
             digFill = dig.image; flagFill = flag.image;
-            ReviewPlate(dig.GetComponent<RectTransform>(), MinesDigSelected, 6); ReviewPlate(flag.GetComponent<RectTransform>(), MinesModeIdle, 6);
+            ReviewPlate(dig.GetComponent<RectTransform>(), MinesDigSelected, 30); ReviewPlate(flag.GetComponent<RectTransform>(), MinesModeIdle, 30);
             dig.transition = Selectable.Transition.None; flag.transition = Selectable.Transition.None;
-            var shovel = MinesIcon(dig.transform, "Shovel", 61, 55.5f, 43, 106); if (shovel != null) shovel.localRotation = Quaternion.Euler(0, 0, -45);
-            MinesIcon(flag.transform, "Flag", 61, 55.5f, 64, 70);
+            var digLabel = dig.GetComponentInChildren<Text>(); if (digLabel != null) Destroy(digLabel.gameObject);
+            var flagLabel = flag.GetComponentInChildren<Text>(); if (flagLabel != null) Destroy(flagLabel.gameObject);
+            digIcon = PzSpriteIcon(dig.transform, PzLineSprite("shovel"), 34, 24, 52, PaperOnAccent);
+            flagIcon = PzSpriteIcon(flag.transform, PzLineSprite("flag"), 34, 24, 52, PaperText);
             paintMode();
 
             Action log = () =>
@@ -155,7 +179,7 @@ namespace PocketArcade
                 int shownBest = Mathf.Max(now, Mathf.Max(0, Best(id + ".streak")));
                 // Remaining mines are flagged (independent finish; the win is not recorded).
                 for (int i = 0; i < count; i++)
-                    if (board.Mines[i] && !board.Flags[i]) { covers[i].sprite = Art.ReferenceIcon("TileFlag"); if (!MotionInstant) UiMotion.Pop(covers[i], i % 7 * .03f, .22f); }
+                    if (board.Mines[i] && !board.Flags[i]) { covers[i].sprite = Art.ReferenceIcon("TileUnknown"); covers[i].color = MinesGrass; MinesFlagMark(covers[i].transform, true, tile); if (!MotionInstant) UiMotion.Pop(covers[i], i % 7 * .03f, .22f); }
                 countText.text = "0";
                 Play(Sfx.Good);
                 if (MotionInstant) { pills[0].text = now.ToString(); pills[1].text = shownBest.ToString(); RefStreakWinOverlay(id, () => { newBoard(); AnalyticsNextLevel(id); }); return; }
@@ -273,7 +297,7 @@ namespace PocketArcade
             // AdMob builds (granted directly where there are no ads).
             ShellPowerButton hint = null;
             int hintsLeft = Mathf.Max(0, SaveStore.GetInt("minesweeper.hints", 1));
-            hint = ShellPower(page, "Minesweeper.Hint", "Hint", null, 618, 1437 + shift, 100, MinesHint, () =>
+            hint = PzTool(page, "Minesweeper.Hint", "Bulb", null, 556, rowY + 4, () =>
             {
                 int left = Mathf.Max(0, SaveStore.GetInt("minesweeper.hints", 1));
                 if (session != _screenSession || busy || board.Lost || board.Won) return;
@@ -345,24 +369,27 @@ namespace PocketArcade
         private GameObject MinesDigit(Transform cell, int value, float tile)
         {
             if (value <= 0) return new GameObject("Empty", typeof(RectTransform));
-            float scale = tile / 90f;
-            if (value <= 3)
-            {
-                var sprite = Art.ReferenceIcon("Tile" + value);
-                if (sprite != null)
-                {
-                    var image = new GameObject("Digit." + value, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                    image.transform.SetParent(cell, false); image.sprite = sprite; image.raycastTarget = false;
-                    float w = sprite.rect.width * scale, h = sprite.rect.height * scale;
-                    Place(image.rectTransform, (tile - w) / 2, (tile - h) / 2, w, h);
-                    return image.gameObject;
-                }
-            }
-            Color tint = value == 1 ? (Color)new Color32(4, 191, 235, 255) : value == 2 ? (Color)new Color32(52, 179, 71, 255) :
-                value == 3 ? (Color)new Color32(255, 94, 85, 255) : MinesDigitColors[Mathf.Clamp(value - 4, 0, MinesDigitColors.Length - 1)];
-            var text = ReviewText(cell, value.ToString(), 0, -tile * .04f, tile, tile, Mathf.RoundToInt(tile * .9f), tint);
+            Color tint = value == 1 ? (Color)new Color32(0x2F, 0x6E, 0xA8, 255) : value == 2 ? (Color)new Color32(0x2B, 0x7A, 0x55, 255) :
+                value == 3 ? (Color)new Color32(0xC0, 0x40, 0x5A, 255) : MinesDigitColors[Mathf.Clamp(value - 4, 0, MinesDigitColors.Length - 1)];
+            var text = ReviewText(cell, value.ToString(), 0, -tile * .04f, tile, tile, Mathf.RoundToInt(tile * .66f), tint);
             text.alignment = TextAnchor.MiddleCenter;
             return text.gameObject;
+        }
+
+        // Flag drawn over a grass cover (decoration only; the cover itself keeps its sprite and input).
+        private static void MinesFlagMark(Transform cover, bool on, float tile)
+        {
+            var mark = cover.Find("FlagMark");
+            if (mark == null)
+            {
+                if (!on) return;
+                var sprite = Art.ReferenceIcon("Flag"); if (sprite == null) return;
+                var image = new GameObject("FlagMark", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                image.transform.SetParent(cover, false); image.sprite = sprite; image.preserveAspect = true; image.raycastTarget = false;
+                Place(image.rectTransform, tile * .2f, tile * .14f, tile * .6f, tile * .66f);
+                return;
+            }
+            mark.gameObject.SetActive(on);
         }
 
         private static RectTransform MinesIcon(Transform parent, string icon, float cx, float cy, float w, float h)
@@ -375,7 +402,7 @@ namespace PocketArcade
         }
 
         // Dark spiked mine for the counter pill (drawn; the APK has it only inside TileMine).
-        private static void MinesMineIcon(Transform parent, float cx, float cy, float size, Color color)
+        private static void MinesMineIcon(Transform parent, float cx, float cy, float size, Color color, Color? shineColor = null)
         {
             var root = new GameObject("MineIcon", typeof(RectTransform)).GetComponent<RectTransform>();
             root.SetParent(parent, false); PlaceCentered(root, cx - size / 2, cy - size / 2, size, size);
@@ -386,7 +413,7 @@ namespace PocketArcade
             }
             var body = Panel(root, color); body.GetComponent<Image>().sprite = ReviewDisc(); body.GetComponent<Image>().raycastTarget = false;
             PlaceCentered(body, size * .14f, size * .14f, size * .72f, size * .72f);
-            var shine = Panel(root, new Color(1, 1, 1, .85f)); shine.GetComponent<Image>().sprite = ReviewDisc(); shine.GetComponent<Image>().raycastTarget = false;
+            var shine = Panel(root, shineColor ?? new Color(1, 1, 1, .85f)); shine.GetComponent<Image>().sprite = ReviewDisc(); shine.GetComponent<Image>().raycastTarget = false;
             PlaceCentered(shine, size * .3f, size * .3f, size * .13f, size * .13f);
         }
 

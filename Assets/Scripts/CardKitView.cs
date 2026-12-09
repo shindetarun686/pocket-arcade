@@ -13,6 +13,7 @@ namespace PocketArcade
         public int Suit, Rank;
         public bool FaceUp, Highlighted, Classic;
         public Image Border, Front, Back, Decal, Number, SuitSmall, SuitCenter;
+        public RectTransform Pips;
         public Color BorderColor, FrontColor = Color.white;
     }
 }

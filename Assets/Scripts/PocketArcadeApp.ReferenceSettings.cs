@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -352,74 +352,76 @@ namespace PocketArcade
             Place(flag.rectTransform, x, y, w, h);
         }
 
-        // Dropdown list (original "Template"): opens upward (no room below),
-        // dropdown width, 25-unit rows with flag + native language name, the
-        // chosen row marked by a 30 % purple pill, 0.15 s alpha fade, a
-        // screen-wide blocker closes it. "System Language" is the original's
-        // own first option text (English in every language; it has no entry
-        // in the original string table).
+        // Language page (approved "language.png"): paper page with back arrow, one card of 12 rows
+        // (flag, native name, radio disc), hairlines between rows. The chosen language has the burgundy radio.
+        // Tapping a row (Language.Option.<code>) closes the page, sets the language and rebuilds Settings.
+        // The back arrow and the system back key close the page only. "System Language" is the original's
+        // own first option text (it has no entry in the original string table).
         private void ShowReferenceLanguagePicker(RectTransform body, Rect anchor)
         {
-            var old = body.Find("Settings.LanguagePicker.Blocker"); if (old != null) Destroy(old.gameObject);
-            var blocker = ReviewButton(body, "Settings.LanguagePicker.Blocker", "", Color.clear, () => { }, 0, 0, 720, body.rect.height);
-            Stretch(blocker.GetComponent<RectTransform>());
+            RectTransform page = body;
+            if (body.parent != null && body.parent.parent != null) page = body.parent.parent as RectTransform ?? body;
+            var old = page.Find("Settings.LanguagePicker.Blocker"); if (old != null) Destroy(old.gameObject);
+            var blocker = ReviewButton(page, "Settings.LanguagePicker.Blocker", "", PaperPage, () => { }, 0, 0, 720, ReviewHeight);
+            blocker.transition = Selectable.Transition.None;
             Action previousBack = _back;
             Action close = () => { if (blocker != null) { blocker.gameObject.SetActive(false); Destroy(blocker.gameObject); } _back = previousBack; };
             blocker.onClick.RemoveAllListeners(); blocker.onClick.AddListener(() => close());
             _back = close;
+            PaperMeHeader(blocker.GetComponent<RectTransform>(), PaperT("Language", "Language"), "Settings.LanguagePicker.Back", close);
+
             const int rows = 12;
-            float rowHeight = 25 * SettingsUnit, padding = 7.6f * SettingsUnit;
-            float height = rows * rowHeight + padding * 2, width = anchor.width;
-            float top = anchor.y - 2.6f * SettingsUnit - height;
-            if (top < 8) top = anchor.y + anchor.height + 2.6f * SettingsUnit; // fall back to opening downward
-            var popup = Panel(blocker.transform, Color.clear); popup.name = "Settings.LanguagePicker";
-            Place(popup, anchor.x, top, width, height);
-            var glow = Panel(popup, Grape.C(0x221535, 60)); glow.name = "FrameShadow";
-            Place(glow, -10, -6, width + 20, height + 18); ReviewPlate(glow, glow.GetComponent<Image>().color, 30);
-            glow.GetComponent<Image>().raycastTarget = false;
-            Color background = ReferenceDarkMode ? Grape.NightSurfaceHi : Grape.DaySurface;
-            var panel = Panel(popup, background); panel.name = "Background"; Stretch(panel); ReviewPlate(panel, background, 22);
-            Color ink = ReferenceDarkMode ? Grape.NightInk : Grape.DayInk;
+            float cardTop = 185;
+            float rowHeight = Mathf.Min(88f, (ReviewHeight - cardTop - 32) / rows);
+            var popup = PaperCard(blocker.transform, 34, cardTop, 652, rows * rowHeight + 2, 24);
+            popup.name = "Settings.LanguagePicker";
+            popup.GetComponent<Image>().raycastTarget = true;
             int selected = Loc.PickerIndex;
             for (int i = 0; i < rows; i++)
             {
                 string code = Loc.PickerCodes[i];
-                float y = padding + i * rowHeight;
+                float y = 1 + i * rowHeight;
+                if (i < rows - 1) PaperLine(popup, 32, y + rowHeight - 1, 588, 2);
                 var row = ReviewButton(popup, "Language.Option." + code, "", Color.clear, () =>
                 {
                     close();
                     Loc.SetLanguage(code);
                     ShowVideoSettings();
-                }, 0, y, width, rowHeight);
+                }, 0, y, 652, rowHeight);
+                AddFlag(row.transform, Loc.PickerFlags[i], 32, (rowHeight - 38) / 2, 56, 38);
+                string shown = i == 0 ? "System language" : Loc.PickerNames[i];
+                var label = PaperMeLabel(row.transform, shown, 113, 0, 430, rowHeight, 30, PaperText, TextAnchor.MiddleLeft);
+                label.name = "Language.Name";
+                float radioY = (rowHeight - 40) / 2;
                 if (i == selected)
                 {
-                    var mark = Panel(row.transform, new Color(SettingsKnob.r, SettingsKnob.g, SettingsKnob.b, .3f)); mark.name = "Item Checkmark";
-                    float markW = Mathf.Min(width - 16, 100.5f * SettingsUnit), markH = 20.1f * SettingsUnit;
-                    Place(mark, (width - markW) / 2, (rowHeight - markH) / 2 + 3, markW, markH); ReviewPlate(mark, mark.GetComponent<Image>().color, markH / 2);
-                    mark.GetComponent<Image>().raycastTarget = false;
+                    PaperDisc(row.transform, 580, radioY, 40, PaperAccent);
+                    PaperDisc(row.transform, 586, radioY + 6, 28, PaperSurface);
+                    PaperDisc(row.transform, 590, radioY + 10, 20, PaperAccent);
                 }
-                AddFlag(row.transform, Loc.PickerFlags[i], 7.1f * SettingsUnit, (rowHeight - 13.8f * SettingsUnit) / 2 + 3, 20.5f * SettingsUnit, 13.8f * SettingsUnit);
-                var label = ReviewText(row.transform, Loc.PickerNames[i], 84, 3, width - 92, rowHeight, 30, ink);
-                label.alignment = TextAnchor.MiddleLeft; label.raycastTarget = false;
-                label.resizeTextForBestFit = true; label.resizeTextMinSize = 18; label.resizeTextMaxSize = 30;
+                else
+                {
+                    PaperDisc(row.transform, 580, radioY, 40, PaperHair2);
+                    PaperDisc(row.transform, 582, radioY + 2, 36, PaperSurface);
+                }
             }
-            if (!MotionInstant) UiMotion.Fade(popup, .15f);
+            if (!MotionInstant) UiMotion.Fade(blocker, .15f);
             Debug.Log("ReferenceSettings languagePicker open selected=" + Loc.PickerCodes[selected]);
         }
 
         private void ShowReferenceAdditionalSettings(RectTransform page)
         {
-            var overlay = Panel(page, new Color(0, 0, 0, .55f)); overlay.name = "Settings.AdditionalOverlay";
+            var overlay = Panel(page, PaperGameDim); overlay.name = "Settings.AdditionalOverlay";
             Place(overlay, 0, 0, 720, ReviewHeight);
             // EEA/UK players (UMP "privacy options required") get a button to
             // review or change their ad consent; the card grows to fit it.
             bool privacy = GameAds.Service.PrivacyOptionsRequired;
             float extra = privacy ? 95 : 0;
-            var card = Panel(overlay, ReviewCream); Place(card, 25, Mathf.Max(235, (ReviewHeight - 690 - extra) / 2), 670, 690 + extra);
-            ReviewPlate(card, ReviewCream, 32);
+            var card = Panel(overlay, PaperSurface); Place(card, 25, Mathf.Max(235, (ReviewHeight - 690 - extra) / 2), 670, 690 + extra);
+            ReviewPlate(card, PaperSurface, 32);
             Action close = () => { overlay.gameObject.SetActive(false); Destroy(overlay.gameObject); _back = CloseReferenceSettings; };
             _back = close;
-            var heading = ReviewText(card, "ADDITIONAL SETTINGS", 32, 25, 600, 60, 34, SettingsInk);
+            var heading = ReviewText(card, "Additional settings", 32, 25, 600, 60, 34, PaperText);
             heading.resizeTextForBestFit = true; heading.resizeTextMinSize = 24; heading.resizeTextMaxSize = 34;
             Action reopen = () => { ShowVideoSettings(); ShowReferenceAdditionalSettings(_root.GetChild(_root.childCount - 1).GetComponent<RectTransform>()); };
             AdditionalToggle(card, "Settings.Sound", "Sound effects", 110, _sound, () =>
@@ -441,30 +443,21 @@ namespace PocketArcade
             note.alignment = TextAnchor.UpperLeft;
             if (privacy)
             {
-                var options = ReviewButton(card, "Settings.PrivacyOptions", Loc.T("Privacy options"), SettingsKnob,
-                    () => GameAds.Service.ShowPrivacyOptions(null), 47, 575, 574, 75);
-                options.GetComponentInChildren<Text>().color = Color.white; ReviewPlate(options.GetComponent<RectTransform>(), SettingsKnob, 20);
+                PaperPrimaryButton(card, "Settings.PrivacyOptions", Loc.T("Privacy options"),
+                    47, 575, 574, 75, () => GameAds.Service.ShowPrivacyOptions(null), 30, 20);
             }
             // No destructive reset is offered until all legacy/profile record
             // keys can be cleared consistently without desynchronising saves.
-            var done = ReviewButton(card, "Settings.Additional.Close", Loc.T("OK"), SettingsKnob, close, 47, 575 + extra, 574, 75);
-            done.GetComponentInChildren<Text>().color = Color.white; ReviewPlate(done.GetComponent<RectTransform>(), SettingsKnob, 20);
+            PaperPrimaryButton(card, "Settings.Additional.Close", Loc.T("OK"), 47, 575 + extra, 574, 75, close, 30, 20);
             if (!MotionInstant) { UiMotion.Fade(overlay, .15f); UiMotion.Pop(card, 0, .22f); }
         }
 
         private void AdditionalToggle(RectTransform card, string name, string title, float y, bool on, Action change)
         {
-            var label = ReviewText(card, title, 47, y + 9, 440, 55, 40, SettingsInk);
+            var label = ReviewText(card, title, 47, y + 9, 440, 55, 40, PaperText);
             label.raycastTarget = false; label.resizeTextForBestFit = true; label.resizeTextMinSize = 26; label.resizeTextMaxSize = 40;
-            float pillW = 48.8f * SettingsUnit, pillH = 25 * SettingsUnit, knob = 25 * SettingsUnit;
             var button = ReviewButton(card, name, "", Color.clear, change, 480, y - 20, 170, 107);
-            var pill = Panel(button.transform, on ? SettingsOnPill : SettingsOffPill);
-            Place(pill, 30, 20, pillW, pillH); ReviewPlate(pill, pill.GetComponent<Image>().color, pillH / 2); pill.GetComponent<Image>().raycastTarget = false;
-            if (on) Glyph(button.transform, "check", SettingsCheck, 53, 41, 28, 28).Weight = 6.7f;
-            else Glyph(button.transform, "cross", SettingsCross, 112, 42, 24, 24).Weight = 6.7f;
-            var dot = Panel(button.transform, on ? SettingsKnob : SettingsOffKnob);
-            dot.GetComponent<Image>().sprite = Grape.Octagon; dot.GetComponent<Image>().raycastTarget = false;
-            Place(dot, on ? 30 + pillW - knob + 7 : 30, 20, knob, knob);
+            PaperSwitchVisual(button.transform, 41, 28, on);
         }
     }
 }

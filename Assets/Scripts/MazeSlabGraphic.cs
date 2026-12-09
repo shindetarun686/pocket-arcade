@@ -16,7 +16,7 @@ namespace PocketArcade
         public readonly float Pitch, CenterX, CenterY, MidX, MidY;
         // Perspective growth per page px of depth (fitted: the recorded 7-row
         // board grows rows 71 -> 80 px and columns ~74.5 -> ~79 px).
-        public const float Depth = 1.2e-4f;
+        public const float Depth = 0f;   // flat (no perspective) in the paper mock-up
         public const float CameraX = 360;
         private readonly float _offsetY;
 
@@ -77,22 +77,48 @@ namespace PocketArcade
         }
 
         public static Color Alpha(Color c, float a) { c.a *= a; return c; }
+
+        // Rounded rectangle (local mesh coordinates, y up) filled with a vertical two-colour gradient.
+        public static void RoundRect(VertexHelper vh, float left, float bottom, float right, float top, float radius, Color bottomColor, Color topColor)
+        {
+            float w = right - left, h = top - bottom;
+            if (w <= 0 || h <= 0) return;
+            radius = Mathf.Min(radius, Mathf.Min(w, h) * .5f);
+            const int seg = 3;
+            int at = vh.currentVertCount;
+            vh.AddVert(new Vector2((left + right) * .5f, (bottom + top) * .5f), Color.Lerp(bottomColor, topColor, .5f), Vector2.zero);
+            for (int corner = 0; corner < 4; corner++)
+            {
+                float cx = corner == 0 || corner == 3 ? right - radius : left + radius;
+                float cy = corner < 2 ? top - radius : bottom + radius;
+                for (int i = 0; i <= seg; i++)
+                {
+                    float a = (corner * 90f + i * 90f / seg) * Mathf.Deg2Rad;
+                    var p = new Vector2(cx + Mathf.Cos(a) * radius, cy + Mathf.Sin(a) * radius);
+                    vh.AddVert(p, Color.Lerp(bottomColor, topColor, (p.y - bottom) / h), Vector2.zero);
+                }
+            }
+            int count = 4 * (seg + 1);
+            for (int i = 0; i < count; i++) vh.AddTriangle(at, at + 1 + i, at + 1 + (i + 1) % count);
+        }
     }
 
+    // Paper mock-up board: a dark plum frame holding a flat grid of raised plum wall tiles and cream floor
+    // tiles; painted floor cells get a crimson brush stroke that joins neighbouring painted cells.
     public sealed class MazeSlabGraphic : MaskableGraphic
     {
-        public static Color Ground = new Color32(246, 241, 255, 255);
-        public static readonly Color TileFar = new Color32(98, 76, 160, 255);
-        public static readonly Color TileNear = new Color32(108, 85, 172, 255);
-        public static readonly Color Grout = new Color32(33, 20, 72, 255);
-        public static readonly Color NorthTop = new Color32(150, 120, 220, 255);
-        public static readonly Color NorthBottom = new Color32(122, 94, 190, 255);
-        public static readonly Color SideFace = new Color32(82, 60, 150, 255);
+        public static Color Ground = Color.clear;
+        public static readonly Color FrameOuter = new Color32(35, 26, 41, 255);
+        public static readonly Color FrameInner = new Color32(45, 36, 52, 255);
+        public static readonly Color WallTop = new Color32(100, 84, 112, 255);
+        public static readonly Color WallBottom = new Color32(66, 52, 78, 255);
+        public static readonly Color FloorTop = new Color32(249, 243, 230, 255);
+        public static readonly Color FloorBottom = new Color32(234, 224, 203, 255);
 
         public MazeProjection Projection;
         public bool[] Floor, Painted;
-        public Color Paint = new Color32(254, 115, 222, 255);
-        public Color PaintGrout = new Color32(253, 102, 217, 255);
+        public Color Paint = new Color32(186, 69, 105, 255);
+        public Color PaintGrout = new Color32(186, 69, 105, 255);
         public float GroutWidth = 4.5f;
 
         public void SetPainted(int cell, bool value)
@@ -107,8 +133,21 @@ namespace PocketArcade
             return x >= 0 && y >= 0 && x < n && y < n && Floor[y * n + x];
         }
 
+        private bool IsPainted(int x, int y)
+        {
+            int n = Projection.Size;
+            return Painted != null && x >= 0 && y >= 0 && x < n && y < n && Floor[y * n + x] && Painted[y * n + x];
+        }
+
         private Vector2 P(float gx, float gy) { return MazeMesh.Local(rectTransform, Projection.Project(gx, gy)); }
-        private Vector2 R(float gx, float gy) { return MazeMesh.Local(rectTransform, Projection.Raise(Projection.Project(gx, gy), gy)); }
+
+        // Rounded box between two grid points, shifted down by dy mesh units.
+        private void Box(VertexHelper vh, float gx0, float gy0, float gx1, float gy1, float radiusFraction, Color bottom, Color top, float alpha, float dy = 0)
+        {
+            Vector2 a = P(gx0, gy0), b = P(gx1, gy1);
+            float l = Mathf.Min(a.x, b.x), r = Mathf.Max(a.x, b.x), lo = Mathf.Min(a.y, b.y), hi = Mathf.Max(a.y, b.y);
+            MazeMesh.RoundRect(vh, l, lo - dy, r, hi - dy, radiusFraction * (r - l), MazeMesh.Alpha(bottom, alpha), MazeMesh.Alpha(top, alpha));
+        }
 
         protected override void OnPopulateMesh(VertexHelper vh)
         {
@@ -121,59 +160,41 @@ namespace PocketArcade
                 minX = Mathf.Min(minX, i % n); maxX = Mathf.Max(maxX, i % n); minY = Mathf.Min(minY, i / n); maxY = Mathf.Max(maxY, i / n);
             }
             if (maxX < 0) return;
+            int x0 = minX - 1, x1 = maxX + 1, y0 = minY - 1, y1 = maxY + 1;
+            float pitch = Mathf.Max(1, Projection.Pitch);
 
-            // Barely visible ground plane (#FEFAE5 on #FEF9ED), a trapezoid
-            // because it shares the board's perspective.
-            MazeMesh.Quad(vh, P(minX - .9f, maxY + 2.1f), P(minX - .9f, minY - 1.25f), P(maxX + 1.9f, minY - 1.25f), P(maxX + 1.9f, maxY + 2.1f), MazeMesh.Alpha(Ground, alpha));
+            // Frame: dark outer edge, slightly lighter body, round the whole wall ring.
+            Vector2 tl = P(x0, y0), br = P(x1 + 1, y1 + 1);
+            float fl = Mathf.Min(tl.x, br.x), fr = Mathf.Max(tl.x, br.x), fb = Mathf.Min(tl.y, br.y), ft = Mathf.Max(tl.y, br.y);
+            float pad = Mathf.Max(8, pitch * .14f);
+            MazeMesh.RoundRect(vh, fl - pad, fb - pad, fr + pad, ft + pad, 26, MazeMesh.Alpha(FrameOuter, alpha), MazeMesh.Alpha(FrameOuter, alpha));
+            MazeMesh.RoundRect(vh, fl - pad + 3, fb - pad + 3, fr + pad - 3, ft + pad - 3, 23, MazeMesh.Alpha(FrameInner, alpha), MazeMesh.Alpha(FrameInner, alpha));
 
-            // Wall faces visible to the camera: north faces above floor tiles,
-            // and side faces whose wall lies away from the camera axis.
-            Color side = MazeMesh.Alpha(SideFace, alpha), sideTop = MazeMesh.Alpha(Color.Lerp(SideFace, Color.white, .06f), alpha);
-            for (int y = minY; y <= maxY; y++) for (int x = minX; x <= maxX; x++)
+            float inset = GroutWidth * .5f / pitch;
+            Color lipWall = new Color(.08f, .05f, .1f, .55f), lipFloor = new Color(.08f, .05f, .1f, .3f), shine = new Color(1, 1, 1, .3f);
+            for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++)
             {
-                if (!IsFloor(x, y)) continue;
-                if (!IsFloor(x - 1, y) && Projection.Project(x, y + .5f).x < MazeProjection.CameraX)
+                bool floor = IsFloor(x, y);
+                float lift = pitch * .05f;
+                Box(vh, x + inset, y + inset, x + 1 - inset, y + 1 - inset, .14f, floor ? lipFloor : lipWall, floor ? lipFloor : lipWall, alpha, lift);
+                if (floor) Box(vh, x + inset, y + inset, x + 1 - inset, y + 1 - inset, .14f, FloorBottom, FloorTop, alpha);
+                else
                 {
-                    Vector2 top = P(x, y), bottom = P(x, y + 1), topRaised = R(x, y), bottomRaised = R(x, y + 1);
-                    MazeMesh.Quad(vh, bottom, top, topRaised, bottomRaised, side, side, sideTop, sideTop);
-                    if (!(IsFloor(x, y + 1) && !IsFloor(x - 1, y + 1)))
-                        MazeMesh.Quad(vh, bottom, bottomRaised, new Vector2(bottomRaised.x, bottom.y), new Vector2(bottomRaised.x, bottom.y), side);
-                }
-                if (!IsFloor(x + 1, y) && Projection.Project(x + 1, y + .5f).x > MazeProjection.CameraX)
-                {
-                    Vector2 top = P(x + 1, y), bottom = P(x + 1, y + 1), topRaised = R(x + 1, y), bottomRaised = R(x + 1, y + 1);
-                    MazeMesh.Quad(vh, top, bottom, bottomRaised, topRaised, side, side, sideTop, sideTop);
-                    if (!(IsFloor(x, y + 1) && !IsFloor(x + 1, y + 1)))
-                        MazeMesh.Quad(vh, bottom, new Vector2(bottomRaised.x, bottom.y), bottomRaised, bottomRaised, side);
+                    Box(vh, x + inset, y + inset, x + 1 - inset, y + 1 - inset, .14f, WallBottom, WallTop, alpha);
+                    Box(vh, x + .2f, y + inset + .06f, x + .8f, y + inset + .1f, .5f, shine, shine, alpha);
                 }
             }
-            for (int y = minY; y <= maxY; y++) for (int x = minX; x <= maxX; x++)
-            {
-                if (!IsFloor(x, y) || IsFloor(x, y - 1)) continue;
-                Color top = MazeMesh.Alpha(NorthTop, alpha), bottom = MazeMesh.Alpha(NorthBottom, alpha);
-                MazeMesh.Quad(vh, P(x, y), R(x, y), R(x + 1, y), P(x + 1, y), bottom, top, top, bottom);
-            }
 
-            // One continuous slab: every tile is a grout-coloured quad with
-            // its face inset by half the 4-5 px grout line on each side.
-            float inset = GroutWidth * .5f / Mathf.Max(1, Projection.Pitch);
+            // Painted cells: a brush-stroke block per cell plus bridges to painted neighbours.
             for (int y = minY; y <= maxY; y++) for (int x = minX; x <= maxX; x++)
             {
-                int cell = y * n + x;
-                if (!Floor[cell]) continue;
-                bool painted = Painted != null && Painted[cell];
-                Color grout = MazeMesh.Alpha(Grout, alpha);
-                MazeMesh.Quad(vh, P(x, y + 1), P(x, y), P(x + 1, y), P(x + 1, y + 1), grout);
-                float depthTop = Mathf.InverseLerp(minY, maxY + 1, y), depthBottom = Mathf.InverseLerp(minY, maxY + 1, y + 1);
-                Color faceTop = painted ? Paint : Color.Lerp(TileFar, TileNear, depthTop);
-                Color faceBottom = painted ? Paint : Color.Lerp(TileFar, TileNear, depthBottom);
-                faceTop = MazeMesh.Alpha(faceTop, alpha); faceBottom = MazeMesh.Alpha(faceBottom, alpha);
-                MazeMesh.Quad(vh, P(x + inset, y + 1 - inset), P(x + inset, y + inset), P(x + 1 - inset, y + inset), P(x + 1 - inset, y + 1 - inset),
-                    faceBottom, faceTop, faceTop, faceBottom);
-                // Gem face: a lit strip along the top edge and a darker lip along the bottom.
-                Color shine = MazeMesh.Alpha(new Color(1, 1, 1, .28f), alpha), lip = MazeMesh.Alpha(new Color(0, 0, 0, .3f), alpha);
-                MazeMesh.Quad(vh, P(x + inset, y + inset + .13f), P(x + inset, y + inset), P(x + 1 - inset, y + inset), P(x + 1 - inset, y + inset + .13f), shine);
-                MazeMesh.Quad(vh, P(x + inset, y + 1 - inset), P(x + inset, y + 1 - inset - .14f), P(x + 1 - inset, y + 1 - inset - .14f), P(x + 1 - inset, y + 1 - inset), lip);
+                if (!IsPainted(x, y)) continue;
+                int hash = unchecked((x * 73856093) ^ (y * 19349663)) & 7;
+                float v = hash / 7f;
+                Color top = Color.Lerp(Paint, Color.white, .08f + .08f * v), bottom = Color.Lerp(Paint, Color.black, .08f + .1f * (1 - v));
+                Box(vh, x + .1f, y + .1f, x + .9f, y + .9f, .24f, bottom, top, alpha);
+                if (IsPainted(x + 1, y)) Box(vh, x + .5f, y + .1f, x + 1.5f, y + .9f, 0, bottom, top, alpha);
+                if (IsPainted(x, y + 1)) Box(vh, x + .1f, y + .5f, x + .9f, y + 1.5f, 0, bottom, top, alpha);
             }
         }
     }
@@ -182,8 +203,8 @@ namespace PocketArcade
     // #96969E / #848792) with a soft contact shadow to the lower right.
     public sealed class MazeBallGraphic : MaskableGraphic
     {
-        private static readonly Color Rim = new Color32(176, 108, 0, 255);
-        private static readonly Color Core = new Color32(255, 210, 61, 255);
+        public static Color Rim = new Color32(112, 24, 56, 255);
+        public static Color Core = new Color32(176, 44, 88, 255);
         private static readonly Vector3 Light = new Vector3(-.5f, -.1f, .86f).normalized;
 
         private static Color Shade(float nx, float ny, float a)
@@ -191,7 +212,7 @@ namespace PocketArcade
             float nz = Mathf.Sqrt(Mathf.Max(0, 1 - nx * nx - ny * ny));
             float lit = Mathf.Clamp01(.12f + .95f * Vector3.Dot(new Vector3(nx, ny, nz), Light));
             var c = Color.Lerp(Rim, Core, Mathf.Pow(lit, .75f));
-            float spec = Mathf.Pow(Mathf.Clamp01(Vector3.Dot(new Vector3(nx, ny, nz), new Vector3(-.3f, .05f, .95f).normalized)), 18) * .25f;
+            float spec = Mathf.Pow(Mathf.Clamp01(Vector3.Dot(new Vector3(nx, ny, nz), new Vector3(-.3f, .05f, .95f).normalized)), 30) * .6f;
             c = Color.Lerp(c, Color.white, spec); c.a = a; return c;
         }
 
