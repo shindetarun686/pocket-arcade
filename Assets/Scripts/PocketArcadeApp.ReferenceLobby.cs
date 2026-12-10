@@ -174,15 +174,15 @@ namespace PocketArcade
             _back = LeaveSetupToLauncher;
 
             // Header: back arrow, game title in the slab font, favourite star, game-settings gear.
-            PaperGameIconButton(page, "Lobby.Back", "PaperBack", 16, 16, 80, 44, PaperText2, LeaveSetupToLauncher);
+            PaperGameIconButton(page, "Lobby.Back", "PaperBack", 16, 88, 80, 44, PaperText2, LeaveSetupToLauncher);
             string title = Loc.T(id == "118_RINGSORT" ? "Nuts and Bolts" : game.Title);
-            var heading = ReviewText(page, title, 112, 16, gearShown ? 408 : 520, 80, 40, PaperText);
+            var heading = ReviewText(page, title, 112, 88, gearShown ? 408 : 520, 80, 40, PaperText);
             heading.name = "Lobby.Title"; heading.alignment = TextAnchor.MiddleLeft; heading.raycastTarget = false;
             heading.horizontalOverflow = HorizontalWrapMode.Wrap; heading.verticalOverflow = VerticalWrapMode.Truncate;
             heading.resizeTextForBestFit = true; heading.resizeTextMinSize = 26; heading.resizeTextMaxSize = 40;
 
             bool favourite = IsFavourite(id);
-            PaperGameIconButton(page, "Lobby.Favourite", favourite ? "PaperStarFill" : "PaperStar", 528, 16, 80, 44,
+            PaperGameIconButton(page, "Lobby.Favourite", favourite ? "PaperStarFill" : "PaperStar", 528, 88, 80, 44,
                 favourite ? PaperAccent : PaperText2, () =>
             {
                 SaveStore.SetInt("fav." + id, IsFavourite(id) ? 0 : 1); SaveStore.Flush();
@@ -191,7 +191,7 @@ namespace PocketArcade
             });
             if (gearShown)
             {
-                PaperGameIconButton(page, "Lobby.Settings", "PaperGear", 616, 16, 80, 44, PaperText2, () =>
+                PaperGameIconButton(page, "Lobby.Settings", "PaperGear", 616, 88, 80, 44, PaperText2, () =>
                 {
                     if (id == "145_GUESS_THE_PERSON") SaveStore.SetInt("setup.gearhint.guessperson", 1);
                     // Original: the gear opens the game's own SettingsMiniGame popup.
@@ -205,24 +205,30 @@ namespace PocketArcade
             string original = info != null ? info.Description : ReferenceLobbyInstructions(game);
             // English gets the reworded text; other languages keep their translations.
             string instructions = Loc.Current == "en" ? RewordedDescription(id) ?? original : Loc.T(original);
-            var rules = ReviewText(page, instructions, 32, 112, 656, 40, 28, PaperText2, false);
+            var rules = ReviewText(page, instructions, 32, 184, 656, 40, 28, PaperText2, false);
             rules.name = "Lobby.Instructions"; rules.alignment = TextAnchor.UpperLeft; rules.lineSpacing = 1.1f;
             rules.horizontalOverflow = HorizontalWrapMode.Wrap; rules.verticalOverflow = VerticalWrapMode.Overflow; rules.raycastTarget = false;
             float descH = Mathf.Clamp(rules.preferredHeight, 40, 200);
             rules.rectTransform.sizeDelta = new Vector2(656, descH);
 
-            // Game picture: rounded square, 240 px.
-            float picY = 112 + descH + 24;
-            var picture = PaperCard(page, 240, picY, 240, 240, 40);
+            // Game picture: rounded square, 300 px (smaller on short screens so Play stays on screen).
+            float picY = 184 + descH + 32;
+            float picSize = Mathf.Clamp(ReviewHeight - picY - 340 - 104 - 32, 200, 300);
+            var picture = PaperCard(page, (720 - picSize) / 2, picY, picSize, picSize, 40);
             picture.name = "Lobby.ReferenceArtwork";
             picture.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-            PaperGamePicture(picture, id, 240);
+            PaperGamePicture(picture, id, picSize);
+            float picBottom = picY + picSize;
+
+            // Small muted "Difficulty" caption above the face and name.
+            var difficultyCaption = ReviewText(page, PaperT("Difficulty", "Difficulty"), 160, picBottom + 38, 400, 34, 24, PaperText2, false);
+            difficultyCaption.name = "Lobby.DifficultyCaption"; difficultyCaption.alignment = TextAnchor.MiddleCenter; difficultyCaption.raycastTarget = false;
 
             Action help = () => ShowHelp("How to play", HelpFor(id) ?? game.Summary, id);
             int selected = ReferenceDifficultyFor(id);
 
-            // Grape mascot: 168 px, centred; the face swaps at every step.
-            float faceY = picY + 240 + 32, faceSize = 168;
+            // Grape mascot: 88 px, sitting just left of the difficulty name; the face swaps at every step.
+            float nameY = picBottom + 92, faceSize = 88, faceGap = 14, faceY = nameY + 32 - faceSize / 2;
             var faceHost = new GameObject("Lobby.DifficultyFace", typeof(RectTransform)).GetComponent<RectTransform>();
             faceHost.SetParent(page, false); Place(faceHost, (720 - faceSize) / 2, faceY, faceSize, faceSize);
             var faceSlots = new ReferenceDifficultyFaceSlot[2];
@@ -236,8 +242,7 @@ namespace PocketArcade
 
             // Difficulty name under the face (56 px slab). Labels sit on a drum: the outgoing word
             // rises and flattens while the next one rises from below.
-            float nameY = faceY + faceSize + 8;
-            int labelSize = 56;
+            int labelSize = 60;
             float viewportHeight = 96;
             var labelViewport = Panel(page, Color.clear); labelViewport.name = "Lobby.DifficultyLabel";
             Place(labelViewport, 30, nameY + 32 - viewportHeight / 2, 660, viewportHeight); labelViewport.gameObject.AddComponent<RectMask2D>();
@@ -254,7 +259,7 @@ namespace PocketArcade
             }
 
             // Slider: thin line, accent fill up to the ring handle, one dot per stop (x 64 to 656).
-            float sliderTop = nameY + 64 + 24, sliderHeight = 96, sliderCentre = sliderTop + 24;
+            float sliderTop = picBottom + 198, sliderHeight = 96, sliderCentre = sliderTop + 24;
             float railLeft = 64, railWidth = 592;
             float knobStart = railLeft, knobStep = railWidth / Mathf.Max(1, tiers - 1);
             var sliderRect = Panel(page, Color.clear); sliderRect.name = "Lobby.DifficultySlider";
@@ -363,10 +368,13 @@ namespace PocketArcade
                 {
                     float distance = Mathf.Clamp(i - value, -1, 1), away = Mathf.Abs(distance);
                     var rect = difficultyLabels[i].rectTransform;
-                    rect.anchoredPosition = new Vector2(330, -(labelCentre + Mathf.Sin(distance * Mathf.PI / 2) * 40));
+                    rect.anchoredPosition = new Vector2(330 + (faceSize + faceGap) / 2, -(labelCentre + Mathf.Sin(distance * Mathf.PI / 2) * 40));
                     rect.localScale = new Vector3(1, Mathf.Max(.05f, Mathf.Cos(distance * Mathf.PI / 2)), 1);
                     difficultyGroups[i].alpha = 1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01(away / .8f));
                 }
+                // Face follows the width of the shown name so face + name stay centred as one group.
+                float nameW = Mathf.Lerp(difficultyLabels[lower].preferredWidth, difficultyLabels[upperTier].preferredWidth, value - lower);
+                Place(faceHost, 360 - (faceSize + faceGap + nameW) / 2, faceY, faceSize, faceSize);
                 int active = Mathf.RoundToInt(value);
                 for (int i = 0; i < dots.Length; i++) dots[i].color = i <= value + .001f ? PaperAccent : PaperHair2;
                 for (int i = 0; i < tickLabels.Length; i++) tickLabels[i].color = i == active ? PaperText : PaperText3;
@@ -410,10 +418,10 @@ namespace PocketArcade
             {
                 var hintFill = ReferenceDarkMode ? Grape.C(0x3A2D3C) : PaperText;
                 var pointer = Panel(page, hintFill); pointer.name = "Lobby.SettingsHint.Pointer";
-                Place(pointer, 640, 92, 28, 28); pointer.localRotation = Quaternion.Euler(0, 0, 45);
+                Place(pointer, 640, 164, 28, 28); pointer.localRotation = Quaternion.Euler(0, 0, 45);
                 pointer.GetComponent<Image>().raycastTarget = false;
                 var hint = Panel(page, hintFill); hint.name = "Lobby.SettingsHint";
-                Place(hint, 300, 104, 388, 112); ReviewPlate(hint, hintFill, 20);
+                Place(hint, 300, 176, 388, 112); ReviewPlate(hint, hintFill, 20);
                 hint.GetComponent<Image>().raycastTarget = false;
                 var hintText = ReviewText(hint, PaperT("Tap here to change the\ngame settings", "Tap here to change the\ngame settings!"), 18, 8, 352, 96, 30, PaperPage, false);
                 hintText.alignment = TextAnchor.MiddleCenter; hintText.raycastTarget = false;
