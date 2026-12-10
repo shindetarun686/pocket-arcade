@@ -209,8 +209,9 @@ namespace PocketArcade
                 ProfileDisc(open.transform, 48, 48, 40, PaperPage);
                 ProfileDisc(open.transform, 52, 52, 32, PaperText);
                 PaperIcon(open.transform, "PaperPencil", 59, 59, 18, PaperPage);
-                var mark = ReviewText(header, Loc.T("Pocket Arcade"), 136, 100, 380, 56, 36, PaperText);
-                mark.raycastTarget = false; mark.resizeTextForBestFit = true; mark.resizeTextMinSize = 22; mark.resizeTextMaxSize = 36;
+                // Greeting with the saved profile name ("Hi, Player!" until one is set).
+                var mark = ReviewText(header, Loc.T("Hi") + ", " + ProfileName + "!", 136, 100, 380, 56, 36, PaperText);
+                mark.name = "Home.Greeting"; mark.supportRichText = false; mark.raycastTarget = false; mark.resizeTextForBestFit = true; mark.resizeTextMinSize = 22; mark.resizeTextMaxSize = 36;
                 var trophy = HomeShape(header, "Home.Trophy", null, Color.clear, 524, 88, 80, 80, () => HomeGo(HomeTabVineyard));
                 PaperIcon(trophy.transform, "PaperTrophy", 18, 18, 44, PaperText2);
                 var homeSearch = HomeShape(header, "Home.Search", null, Color.clear, 608, 88, 80, 80, () => HomeGo(HomeTabSearch));

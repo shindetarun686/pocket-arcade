@@ -690,7 +690,7 @@ namespace PocketArcade.Editor
                             foreach (var poster in posters)
                             {
                                 string posterId = poster.transform.parent.name.Substring("Launch_".Length);
-                                Require(poster.texture == Art.ReferencePoster(posterId) && poster.texture.width == 624 && poster.texture.height == 800, "Wrong reference poster mapping or resized geometry: " + posterId);
+                                Require(poster.texture == Art.ReferencePoster(posterId) && poster.texture.width == 1024 && poster.texture.height == 1024, "Wrong reference poster mapping or resized geometry: " + posterId);
                             }
                         }
                         else
